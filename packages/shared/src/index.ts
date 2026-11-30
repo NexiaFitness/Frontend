@@ -29,6 +29,7 @@ export {
     validateAdminReason,
 } from "./utils/adminUsers/adminUserPermissions";
 export { parseAdminUsersApiError } from "./utils/adminUsers/parseAdminUsersApiError";
+export { canRemoveCompanyMembership } from "./utils/adminOrganizations/companyMembership";
 export {
     parseAdminTaxonomiesApiError,
     parseTaxonomyDeactivateConflict,

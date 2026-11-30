@@ -316,6 +316,9 @@ export const AdminUserDetailPage: React.FC = () => {
                                 <h2 className={ADMIN_USERS_DETAIL_CARD_TITLE}>
                                     {ADMIN_USERS_COPY.sectionSupport}
                                 </h2>
+                                <p className={ADMIN_USERS_DETAIL_HINT}>
+                                    {ADMIN_USERS_COPY.suspendKeepsMembership}
+                                </p>
                                 {actions.suspendBlockReason ? (
                                     <p className={ADMIN_USERS_DETAIL_HINT}>
                                         {actions.suspendBlockReason}

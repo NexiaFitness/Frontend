@@ -1,5 +1,12 @@
 # Changelog — @nexia/shared
 
+## 6.2.1 — 2026-11-30
+
+### Fixed (B-38)
+
+- `canRemoveCompanyMembership`: el admin quita un puesto activo de una empresa. El espacio personal y un puesto ya inactivo no se pueden quitar por esta acción.
+- `useRemoveOrganizationMemberMutation`: `DELETE /organizations/{orgId}/members/{userId}` con el motivo en `X-Admin-Reason`. Suspender la cuenta sigue siendo otra llamada.
+
 ## 6.2.0 — 2026-11-24
 
 ### Added (PERF-7, catálogo sin tope)

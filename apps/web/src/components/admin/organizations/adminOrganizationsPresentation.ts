@@ -96,6 +96,10 @@ export const ADMIN_ORGS_COPY = {
     detailBilling: "Plan y facturación",
     detailLimits: "Límites",
     noMembers: "Sin miembros.",
+    removeMember: "Quitar de la empresa",
+    removeMemberBody: "Se quita el puesto de",
+    removeMemberHint:
+        "Quitar el puesto deja la cuenta activa. Suspender la cuenta, en la ficha del usuario, no quita el puesto.",
     noGyms: "Sin gimnasios.",
     inventoryEmpty: "Sin inventario.",
     personalBadge: "Personal",

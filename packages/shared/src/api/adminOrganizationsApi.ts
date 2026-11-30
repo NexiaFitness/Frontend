@@ -38,6 +38,27 @@ export const adminOrganizationsApi = baseApi.injectEndpoints({
             query: (orgId) => `/admin/organizations/${orgId}`,
             providesTags: (_r, _e, id) => [{ type: "AdminOrganizations", id }],
         }),
+        /**
+         * Baja de un puesto. No vive bajo /admin: es una intervención y el
+         * servidor exige el motivo en X-Admin-Reason. Suspender la cuenta
+         * es otra operación y no toca este puesto.
+         */
+        removeOrganizationMember: builder.mutation<
+            void,
+            { orgId: number; userId: number; reason: string }
+        >({
+            query: ({ orgId, userId, reason }) => ({
+                url: `/organizations/${orgId}/members/${userId}`,
+                method: "DELETE",
+                headers: { "X-Admin-Reason": reason },
+            }),
+            invalidatesTags: (_r, _e, { orgId, userId }) => [
+                { type: "AdminOrganizations", id: orgId },
+                { type: "AdminOrganizations", id: "LIST" },
+                { type: "AdminUsers", id: userId },
+                { type: "AdminAuditLog", id: "LIST" },
+            ],
+        }),
     }),
     overrideExisting: false,
 });
@@ -45,4 +66,5 @@ export const adminOrganizationsApi = baseApi.injectEndpoints({
 export const {
     useListAdminOrganizationsQuery,
     useGetAdminOrganizationQuery,
+    useRemoveOrganizationMemberMutation,
 } = adminOrganizationsApi;

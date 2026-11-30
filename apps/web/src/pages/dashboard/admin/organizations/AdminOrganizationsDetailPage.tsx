@@ -1,5 +1,7 @@
 /**
- * AdminOrganizationsDetailPage.tsx — Ficha organización (G1, solo lectura).
+ * AdminOrganizationsDetailPage.tsx — Ficha de organización.
+ * La consulta sigue siendo de lectura. El único cambio de datos es quitar
+ * un puesto activo de una empresa (no del espacio personal).
  */
 
 import React from "react";
@@ -10,7 +12,10 @@ import { Alert } from "@/components/ui/feedback";
 import { PageTitle } from "@/components/dashboard/shared";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { PLATFORM_PAGE_SHELL } from "@/components/ui/surface/platformPremiumPresentation";
+import { canRemoveCompanyMembership } from "@nexia/shared/utils/adminOrganizations/companyMembership";
+import { AdminRemoveMemberModal } from "@/components/admin/organizations/AdminRemoveMemberModal";
 import { useAdminOrganizationDetail } from "@/components/admin/organizations/useAdminOrganizationDetail";
+import { useAdminRemoveCompanyMember } from "@/components/admin/organizations/useAdminRemoveCompanyMember";
 import {
     ADMIN_ORGS_ALERT_SPACING,
     ADMIN_ORGS_COPY,
@@ -30,6 +35,7 @@ import { formatAdminDateTime } from "@/components/admin/users/adminUsersPresenta
 
 export const AdminOrganizationsDetailPage: React.FC = () => {
     const detail = useAdminOrganizationDetail();
+    const removal = useAdminRemoveCompanyMember(detail.orgId);
 
     if (detail.skip) {
         return (
@@ -171,6 +177,11 @@ export const AdminOrganizationsDetailPage: React.FC = () => {
                             <h2 className={ADMIN_ORGS_DETAIL_CARD_TITLE}>
                                 {ADMIN_ORGS_COPY.detailMembers}
                             </h2>
+                            {org.is_personal ? null : (
+                                <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+                                    {ADMIN_ORGS_COPY.removeMemberHint}
+                                </p>
+                            )}
                             {org.members.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">
                                     {ADMIN_ORGS_COPY.noMembers}
@@ -193,14 +204,35 @@ export const AdminOrganizationsDetailPage: React.FC = () => {
                                                     {member.is_active ? "" : " · inactivo"}
                                                 </p>
                                             </div>
-                                            <Button
-                                                type="button"
-                                                variant="ghost-primary"
-                                                size="sm"
-                                                onClick={() => detail.openUser(member.user_id)}
-                                            >
-                                                Ver usuario
-                                            </Button>
+                                            <div className="flex flex-wrap gap-1">
+                                                {canRemoveCompanyMembership(org, member) ? (
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline-destructive"
+                                                        size="sm"
+                                                        data-testid={`admin-org-remove-member-${member.user_id}`}
+                                                        onClick={() =>
+                                                            removal.open({
+                                                                userId: member.user_id,
+                                                                label:
+                                                                    member.full_name?.trim() ||
+                                                                    member.email ||
+                                                                    `Usuario #${member.user_id}`,
+                                                            })
+                                                        }
+                                                    >
+                                                        {ADMIN_ORGS_COPY.removeMember}
+                                                    </Button>
+                                                ) : null}
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost-primary"
+                                                    size="sm"
+                                                    onClick={() => detail.openUser(member.user_id)}
+                                                >
+                                                    Ver usuario
+                                                </Button>
+                                            </div>
                                         </li>
                                     ))}
                                 </ul>
@@ -262,6 +294,18 @@ export const AdminOrganizationsDetailPage: React.FC = () => {
                     </>
                 ) : null}
             </div>
+            <AdminRemoveMemberModal
+                isOpen={removal.target != null}
+                memberLabel={removal.target?.label ?? ""}
+                reason={removal.reason}
+                onReasonChange={removal.setReason}
+                reasonError={removal.reasonError}
+                formError={removal.formError}
+                canSubmit={removal.canSubmit}
+                isLoading={removal.isLoading}
+                onClose={removal.close}
+                onConfirm={() => void removal.submit()}
+            />
         </div>
     );
 };

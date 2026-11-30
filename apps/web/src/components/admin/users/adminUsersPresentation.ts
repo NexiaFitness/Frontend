@@ -170,6 +170,8 @@ export const ADMIN_USERS_COPY = {
     actionSetPassword: "Establecer contraseña",
     actionActivate: "Activar cuenta",
     actionSuspend: "Suspender cuenta",
+    suspendKeepsMembership:
+        "Suspender impide entrar. No quita el puesto en una empresa: eso se hace en la ficha de la empresa.",
     actionSuccess: "Acción registrada correctamente.",
     reasonLabel: "Motivo (obligatorio)",
     reasonPlaceholder: "Describe el motivo de la intervención…",
