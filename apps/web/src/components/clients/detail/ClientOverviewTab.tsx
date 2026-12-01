@@ -162,7 +162,6 @@ export const ClientOverviewTab: React.FC<ClientOverviewTabProps> = ({
 
             {vm.showRelationBlock && (
                 <ClientOverviewRelationCollapsible
-                    clientId={clientId}
                     habitInsights={vm.habitInsights}
                     lastRating={vm.lastRating}
                 />

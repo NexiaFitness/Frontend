@@ -408,7 +408,7 @@ export const clientsApi = baseApi.injectEndpoints({
         }),
 
         /**
-         * Crear valoración de satisfacción de un cliente
+         * El cliente registra su valoración. El entrenador no puede crearla.
          * Backend: POST /clients/{client_id}/ratings
          */
         createClientRating: builder.mutation<ClientRatingOut, { clientId: number; data: ClientRatingCreate }>({
