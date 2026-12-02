@@ -15,7 +15,11 @@ import React from "react";
 import { Link } from "react-router-dom";
 import clsx from "clsx";
 import { NexiaLogoCompact } from "@/components/ui/branding/NexiaLogoCompact";
-import { NAVBAR_LANDING_LOGO_SIZE, NAVBAR_LOGO_NEON_ACCENT } from "./navbarPresentation";
+import {
+    NAVBAR_LANDING_LOGO_ALIGNMENT,
+    NAVBAR_LANDING_LOGO_SIZE,
+    NAVBAR_LOGO_NEON_ACCENT,
+} from "./navbarPresentation";
 
 export type NavbarLogoSize = "default" | "large" | "landing";
 
@@ -52,7 +56,10 @@ export const NavbarLogo: React.FC<NavbarLogoProps> = ({
                 aria-label="NEXIA Fitness - Ir al inicio"
             >
                 <NexiaLogoCompact
-                    className={sizeClasses[size]}
+                    className={clsx(
+                        sizeClasses[size],
+                        size === "landing" && NAVBAR_LANDING_LOGO_ALIGNMENT,
+                    )}
                     glowClassName={NAVBAR_LOGO_NEON_ACCENT}
                 />
             </Link>

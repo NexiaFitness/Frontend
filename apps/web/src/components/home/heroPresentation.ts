@@ -19,7 +19,8 @@ export const HERO_IMAGE_PRIORITY = { fetchpriority: "high" } as const;
 
 export const HERO_COPY = {
     titleLead: "Planifica mejor.",
-    titleClose: "Entrena con criterio.",
+    titleCloseLead: "Entrena con",
+    titleCloseAccent: "criterio.",
     description: "Programa sesiones y sigue el progreso de tus atletas desde un solo lugar.",
     cta: "Empezar ahora",
 } as const;

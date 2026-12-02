@@ -42,7 +42,10 @@ export function HeroSection({ reserveInstallChipSpace = false }: HeroSectionProp
             <div className={heroStyles.content}>
                 <h1 className={heroStyles.title} id="landing-hero-title">
                     <span>{HERO_COPY.titleLead}</span>{" "}
-                    <span>{HERO_COPY.titleClose}</span>
+                    <span>
+                        {HERO_COPY.titleCloseLead}{" "}
+                        <span className={heroStyles.titleAccent}>{HERO_COPY.titleCloseAccent}</span>
+                    </span>
                 </h1>
                 <p className={heroStyles.description}>{HERO_COPY.description}</p>
                 <Link className={buttonClass("primary", "md", heroStyles.cta)} to={ROUTES.REGISTER}>
