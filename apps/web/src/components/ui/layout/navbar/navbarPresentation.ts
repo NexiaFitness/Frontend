@@ -61,7 +61,11 @@ export const NAVBAR_SHELL_LANDING_INNER = cn(
     "px-[clamp(1.375rem,5vw,5.5rem)] sm:px-[clamp(1.375rem,5vw,5.5rem)] lg:px-[clamp(1.375rem,5vw,5.5rem)]"
 );
 
-export const NAVBAR_LANDING_LOGO_SIZE = "w-28 sm:w-32 lg:w-48 xl:w-52";
+export const NAVBAR_LANDING_LOGO_SIZE = "w-32 sm:w-36 lg:w-56 xl:w-60";
+export const NAVBAR_LOGO_NEON_ACCENT = cn(
+    "pointer-events-none absolute -inset-y-1/4 right-[2%] z-0 w-[38%] rounded-full opacity-90 blur-lg",
+    "bg-[radial-gradient(ellipse_at_center,rgba(0,194,255,0.58)_0%,rgba(0,160,255,0.28)_42%,transparent_78%)]"
+);
 export const NAVBAR_LANDING_LINK = cn(
     NAVBAR_PUBLIC_LINK,
     "inline-flex min-h-touch items-center text-sm text-white sm:px-2 lg:text-base"
