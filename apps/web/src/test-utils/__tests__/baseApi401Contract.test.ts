@@ -40,6 +40,8 @@ const defaultAuth: AuthState = {
     isAuthenticated: false,
     isLoading: false,
     error: null,
+    activeOrgId: null,
+    orgRole: null,
 };
 
 function createInfraStore(auth: Partial<AuthState> = {}) {

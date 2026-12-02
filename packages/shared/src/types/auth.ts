@@ -9,6 +9,7 @@
  */
 
 import { USER_ROLES } from "@nexia/shared/config/constants";
+import type { OrgRole } from "./organization";
 
 // User Role Types
 export type UserRole = (typeof USER_ROLES)[keyof typeof USER_ROLES];
@@ -119,6 +120,9 @@ export interface AuthState {
     isAuthenticated: boolean;
     isLoading: boolean;
     error: string | null;
+    /** Org de la sesión actual. La escribe el access token, no el usuario. */
+    activeOrgId: number | null;
+    orgRole: OrgRole | null;
 }
 
 // Auth Actions - para Redux slice  

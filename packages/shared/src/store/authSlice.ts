@@ -1,8 +1,8 @@
 /**
  * Redux slice para el estado de autenticación.
- * Gestiona usuario, token, loading y errores de login.
- * Se integra con authApi (RTK Query) para comunicación con el backend.
- * Implementa logout profesional con createAsyncThunk.
+ * Gestiona usuario, token, org activa, loading y errores de login.
+ * La org sale del access token (P1b) y del switch-org. El id del aparato
+ * solo orienta un login nuevo y se borra en el logout.
  *
  * @author Frontend
  * @since v1.0.0
@@ -10,9 +10,15 @@
 
 import { createSlice, PayloadAction, Slice, createAsyncThunk } from "@reduxjs/toolkit";
 import { AuthState, User } from "@nexia/shared/types/auth";
+import type { OrgRole } from "@nexia/shared/types/organization";
 import { AUTH_CONFIG } from "@nexia/shared/config/constants";
 import { storage } from '@nexia/shared/storage/IStorage';
 import { authApi } from '@nexia/shared/api/authApi';
+import {
+    readAccessTokenOrgClaims,
+    SESSION_ORG_SYNCED,
+    type SessionOrgSyncedPayload,
+} from "../auth/orgSession";
 
 /**
  * Carga estado inicial desde storage de forma async.
@@ -25,7 +31,38 @@ const initialState: AuthState = {
     isAuthenticated: false,
     isLoading: true, // True hasta que hidratación complete
     error: null,
+    activeOrgId: null,
+    orgRole: null,
 };
+
+function assignOrgFromToken(state: AuthState, token: string | null): void {
+    const claims = readAccessTokenOrgClaims(token);
+    state.activeOrgId = claims.activeOrgId;
+    state.orgRole = claims.orgRole;
+}
+
+function applySession(
+    state: AuthState,
+    payload: { user: User; token: string; refreshToken?: string }
+): void {
+    state.user = payload.user;
+    state.token = payload.token;
+    state.isAuthenticated = true;
+    state.isLoading = false;
+    state.error = null;
+    assignOrgFromToken(state, payload.token);
+
+    storage.setItem(AUTH_CONFIG.TOKEN_KEY, payload.token);
+    storage.setItem(AUTH_CONFIG.USER_KEY, JSON.stringify(payload.user));
+    if (payload.refreshToken) {
+        storage.setItem(AUTH_CONFIG.REFRESH_KEY, payload.refreshToken);
+    }
+}
+
+function clearOrg(state: AuthState): void {
+    state.activeOrgId = null;
+    state.orgRole = null;
+}
 
 /**
  * Async thunk para hidratar estado desde storage al iniciar app.
@@ -101,6 +138,7 @@ export const logout = createAsyncThunk(
             await storage.removeItem(AUTH_CONFIG.TOKEN_KEY);
             await storage.removeItem(AUTH_CONFIG.REFRESH_KEY);
             await storage.removeItem(AUTH_CONFIG.USER_KEY);
+            await storage.removeItem(AUTH_CONFIG.LAST_ORG_KEY);
         } catch (cleanupError) {
             // Si falla la limpieza, esto SÍ es un error crítico
             if (process.env.NODE_ENV !== 'production') {
@@ -124,17 +162,7 @@ export const authSlice: Slice<AuthState> = createSlice({
             state: AuthState,
             action: PayloadAction<{ user: User; token: string; refreshToken?: string }>
         ) => {
-            state.user = action.payload.user;
-            state.token = action.payload.token;
-            state.isAuthenticated = true;
-            state.isLoading = false;
-            state.error = null;
-
-            storage.setItem(AUTH_CONFIG.TOKEN_KEY, action.payload.token);
-            storage.setItem(AUTH_CONFIG.USER_KEY, JSON.stringify(action.payload.user));
-            if (action.payload.refreshToken) {
-                storage.setItem(AUTH_CONFIG.REFRESH_KEY, action.payload.refreshToken);
-            }
+            applySession(state, action.payload);
         },
 
         // Acción cuando registro es exitoso (autologin)
@@ -142,17 +170,34 @@ export const authSlice: Slice<AuthState> = createSlice({
             state: AuthState,
             action: PayloadAction<{ user: User; token: string; refreshToken?: string }>
         ) => {
-            state.user = action.payload.user;
-            state.token = action.payload.token;
+            applySession(state, action.payload);
+        },
+
+        /**
+         * Sustituye access y refresh al cambiar de org.
+         * El id queda en el aparato para un login posterior. El logout lo borra.
+         */
+        orgSwitched: (
+            state: AuthState,
+            action: PayloadAction<{
+                accessToken: string;
+                refreshToken?: string;
+                activeOrgId: number;
+                orgRole: OrgRole | null;
+            }>
+        ) => {
+            state.token = action.payload.accessToken;
+            state.activeOrgId = action.payload.activeOrgId;
+            state.orgRole = action.payload.orgRole;
             state.isAuthenticated = true;
             state.isLoading = false;
             state.error = null;
 
-            storage.setItem(AUTH_CONFIG.TOKEN_KEY, action.payload.token);
-            storage.setItem(AUTH_CONFIG.USER_KEY, JSON.stringify(action.payload.user));
+            storage.setItem(AUTH_CONFIG.TOKEN_KEY, action.payload.accessToken);
             if (action.payload.refreshToken) {
                 storage.setItem(AUTH_CONFIG.REFRESH_KEY, action.payload.refreshToken);
             }
+            storage.setItem(AUTH_CONFIG.LAST_ORG_KEY, String(action.payload.activeOrgId));
         },
 
         // Acción cuando login falla
@@ -162,6 +207,7 @@ export const authSlice: Slice<AuthState> = createSlice({
             state.isAuthenticated = false;
             state.isLoading = false;
             state.error = action.payload;
+            clearOrg(state);
 
             storage.removeItem(AUTH_CONFIG.TOKEN_KEY);
             storage.removeItem(AUTH_CONFIG.USER_KEY);
@@ -193,6 +239,7 @@ export const authSlice: Slice<AuthState> = createSlice({
             state.isAuthenticated = false;
             state.isLoading = false;
             state.error = null;
+            clearOrg(state);
             storage.removeItem(AUTH_CONFIG.TOKEN_KEY);
             storage.removeItem(AUTH_CONFIG.REFRESH_KEY);
             storage.removeItem(AUTH_CONFIG.USER_KEY);
@@ -209,6 +256,7 @@ export const authSlice: Slice<AuthState> = createSlice({
                 state.token = action.payload.token;
                 state.isAuthenticated = !!(action.payload.token && action.payload.user);
                 state.isLoading = false;
+                assignOrgFromToken(state, action.payload.token);
             })
             .addCase(hydrateAuth.rejected, (state, action) => {
                 if (process.env.NODE_ENV !== 'production') {
@@ -219,13 +267,14 @@ export const authSlice: Slice<AuthState> = createSlice({
             })
             // Logout async thunk handlers
             .addCase(logout.pending, (state) => {
-                // ✅ CRÍTICO: Actualizar estado SINCÓNICAMENTE para que hooks vean isAuthenticated = false inmediatamente
-                // Esto previene que queries se ejecuten durante el logout
+                // Actualizar estado de inmediato para que los hooks vean isAuthenticated = false.
+                // Así no salen queries durante el logout.
                 state.user = null;
                 state.token = null;
                 state.isAuthenticated = false;
                 state.isLoading = true;
                 state.error = null;
+                clearOrg(state);
             })
             .addCase(logout.fulfilled, (state) => {
                 // Estado ya está limpio en pending, solo actualizar loading
@@ -239,7 +288,19 @@ export const authSlice: Slice<AuthState> = createSlice({
                 state.user = null;
                 state.token = null;
                 state.isAuthenticated = false;
-            });
+                clearOrg(state);
+            })
+            .addMatcher(
+                (action): action is PayloadAction<SessionOrgSyncedPayload> =>
+                    action.type === SESSION_ORG_SYNCED,
+                (state, action) => {
+                    state.activeOrgId = action.payload.activeOrgId;
+                    state.orgRole = action.payload.orgRole;
+                    if (action.payload.token) {
+                        state.token = action.payload.token;
+                    }
+                }
+            );
     },
 });
 
@@ -247,6 +308,7 @@ export const authSlice: Slice<AuthState> = createSlice({
 export const {
     loginSuccess,
     registerSuccess,
+    orgSwitched,
     loginFailure,
     clearError,
     setLoading,
@@ -259,6 +321,8 @@ export const selectAuth = (state: { auth: AuthState }) => state.auth;
 export const selectUser = (state: { auth: AuthState }) => state.auth.user;
 export const selectIsAuthenticated = (state: { auth: AuthState }) =>
     state.auth.isAuthenticated;
+export const selectActiveOrgId = (state: { auth: AuthState }) => state.auth.activeOrgId;
+export const selectOrgRole = (state: { auth: AuthState }) => state.auth.orgRole;
 
 // Exportar reducer
 export default authSlice.reducer;

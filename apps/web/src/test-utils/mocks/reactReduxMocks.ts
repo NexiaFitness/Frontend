@@ -39,6 +39,8 @@ export let mockAuthState: AuthState = {
     isAuthenticated: false,
     isLoading: false,
     error: null,
+    activeOrgId: null,
+    orgRole: null,
 };
 
 // Mock completo del ClientState  
@@ -133,6 +135,8 @@ export const clearReduxMocks = () => {
         isAuthenticated: false,
         isLoading: false,
         error: null,
+        activeOrgId: null,
+        orgRole: null,
     };
     
     // Reset client state

@@ -22,6 +22,8 @@ export const AUTH_CONFIG = {
     TOKEN_KEY: 'nexia_token',
     REFRESH_KEY: 'nexia_refresh',
     USER_KEY: 'nexia_user',
+    /** Atajo de este aparato para el próximo login. No es la sesión. */
+    LAST_ORG_KEY: 'nexia_last_org_id',
     TOKEN_EXPIRES_IN: 24 * 60 * 60 * 1000, // 24 hours
 } as const;
 

@@ -28,7 +28,13 @@ import {
     AUTH_LINK_MUTED,
     AUTH_SUBMIT_MOBILE,
 } from "@/components/auth/authFormPresentation";
-import { useLoginMutation, loginSuccess, loginFailure, useAuthForm } from "@nexia/shared";
+import {
+    useLoginMutation,
+    loginSuccess,
+    loginFailure,
+    applyRememberedOrganization,
+    useAuthForm,
+} from "@nexia/shared";
 import { validateLoginForm } from "@nexia/shared/utils/validations";
 import type { AppDispatch } from "@nexia/shared/store";
 import type { LoginCredentials } from "@nexia/shared/types/auth";
@@ -86,6 +92,12 @@ export const LoginForm: React.FC = () => {
                     refreshToken: response.refresh_token,
                 })
             );
+
+            try {
+                await dispatch(applyRememberedOrganization()).unwrap();
+            } catch {
+                // El atajo no pinta error. La sesión queda en la org del servidor.
+            }
 
             const redirectTo = location.state?.from || "/dashboard";
             navigate(redirectTo, { replace: true });

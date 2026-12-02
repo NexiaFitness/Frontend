@@ -31,6 +31,7 @@ import {
     notifyApiError,
 } from "../config/apiTelemetry";
 import { getAuthRefreshPlatform } from "./authRefreshPlatform";
+import { readAccessTokenOrgClaims, SESSION_ORG_SYNCED } from "../auth/orgSession";
 import type { RootState } from "../store";
 
 /**
@@ -382,6 +383,15 @@ const baseQueryWithReauth: BaseQueryFn<
                     restoreConsole();
                     return result;
                 }
+
+                const latestAccess = getTokenSafely(AUTH_CONFIG.TOKEN_KEY);
+                api.dispatch({
+                    type: SESSION_ORG_SYNCED,
+                    payload: {
+                        ...readAccessTokenOrgClaims(latestAccess),
+                        token: latestAccess,
+                    },
+                });
 
                 const retryResult = await baseQuery(
                     withRequestTimeout(args, API_CONFIG.TIMEOUT, String(api.endpoint ?? "")),

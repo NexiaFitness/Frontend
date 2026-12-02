@@ -1,5 +1,13 @@
 # Changelog — @nexia/shared
 
+## 6.3.0 — 2026-12-02
+
+### Added (F1-P5a)
+
+- `GET /organizations/me` y `POST /auth/switch-org/{id}` en `baseApi`. El cambio guarda access y refresh antes de invalidar clientes, planes y sesiones.
+- El slice de auth guarda `activeOrgId` y `orgRole` leídos del access token. `GET /auth/me` no trae esos claims.
+- Atajo del aparato (`nexia_last_org_id`): en un login nuevo llama a switch-org si la membresía sigue. Si ya no está, se queda la org del servidor y no hay error. El logout borra el id.
+
 ## 6.2.2 — 2026-12-02
 
 ### Changed
