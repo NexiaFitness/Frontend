@@ -1,19 +1,39 @@
 /**
  * AthleteOnboardingIdentityStep — sexo, birthdate + métricas físicas (paso 1).
+ *
+ * Sexo y fecha usan FormCombobox y DatePickerButton (DESIGN_PREMIUM §5.3).
+ * El select y el input date nativos pintan el menú del sistema y un icono
+ * de calendario que no sigue el tema oscuro.
  */
 
 import React from "react";
 import type { PhysicalMetricsStepProps } from "@nexia/shared/types/clientOnboarding";
-import { GENDER_ENUM } from "@nexia/shared";
+import { GENDER_ENUM, type Gender } from "@nexia/shared";
 import { PhysicalMetrics } from "@/components/clients/shared/PhysicalMetrics";
 import {
-    inputClass,
-    selectClass,
     labelClass,
     errorClass,
     sectionHeadingClass,
     sectionDividerClass,
 } from "@/components/clients/shared/formFieldStyles";
+import { DatePickerButton, FormCombobox, type ComboboxOption } from "@/components/ui/forms";
+
+const SEXO_OPTIONS: ComboboxOption[] = [
+    { value: GENDER_ENUM.MASCULINO, label: "Masculino" },
+    { value: GENDER_ENUM.FEMENINO, label: "Femenino" },
+];
+
+function isGender(value: string): value is Gender {
+    return value === GENDER_ENUM.MASCULINO || value === GENDER_ENUM.FEMENINO;
+}
+
+/** Hoy en calendario local. toISOString() es UTC y desplaza el día en UTC+1. */
+function todayIsoDate(): string {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${now.getFullYear()}-${month}-${day}`;
+}
 
 export const AthleteOnboardingIdentityStep: React.FC<PhysicalMetricsStepProps> = (props) => {
     const { formData, errors, updateField } = props;
@@ -27,32 +47,37 @@ export const AthleteOnboardingIdentityStep: React.FC<PhysicalMetricsStepProps> =
                 </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label className={labelClass}>
+                        <label className={labelClass} htmlFor="athlete-onboarding-sexo">
                             Sexo <span className="text-destructive">*</span>
                         </label>
-                        <select
+                        <FormCombobox
+                            id="athlete-onboarding-sexo"
+                            size="sm"
+                            variant="premium"
                             value={formData.sexo || ""}
-                            onChange={(e) =>
-                                updateField("sexo", e.target.value as typeof formData.sexo)
-                            }
-                            className={selectClass}
-                        >
-                            <option value="">Selecciona una opción</option>
-                            <option value={GENDER_ENUM.MASCULINO}>Masculino</option>
-                            <option value={GENDER_ENUM.FEMENINO}>Femenino</option>
-                        </select>
+                            onChange={(value) => {
+                                if (isGender(value)) updateField("sexo", value);
+                            }}
+                            options={SEXO_OPTIONS}
+                            placeholder="Selecciona una opción"
+                            ariaLabel="Sexo"
+                            invalid={Boolean(errors.sexo)}
+                        />
                         {errors.sexo ? <p className={errorClass}>{errors.sexo}</p> : null}
                     </div>
                     <div>
                         <label className={labelClass}>
                             Fecha de nacimiento <span className="text-destructive">*</span>
                         </label>
-                        <input
-                            type="date"
+                        <DatePickerButton
+                            label="dd/mm/aaaa"
+                            aria-label="Fecha de nacimiento"
                             value={formData.birthdate || ""}
-                            onChange={(e) => updateField("birthdate", e.target.value)}
-                            className={inputClass}
-                            max={new Date().toISOString().split("T")[0]}
+                            onChange={(value) => updateField("birthdate", value)}
+                            variant="form"
+                            controlVariant="premium"
+                            max={todayIsoDate()}
+                            className={errors.birthdate ? "border-destructive" : undefined}
                         />
                         {errors.birthdate ? <p className={errorClass}>{errors.birthdate}</p> : null}
                     </div>

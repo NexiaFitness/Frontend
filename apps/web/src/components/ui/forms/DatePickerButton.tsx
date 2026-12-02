@@ -3,6 +3,8 @@
  *
  * Popover con portal + position fixed (paridad FormCombobox) para no quedar
  * recortado por ancestros overflow-hidden (glass cards del constructor).
+ * `max` (YYYY-MM-DD) cierra días posteriores: el calendario de la app sustituye
+ * al input nativo, cuyo icono no respeta el tema oscuro.
  */
 
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from "react";
@@ -32,6 +34,8 @@ export interface DatePickerButtonProps {
     variant?: "default" | "form";
     /** Estilo control (premium = paridad modales) — aplica en variant form */
     controlVariant?: PlatformFormControlVariant;
+    /** Último día seleccionable, YYYY-MM-DD. Ese día queda incluido. */
+    max?: string;
 }
 
 type PopoverCoords = { top: number; left: number; width: number };
@@ -67,6 +71,7 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
     "aria-label": ariaLabel,
     variant = "default",
     controlVariant = "default",
+    max,
 }) => {
     const [open, setOpen] = useState(false);
     const [month, setMonth] = useState<Date>(toDate(value) ?? new Date());
@@ -75,6 +80,7 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
     const popoverRef = useRef<HTMLDivElement>(null);
 
     const selectedDate = toDate(value);
+    const maxDate = toDate(max ?? "");
     const displayText = value ? formatDisplayDate(value) : label;
 
     const updatePopoverPosition = useCallback(() => {
@@ -144,7 +150,15 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
         });
     };
 
+    const nextMonthBlocked = Boolean(
+        maxDate &&
+            (month.getFullYear() > maxDate.getFullYear() ||
+                (month.getFullYear() === maxDate.getFullYear() &&
+                    month.getMonth() >= maxDate.getMonth())),
+    );
+
     const handleNextMonth = () => {
+        if (nextMonthBlocked) return;
         setMonth((prev) => {
             const newMonth = new Date(prev);
             newMonth.setMonth(newMonth.getMonth() + 1);
@@ -220,8 +234,9 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
                             <button
                                 type="button"
                                 onClick={handleNextMonth}
+                                disabled={nextMonthBlocked}
                                 aria-label="Mes siguiente"
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-primary/30 bg-transparent text-primary opacity-80 transition-all hover:border-primary/50 hover:bg-primary/10 hover:opacity-100"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-primary/30 bg-transparent text-primary opacity-80 transition-all hover:border-primary/50 hover:bg-primary/10 hover:opacity-100 disabled:pointer-events-none disabled:opacity-30"
                             >
                                 <ChevronRight className="h-4 w-4" />
                             </button>
@@ -233,6 +248,8 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
                             onSelect={handleSelect}
                             month={month}
                             onMonthChange={setMonth}
+                            disabled={maxDate ? { after: maxDate } : undefined}
+                            endMonth={maxDate}
                             locale={es}
                             showOutsideDays={false}
                             classNames={{
