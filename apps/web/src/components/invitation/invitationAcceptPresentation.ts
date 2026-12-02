@@ -1,3 +1,11 @@
+/**
+ * invitationAcceptPresentation.ts — Copy y formato de la invitación de atleta.
+ * Contexto: la misma página sirve un alta con entrenador y un alta de centro sin él.
+ * Notas: el título no puede caer en «tu entrenador» cuando trainer_name viene vacío.
+ * @author Frontend Team
+ * @since v1.0.0
+ */
+
 export type InvitationInvalidReason =
     | "invalid"
     | "expired"
@@ -26,6 +34,23 @@ export function formatInvitationExpiry(expiresAt?: string | null): string | null
         month: "long",
         year: "numeric",
     });
+}
+
+export function athleteInvitationHasTrainer(trainerName?: string | null): boolean {
+    return Boolean(trainerName?.trim());
+}
+
+export function getAthleteInvitationHeading(trainerName?: string | null): string {
+    const name = trainerName?.trim();
+    if (name) return `Te invita ${name}`;
+    return "Te invita tu centro";
+}
+
+export function getAthleteInvitationSubtitle(trainerName?: string | null): string {
+    if (athleteInvitationHasTrainer(trainerName)) {
+        return "Crea tu cuenta de atleta en NEXIA para vincularte con tu entrenador.";
+    }
+    return "Crea tu cuenta de atleta en NEXIA. Entrarás en el centro sin entrenador asignado.";
 }
 
 /** Cuenta creada en un accept fallido: invitación sigue pending y user_exists=true. */

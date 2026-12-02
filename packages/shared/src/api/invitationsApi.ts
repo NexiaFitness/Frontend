@@ -13,6 +13,9 @@ import type {
     InvitationListResponse,
     InvitationPrecheckResponse,
     InvitationValidateResponse,
+    OrganizationInvitationAcceptRequest,
+    OrganizationInvitationAcceptResponse,
+    OrganizationInvitationValidateResponse,
 } from "../types/invitation";
 
 export interface ListInvitationsArg {
@@ -89,6 +92,27 @@ export const invitationsApi = baseApi.injectEndpoints({
                 body,
             }),
         }),
+
+        validateOrganizationInvitation: builder.query<
+            OrganizationInvitationValidateResponse,
+            string
+        >({
+            query: (token) => ({
+                url: "/invitations/organization/validate",
+                params: { token },
+            }),
+        }),
+
+        acceptOrganizationInvitation: builder.mutation<
+            OrganizationInvitationAcceptResponse,
+            OrganizationInvitationAcceptRequest
+        >({
+            query: (body) => ({
+                url: "/invitations/organization/accept",
+                method: "POST",
+                body,
+            }),
+        }),
     }),
     overrideExisting: false,
 });
@@ -103,4 +127,6 @@ export const {
     useValidateInvitationQuery,
     useLazyValidateInvitationQuery,
     useAcceptInvitationMutation,
+    useValidateOrganizationInvitationQuery,
+    useAcceptOrganizationInvitationMutation,
 } = invitationsApi;

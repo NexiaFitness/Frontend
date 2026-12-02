@@ -19,6 +19,8 @@ import type { AppDispatch } from "@nexia/shared/store";
 import type { User } from "@nexia/shared/types/auth";
 import {
     formatInvitationExpiry,
+    getAthleteInvitationHeading,
+    getAthleteInvitationSubtitle,
     getInvitationInvalidMessage,
     getInvitationResumeLoginMessage,
 } from "./invitationAcceptPresentation";
@@ -137,10 +139,10 @@ export const InvitationAcceptForm: React.FC<InvitationAcceptFormProps> = ({ toke
         <div className="space-y-6">
             <div className="text-center">
                 <h1 className="text-xl font-bold text-foreground sm:text-2xl">
-                    Te invita {validation.trainer_name ?? "tu entrenador"}
+                    {getAthleteInvitationHeading(validation.trainer_name)}
                 </h1>
                 <p className="mt-1 text-sm text-muted-foreground">
-                    Crea tu cuenta de atleta en NEXIA para vincularte con tu entrenador.
+                    {getAthleteInvitationSubtitle(validation.trainer_name)}
                 </p>
                 {expiryLabel ? (
                     <p className="mt-2 text-xs text-muted-foreground">

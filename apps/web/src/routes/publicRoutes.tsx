@@ -17,6 +17,9 @@ const ForgotPassword = lazyWithRetry(() => import("@/pages/auth/ForgotPassword")
 const ResetPassword = lazyWithRetry(() => import("@/pages/auth/ResetPassword"));
 const VerifyEmail = lazyWithRetry(() => import("@/pages/auth/VerifyEmail"));
 const InvitationAcceptPage = lazyWithRetry(() => import("@/pages/invitation/InvitationAcceptPage"));
+const OrganizationInvitationAcceptPage = lazyWithRetry(
+    () => import("@/pages/invitation/OrganizationInvitationAcceptPage"),
+);
 
 export function publicRoutes(isAuthenticated: boolean): React.ReactElement {
     return (
@@ -31,6 +34,7 @@ export function publicRoutes(isAuthenticated: boolean): React.ReactElement {
             <Route path="/auth/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/verify-email" element={<VerifyEmail />} />
+            <Route path="/invitation/organizacion" element={<OrganizationInvitationAcceptPage />} />
             <Route path="/invitation" element={<InvitationAcceptPage />} />
         </Route>
     );

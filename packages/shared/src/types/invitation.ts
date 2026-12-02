@@ -1,3 +1,5 @@
+import type { User } from "./auth";
+
 export type InvitationStatus = "pending" | "accepted" | "expired" | "cancelled";
 
 export interface InvitationWarning {
@@ -70,4 +72,35 @@ export interface InvitationAcceptResponse {
     expires_in: number;
     client_profile_id: number;
     requires_onboarding: boolean;
+}
+
+export interface OrganizationInvitationValidateResponse {
+    valid: boolean;
+    email?: string | null;
+    organization_name?: string | null;
+    organization_id?: number | null;
+    role?: string | null;
+    role_label?: string | null;
+    expires_at?: string | null;
+    user_exists?: boolean;
+    reason?: string | null;
+}
+
+export interface OrganizationInvitationAcceptRequest {
+    token: string;
+    password?: string;
+    nombre?: string;
+    apellidos?: string;
+    tos_accepted: boolean;
+    tos_version?: string;
+}
+
+export interface OrganizationInvitationAcceptResponse {
+    access_token: string;
+    refresh_token: string;
+    token_type: string;
+    expires_in: number;
+    organization_id: number;
+    org_role: string;
+    user: User;
 }
