@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 6.2.2 — 2026-12-02
+
+### Changed
+
+- `validateRegisterForm` ya no exige `confirmPassword`. El alta muestra la contraseña una vez, con el ojo para verla. Confirmar sigue en recuperar y cambiar contraseña.
+
 ## 6.2.1 — 2026-11-30
 
 ### Fixed (B-38)

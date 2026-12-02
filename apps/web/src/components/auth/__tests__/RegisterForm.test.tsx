@@ -46,11 +46,35 @@ describe("RegisterForm", () => {
         .not.toBeInTheDocument();
       expect(screen.getByLabelText(/^contraseña/i))
         .toBeInTheDocument();
-      expect(screen.getByLabelText(/confirmar contraseña/i))
+      expect(screen.queryByLabelText(/confirmar contraseña/i)).not.toBeInTheDocument();
+      expect(screen.getByText(/mínimo 8 caracteres, con mayúscula, minúscula y número/i))
         .toBeInTheDocument();
+      expect(screen.getByLabelText(/correo electrónico/i)).toHaveAttribute("autocomplete", "email");
+      expect(screen.getByLabelText(/^nombre/i)).toHaveAttribute("autocomplete", "given-name");
+      expect(screen.getByLabelText(/apellidos/i)).toHaveAttribute("autocomplete", "family-name");
+      expect(screen.getByLabelText(/^contraseña/i)).toHaveAttribute("autocomplete", "new-password");
       expect(screen.getByRole("button", { name: /crear cuenta/i }))
         .toBeInTheDocument();
-      expect(screen.getByText(/eres atleta\? tu entrenador te enviará una invitación/i))
+      expect(screen.getByText(/eres atleta\? entra con la invitación/i))
+        .toBeInTheDocument();
+      expect(screen.getByText(/entra como entrenador o abre tu centro/i)).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: /soy entrenador/i })).toBeChecked();
+      expect(screen.queryByRole("switch", { name: /también entreno clientes/i })).not.toBeInTheDocument();
+    });
+
+    it("requires a company name when directing a center", async () => {
+      const user = userEvent.setup();
+      render(<RegisterForm />);
+
+      await user.click(screen.getByRole("radio", { name: /tengo una empresa/i }));
+      expect(screen.getByLabelText(/^empresa/i)).toBeInTheDocument();
+      expect(screen.getByRole("switch", { name: /también entreno clientes/i })).toBeInTheDocument();
+      expect(screen.getByText(/actívalo si vas a entrenar clientes en esta empresa/i))
+        .toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: /crear cuenta/i }));
+
+      expect(await screen.findByText("El nombre de la empresa es obligatorio"))
         .toBeInTheDocument();
     });
   });
@@ -66,11 +90,9 @@ describe("RegisterForm", () => {
         .toBeInTheDocument();
       expect(await screen.findByText("El nombre es obligatorio"))
         .toBeInTheDocument();
-      expect(await screen.findByText("Los apellidos es obligatorio"))
+      expect(await screen.findByText("Los apellidos son obligatorios"))
         .toBeInTheDocument();
       expect(await screen.findByText("La contraseña es obligatoria"))
-        .toBeInTheDocument();
-      expect(await screen.findByText("Confirma tu contraseña"))
         .toBeInTheDocument();
     });
 
@@ -82,27 +104,11 @@ describe("RegisterForm", () => {
       await user.type(screen.getByLabelText(/^nombre/i), "Nelson");
       await user.type(screen.getByLabelText(/apellidos/i), "Valero");
       await user.type(screen.getByLabelText(/^contraseña/i), "Password123");
-      await user.type(screen.getByLabelText(/confirmar contraseña/i), "Password123");
       await user.click(screen.getByRole("button", { name: /crear cuenta/i }));
 
       expect(await screen.findByText("Introduce un correo válido", {}, { timeout: 10000 }))
         .toBeInTheDocument();
     }, 15000);
-
-    it("shows error when passwords don't match", async () => {
-      const user = userEvent.setup();
-      render(<RegisterForm />);
-
-      await user.type(screen.getByLabelText(/correo electrónico/i), "test@example.com");
-      await user.type(screen.getByLabelText(/^nombre/i), "Nelson");
-      await user.type(screen.getByLabelText(/apellidos/i), "Valero");
-      await user.type(screen.getByLabelText(/^contraseña/i), "Password123");
-      await user.type(screen.getByLabelText(/confirmar contraseña/i), "different123");
-      await user.click(screen.getByRole("button", { name: /crear cuenta/i }));
-
-      expect(await screen.findByText("Las contraseñas no coinciden"))
-        .toBeInTheDocument();
-    });
 
     it("validates minimum password length", async () => {
       const user = userEvent.setup();
@@ -112,7 +118,6 @@ describe("RegisterForm", () => {
       await user.type(screen.getByLabelText(/^nombre/i), "Nelson");
       await user.type(screen.getByLabelText(/apellidos/i), "Valero");
       await user.type(screen.getByLabelText(/^contraseña/i), "123");
-      await user.type(screen.getByLabelText(/confirmar contraseña/i), "123");
       await user.click(screen.getByRole("button", { name: /crear cuenta/i }));
 
       expect(await screen.findByText(/contraseña debe tener al menos/i))
@@ -137,7 +142,6 @@ describe("RegisterForm", () => {
       await user.type(screen.getByLabelText(/^nombre/i), "Nelson");
       await user.type(screen.getByLabelText(/apellidos/i), "Valero");
       await user.type(screen.getByLabelText(/^contraseña/i), "Password123");
-      await user.type(screen.getByLabelText(/confirmar contraseña/i), "Password123");
     };
 
     const fillExistingEmailForm = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -145,7 +149,6 @@ describe("RegisterForm", () => {
       await user.type(screen.getByLabelText(/^nombre/i), "Nelson");
       await user.type(screen.getByLabelText(/apellidos/i), "Valero");
       await user.type(screen.getByLabelText(/^contraseña/i), "Password123");
-      await user.type(screen.getByLabelText(/confirmar contraseña/i), "Password123");
     };
 
     it("successful registration redirects to dashboard", async () => {
@@ -183,7 +186,6 @@ describe("RegisterForm", () => {
       await user.type(screen.getByLabelText(/^nombre/i), "Nelson");
       await user.type(screen.getByLabelText(/apellidos/i), "Valero");
       await user.type(screen.getByLabelText(/^contraseña/i), "ValidPass123");
-      await user.type(screen.getByLabelText(/confirmar contraseña/i), "ValidPass123");
       await user.click(screen.getByRole("button", { name: /crear cuenta/i }));
 
       expect(
@@ -200,7 +202,6 @@ describe("RegisterForm", () => {
       await user.type(screen.getByLabelText(/^nombre/i), "Nelson");
       await user.type(screen.getByLabelText(/apellidos/i), "Valero");
       await user.type(screen.getByLabelText(/^contraseña/i), "Password123");
-      await user.type(screen.getByLabelText(/confirmar contraseña/i), "Password123");
     };
 
     it("handles server error with successful retry", async () => {
@@ -277,8 +278,6 @@ describe("RegisterForm", () => {
       await user.type(screen.getByLabelText(/^nombre/i), "Nelson");
       await user.type(screen.getByLabelText(/apellidos/i), "Valero");
       await user.type(screen.getByLabelText(/^contraseña/i), "Password123");
-      await user.type(screen.getByLabelText(/confirmar contraseña/i), "Password123");
-
       await user.click(screen.getByRole("button", { name: /crear cuenta/i }));
 
       expect(screen.getByRole("button", { name: /creando cuenta/i }))
@@ -310,8 +309,6 @@ describe("RegisterForm", () => {
       await user.type(screen.getByLabelText(/^nombre/i), "Nelson");
       await user.type(screen.getByLabelText(/apellidos/i), "Valero");
       await user.type(screen.getByLabelText(/^contraseña/i), "Password123");
-      await user.type(screen.getByLabelText(/confirmar contraseña/i), "Password123");
-
       await user.click(screen.getByRole("button", { name: /crear cuenta/i }));
       expect(await screen.findByText(/service temporarily unavailable/i))
         .toBeInTheDocument();

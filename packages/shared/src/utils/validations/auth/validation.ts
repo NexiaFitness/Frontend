@@ -9,6 +9,7 @@
  * @author Nelson
  * @since v1.0.0
  * @updated v2.2.0 - Añadido validateChangePasswordForm
+ * @updated v6.2.2 - El alta no pide confirmar la contraseña. Reset y cambio sí.
  */
 
 // Constantes de validación
@@ -90,7 +91,10 @@ export const validateName = (nombre: string): string | undefined => {
 };
 
 export const validateLastName = (apellidos: string): string | undefined => {
-    return validateRequired(apellidos, "Los apellidos");
+    if (!apellidos?.trim()) {
+        return "Los apellidos son obligatorios";
+    }
+    return undefined;
 };
 
 export const validateRole = (role: string): string | undefined => {
@@ -125,10 +129,11 @@ export const validateLoginForm = (formData: {
 export const validateRegisterForm = (formData: {
     email: string;
     password: string;
-    confirmPassword: string;
     nombre: string;
     apellidos: string;
     role: string;
+    work_mode?: "independent" | "center";
+    organization_name?: string;
 }): ValidationResult => {
     const errors: Record<string, string> = {};
 
@@ -138,12 +143,6 @@ export const validateRegisterForm = (formData: {
     const passwordError = validatePassword(formData.password);
     if (passwordError) errors.password = passwordError;
 
-    const confirmPasswordError = validateConfirmPassword(
-        formData.password,
-        formData.confirmPassword
-    );
-    if (confirmPasswordError) errors.confirmPassword = confirmPasswordError;
-
     const nombreError = validateName(formData.nombre);
     if (nombreError) errors.nombre = nombreError;
 
@@ -152,6 +151,10 @@ export const validateRegisterForm = (formData: {
 
     const roleError = validateRole(formData.role);
     if (roleError) errors.role = roleError;
+
+    if (formData.work_mode === "center" && !formData.organization_name?.trim()) {
+        errors.organization_name = "El nombre de la empresa es obligatorio";
+    }
 
     return {
         isValid: Object.keys(errors).length === 0,

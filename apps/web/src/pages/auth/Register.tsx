@@ -4,7 +4,7 @@ import { RegisterForm } from "../../components/auth/RegisterForm";
 
 export const Register: React.FC = () => {
     return (
-        <AuthLayout>
+        <AuthLayout align="start">
             <RegisterForm />
         </AuthLayout>
     );

@@ -26,6 +26,7 @@ export interface NexiaSwitchProps {
     checked: boolean;
     onChange: (checked: boolean) => void;
     disabled?: boolean;
+    describedBy?: string;
     className?: string;
     "data-testid"?: string;
 }
@@ -36,6 +37,7 @@ export const NexiaSwitch: React.FC<NexiaSwitchProps> = ({
     checked,
     onChange,
     disabled = false,
+    describedBy,
     className,
     "data-testid": testId,
 }) => (
@@ -45,6 +47,7 @@ export const NexiaSwitch: React.FC<NexiaSwitchProps> = ({
             type="button"
             role="switch"
             aria-checked={checked}
+            aria-describedby={describedBy}
             disabled={disabled}
             onClick={() => onChange(!checked)}
             className={nexiaSwitchTrackClass(checked, disabled)}

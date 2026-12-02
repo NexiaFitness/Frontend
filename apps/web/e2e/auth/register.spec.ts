@@ -15,7 +15,6 @@ const validRegisterUser = {
   nombre: "E2E",
   apellidos: "Register Test",
   password: "ValidPass.123",
-  confirmPassword: "ValidPass.123",
 };
 
 const registerSuccessResponse = {
@@ -57,9 +56,8 @@ test.describe("Auth — Register", () => {
     await page.getByLabel(/correo electrónico/i).fill(validRegisterUser.email);
     await page.getByLabel(/nombre/i).fill(validRegisterUser.nombre);
     await page.getByLabel(/apellidos/i).fill(validRegisterUser.apellidos);
-    await page.getByLabel(/tipo de cuenta/i).selectOption({ label: "Entrenador Personal" });
+    await page.getByRole("radio", { name: /soy entrenador/i }).check();
     await page.getByLabel(/^contraseña\s*\*?$/i).fill(validRegisterUser.password);
-    await page.getByLabel(/confirmar contraseña/i).fill(validRegisterUser.confirmPassword);
 
     await page.getByRole("button", { name: /crear cuenta/i }).click();
 

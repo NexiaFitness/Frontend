@@ -31,12 +31,17 @@ export interface LoginCredentials {
     password: string;
 }
 
+export type ProfessionalWorkMode = "independent" | "center";
+
 export interface RegisterCredentials {
     email: string;
     password: string;
     nombre: string;
     apellidos: string;
     role: UserRole;
+    work_mode?: ProfessionalWorkMode;
+    organization_name?: string;
+    also_trains?: boolean;
 }
 
 export interface ForgotPasswordData {
