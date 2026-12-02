@@ -4,6 +4,8 @@
  * baseApi. No duplica adminOrganizationsApi (eso es el portal admin).
  * Notas de mantenimiento: el token nuevo se guarda antes de invalidar la
  * caché, para que clientes, planes y sesiones se pidan ya con la org nueva.
+ * Las lecturas del portal (dashboard, clientes, actividad, centros) usan el
+ * tag Organization y se invalidan al cambiar de empresa.
  * @author Frontend
  * @since v6.3.0
  */
@@ -16,6 +18,16 @@ import {
     type SwitchOrgArgs,
     type SwitchOrgResponse,
 } from "../types/organization";
+import {
+    parseOrgClients,
+    parseOrgDashboardMetrics,
+    parseOrgGyms,
+    parseOrgTrainerActivity,
+    type OrgClientOut,
+    type OrgDashboardMetrics,
+    type OrgGymSummary,
+    type OrgTrainerActivityOut,
+} from "../types/orgPortal";
 
 /** Caché que cambia de empresa a empresa. Un tag sin id invalida todas sus entradas. */
 const ORG_SCOPED_CACHE = [
@@ -45,7 +57,16 @@ const ORG_SCOPED_CACHE = [
     "TemplateProgramWeeklyStructure",
     "SessionRecommendations",
     "CalendarEvent",
+    "Organization",
 ] as const;
+
+function readPortalPayload<T>(data: unknown, parse: (value: unknown) => T | null, message: string): T {
+    const parsed = parse(data);
+    if (parsed == null) {
+        throw new Error(message);
+    }
+    return parsed;
+}
 
 function readSwitchOrgResponse(data: unknown): SwitchOrgResponse | null {
     if (!data || typeof data !== "object") return null;
@@ -72,6 +93,42 @@ export const organizationsApi = baseApi.injectEndpoints({
                 url: "/organizations/me",
                 method: "GET",
             }),
+        }),
+        getOrgDashboard: builder.query<OrgDashboardMetrics, number>({
+            query: (orgId) => ({
+                url: `/organizations/${orgId}/dashboard`,
+                method: "GET",
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseOrgDashboardMetrics, "Respuesta de dashboard incompleta"),
+            providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
+        }),
+        getOrgClients: builder.query<OrgClientOut[], number>({
+            query: (orgId) => ({
+                url: `/organizations/${orgId}/clients`,
+                method: "GET",
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseOrgClients, "Respuesta de clientes incompleta"),
+            providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
+        }),
+        getOrgTrainerActivity: builder.query<OrgTrainerActivityOut[], number>({
+            query: (orgId) => ({
+                url: `/organizations/${orgId}/trainers/activity`,
+                method: "GET",
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseOrgTrainerActivity, "Respuesta de actividad incompleta"),
+            providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
+        }),
+        getOrgGyms: builder.query<OrgGymSummary[], number>({
+            query: (orgId) => ({
+                url: `/organizations/${orgId}/gyms`,
+                method: "GET",
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseOrgGyms, "Respuesta de centros incompleta"),
+            providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
         }),
         switchOrganization: builder.mutation<SwitchOrgResponse, SwitchOrgArgs>({
             async queryFn(arg, api, _extraOptions, baseQuery) {
@@ -102,4 +159,11 @@ export const organizationsApi = baseApi.injectEndpoints({
     overrideExisting: false,
 });
 
-export const { useGetMyOrganizationsQuery, useSwitchOrganizationMutation } = organizationsApi;
+export const {
+    useGetMyOrganizationsQuery,
+    useGetOrgDashboardQuery,
+    useGetOrgClientsQuery,
+    useGetOrgTrainerActivityQuery,
+    useGetOrgGymsQuery,
+    useSwitchOrganizationMutation,
+} = organizationsApi;

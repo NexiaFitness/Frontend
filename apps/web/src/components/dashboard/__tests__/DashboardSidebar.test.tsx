@@ -83,6 +83,20 @@ describe("DashboardSidebar", () => {
             expect(clientsLink).toHaveAttribute("aria-current", "page");
         });
 
+        it("Inicio de la empresa no queda activo en una ruta hija", () => {
+            setMockLocation("/dashboard/org/clients");
+            renderSidebar({
+                isCollapsed: false,
+                menuItems: [
+                    { label: "Inicio", path: "/dashboard/org", icon: LayoutDashboard },
+                    { label: "Clientes", path: "/dashboard/org/clients", icon: Users },
+                ],
+            });
+
+            expect(screen.getByRole("link", { name: /^inicio$/i })).not.toHaveAttribute("aria-current");
+            expect(screen.getByRole("link", { name: /clientes/i })).toHaveAttribute("aria-current", "page");
+        });
+
         it("no marca items inactivos con aria-current", () => {
             setMockLocation("/dashboard");
             renderSidebar({ isCollapsed: false });

@@ -9,6 +9,7 @@
  * Notas de mantenimiento:
  * - Solo incluir rutas existentes en App.tsx.
  * - Admin: Dashboard, Usuarios, Ejercicios, Taxonomías, Tests físicos, Operaciones, Organización, Mi cuenta (G1).
+ * - Empresa: Inicio, Clientes, Equipo y Ajustes. Solo dueño o gerente de una org que no es «Mi espacio».
  *
  * @author Frontend Team
  * @since v5.0.0 - Nexia Sparkle Flow (Fase 2a)
@@ -27,10 +28,13 @@ import {
     CalendarDays,
     MessageSquare,
     Settings2,
+    Settings,
     Tags,
     Activity,
     Building2,
+    Contact,
 } from "lucide-react";
+import type { OrgRole } from "@nexia/shared";
 
 export interface NavigationItem {
     label: string;
@@ -86,6 +90,44 @@ const ATHLETE_NAV: RoleNavigation = {
         { label: "Mi cuenta", path: "/dashboard/account", icon: User },
     ],
 };
+
+const ORG_PORTAL_MENU: NavigationItem[] = [
+    { label: "Inicio", path: "/dashboard/org", icon: LayoutDashboard },
+    { label: "Clientes", path: "/dashboard/org/clients", icon: Users },
+    { label: "Equipo", path: "/dashboard/org/team", icon: Contact },
+];
+
+const ORG_PORTAL_SETTINGS: NavigationItem = {
+    label: "Ajustes",
+    path: "/dashboard/org/settings",
+    icon: Settings,
+};
+
+/**
+ * Menú del dashboard. La empresa sustituye al de entrenador solo si la org
+ * activa no es personal y el token es de dueño o gerente.
+ */
+export function resolveDashboardNavigation(input: {
+    userRole: string | undefined;
+    orgRole: OrgRole | null;
+    activeOrgIsCompany: boolean;
+}): RoleNavigation {
+    if (input.userRole === "admin") return ADMIN_NAV;
+    if (input.userRole === "athlete") return ATHLETE_NAV;
+    if (
+        input.userRole === "trainer" &&
+        input.activeOrgIsCompany &&
+        (input.orgRole === "org_owner" || input.orgRole === "org_manager")
+    ) {
+        return {
+            headerTitle: "Empresa",
+            footerSubtitle: input.orgRole === "org_owner" ? "Propietario" : "Gerente",
+            menuItems:
+                input.orgRole === "org_owner" ? [...ORG_PORTAL_MENU, ORG_PORTAL_SETTINGS] : ORG_PORTAL_MENU,
+        };
+    }
+    return getNavigationForRole(input.userRole);
+}
 
 /**
  * Devuelve la configuración de navegación según el rol del usuario.

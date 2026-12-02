@@ -21,6 +21,7 @@ export * from "./api/adminOrganizationsApi";
 export * from "./types/adminOrganizations";
 export * from "./api/organizationsApi";
 export * from "./types/organization";
+export * from "./types/orgPortal";
 export { applyRememberedOrganization } from "./store/applyRememberedOrganization";
 export * from "./api/adminDashboardApi";
 export * from "./types/adminDashboard";

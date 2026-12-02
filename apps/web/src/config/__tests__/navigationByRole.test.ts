@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getNavigationForRole } from "../navigationByRole";
+import { getNavigationForRole, resolveDashboardNavigation } from "../navigationByRole";
 
 describe("getNavigationForRole", () => {
     it("usa roles en español, no Professional Trainer / Athlete / System Administrator", () => {
@@ -8,5 +8,53 @@ describe("getNavigationForRole", () => {
         expect(getNavigationForRole("athlete").footerSubtitle).toBe("Atleta");
         expect(getNavigationForRole("admin").footerSubtitle).toBe("Administrador");
         expect(getNavigationForRole("admin").headerTitle).toBe("Administración");
+    });
+});
+
+describe("resolveDashboardNavigation", () => {
+    it("el dueño de una empresa ve Inicio, Clientes, Equipo y Ajustes", () => {
+        const nav = resolveDashboardNavigation({
+            userRole: "trainer",
+            orgRole: "org_owner",
+            activeOrgIsCompany: true,
+        });
+        expect(nav.menuItems.map((item) => item.label)).toEqual(["Inicio", "Clientes", "Equipo", "Ajustes"]);
+        expect(nav.menuItems.map((item) => item.path)).toEqual([
+            "/dashboard/org",
+            "/dashboard/org/clients",
+            "/dashboard/org/team",
+            "/dashboard/org/settings",
+        ]);
+        expect(nav.footerSubtitle).toBe("Propietario");
+    });
+
+    it("el gerente no ve Ajustes", () => {
+        const nav = resolveDashboardNavigation({
+            userRole: "trainer",
+            orgRole: "org_manager",
+            activeOrgIsCompany: true,
+        });
+        expect(nav.menuItems.map((item) => item.label)).toEqual(["Inicio", "Clientes", "Equipo"]);
+        expect(nav.footerSubtitle).toBe("Gerente");
+    });
+
+    it("el entrenador de la empresa sigue con su menú", () => {
+        const nav = resolveDashboardNavigation({
+            userRole: "trainer",
+            orgRole: "trainer",
+            activeOrgIsCompany: true,
+        });
+        expect(nav.menuItems.map((item) => item.path)).toEqual(
+            getNavigationForRole("trainer").menuItems.map((item) => item.path),
+        );
+    });
+
+    it("Mi espacio no cambia el menú del entrenador", () => {
+        const nav = resolveDashboardNavigation({
+            userRole: "trainer",
+            orgRole: "org_owner",
+            activeOrgIsCompany: false,
+        });
+        expect(nav.headerTitle).toBe("Dashboard");
     });
 });

@@ -486,5 +486,6 @@ export const baseApi = createApi({
         "AdminOrganizations",
         "AdminDashboard",
         "CalendarEvent",
+        "Organization",
     ],
 });

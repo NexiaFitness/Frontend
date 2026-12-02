@@ -76,7 +76,15 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
         if (path === "/dashboard") {
             return location.pathname === "/dashboard";
         }
-        return location.pathname === path || location.pathname.startsWith(`${path}/`);
+        const matches = location.pathname === path || location.pathname.startsWith(`${path}/`);
+        if (!matches) return false;
+        const coveredByLongerItem = menuItems.some(
+            (item) =>
+                item.path !== path &&
+                item.path.startsWith(`${path}/`) &&
+                (location.pathname === item.path || location.pathname.startsWith(`${item.path}/`)),
+        );
+        return !coveredByLongerItem;
     };
 
     useEffect(() => {

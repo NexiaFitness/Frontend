@@ -23,10 +23,7 @@ import { lazyWithRetry } from "./lib/lazyWithRetry";
 // Bloque 1: onboarding (lazy). Las públicas viven en routes/publicRoutes.
 const AthleteOnboardingPage = lazyWithRetry(() => import("./pages/onboarding/AthleteOnboardingPage"));
 
-// Bloque 2: Dashboards por rol (lazy)
-const TrainerDashboard = lazyWithRetry(() =>
-  import("./pages/dashboard/trainer/TrainerDashboard").then((m) => ({ default: m.TrainerDashboard }))
-);
+// Bloque 2: Dashboards por rol (lazy). El índice del entrenador vive en TrainerOrCompanyHome.
 const AdminDashboard = lazyWithRetry(() =>
   import("./pages/dashboard/admin/AdminDashboard").then((m) => ({ default: m.AdminDashboard }))
 );
@@ -238,6 +235,8 @@ const NotFound = lazyWithRetry(() =>
 import { DashboardShell } from "./components/dashboard/DashboardShell";
 import { publicRoutes } from "./routes/publicRoutes";
 import { creditsRoutes } from "./routes/creditsRoutes";
+import { orgPortalRoutes } from "./routes/orgPortalRoutes";
+import { TrainerOrCompanyHome } from "./components/organization/TrainerOrCompanyHome";
 import { adminCatalogRoutes } from "./routes/adminCatalogRoutes";
 
 // UI Components
@@ -278,7 +277,7 @@ const DashboardRouter: React.FC = () => {
     case "admin":
       return <AdminDashboard />;
     case "trainer":
-      return <TrainerDashboard />;
+      return <TrainerOrCompanyHome />;
     case "athlete":
       return <AthleteDashboard />;
     default:
@@ -341,6 +340,7 @@ function App() {
           }
         >
           <Route index element={<DashboardRouter />} />
+          {orgPortalRoutes()}
 
           {/* Training Plans - rutas específicas primero */}
           <Route

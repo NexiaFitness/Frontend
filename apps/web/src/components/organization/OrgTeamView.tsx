@@ -1,0 +1,172 @@
+/**
+ * OrgTeamView.tsx — Equipo: nombre y los tres conteos de la actividad.
+ * Contexto: F1-P5b. No hay botón de invitar. Esa llamada no sale del portal.
+ * Notas de mantenimiento: Sesiones es prioridad 3 y en el móvil no se lista.
+ * @author Frontend Team
+ * @since 2026-12-02
+ */
+
+import React, { useMemo } from "react";
+import type { OrgTrainerActivityOut } from "@nexia/shared";
+import { NexiaEmptyState, ResourceQueryState } from "@/components/ui/feedback";
+import { NexiaFilterBar } from "@/components/ui/filters/NexiaFilterBar";
+import { PaginationBar } from "@/components/ui/pagination/PaginationBar";
+import { NexiaDataTable, type NexiaDataTableColumn, type NexiaSortDirection } from "@/components/ui/table";
+import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
+import { OrgPortalHeader } from "./OrgPortalHeader";
+import {
+    ORG_COLUMN_CLIENTS,
+    ORG_COLUMN_LAST_NAME,
+    ORG_COLUMN_NAME,
+    ORG_COLUMN_PLANS,
+    ORG_COLUMN_SESSIONS,
+    ORG_EMPTY_FILTER_BODY,
+    ORG_EMPTY_FILTER_TITLE,
+    ORG_EMPTY_TEAM_BODY,
+    ORG_EMPTY_TEAM_TITLE,
+    ORG_FILTER_CLEAR,
+    ORG_PORTAL_PAGE,
+    ORG_PORTAL_STACK,
+    ORG_TEAM_CAPTION,
+    ORG_TEAM_SEARCH_LABEL,
+    ORG_TEAM_SEARCH_PLACEHOLDER,
+    ORG_TEAM_TITLE,
+    orgCountLabel,
+    orgPersonName,
+} from "./organizationPortalPresentation";
+import { ORG_PORTAL_PAGE_SIZE, type OrgSort } from "./orgPortalRoster";
+
+export interface OrgTeamViewProps {
+    trainers: OrgTrainerActivityOut[];
+    totalTrainers: number;
+    filteredCount: number;
+    query: string;
+    sort: OrgSort | null;
+    page: number;
+    totalPages: number;
+    status: OrgQueryStatus;
+    error: unknown;
+    onQueryChange: (value: string) => void;
+    onSortChange: (columnId: string, direction: NexiaSortDirection) => void;
+    onPageChange: (page: number) => void;
+    onClear: () => void;
+    onRetry: () => void;
+}
+
+export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
+    trainers,
+    totalTrainers,
+    filteredCount,
+    query,
+    sort,
+    page,
+    totalPages,
+    status,
+    error,
+    onQueryChange,
+    onSortChange,
+    onPageChange,
+    onClear,
+    onRetry,
+}) => {
+    const columns = useMemo<NexiaDataTableColumn<OrgTrainerActivityOut>[]>(
+        () => [
+            {
+                id: "nombre",
+                header: ORG_COLUMN_NAME,
+                priority: 1,
+                sortable: true,
+                cell: (trainer) => trainer.nombre,
+            },
+            {
+                id: "apellidos",
+                header: ORG_COLUMN_LAST_NAME,
+                priority: 1,
+                sortable: true,
+                cell: (trainer) => trainer.apellidos,
+            },
+            {
+                id: "client_count",
+                header: ORG_COLUMN_CLIENTS,
+                priority: 2,
+                sortable: true,
+                cell: (trainer) => String(trainer.client_count),
+            },
+            {
+                id: "training_plan_count",
+                header: ORG_COLUMN_PLANS,
+                priority: 2,
+                sortable: true,
+                cell: (trainer) => String(trainer.training_plan_count),
+            },
+            {
+                id: "standalone_session_count",
+                header: ORG_COLUMN_SESSIONS,
+                priority: 3,
+                sortable: true,
+                cell: (trainer) => String(trainer.standalone_session_count),
+            },
+        ],
+        [],
+    );
+
+    const rosterEmpty = status === "ready" && totalTrainers === 0;
+    const filterEmpty = status === "ready" && totalTrainers > 0 && filteredCount === 0;
+
+    return (
+        <div className={ORG_PORTAL_PAGE}>
+            <div className={ORG_PORTAL_STACK}>
+                <OrgPortalHeader
+                    title={ORG_TEAM_TITLE}
+                    subtitle={status === "ready" ? orgCountLabel(totalTrainers, "entrenador", "entrenadores") : undefined}
+                />
+                {status === "error" ? (
+                    <ResourceQueryState error={error} resource="generic" onRetry={onRetry} />
+                ) : rosterEmpty ? (
+                    <NexiaEmptyState title={ORG_EMPTY_TEAM_TITLE} description={ORG_EMPTY_TEAM_BODY} />
+                ) : (
+                    <>
+                        {status === "ready" ? (
+                            <NexiaFilterBar
+                                search={{
+                                    value: query,
+                                    onChange: onQueryChange,
+                                    label: ORG_TEAM_SEARCH_LABEL,
+                                    placeholder: ORG_TEAM_SEARCH_PLACEHOLDER,
+                                }}
+                                onClear={onClear}
+                                clearLabel={ORG_FILTER_CLEAR}
+                                resultLabel={orgCountLabel(filteredCount, "entrenador", "entrenadores")}
+                            />
+                        ) : null}
+                        {filterEmpty ? (
+                            <NexiaEmptyState title={ORG_EMPTY_FILTER_TITLE} description={ORG_EMPTY_FILTER_BODY} />
+                        ) : (
+                            <NexiaDataTable
+                                caption={ORG_TEAM_CAPTION}
+                                columns={columns}
+                                rows={status === "ready" ? trainers : []}
+                                getRowKey={(trainer) => String(trainer.trainer_id)}
+                                getRowLabel={(trainer) => orgPersonName(trainer.nombre, trainer.apellidos)}
+                                sort={sort}
+                                onSortChange={onSortChange}
+                                status={status === "loading" ? "loading" : "ready"}
+                                pagination={
+                                    status === "ready" && totalPages > 1 ? (
+                                        <PaginationBar
+                                            currentPage={page}
+                                            totalPages={totalPages}
+                                            totalItems={filteredCount}
+                                            pageSize={ORG_PORTAL_PAGE_SIZE}
+                                            onPageChange={onPageChange}
+                                        />
+                                    ) : null
+                                }
+                            />
+                        )}
+                    </>
+                )}
+            </div>
+        </div>
+    );
+};

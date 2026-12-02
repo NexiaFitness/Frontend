@@ -4,7 +4,8 @@
  * Contexto:
  * - Chrome centralizado: sidebar (desktop) + navbar (móvil) + Outlet.
  * - Atleta en móvil (< lg): AthleteMobileShell con bottom nav (portal atleta F0).
- * - Lee user.role del store; obtiene menuItems y metadatos desde getNavigationForRole.
+ * - Lee user.role del store. Si la org activa es una empresa y el puesto es
+ *   dueño o gerente, el menú pasa a ser el del portal.
  *
  * @author Frontend Team
  * @since v5.0.0 - Nexia Sparkle Flow (Sidebar colapsable Fase 4)
@@ -23,20 +24,32 @@ import { useSelector } from "react-redux";
 import { DashboardSidebar } from "./DashboardSidebar";
 import { AppNavbar } from "@/components/ui/layout/navbar/AppNavbar";
 import { AthleteMobileShell } from "@/components/athlete/AthleteMobileShell";
-import { getNavigationForRole } from "@/config/navigationByRole";
+import { resolveDashboardNavigation } from "@/config/navigationByRole";
 import { useIsLgViewport } from "@/hooks/athlete/useIsLgViewport";
 import { cn } from "@/lib/utils";
 import type { RootState } from "@nexia/shared/store";
+import { selectActiveOrgId, selectOrgRole, useGetMyOrganizationsQuery } from "@nexia/shared";
 import { USER_ROLES } from "@nexia/shared/utils/roles";
 
 export const DashboardShell: React.FC = () => {
     useDashboardScrollOnNavigation();
 
     const { user, isLoading, error } = useSelector((state: RootState) => state.auth);
+    const activeOrgId = useSelector(selectActiveOrgId);
+    const orgRole = useSelector(selectOrgRole);
     const isLg = useIsLgViewport();
     const isAthleteMobile = user?.role === USER_ROLES.ATHLETE && !isLg;
-
-    const nav = getNavigationForRole(user?.role);
+    const managesCompany =
+        user?.role === USER_ROLES.TRAINER && (orgRole === "org_owner" || orgRole === "org_manager");
+    const { data: organizations } = useGetMyOrganizationsQuery(undefined, {
+        skip: !managesCompany || activeOrgId == null,
+    });
+    const activeOrg = organizations?.find((organization) => organization.id === activeOrgId);
+    const nav = resolveDashboardNavigation({
+        userRole: user?.role,
+        orgRole,
+        activeOrgIsCompany: activeOrg != null && activeOrg.is_personal === false,
+    });
     const menuItems = nav.menuItems.map(({ label, path }) => ({ label, path }));
     const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
 
