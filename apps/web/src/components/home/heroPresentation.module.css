@@ -90,6 +90,21 @@
     margin-block-start: clamp(1.5rem, 3vw, 2.375rem);
 }
 
+.ctaArrow {
+    transition: transform 180ms ease;
+}
+
+.cta:hover .ctaArrow,
+.cta:focus-visible .ctaArrow {
+    transform: translateX(0.1875rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ctaArrow {
+        transition: none;
+    }
+}
+
 @media (min-width: 36rem) {
     .cta {
         inline-size: fit-content;

@@ -7,6 +7,7 @@
  */
 
 import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { ROUTES } from "@nexia/shared/config/constants";
 import { cn } from "@/lib/utils";
 import { buttonClass } from "@/components/ui/buttons/buttonPresentation";
@@ -46,6 +47,7 @@ export function HeroSection({ reserveInstallChipSpace = false }: HeroSectionProp
                 <p className={heroStyles.description}>{HERO_COPY.description}</p>
                 <Link className={buttonClass("primary", "md", heroStyles.cta)} to={ROUTES.REGISTER}>
                     {HERO_COPY.cta}
+                    <ArrowRight className={heroStyles.ctaArrow} aria-hidden="true" focusable="false" />
                 </Link>
             </div>
         </section>
