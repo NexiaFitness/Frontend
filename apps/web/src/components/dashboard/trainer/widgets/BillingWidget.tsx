@@ -31,14 +31,6 @@ export const BillingWidget: React.FC = () => {
         );
     }
 
-    const nextMonth = new Date();
-    nextMonth.setMonth(nextMonth.getMonth() + 1);
-    const nextInvoiceDate = nextMonth.toLocaleDateString("es-ES", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-    });
-
     return (
         <section className={TRAINER_DASHBOARD_WIDGET}>
             <NexiaGlassAccentRim />
@@ -47,7 +39,6 @@ export const BillingWidget: React.FC = () => {
                 <h3 className={TRAINER_DASHBOARD_WIDGET_TITLE}>{TRAINER_DASHBOARD_COPY.billingTitle}</h3>
             </div>
             <p className={cn(TRAINER_DASHBOARD_KPI_DESCRIPTION, "mt-3")}>{summary.revenue ?? "—"} este año</p>
-            <p className={TRAINER_DASHBOARD_KPI_DESCRIPTION}>Próxima factura: {nextInvoiceDate}</p>
             <button
                 type="button"
                 onClick={() => navigate("/dashboard/billing")}

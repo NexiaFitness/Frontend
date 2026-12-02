@@ -82,9 +82,9 @@ export const TrainerDashboard: React.FC = () => {
                 <div className={TRAINER_DASHBOARD_KPI_GRID}>
                     <KPICard
                         value={getTotalClients()}
-                        trend="+8%"
+                        trend=""
                         label="Total de Clientes"
-                        description="vs mes anterior"
+                        description="en el contexto activo"
                         icon={Users}
                         color="primary"
                         isLoading={isLoadingStats}
