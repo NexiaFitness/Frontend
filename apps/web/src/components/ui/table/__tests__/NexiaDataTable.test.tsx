@@ -1,0 +1,139 @@
+/**
+ * NexiaDataTable.test.tsx — Tabla, lista, orden, vacío, error y carga.
+ * Contexto: F1-UI0. Lista y tabla conviven en el DOM; el CSS de md decide cuál se ve.
+ * Notas de mantenimiento: el nombre accesible de la fila lo aporta getRowLabel. La prioridad 3 lleva la clase xl.
+ * @author Frontend Team
+ * @since 2026-12-02
+ */
+
+import React from "react";
+import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { render } from "@/test-utils/render";
+import { NexiaDataTable, type NexiaDataTableColumn } from "../NexiaDataTable";
+
+interface ClientRow {
+    id: string;
+    name: string;
+    status: string;
+    plan: string;
+}
+
+const columns: NexiaDataTableColumn<ClientRow>[] = [
+    { id: "cliente", header: "Cliente", priority: 1, sortable: true, cell: (row) => row.name },
+    { id: "estado", header: "Estado", priority: 2, cell: (row) => row.status },
+    { id: "plan", header: "Plan", priority: 3, cell: (row) => row.plan },
+];
+
+const rows: ClientRow[] = [{ id: "1", name: "Ana García", status: "Al día", plan: "Fuerza" }];
+
+function renderTable(
+    overrides: Partial<React.ComponentProps<typeof NexiaDataTable<ClientRow>>> = {},
+) {
+    return render(
+        <NexiaDataTable
+            caption="Clientes de la empresa"
+            columns={columns}
+            rows={rows}
+            getRowKey={(row) => row.id}
+            getRowLabel={(row) => `Ver a ${row.name}`}
+            getRowHref={(row) => `/clientes/${row.id}`}
+            {...overrides}
+        />,
+    );
+}
+
+describe("NexiaDataTable", () => {
+    it("nombra la fila, ordena y oculta la columna de prioridad 3 hasta xl", async () => {
+        const onSortChange = vi.fn();
+        const user = userEvent.setup();
+        const view = renderTable({ onSortChange });
+
+        expect(screen.getByRole("table", { name: "Clientes de la empresa" })).toBeInTheDocument();
+        expect(screen.getByRole("list", { name: "Clientes de la empresa" })).toBeInTheDocument();
+        expect(screen.getAllByRole("link", { name: "Ver a Ana García" })).toHaveLength(2);
+        expect(screen.getAllByRole("link", { name: "Ver a Ana García" })[0]).toHaveAttribute(
+            "href",
+            "/clientes/1",
+        );
+
+        const plan = screen.getByRole("columnheader", { name: "Plan" });
+        expect(plan).toHaveAttribute("scope", "col");
+        expect(plan).toHaveClass("hidden", "xl:table-cell");
+        expect(screen.getByRole("columnheader", { name: "Estado" })).toHaveClass("hidden", "md:table-cell");
+
+        await user.click(screen.getByRole("button", { name: "Ordenar por Cliente" }));
+        expect(onSortChange).toHaveBeenCalledWith("cliente", "asc");
+
+        view.rerender(
+            <NexiaDataTable
+                caption="Clientes de la empresa"
+                columns={columns}
+                rows={rows}
+                getRowKey={(row) => row.id}
+                getRowLabel={(row) => `Ver a ${row.name}`}
+                getRowHref={(row) => `/clientes/${row.id}`}
+                onSortChange={onSortChange}
+                sort={{ columnId: "cliente", direction: "asc" }}
+            />,
+        );
+
+        expect(screen.getByRole("columnheader", { name: "Cliente" })).toHaveAttribute(
+            "aria-sort",
+            "ascending",
+        );
+        expect(screen.getByRole("columnheader", { name: "Cliente" })).toHaveClass("text-xs");
+        await user.click(screen.getByRole("button", { name: "Ordenar por Cliente" }));
+        expect(onSortChange).toHaveBeenLastCalledWith("cliente", "desc");
+    });
+
+    it("activa la fila con un botón cuando no hay enlace", async () => {
+        const onRowActivate = vi.fn();
+        const user = userEvent.setup();
+
+        renderTable({ getRowHref: undefined, onRowActivate });
+
+        const actions = screen.getAllByRole("button", { name: "Ver a Ana García" });
+        expect(actions).toHaveLength(2);
+        await user.click(actions[0]);
+        expect(onRowActivate).toHaveBeenCalledWith(rows[0]);
+    });
+
+    it("sustituye las filas por el vacío, el error o el esqueleto", () => {
+        const { rerender } = renderTable({
+            status: "empty",
+            rows: [],
+            empty: <p>Todavía no hay clientes.</p>,
+        });
+
+        expect(screen.getByText("Todavía no hay clientes.")).toBeInTheDocument();
+        expect(screen.queryByRole("table")).not.toBeInTheDocument();
+
+        rerender(
+            <NexiaDataTable
+                caption="Clientes de la empresa"
+                columns={columns}
+                rows={[]}
+                getRowKey={(row) => row.id}
+                getRowLabel={(row) => `Ver a ${row.name}`}
+                status="error"
+                error={<p>No se pudo cargar.</p>}
+            />,
+        );
+        expect(screen.getByText("No se pudo cargar.")).toBeInTheDocument();
+
+        rerender(
+            <NexiaDataTable
+                caption="Clientes de la empresa"
+                columns={columns}
+                rows={rows}
+                getRowKey={(row) => row.id}
+                getRowLabel={(row) => `Ver a ${row.name}`}
+                status="loading"
+                loadingRowCount={2}
+            />,
+        );
+        expect(screen.queryByRole("link", { name: "Ver a Ana García" })).not.toBeInTheDocument();
+        expect(document.querySelectorAll('[data-nexia-skeleton="row"]')).toHaveLength(2);
+    });
+});

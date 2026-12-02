@@ -4,11 +4,14 @@
  * @author Frontend Team
  * @since v1.0.0
  * @updated v9.2.2 — ScreenStateCard + ResourceQueryState
+ * @updated 2026-12-02 — NexiaEmptyState (F1-UI0). EmptyState sigue exportado.
  */
 
 export { ServerErrorBanner } from './ServerErrorBanner';
 export { LoadingSpinner } from './LoadingSpinner';
 export { EmptyState } from './EmptyState';
+export { NexiaEmptyState } from './NexiaEmptyState';
+export type { NexiaEmptyStateProps } from './NexiaEmptyState';
 export { Alert } from './Alert';
 export type { AlertProps, AlertVariant } from './Alert';
 export {
