@@ -6,9 +6,6 @@
 import { cn } from "@/lib/utils";
 import { NEXIA_FORM_CONTROL_HELPER } from "@/components/ui/forms/formControlPresentation";
 import {
-    NEXIA_GLASS_CARD,
-} from "@/components/ui/surface/glassSurfacePresentation";
-import {
     NEXIA_SEGMENTED_SHELL,
     NEXIA_SEGMENTED_TRACK_EQUAL,
     nexiaSegmentedItemClass,
@@ -96,4 +93,9 @@ export const AUTH_REGISTER_COPY = {
 } as const;
 
 /** Card contenedor auth — conserva el mismo acabado en todos los tamaños. */
-export const AUTH_CARD = NEXIA_GLASS_CARD;
+export const AUTH_CARD = cn(
+    "relative overflow-hidden rounded-xl border border-white/25",
+    "bg-gradient-to-br from-white/10 via-transparent to-cyan-300/10",
+    "backdrop-blur-sm backdrop-saturate-150",
+    "shadow-[0_28px_80px_-24px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.12)]"
+);
