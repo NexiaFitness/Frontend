@@ -15,8 +15,9 @@ import React from "react";
 import { Link } from "react-router-dom";
 import clsx from "clsx";
 import { NexiaLogoCompact } from "@/components/ui/branding/NexiaLogoCompact";
+import { NAVBAR_LANDING_LOGO_SIZE } from "./navbarPresentation";
 
-export type NavbarLogoSize = "default" | "large";
+export type NavbarLogoSize = "default" | "large" | "landing";
 
 export interface NavbarLogoProps {
     size?: NavbarLogoSize;
@@ -28,6 +29,7 @@ export interface NavbarLogoProps {
 const sizeClasses: Record<NavbarLogoSize, string> = {
     default: "w-36 sm:w-44 md:w-52",
     large: "w-40 sm:w-48 md:w-56",
+    landing: NAVBAR_LANDING_LOGO_SIZE,
 };
 
 export const NavbarLogo: React.FC<NavbarLogoProps> = ({

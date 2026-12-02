@@ -39,14 +39,12 @@ const Home: React.FC = () => {
                 showPwaChip && "pb-[calc(2.75rem+1rem+env(safe-area-inset-bottom))]"
             )}
         >
-            <main>
-                <HeroSection />
-                <ProblemSection />
-                <FeaturesSection />
-                <AISection />
-                <FAQSection />
-                <ContactSection />
-            </main>
+            <HeroSection reserveInstallChipSpace={showPwaChip} />
+            <ProblemSection />
+            <FeaturesSection />
+            <AISection />
+            <FAQSection />
+            <ContactSection />
 
             {isPwaFunnelActive && (
                 <>

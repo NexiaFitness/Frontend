@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { NEXIA_FORM_CONTROL_HELPER } from "@/components/ui/forms/formControlPresentation";
 import {
     NEXIA_GLASS_CARD,
-    NEXIA_GLASS_CARD_DESKTOP,
 } from "@/components/ui/surface/glassSurfacePresentation";
 import {
     NEXIA_SEGMENTED_SHELL,
@@ -40,12 +39,9 @@ export const AUTH_LINK =
 
 export const AUTH_LINK_MUTED = "text-sm text-muted-foreground";
 
-/** Columna del formulario: centrada en login, arriba en el alta (el botón no se va). */
+/** Centra la tarjeta con espacio para desplazarse cuando el formulario crece. */
 export const AUTH_LAYOUT_FORM_CENTER =
-    "items-center justify-center px-4 py-8 sm:px-8 lg:px-10 lg:py-12";
-
-export const AUTH_LAYOUT_FORM_START =
-    "items-start justify-center px-4 py-4 sm:px-8 lg:px-10 lg:py-5";
+    "flex flex-1 justify-center px-4 py-4 sm:px-8 sm:py-8 lg:px-10 lg:py-10";
 
 export const AUTH_FORM_STACK = "space-y-3";
 
@@ -99,8 +95,5 @@ export const AUTH_REGISTER_COPY = {
     submitting: "Creando cuenta...",
 } as const;
 
-/** Card contenedor auth (mobile). */
-export const AUTH_CARD_MOBILE = NEXIA_GLASS_CARD;
-
-/** Card desktop — mantiene look plataforma previo. */
-export const AUTH_CARD_DESKTOP = NEXIA_GLASS_CARD_DESKTOP;
+/** Card contenedor auth — conserva el mismo acabado en todos los tamaños. */
+export const AUTH_CARD = NEXIA_GLASS_CARD;

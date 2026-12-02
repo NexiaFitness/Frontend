@@ -26,6 +26,7 @@ import { DashboardDrawer } from "./DashboardDrawer";
 import { TrainerGlobalInboxBell } from "@/components/dashboard/trainer/TrainerGlobalInboxBell";
 import type { RootState } from "@nexia/shared/store";
 import { USER_ROLES } from "@nexia/shared/utils/roles";
+import type { NavbarPublicAppearance } from "./navbarPresentation";
 
 export interface AppNavbarProps {
     /** Variante obligatoria; decidida por el layout que monta AppNavbar. */
@@ -34,12 +35,15 @@ export interface AppNavbarProps {
     menuItems?: Array<{ label: string; path: string }>;
     /** Subtítulo del footer del drawer dashboard (solo en variante dashboard). */
     footerSubtitle?: string;
+    /** Apariencia opcional de la cabecera pública, decidida por su layout. */
+    publicAppearance?: NavbarPublicAppearance;
 }
 
 export const AppNavbar: React.FC<AppNavbarProps> = ({
     variant,
     menuItems = [],
     footerSubtitle,
+    publicAppearance = "default",
 }) => {
     const { user } = useSelector((state: RootState) => state.auth);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -74,6 +78,15 @@ export const AppNavbar: React.FC<AppNavbarProps> = ({
                     footerSubtitle={footerSubtitle}
                 />
             </>
+        );
+    }
+
+    if (publicAppearance !== "default") {
+        return (
+            <NavbarShell variant="public" publicAppearance={publicAppearance}>
+                <NavbarLogo size="landing" />
+                <NavbarPublicActions appearance={publicAppearance === "auth" ? "auth" : "landing"} />
+            </NavbarShell>
         );
     }
 

@@ -1,0 +1,21 @@
+/**
+ * publicLayoutPresentation.module.css — Fondo auth y transición de las vistas públicas.
+ * Contexto: la foto cubre la vista de acceso, incluida su navegación.
+ * Mantenimiento: el fundido nativo captura la vista completa y no desplaza el formulario.
+ * @author Frontend Team
+ * @since v4.5.0
+ */
+
+.authScene {
+    background-color: #040b14;
+    background-image:
+        linear-gradient(180deg, #040b14a6, transparent 22%, transparent 76%, #040b145c),
+        url("./auth-track.webp");
+    background-position: center, 70% center;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+:global(:root):has(.publicScene)::view-transition-group(root) {
+    animation-duration: 220ms;
+}
