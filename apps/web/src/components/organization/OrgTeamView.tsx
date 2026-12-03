@@ -1,13 +1,15 @@
 /**
  * OrgTeamView.tsx — Equipo con carga de la semana.
- * Contexto: F1-P5b. Sale quien tiene clientes. No hay invitar ni quitar.
+ * Contexto: F1-P5b. La semana sale de quien tiene clientes. Invitar abre el alta.
  * Notas de mantenimiento: «sin próxima sesión» solo se tiñe cuando es mayor que cero.
+ * «Invitar» abre el alta de un puesto. No crea un cliente.
  * @author Frontend Team
  * @since 2026-12-02
  */
 
 import React, { useMemo } from "react";
-import type { SupervisionTrainer } from "@nexia/shared";
+import type { OrgProfessionalInvitationPending, SupervisionTrainer } from "@nexia/shared";
+import { Button } from "@/components/ui/buttons/Button";
 import { NexiaEmptyState, ResourceQueryState } from "@/components/ui/feedback";
 import { NexiaFilterBar } from "@/components/ui/filters/NexiaFilterBar";
 import { PaginationBar } from "@/components/ui/pagination/PaginationBar";
@@ -24,8 +26,11 @@ import {
     ORG_COLUMN_WITHOUT_NEXT,
     ORG_EMPTY_FILTER_BODY,
     ORG_EMPTY_FILTER_TITLE,
+    ORG_EMPTY_TEAM_ACTION,
     ORG_EMPTY_TEAM_BODY,
     ORG_EMPTY_TEAM_TITLE,
+    ORG_INVITE_PENDING,
+    ORG_INVITE_TEAM,
     ORG_FILTER_CLEAR,
     ORG_PORTAL_PAGE,
     ORG_PORTAL_STACK,
@@ -52,6 +57,8 @@ export interface OrgTeamViewProps {
     onPageChange: (page: number) => void;
     onClear: () => void;
     onRetry: () => void;
+    onInvite: () => void;
+    pending: OrgProfessionalInvitationPending[];
 }
 
 export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
@@ -69,6 +76,8 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
     onPageChange,
     onClear,
     onRetry,
+    onInvite,
+    pending,
 }) => {
     const columns = useMemo<NexiaDataTableColumn<SupervisionTrainer>[]>(
         () => [
@@ -128,14 +137,41 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
     return (
         <div className={ORG_PORTAL_PAGE}>
             <div className={ORG_PORTAL_STACK}>
-                <OrgPortalHeader
-                    title={ORG_TEAM_TITLE}
-                    subtitle={status === "ready" ? orgCountLabel(totalTrainers, "entrenador", "entrenadores") : undefined}
-                />
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <OrgPortalHeader
+                        title={ORG_TEAM_TITLE}
+                        subtitle={status === "ready" ? orgCountLabel(totalTrainers, "entrenador", "entrenadores") : undefined}
+                    />
+                    {status === "ready" && totalTrainers > 0 ? (
+                        <Button type="button" onClick={onInvite}>
+                            {ORG_INVITE_TEAM}
+                        </Button>
+                    ) : null}
+                </div>
+                {pending.length > 0 ? (
+                    <section className="flex flex-col gap-2">
+                        <h2 className="text-sm font-medium text-foreground">{ORG_INVITE_PENDING}</h2>
+                        <ul className="flex flex-col gap-1 text-sm text-muted-foreground">
+                            {pending.map((row) => (
+                                <li key={row.id}>
+                                    {row.email} · {roleLabel(row.role)}
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                ) : null}
                 {status === "error" ? (
                     <ResourceQueryState error={error} resource="generic" onRetry={onRetry} />
                 ) : rosterEmpty ? (
-                    <NexiaEmptyState title={ORG_EMPTY_TEAM_TITLE} description={ORG_EMPTY_TEAM_BODY} />
+                    <NexiaEmptyState
+                        title={ORG_EMPTY_TEAM_TITLE}
+                        description={ORG_EMPTY_TEAM_BODY}
+                        action={
+                            <Button type="button" onClick={onInvite}>
+                                {ORG_EMPTY_TEAM_ACTION}
+                            </Button>
+                        }
+                    />
                 ) : (
                     <>
                         {status === "ready" ? (

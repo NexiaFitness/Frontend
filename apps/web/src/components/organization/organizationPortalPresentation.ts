@@ -127,6 +127,14 @@ export const ORG_INVITE_SENT = "Invitación enviada.";
 export const ORG_INVITE_LINK = "En este entorno el enlace también sale aquí.";
 
 export const ORG_INVITE_FAILED = "No se pudo enviar la invitación.";
+export const ORG_INVITE_TEAM = "Invitar";
+export const ORG_INVITE_TEAM_TITLE = "Invitar al equipo";
+export const ORG_INVITE_TEAM_BODY = "Entra en la empresa cuando acepta. No crea un cliente.";
+export const ORG_INVITE_ROLE = "Puesto";
+export const ORG_INVITE_GYMS = "Centros";
+export const ORG_INVITE_GYMS_REQUIRED = "Elige al menos un centro.";
+export const ORG_INVITE_PENDING = "Invitaciones pendientes";
+export const ORG_EMPTY_TEAM_ACTION = "Invitar";
 
 export const ORG_EMPTY_FILTER_TITLE = "Ningún resultado coincide";
 
@@ -134,7 +142,7 @@ export const ORG_EMPTY_FILTER_BODY = "Prueba con otro nombre o limpia los filtro
 
 export const ORG_EMPTY_TEAM_TITLE = "Todavía no hay entrenadores";
 
-export const ORG_EMPTY_TEAM_BODY = "El equipo de la empresa aparecerá aquí.";
+export const ORG_EMPTY_TEAM_BODY = "Invita a tu primer entrenador para empezar a repartir clientes.";
 
 export const ORG_EMPTY_GYMS_TITLE = "Todavía no hay centros";
 

@@ -30,6 +30,13 @@ import {
 } from "../types/orgPortal";
 import { parseOrgAthleteInvitation, type OrgAthleteInvitation, type OrgAthleteInvitationCreate } from "../types/orgAthleteInvite";
 import {
+    parseOrgProfessionalInvitation,
+    parseOrgProfessionalInvitations,
+    type OrgProfessionalInvitation,
+    type OrgProfessionalInvitationCreate,
+    type OrgProfessionalInvitationPending,
+} from "../types/orgProfessionalInvite";
+import {
     parseSupervisionHome,
     parseSupervisionQueue,
     parseSupervisionRoster,
@@ -181,6 +188,36 @@ export const organizationsApi = baseApi.injectEndpoints({
                 readPortalPayload(data, parseOrgAthleteInvitation, "Respuesta de invitación incompleta"),
             invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
         }),
+        sendOrgProfessionalInvitation: builder.mutation<
+            OrgProfessionalInvitation,
+            { orgId: number; body: OrgProfessionalInvitationCreate }
+        >({
+            query: ({ orgId, body }) => ({
+                url: `/organizations/${orgId}/professional-invitations`,
+                method: "POST",
+                body,
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(
+                    data,
+                    parseOrgProfessionalInvitation,
+                    "Respuesta de invitación incompleta",
+                ),
+            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
+        }),
+        getOrgProfessionalInvitations: builder.query<OrgProfessionalInvitationPending[], number>({
+            query: (orgId) => ({
+                url: `/organizations/${orgId}/professional-invitations`,
+                method: "GET",
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(
+                    data,
+                    parseOrgProfessionalInvitations,
+                    "Respuesta de invitaciones incompleta",
+                ),
+            providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
+        }),
         getOrgGyms: builder.query<OrgGymSummary[], number>({
             query: (orgId) => ({
                 url: `/organizations/${orgId}/gyms`,
@@ -230,5 +267,7 @@ export const {
     useGetOrgSupervisionTrainersQuery,
     useGetOrgGymsQuery,
     useSendOrgAthleteInvitationMutation,
+    useSendOrgProfessionalInvitationMutation,
+    useGetOrgProfessionalInvitationsQuery,
     useSwitchOrganizationMutation,
 } = organizationsApi;
