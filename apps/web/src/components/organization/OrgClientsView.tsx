@@ -1,95 +1,137 @@
 /**
- * OrgClientsView.tsx — Roster de la empresa en NexiaDataTable.
- * Contexto: F1-P5b. Nombre, apellidos, correo y, si hay más de un centro, sede.
- * Notas de mantenimiento: la fila no abre ficha. Reasignar no existe en esta vista.
+ * OrgClientsView.tsx — Clientes con responsable, estado y cumplimiento.
+ * Contexto: F1-P5b. La fila abre el resumen. No hay correo ni plan ni reasignar.
+ * Notas de mantenimiento: la sede solo entra si quien mira ve más de un centro.
  * @author Frontend Team
  * @since 2026-12-02
  */
 
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
-import type { OrgClientOut, OrgGymSummary } from "@nexia/shared";
+import type { SupervisionQueueItem, SupervisionRosterRow } from "@nexia/shared";
 import { buttonClass } from "@/components/ui/buttons/buttonPresentation";
+import { Badge } from "@/components/ui/Badge";
 import { NexiaEmptyState, ResourceQueryState } from "@/components/ui/feedback";
 import { NexiaFilterBar } from "@/components/ui/filters/NexiaFilterBar";
 import { PaginationBar } from "@/components/ui/pagination/PaginationBar";
 import { NexiaDataTable, type NexiaDataTableColumn, type NexiaSortDirection } from "@/components/ui/table";
+import { NEXIA_TONE_BADGE_VARIANT } from "@/components/ui/tone/tonePresentation";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
+import { OrgClientPanel } from "./OrgClientPanel";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
+    adherenceLabel,
+    lastSessionLabel,
+    nextSessionLabel,
+    personLabel,
+    reasonLabel,
+    severityTone,
+} from "./orgSupervisionCopy";
+import type { OrgClientView } from "./orgSupervisionList";
+import {
+    ORG_CLIENT_VIEW_ALL,
+    ORG_CLIENT_VIEW_ATTENTION,
+    ORG_CLIENT_VIEW_LABEL,
+    ORG_CLIENT_VIEW_NO_TRAINER,
     ORG_CLIENTS_CAPTION,
     ORG_CLIENTS_SEARCH_LABEL,
     ORG_CLIENTS_SEARCH_PLACEHOLDER,
     ORG_CLIENTS_TITLE,
-    ORG_COLUMN_EMAIL,
+    ORG_COLUMN_ADHERENCE,
     ORG_COLUMN_LAST_NAME,
+    ORG_COLUMN_LAST_SESSION,
     ORG_COLUMN_NAME,
+    ORG_COLUMN_NEXT_SESSION,
     ORG_COLUMN_SITE,
+    ORG_COLUMN_STATUS,
+    ORG_COLUMN_TRAINER,
     ORG_EMPTY_CLIENTS_ACTION,
     ORG_EMPTY_CLIENTS_BODY,
     ORG_EMPTY_CLIENTS_TITLE,
     ORG_EMPTY_FILTER_BODY,
     ORG_EMPTY_FILTER_TITLE,
     ORG_FILTER_CLEAR,
-    ORG_NO_MAIL,
     ORG_NO_SITE,
+    ORG_NO_TRAINER,
     ORG_PORTAL_PAGE,
     ORG_PORTAL_STACK,
     ORG_SITE_FILTER_ALL,
     ORG_SITE_FILTER_LABEL,
+    ORG_STATUS_INACTIVE,
+    ORG_STATUS_OK,
+    ORG_TRAINER_FILTER_ALL,
+    ORG_TRAINER_FILTER_LABEL,
     orgCountLabel,
-    orgPersonName,
 } from "./organizationPortalPresentation";
 import { ORG_PORTAL_PAGE_SIZE as PAGE_SIZE, type OrgSort } from "./orgPortalRoster";
 
 export interface OrgClientsViewProps {
-    clients: OrgClientOut[];
+    clients: SupervisionRosterRow[];
     totalClients: number;
     filteredCount: number;
-    gyms: OrgGymSummary[];
+    attention: Map<number, SupervisionQueueItem>;
+    gyms: { id: number; name: string }[];
+    trainers: { value: string; label: string }[];
     showSite: boolean;
     query: string;
     siteId: string;
+    trainerId: string;
+    view: OrgClientView;
     sort: OrgSort | null;
     page: number;
     totalPages: number;
+    openClient: SupervisionRosterRow | null;
+    openMissing: boolean;
+    openReason: SupervisionQueueItem | null;
     status: OrgQueryStatus;
     error: unknown;
     onQueryChange: (value: string) => void;
     onSiteChange: (value: string) => void;
+    onTrainerChange: (value: string) => void;
+    onViewChange: (value: OrgClientView) => void;
     onSortChange: (columnId: string, direction: NexiaSortDirection) => void;
     onPageChange: (page: number) => void;
     onClear: () => void;
+    onCloseClient: () => void;
     onRetry: () => void;
-}
-
-function siteName(gyms: OrgGymSummary[], homeGymId: number | null): string {
-    if (homeGymId == null) return ORG_NO_SITE;
-    return gyms.find((gym) => gym.id === homeGymId)?.name ?? ORG_NO_SITE;
+    clientHref: (clientId: number) => string;
+    today?: Date;
 }
 
 export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     clients,
     totalClients,
     filteredCount,
+    attention,
     gyms,
+    trainers,
     showSite,
     query,
     siteId,
+    trainerId,
+    view,
     sort,
     page,
     totalPages,
+    openClient,
+    openMissing,
+    openReason,
     status,
     error,
     onQueryChange,
     onSiteChange,
+    onTrainerChange,
+    onViewChange,
     onSortChange,
     onPageChange,
     onClear,
+    onCloseClient,
     onRetry,
+    clientHref,
+    today = new Date(),
 }) => {
-    const columns = useMemo<NexiaDataTableColumn<OrgClientOut>[]>(() => {
-        const base: NexiaDataTableColumn<OrgClientOut>[] = [
+    const columns = useMemo<NexiaDataTableColumn<SupervisionRosterRow>[]>(() => {
+        const base: NexiaDataTableColumn<SupervisionRosterRow>[] = [
             {
                 id: "nombre",
                 header: ORG_COLUMN_NAME,
@@ -105,11 +147,48 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                 cell: (client) => client.apellidos,
             },
             {
-                id: "mail",
-                header: ORG_COLUMN_EMAIL,
+                id: "trainer",
+                header: ORG_COLUMN_TRAINER,
+                priority: 1,
+                cell: (client) =>
+                    client.trainer_id == null ? (
+                        <Badge variant="subtle-destructive">{ORG_NO_TRAINER}</Badge>
+                    ) : (
+                        personLabel(client.trainer_nombre ?? "", client.trainer_apellidos ?? "")
+                    ),
+            },
+            {
+                id: "status",
+                header: ORG_COLUMN_STATUS,
+                priority: 1,
+                cell: (client) => statusCell(client, attention),
+            },
+            {
+                id: "adherence",
+                header: ORG_COLUMN_ADHERENCE,
                 priority: 2,
                 sortable: true,
-                cell: (client) => (client.mail.length > 0 ? client.mail : ORG_NO_MAIL),
+                cell: (client) =>
+                    adherenceLabel(
+                        client.adherence_status,
+                        client.adherence_completed,
+                        client.adherence_due,
+                        client.adherence_ratio,
+                    ),
+            },
+            {
+                id: "last",
+                header: ORG_COLUMN_LAST_SESSION,
+                priority: 2,
+                sortable: true,
+                cell: (client) => lastSessionLabel(client.last_completed_on, today),
+            },
+            {
+                id: "next",
+                header: ORG_COLUMN_NEXT_SESSION,
+                priority: 3,
+                sortable: true,
+                cell: (client) => nextSessionLabel(client.next_session_on, today),
             },
         ];
         if (!showSite) return base;
@@ -118,14 +197,15 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
             {
                 id: "site",
                 header: ORG_COLUMN_SITE,
-                priority: 2,
-                cell: (client) => siteName(gyms, client.home_gym_id),
+                priority: 3,
+                cell: (client) => client.home_gym_name ?? gyms.find((gym) => gym.id === client.home_gym_id)?.name ?? ORG_NO_SITE,
             },
         ];
-    }, [gyms, showSite]);
+    }, [attention, gyms, showSite, today]);
 
     const rosterEmpty = status === "ready" && totalClients === 0;
     const filterEmpty = status === "ready" && totalClients > 0 && filteredCount === 0;
+    const panelOpen = openClient != null || openMissing;
 
     return (
         <div className={ORG_PORTAL_PAGE}>
@@ -156,8 +236,25 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                                     label: ORG_CLIENTS_SEARCH_LABEL,
                                     placeholder: ORG_CLIENTS_SEARCH_PLACEHOLDER,
                                 }}
-                                selects={
-                                    showSite
+                                segments={{
+                                    ariaLabel: ORG_CLIENT_VIEW_LABEL,
+                                    value: view,
+                                    onChange: (id) => onViewChange(id === "atencion" || id === "sin-entrenador" ? id : "todos"),
+                                    items: [
+                                        { id: "todos", label: ORG_CLIENT_VIEW_ALL },
+                                        { id: "atencion", label: ORG_CLIENT_VIEW_ATTENTION },
+                                        { id: "sin-entrenador", label: ORG_CLIENT_VIEW_NO_TRAINER },
+                                    ],
+                                }}
+                                selects={[
+                                    {
+                                        id: "org-client-trainer",
+                                        label: ORG_TRAINER_FILTER_LABEL,
+                                        value: trainerId,
+                                        onChange: onTrainerChange,
+                                        options: [{ value: "", label: ORG_TRAINER_FILTER_ALL }, ...trainers],
+                                    },
+                                    ...(showSite
                                         ? [
                                               {
                                                   id: "org-client-site",
@@ -170,8 +267,8 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                                                   ],
                                               },
                                           ]
-                                        : undefined
-                                }
+                                        : []),
+                                ]}
                                 onClear={onClear}
                                 clearLabel={ORG_FILTER_CLEAR}
                                 resultLabel={orgCountLabel(filteredCount, "cliente", "clientes")}
@@ -184,8 +281,9 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                                 caption={ORG_CLIENTS_CAPTION}
                                 columns={columns}
                                 rows={status === "ready" ? clients : []}
-                                getRowKey={(client) => String(client.id)}
-                                getRowLabel={(client) => orgPersonName(client.nombre, client.apellidos)}
+                                getRowKey={(client) => String(client.client_id)}
+                                getRowLabel={(client) => personLabel(client.nombre, client.apellidos)}
+                                getRowHref={(client) => clientHref(client.client_id)}
                                 sort={sort}
                                 onSortChange={onSortChange}
                                 status={status === "loading" ? "loading" : "ready"}
@@ -205,6 +303,24 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                     </>
                 )}
             </div>
+            <OrgClientPanel
+                open={panelOpen}
+                client={openClient}
+                reason={openReason}
+                missing={openMissing}
+                showSite={showSite}
+                onClose={onCloseClient}
+                today={today}
+            />
         </div>
     );
 };
+
+function statusCell(client: SupervisionRosterRow, attention: Map<number, SupervisionQueueItem>) {
+    const item = attention.get(client.client_id);
+    if (item != null) {
+        return <Badge variant={NEXIA_TONE_BADGE_VARIANT[severityTone(item.severity)]}>{reasonLabel(item.code)}</Badge>;
+    }
+    if (!client.is_active) return ORG_STATUS_INACTIVE;
+    return ORG_STATUS_OK;
+}

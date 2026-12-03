@@ -25,7 +25,7 @@ describe("resolveDashboardNavigation", () => {
             "/dashboard/org/team",
             "/dashboard/org/settings",
         ]);
-        expect(nav.footerSubtitle).toBe("Propietario");
+        expect(nav.footerSubtitle).toBe("Administrador");
     });
 
     it("el gerente no ve Ajustes", () => {
@@ -35,7 +35,7 @@ describe("resolveDashboardNavigation", () => {
             activeOrgIsCompany: true,
         });
         expect(nav.menuItems.map((item) => item.label)).toEqual(["Inicio", "Clientes", "Equipo"]);
-        expect(nav.footerSubtitle).toBe("Gerente");
+        expect(nav.footerSubtitle).toBe("Responsable de centro");
     });
 
     it("el entrenador de la empresa sigue con su menú", () => {

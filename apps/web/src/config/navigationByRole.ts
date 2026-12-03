@@ -121,7 +121,7 @@ export function resolveDashboardNavigation(input: {
     ) {
         return {
             headerTitle: "Empresa",
-            footerSubtitle: input.orgRole === "org_owner" ? "Propietario" : "Gerente",
+            footerSubtitle: input.orgRole === "org_owner" ? "Administrador" : "Responsable de centro",
             menuItems:
                 input.orgRole === "org_owner" ? [...ORG_PORTAL_MENU, ORG_PORTAL_SETTINGS] : ORG_PORTAL_MENU,
         };

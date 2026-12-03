@@ -1,16 +1,16 @@
 /**
  * organizationPortalPresentation.ts — Textos y clases del portal de empresa.
  * Contexto: F1-P5b. El shell es el de la plataforma, a todo el ancho del main.
- * Notas de mantenimiento: la ceja reutiliza el token de portal. Las cifras de
- * Inicio se nombran como las devuelve el dashboard, sin la cola de CF2.
+ * Notas de mantenimiento: la ceja reutiliza el token de portal. Las cuatro
+ * cifras de Inicio son las de PD-DIR-01, no los cinco conteos del dashboard.
  * @author Frontend Team
  * @since 2026-12-02
  */
 
 import { cn } from "@/lib/utils";
 import { NEXIA_PORTAL_PAGE_EYEBROW } from "@/components/athlete/account/athleteSettingsPresentation";
+import { NEXIA_GLASS_CARD, NEXIA_GLASS_CARD_DESKTOP } from "@/components/ui/surface/glassSurfacePresentation";
 import { PLATFORM_PAGE_SHELL } from "@/components/ui/surface/platformPremiumPresentation";
-import type { OrgDashboardMetrics } from "@nexia/shared";
 
 export const ORG_PORTAL_PAGE = PLATFORM_PAGE_SHELL;
 
@@ -18,7 +18,23 @@ export const ORG_PORTAL_STACK = "flex w-full min-w-0 flex-col gap-6";
 
 export const ORG_PORTAL_EYEBROW = NEXIA_PORTAL_PAGE_EYEBROW;
 
-export const ORG_PORTAL_KPI_GRID = "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5";
+export const ORG_PORTAL_KPI_GRID = "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4";
+
+export const ORG_HOME_SPLIT = "grid grid-cols-1 items-start gap-4 lg:grid-cols-3";
+
+export const ORG_HOME_QUEUE = "lg:col-span-2";
+
+export const ORG_PORTAL_SECTION = cn(NEXIA_GLASS_CARD, NEXIA_GLASS_CARD_DESKTOP, "relative flex flex-col gap-3 p-4 pt-5");
+
+export const ORG_PORTAL_SECTION_HEAD = "flex items-start justify-between gap-3";
+
+export const ORG_PORTAL_SECTION_TITLE = "text-sm font-medium text-foreground";
+
+export const ORG_PORTAL_ROW = "flex min-w-0 flex-col gap-1 border-t border-border/60 py-3 first:border-t-0 first:pt-0";
+
+export const ORG_PORTAL_ROW_MAIN = "flex min-w-0 items-start justify-between gap-3";
+
+export const ORG_PORTAL_META = "text-sm text-muted-foreground";
 
 export const ORG_PORTAL_TITLE = "mb-6";
 
@@ -36,7 +52,7 @@ export const ORG_SETTINGS_INTRO = "Centros de la empresa.";
 
 export const ORG_CLIENTS_SEARCH_LABEL = "Buscar cliente";
 
-export const ORG_CLIENTS_SEARCH_PLACEHOLDER = "Nombre o correo";
+export const ORG_CLIENTS_SEARCH_PLACEHOLDER = "Nombre";
 
 export const ORG_TEAM_SEARCH_LABEL = "Buscar entrenador";
 
@@ -58,15 +74,25 @@ export const ORG_COLUMN_NAME = "Nombre";
 
 export const ORG_COLUMN_LAST_NAME = "Apellidos";
 
-export const ORG_COLUMN_EMAIL = "Correo";
+export const ORG_COLUMN_TRAINER = "Entrenador";
+
+export const ORG_COLUMN_STATUS = "Estado";
+
+export const ORG_COLUMN_ADHERENCE = "Cumplimiento 28 días";
+
+export const ORG_COLUMN_LAST_SESSION = "Última sesión";
+
+export const ORG_COLUMN_NEXT_SESSION = "Próxima sesión";
+
+export const ORG_COLUMN_ROLE = "Puesto";
+
+export const ORG_COLUMN_UPCOMING = "Sesiones en 7 días";
+
+export const ORG_COLUMN_WITHOUT_NEXT = "Sin próxima sesión";
 
 export const ORG_COLUMN_SITE = "Centro";
 
 export const ORG_COLUMN_CLIENTS = "Clientes";
-
-export const ORG_COLUMN_PLANS = "Planes";
-
-export const ORG_COLUMN_SESSIONS = "Sesiones";
 
 export const ORG_COLUMN_ADDRESS = "Dirección";
 
@@ -88,24 +114,65 @@ export const ORG_EMPTY_GYMS_TITLE = "Todavía no hay centros";
 
 export const ORG_EMPTY_GYMS_BODY = "Los centros de la empresa aparecerán aquí.";
 
-export const ORG_NO_MAIL = "Sin correo";
-
 export const ORG_NO_SITE = "Sin centro";
 
 export const ORG_NO_NAME = "Sin nombre";
 
 export const ORG_NO_ADDRESS = "Sin dirección";
 
-export const ORG_HOME_METRICS: ReadonlyArray<{
-    key: keyof Omit<OrgDashboardMetrics, "org_id">;
-    label: string;
-}> = [
-    { key: "total_trainers", label: "Entrenadores" },
-    { key: "total_clients", label: "Clientes" },
-    { key: "total_training_plans", label: "Planes" },
-    { key: "total_training_sessions", label: "Sesiones de plan" },
-    { key: "total_standalone_sessions", label: "Sesiones sueltas" },
-];
+export const ORG_HOME_ATTENTION = "Requieren atención";
+
+export const ORG_HOME_ACTIVE = "Clientes activos";
+
+export const ORG_HOME_COMPLIANCE = "Cumplimiento 28 días";
+
+export const ORG_HOME_SATISFACTION = "Satisfacción 28 días";
+
+export const ORG_HOME_QUEUE_TITLE = "Requiere atención";
+
+export const ORG_HOME_TEAM_TITLE = "Tu equipo esta semana";
+
+export const ORG_HOME_SEE_ALL = "Ver todos";
+
+export const ORG_HOME_SEE_TEAM = "Ver equipo";
+
+export const ORG_HOME_SEE_CLIENT = "Ver";
+
+export const ORG_HOME_EMPTY_QUEUE_TITLE = "Todo en orden";
+
+export const ORG_HOME_EMPTY_QUEUE_BODY = "Ningún cliente necesita atención ahora.";
+
+export const ORG_HOME_EMPTY_TEAM_BODY = "Cuando un entrenador tenga clientes, aparecerá aquí.";
+
+export const ORG_NO_DATA = "Sin datos";
+
+export const ORG_NO_TRAINER = "Sin entrenador";
+
+export const ORG_STATUS_OK = "Al día";
+
+export const ORG_STATUS_INACTIVE = "Inactivo";
+
+export const ORG_NO_SESSION = "Sin sesión";
+
+export const ORG_NO_UPCOMING = "Sin programar";
+
+export const ORG_CLIENT_VIEW_ALL = "Todos";
+
+export const ORG_CLIENT_VIEW_ATTENTION = "Requieren atención";
+
+export const ORG_CLIENT_VIEW_NO_TRAINER = "Sin entrenador";
+
+export const ORG_CLIENT_VIEW_LABEL = "Vista de clientes";
+
+export const ORG_TRAINER_FILTER_LABEL = "Entrenador";
+
+export const ORG_TRAINER_FILTER_ALL = "Todos los entrenadores";
+
+export const ORG_PANEL_CLOSE = "Cerrar";
+
+export const ORG_PANEL_MISSING = "Este cliente no está en los centros que ves.";
+
+export const ORG_PANEL_SATISFACTION = "Valoración del atleta";
 
 export function orgCountLabel(count: number, singular: string, plural: string): string {
     return `${count} ${count === 1 ? singular : plural}`;

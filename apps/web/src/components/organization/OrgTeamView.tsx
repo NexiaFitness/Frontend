@@ -1,25 +1,27 @@
 /**
- * OrgTeamView.tsx — Equipo: nombre y los tres conteos de la actividad.
- * Contexto: F1-P5b. No hay botón de invitar. Esa llamada no sale del portal.
- * Notas de mantenimiento: Sesiones es prioridad 3 y en el móvil no se lista.
+ * OrgTeamView.tsx — Equipo con carga de la semana.
+ * Contexto: F1-P5b. Sale quien tiene clientes. No hay invitar ni quitar.
+ * Notas de mantenimiento: «sin próxima sesión» solo se tiñe cuando es mayor que cero.
  * @author Frontend Team
  * @since 2026-12-02
  */
 
 import React, { useMemo } from "react";
-import type { OrgTrainerActivityOut } from "@nexia/shared";
+import type { SupervisionTrainer } from "@nexia/shared";
 import { NexiaEmptyState, ResourceQueryState } from "@/components/ui/feedback";
 import { NexiaFilterBar } from "@/components/ui/filters/NexiaFilterBar";
 import { PaginationBar } from "@/components/ui/pagination/PaginationBar";
 import { NexiaDataTable, type NexiaDataTableColumn, type NexiaSortDirection } from "@/components/ui/table";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
+import { personLabel, roleLabel } from "./orgSupervisionCopy";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
     ORG_COLUMN_CLIENTS,
     ORG_COLUMN_LAST_NAME,
     ORG_COLUMN_NAME,
-    ORG_COLUMN_PLANS,
-    ORG_COLUMN_SESSIONS,
+    ORG_COLUMN_ROLE,
+    ORG_COLUMN_UPCOMING,
+    ORG_COLUMN_WITHOUT_NEXT,
     ORG_EMPTY_FILTER_BODY,
     ORG_EMPTY_FILTER_TITLE,
     ORG_EMPTY_TEAM_BODY,
@@ -32,12 +34,11 @@ import {
     ORG_TEAM_SEARCH_PLACEHOLDER,
     ORG_TEAM_TITLE,
     orgCountLabel,
-    orgPersonName,
 } from "./organizationPortalPresentation";
 import { ORG_PORTAL_PAGE_SIZE, type OrgSort } from "./orgPortalRoster";
 
 export interface OrgTeamViewProps {
-    trainers: OrgTrainerActivityOut[];
+    trainers: SupervisionTrainer[];
     totalTrainers: number;
     filteredCount: number;
     query: string;
@@ -69,7 +70,7 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
     onClear,
     onRetry,
 }) => {
-    const columns = useMemo<NexiaDataTableColumn<OrgTrainerActivityOut>[]>(
+    const columns = useMemo<NexiaDataTableColumn<SupervisionTrainer>[]>(
         () => [
             {
                 id: "nombre",
@@ -86,25 +87,36 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                 cell: (trainer) => trainer.apellidos,
             },
             {
-                id: "client_count",
+                id: "role",
+                header: ORG_COLUMN_ROLE,
+                priority: 1,
+                sortable: true,
+                cell: (trainer) => roleLabel(trainer.role),
+            },
+            {
+                id: "active_clients",
                 header: ORG_COLUMN_CLIENTS,
                 priority: 2,
                 sortable: true,
-                cell: (trainer) => String(trainer.client_count),
+                cell: (trainer) => String(trainer.active_clients),
             },
             {
-                id: "training_plan_count",
-                header: ORG_COLUMN_PLANS,
+                id: "upcoming",
+                header: ORG_COLUMN_UPCOMING,
                 priority: 2,
                 sortable: true,
-                cell: (trainer) => String(trainer.training_plan_count),
+                cell: (trainer) => String(trainer.upcoming_sessions_7d),
             },
             {
-                id: "standalone_session_count",
-                header: ORG_COLUMN_SESSIONS,
-                priority: 3,
+                id: "without_next",
+                header: ORG_COLUMN_WITHOUT_NEXT,
+                priority: 2,
                 sortable: true,
-                cell: (trainer) => String(trainer.standalone_session_count),
+                cell: (trainer) => (
+                    <span className={trainer.clients_without_next_session > 0 ? "text-warning" : undefined}>
+                        {trainer.clients_without_next_session}
+                    </span>
+                ),
             },
         ],
         [],
@@ -147,7 +159,7 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                                 columns={columns}
                                 rows={status === "ready" ? trainers : []}
                                 getRowKey={(trainer) => String(trainer.trainer_id)}
-                                getRowLabel={(trainer) => orgPersonName(trainer.nombre, trainer.apellidos)}
+                                getRowLabel={(trainer) => personLabel(trainer.nombre, trainer.apellidos)}
                                 sort={sort}
                                 onSortChange={onSortChange}
                                 status={status === "loading" ? "loading" : "ready"}

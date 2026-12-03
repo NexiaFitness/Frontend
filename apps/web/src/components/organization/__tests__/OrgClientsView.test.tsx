@@ -1,48 +1,72 @@
 /**
  * OrgClientsView.test.tsx — U2. Una sede no pinta columna ni filtro de sede.
- * Contexto: F1-P5b. La vista recibe los centros ya leídos. Con dos centros,
- * la columna Centro y el selector Sede sí están.
+ * Contexto: F1-P5b. La vista recibe el roster de supervisión. Con dos centros,
+ * la columna Centro y el selector Sede sí están. Reasignar no se pinta.
  * @author Frontend Team
  * @since 2026-12-02
  */
 
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { OrgClientOut, OrgGymSummary } from "@nexia/shared";
+import type { SupervisionRosterRow } from "@nexia/shared";
 import { render } from "@/test-utils/render";
 import { OrgClientsView, type OrgClientsViewProps } from "../OrgClientsView";
 
-const ana: OrgClientOut = {
-    id: 1,
+const ana: SupervisionRosterRow = {
+    client_id: 1,
     nombre: "Ana",
     apellidos: "García",
-    mail: "ana@nexia.test",
+    is_active: true,
+    trainer_id: 9,
+    trainer_nombre: "Luis",
+    trainer_apellidos: "Pérez",
     home_gym_id: 2,
+    home_gym_name: null,
+    last_completed_on: null,
+    next_session_on: null,
+    adherence_status: "insufficient",
+    adherence_ratio: null,
+    adherence_completed: 0,
+    adherence_due: 0,
+    satisfaction_rating: null,
+    satisfaction_on: null,
 };
 
-const onlyGym: OrgGymSummary = { id: 2, name: "Sala única", address: null };
-const secondGym: OrgGymSummary = { id: 3, name: "Sala norte", address: "Norte 1" };
+const onlyGym = { id: 2, name: "Sala única" };
+const secondGym = { id: 3, name: "Sala norte" };
 
 function props(overrides: Partial<OrgClientsViewProps> = {}): OrgClientsViewProps {
     return {
         clients: [ana],
         totalClients: 1,
         filteredCount: 1,
+        attention: new Map(),
         gyms: [onlyGym],
+        trainers: [{ value: "9", label: "Luis Pérez" }],
         showSite: false,
         query: "",
         siteId: "",
+        trainerId: "",
+        view: "todos",
         sort: null,
         page: 1,
         totalPages: 1,
+        openClient: null,
+        openMissing: false,
+        openReason: null,
         status: "ready",
         error: undefined,
         onQueryChange: vi.fn(),
         onSiteChange: vi.fn(),
+        onTrainerChange: vi.fn(),
+        onViewChange: vi.fn(),
         onSortChange: vi.fn(),
         onPageChange: vi.fn(),
         onClear: vi.fn(),
+        onCloseClient: vi.fn(),
         onRetry: vi.fn(),
+        clientHref: (clientId) => `/dashboard/org/clients?cliente=${clientId}`,
+        today: new Date(2026, 11, 3),
         ...overrides,
     };
 }
@@ -51,7 +75,8 @@ describe("OrgClientsView", () => {
     it("con una sede no muestra la columna ni el filtro de sede", () => {
         render(<OrgClientsView {...props()} />);
         expect(screen.getAllByText("Ana").length).toBeGreaterThan(0);
-        expect(screen.getAllByText("ana@nexia.test").length).toBeGreaterThan(0);
+        expect(screen.getAllByText("Luis Pérez").length).toBeGreaterThan(0);
+        expect(screen.getAllByText("Al día").length).toBeGreaterThan(0);
         expect(screen.queryByRole("columnheader", { name: "Centro" })).not.toBeInTheDocument();
         expect(screen.queryByLabelText("Sede")).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: /reasignar/i })).not.toBeInTheDocument();
@@ -61,6 +86,7 @@ describe("OrgClientsView", () => {
         render(
             <OrgClientsView
                 {...props({
+                    clients: [{ ...ana, home_gym_name: "Sala única" }],
                     gyms: [onlyGym, secondGym],
                     showSite: true,
                 })}

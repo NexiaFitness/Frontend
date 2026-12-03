@@ -1,33 +1,35 @@
 /**
- * useOrgTeam.ts — Actividad por entrenador que ya devuelve el backend.
- * Contexto: F1-P5b. Nombre y tres conteos. No hay invitación en esta pantalla.
- * Notas de mantenimiento: el filtro es por nombre, sobre la lista recibida.
+ * useOrgTeam.ts — Entrenadores que ya tienen clientes a la vista.
+ * Contexto: F1-P5b lee /supervision/trainers. No invita ni lista pendientes.
+ * Notas de mantenimiento: quien no tiene clientes en estos centros no sale.
  * @author Frontend Team
  * @since 2026-12-02
  */
 
 import { useMemo } from "react";
-import { useGetOrgTrainerActivityQuery, type OrgTrainerActivityOut } from "@nexia/shared";
-import { filterOrgTrainers, slicePage, sortByColumn } from "@/components/organization/orgPortalRoster";
+import { useGetOrgSupervisionTrainersQuery, type SupervisionTrainer } from "@nexia/shared";
+import { slicePage, sortByColumn } from "@/components/organization/orgPortalRoster";
+import { filterTrainers } from "@/components/organization/orgSupervisionList";
 import { orgQueryStatus, useOrgCompany } from "./useOrgCompany";
 import { useOrgListParams } from "./useOrgListParams";
 
-function readTrainer(trainer: OrgTrainerActivityOut, columnId: string): string | number {
+function readTrainer(trainer: SupervisionTrainer, columnId: string): string | number {
     if (columnId === "apellidos") return trainer.apellidos;
-    if (columnId === "client_count") return trainer.client_count;
-    if (columnId === "training_plan_count") return trainer.training_plan_count;
-    if (columnId === "standalone_session_count") return trainer.standalone_session_count;
+    if (columnId === "active_clients") return trainer.active_clients;
+    if (columnId === "upcoming") return trainer.upcoming_sessions_7d;
+    if (columnId === "without_next") return trainer.clients_without_next_session;
+    if (columnId === "role") return trainer.role;
     return trainer.nombre;
 }
 
 export function useOrgTeam() {
     const { activeOrgId, org } = useOrgCompany();
     const companyReady = activeOrgId != null && org != null && org.is_personal === false;
-    const activityQuery = useGetOrgTrainerActivityQuery(activeOrgId ?? 0, { skip: !companyReady });
+    const teamQuery = useGetOrgSupervisionTrainersQuery(activeOrgId ?? 0, { skip: !companyReady });
     const list = useOrgListParams();
-    const trainers = useMemo(() => activityQuery.data ?? [], [activityQuery.data]);
+    const trainers = useMemo(() => teamQuery.data ?? [], [teamQuery.data]);
     const filtered = useMemo(
-        () => sortByColumn(filterOrgTrainers(trainers, list.query), list.sort, readTrainer),
+        () => sortByColumn(filterTrainers(trainers, list.query), list.sort, readTrainer),
         [list.query, list.sort, trainers],
     );
     const page = slicePage(filtered, list.page);
@@ -44,8 +46,8 @@ export function useOrgTeam() {
         setSort: list.setSort,
         setPage: list.setPage,
         clear: list.clear,
-        error: activityQuery.error,
-        onRetry: () => activityQuery.refetch(),
-        status: companyReady ? orgQueryStatus(activityQuery) : "loading",
+        error: teamQuery.error,
+        onRetry: () => teamQuery.refetch(),
+        status: companyReady ? orgQueryStatus(teamQuery) : "loading",
     };
 }

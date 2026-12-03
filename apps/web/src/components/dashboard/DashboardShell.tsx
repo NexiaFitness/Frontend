@@ -13,7 +13,7 @@
  */
 
 import React, { useCallback, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { DashboardRouteErrorBoundary } from "@/components/errors/DashboardRouteErrorBoundary";
 import { useDashboardScrollOnNavigation } from "@/hooks/useDashboardScrollOnNavigation";
 import {
@@ -45,10 +45,13 @@ export const DashboardShell: React.FC = () => {
         skip: !managesCompany || activeOrgId == null,
     });
     const activeOrg = organizations?.find((organization) => organization.id === activeOrgId);
+    const companyRoute = useLocation().pathname.startsWith("/dashboard/org");
+    const companyListPending = managesCompany && activeOrgId != null && organizations == null;
     const nav = resolveDashboardNavigation({
         userRole: user?.role,
         orgRole,
-        activeOrgIsCompany: activeOrg != null && activeOrg.is_personal === false,
+        activeOrgIsCompany:
+            (activeOrg != null && activeOrg.is_personal === false) || (companyListPending && companyRoute),
     });
     const menuItems = nav.menuItems.map(({ label, path }) => ({ label, path }));
     const [sidebarCollapsed, setSidebarCollapsed] = useState(true);

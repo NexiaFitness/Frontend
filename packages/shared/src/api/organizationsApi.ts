@@ -28,6 +28,16 @@ import {
     type OrgGymSummary,
     type OrgTrainerActivityOut,
 } from "../types/orgPortal";
+import {
+    parseSupervisionHome,
+    parseSupervisionQueue,
+    parseSupervisionRoster,
+    parseSupervisionTrainers,
+    type SupervisionHome,
+    type SupervisionQueueItem,
+    type SupervisionRosterRow,
+    type SupervisionTrainer,
+} from "../types/orgSupervision";
 
 /** Caché que cambia de empresa a empresa. Un tag sin id invalida todas sus entradas. */
 const ORG_SCOPED_CACHE = [
@@ -121,6 +131,42 @@ export const organizationsApi = baseApi.injectEndpoints({
                 readPortalPayload(data, parseOrgTrainerActivity, "Respuesta de actividad incompleta"),
             providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
         }),
+        getOrgSupervisionHome: builder.query<SupervisionHome, number>({
+            query: (orgId) => ({
+                url: `/organizations/${orgId}/supervision/home`,
+                method: "GET",
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseSupervisionHome, "Respuesta de inicio incompleta"),
+            providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
+        }),
+        getOrgSupervisionQueue: builder.query<SupervisionQueueItem[], number>({
+            query: (orgId) => ({
+                url: `/organizations/${orgId}/supervision/queue`,
+                method: "GET",
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseSupervisionQueue, "Respuesta de atención incompleta"),
+            providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
+        }),
+        getOrgSupervisionRoster: builder.query<SupervisionRosterRow[], number>({
+            query: (orgId) => ({
+                url: `/organizations/${orgId}/supervision/roster`,
+                method: "GET",
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseSupervisionRoster, "Respuesta de clientes incompleta"),
+            providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
+        }),
+        getOrgSupervisionTrainers: builder.query<SupervisionTrainer[], number>({
+            query: (orgId) => ({
+                url: `/organizations/${orgId}/supervision/trainers`,
+                method: "GET",
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseSupervisionTrainers, "Respuesta de equipo incompleta"),
+            providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
+        }),
         getOrgGyms: builder.query<OrgGymSummary[], number>({
             query: (orgId) => ({
                 url: `/organizations/${orgId}/gyms`,
@@ -164,6 +210,10 @@ export const {
     useGetOrgDashboardQuery,
     useGetOrgClientsQuery,
     useGetOrgTrainerActivityQuery,
+    useGetOrgSupervisionHomeQuery,
+    useGetOrgSupervisionQueueQuery,
+    useGetOrgSupervisionRosterQuery,
+    useGetOrgSupervisionTrainersQuery,
     useGetOrgGymsQuery,
     useSwitchOrganizationMutation,
 } = organizationsApi;

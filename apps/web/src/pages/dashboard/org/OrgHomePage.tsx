@@ -13,10 +13,15 @@ export default function OrgHomePage() {
     return (
         <OrgHomeView
             orgName={home.orgName}
-            metrics={home.metrics}
-            status={home.status}
-            error={home.error}
-            onRetry={home.onRetry}
+            home={home.home}
+            trainers={home.trainers}
+            gymCount={home.gymCount}
+            homeStatus={home.homeStatus}
+            teamStatus={home.teamStatus}
+            homeError={home.homeError}
+            teamError={home.teamError}
+            onRetryHome={home.retryHome}
+            onRetryTeam={home.retryTeam}
         />
     );
 }

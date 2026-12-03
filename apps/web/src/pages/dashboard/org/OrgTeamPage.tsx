@@ -1,6 +1,6 @@
 /**
  * OrgTeamPage.tsx — Página de equipo del portal de empresa.
- * Contexto: F1-P5b. Actividad por entrenador, sin invitación.
+ * Contexto: F1-P5b. Carga por entrenador, sin invitación.
  * @author Frontend Team
  * @since 2026-12-02
  */
