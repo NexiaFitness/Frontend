@@ -52,7 +52,7 @@ export const ORG_SETTINGS_INTRO = "Centros de la empresa.";
 
 export const ORG_CLIENTS_SEARCH_LABEL = "Buscar cliente";
 
-export const ORG_CLIENTS_SEARCH_PLACEHOLDER = "Nombre";
+export const ORG_CLIENTS_SEARCH_PLACEHOLDER = "Nombre del cliente";
 
 export const ORG_TEAM_SEARCH_LABEL = "Buscar entrenador";
 

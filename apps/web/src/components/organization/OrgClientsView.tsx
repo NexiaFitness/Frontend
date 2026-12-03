@@ -207,12 +207,13 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
 
     const rosterEmpty = status === "ready" && totalClients === 0;
     const filterEmpty = status === "ready" && totalClients > 0 && filteredCount === 0;
+    const filtersActive = query.trim().length > 0 || view !== "todos" || trainerId !== "" || siteId !== "";
     const panelOpen = openClient != null || openMissing;
 
     return (
         <div className={ORG_PORTAL_PAGE}>
             <div className={ORG_PORTAL_STACK}>
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <OrgPortalHeader
                         title={ORG_CLIENTS_TITLE}
                         subtitle={status === "ready" ? orgCountLabel(totalClients, "cliente", "clientes") : undefined}
@@ -278,9 +279,11 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                                           ]
                                         : []),
                                 ]}
-                                onClear={onClear}
+                                onClear={filtersActive ? onClear : undefined}
                                 clearLabel={ORG_FILTER_CLEAR}
-                                resultLabel={orgCountLabel(filteredCount, "cliente", "clientes")}
+                                resultLabel={
+                                    filtersActive ? orgCountLabel(filteredCount, "cliente", "clientes") : undefined
+                                }
                             />
                         ) : null}
                         {filterEmpty ? (
