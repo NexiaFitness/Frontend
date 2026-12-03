@@ -29,6 +29,8 @@ function org(overrides: Partial<OrganizationWithRoleOut> = {}): OrganizationWith
         created_at: "2026-01-01T00:00:00Z",
         updated_at: "2026-01-01T00:00:00Z",
         org_role: "org_owner",
+        coaches_clients: false,
+        has_own_clients: false,
         ...overrides,
     };
 }

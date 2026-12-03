@@ -34,6 +34,10 @@ export interface OrganizationWithRoleOut {
     created_at: string;
     updated_at: string;
     org_role: OrgRole;
+    /** This membership trains clients in this organization. */
+    coaches_clients: boolean;
+    /** Active primary clients of this card in this organization. */
+    has_own_clients: boolean;
 }
 
 /**
