@@ -5,16 +5,19 @@
  * @since 2026-12-02
  */
 
+import { OrgAccessModal } from "@/components/organization/OrgAccessModal";
 import { OrgInviteTeamModal } from "@/components/organization/OrgInviteTeamModal";
 import { OrgTeamView } from "@/components/organization/OrgTeamView";
 import { coachingOfferOnTeam } from "@/components/organization/orgPortalAccess";
 import { useOrgCoaching } from "@/hooks/organization/useOrgCoaching";
+import { useOrgMemberAccess } from "@/hooks/organization/useOrgMemberAccess";
 import { useOrgProfessionalInvite } from "@/hooks/organization/useOrgProfessionalInvite";
 import { useOrgTeam } from "@/hooks/organization/useOrgTeam";
 
 export default function OrgTeamPage() {
     const team = useOrgTeam();
     const invite = useOrgProfessionalInvite();
+    const access = useOrgMemberAccess();
     const coaching = useOrgCoaching();
     const offer = coachingOfferOnTeam({
         orgRole: coaching.orgRole,
@@ -43,6 +46,28 @@ export default function OrgTeamPage() {
             coachingBusy={coaching.busy}
             coachingError={coaching.error}
             onStartCoaching={coaching.start}
+            canEditAccess={access.canEdit}
+            onEditAccess={access.openEdit}
+        />
+        <OrgAccessModal
+            key={access.person?.user_id ?? "closed"}
+            open={access.open}
+            personName={
+                access.person == null
+                    ? ""
+                    : `${access.person.nombre} ${access.person.apellidos}`.trim()
+            }
+            initialRole={access.person?.role ?? "trainer"}
+            initialAllGyms={access.person?.access_all_gyms ?? false}
+            initialGymIds={access.person?.gym_ids ?? []}
+            sending={access.sending}
+            error={access.error}
+            roles={access.roles}
+            gyms={access.gyms}
+            onClose={access.close}
+            onSubmit={(values) => {
+                void access.submit(values);
+            }}
         />
         <OrgInviteTeamModal
             open={invite.open}

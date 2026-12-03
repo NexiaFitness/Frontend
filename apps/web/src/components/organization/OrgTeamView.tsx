@@ -20,6 +20,8 @@ import { personLabel, roleLabel } from "./orgSupervisionCopy";
 import { OrgCoachingOffer } from "./OrgCoachingOffer";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
+    ORG_ACCESS_EDIT,
+    ORG_COLUMN_ACTIONS,
     ORG_COLUMN_CLIENTS,
     ORG_COLUMN_LAST_NAME,
     ORG_COLUMN_NAME,
@@ -65,6 +67,8 @@ export interface OrgTeamViewProps {
     coachingBusy: boolean;
     coachingError: string | null;
     onStartCoaching: () => void;
+    canEditAccess: boolean;
+    onEditAccess: (trainer: SupervisionTrainer) => void;
 }
 
 export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
@@ -88,6 +92,8 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
     coachingBusy,
     coachingError,
     onStartCoaching,
+    canEditAccess,
+    onEditAccess,
 }) => {
     const columns = useMemo<NexiaDataTableColumn<SupervisionTrainer>[]>(
         () => [
@@ -137,8 +143,29 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                     </span>
                 ),
             },
+            ...(canEditAccess
+                ? [
+                      {
+                          id: "access",
+                          header: ORG_COLUMN_ACTIONS,
+                          priority: 1 as const,
+                          cell: (trainer: SupervisionTrainer) =>
+                              trainer.user_id == null ? null : (
+                                  <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => onEditAccess(trainer)}
+                                      aria-label={`${ORG_ACCESS_EDIT} de ${personLabel(trainer.nombre, trainer.apellidos)}`}
+                                  >
+                                      {ORG_ACCESS_EDIT}
+                                  </Button>
+                              ),
+                      },
+                  ]
+                : []),
         ],
-        [],
+        [canEditAccess, onEditAccess],
     );
 
     const rosterEmpty = status === "ready" && totalTrainers === 0;

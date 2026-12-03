@@ -35,11 +35,13 @@ import {
 } from "../types/orgPortal";
 import { parseOrgAthleteInvitation, type OrgAthleteInvitation, type OrgAthleteInvitationCreate } from "../types/orgAthleteInvite";
 import {
+    parseMemberRoleSaved,
     parseOrgProfessionalInvitation,
     parseOrgProfessionalInvitations,
     type OrgProfessionalInvitation,
     type OrgProfessionalInvitationCreate,
     type OrgProfessionalInvitationPending,
+    type OrgProfessionalRole,
 } from "../types/orgProfessionalInvite";
 import {
     parseBusinessOrganizationCreated,
@@ -237,6 +239,31 @@ export const organizationsApi = baseApi.injectEndpoints({
                 readPortalPayload(data, parseOrgAthleteInvitation, "Respuesta de invitación incompleta"),
             invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
         }),
+        updateOrgMemberRole: builder.mutation<
+            { user_id: number; role: OrgProfessionalRole },
+            { orgId: number; userId: number; role: OrgProfessionalRole }
+        >({
+            query: ({ orgId, userId, role }) => ({
+                url: `/organizations/${orgId}/members/${userId}`,
+                method: "PATCH",
+                body: { role },
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseMemberRoleSaved, "Respuesta de puesto incompleta"),
+            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
+        }),
+        setOrgMemberGyms: builder.mutation<
+            null,
+            { orgId: number; userId: number; access_all_gyms: boolean; gym_ids: number[] }
+        >({
+            query: ({ orgId, userId, access_all_gyms, gym_ids }) => ({
+                url: `/organizations/${orgId}/members/${userId}/gyms`,
+                method: "PUT",
+                body: { access_all_gyms, gym_ids },
+            }),
+            transformResponse: () => null,
+            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
+        }),
         sendOrgProfessionalInvitation: builder.mutation<
             OrgProfessionalInvitation,
             { orgId: number; body: OrgProfessionalInvitationCreate }
@@ -363,6 +390,8 @@ export const {
     useCreateOrgGymMutation,
     useUpdateOrgGymMutation,
     useSendOrgAthleteInvitationMutation,
+    useUpdateOrgMemberRoleMutation,
+    useSetOrgMemberGymsMutation,
     useSendOrgProfessionalInvitationMutation,
     useGetOrgProfessionalInvitationsQuery,
     useStartOrgCoachingMutation,

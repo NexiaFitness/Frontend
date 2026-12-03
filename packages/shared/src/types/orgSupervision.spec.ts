@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { parseSupervisionHome, parseSupervisionQueue, parseSupervisionRoster } from "./orgSupervision";
+import {
+    parseSupervisionHome,
+    parseSupervisionQueue,
+    parseSupervisionRoster,
+    parseSupervisionTrainers,
+} from "./orgSupervision";
 
 const queueItem = {
     client_id: 4,
@@ -66,5 +71,59 @@ describe("parseSupervisionRoster", () => {
         ]);
         expect(rows?.[0]?.adherence_status).toBe("insufficient");
         expect(rows?.[0]?.satisfaction_rating).toBeNull();
+    });
+});
+
+describe("parseSupervisionTrainers", () => {
+    it("guarda la cuenta y los centros del puesto", () => {
+        expect(
+            parseSupervisionTrainers([
+                {
+                    trainer_id: 8,
+                    user_id: 80,
+                    nombre: "Leo",
+                    apellidos: "Portal",
+                    role: "trainer",
+                    access_all_gyms: false,
+                    gym_ids: [4, 5],
+                    active_clients: 0,
+                    upcoming_sessions_7d: 0,
+                    clients_without_next_session: 0,
+                    last_trainer_response_at: null,
+                },
+            ]),
+        ).toEqual([
+            {
+                trainer_id: 8,
+                user_id: 80,
+                nombre: "Leo",
+                apellidos: "Portal",
+                role: "trainer",
+                access_all_gyms: false,
+                gym_ids: [4, 5],
+                active_clients: 0,
+                upcoming_sessions_7d: 0,
+                clients_without_next_session: 0,
+                last_trainer_response_at: null,
+            },
+        ]);
+    });
+
+    it("rechaza el equipo si falta el acceso a los centros", () => {
+        expect(
+            parseSupervisionTrainers([
+                {
+                    trainer_id: 8,
+                    user_id: 80,
+                    nombre: "Leo",
+                    apellidos: "Portal",
+                    role: "trainer",
+                    active_clients: 0,
+                    upcoming_sessions_7d: 0,
+                    clients_without_next_session: 0,
+                    last_trainer_response_at: null,
+                },
+            ]),
+        ).toBeNull();
     });
 });

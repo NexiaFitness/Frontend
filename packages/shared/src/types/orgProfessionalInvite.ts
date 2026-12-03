@@ -73,6 +73,18 @@ export function parseOrgProfessionalInvitation(data: unknown): OrgProfessionalIn
     };
 }
 
+/** PATCH /organizations/{id}/members/{user_id}. Solo hace falta el puesto guardado. */
+export function parseMemberRoleSaved(
+    data: unknown,
+): { user_id: number; role: OrgProfessionalRole } | null {
+    if (!isRecord(data)) return null;
+    if (typeof data.user_id !== "number" || !Number.isInteger(data.user_id) || data.user_id <= 0) {
+        return null;
+    }
+    if (data.role !== "org_owner" && data.role !== "org_manager" && data.role !== "trainer") return null;
+    return { user_id: data.user_id, role: data.role };
+}
+
 export function parseOrgProfessionalInvitations(
     data: unknown,
 ): OrgProfessionalInvitationPending[] | null {

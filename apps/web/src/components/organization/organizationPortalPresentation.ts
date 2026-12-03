@@ -179,6 +179,11 @@ export const ORG_INVITE_ROLE = "Puesto";
 export const ORG_INVITE_GYMS = "Centros";
 export const ORG_INVITE_GYMS_REQUIRED = "Elige al menos un centro.";
 export const ORG_INVITE_PENDING = "Invitaciones pendientes";
+export const ORG_ACCESS_EDIT = "Editar acceso";
+export const ORG_ACCESS_TITLE = "Editar acceso";
+export const ORG_ACCESS_SAVE = "Guardar";
+export const ORG_ACCESS_ALL = "Todos los centros";
+export const ORG_ACCESS_FAILED = "No se pudo guardar el acceso.";
 export const ORG_EMPTY_TEAM_ACTION = "Invitar al equipo";
 
 export const ORG_EMPTY_FILTER_TITLE = "Ningún resultado coincide";

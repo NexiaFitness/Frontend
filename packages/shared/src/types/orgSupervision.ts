@@ -74,9 +74,13 @@ export interface SupervisionRosterRow {
 
 export interface SupervisionTrainer {
     trainer_id: number;
+    /** Cuenta del puesto. Sin ella no se puede guardar el acceso. */
+    user_id: number | null;
     nombre: string;
     apellidos: string;
     role: "org_owner" | "org_manager" | "trainer";
+    access_all_gyms: boolean;
+    gym_ids: number[];
     active_clients: number;
     upcoming_sessions_7d: number;
     clients_without_next_session: number;
@@ -100,6 +104,17 @@ function readCount(value: unknown): number | null {
 function readText(value: unknown): string | null {
     if (typeof value !== "string") return null;
     return value;
+}
+
+function readIdList(value: unknown): number[] | null {
+    if (!Array.isArray(value)) return null;
+    const ids: number[] = [];
+    for (const item of value) {
+        const id = readId(item);
+        if (id == null) return null;
+        ids.push(id);
+    }
+    return ids;
 }
 
 function readNullableId(value: unknown): number | null | undefined {
@@ -296,18 +311,23 @@ export function parseSupervisionTrainers(data: unknown): SupervisionTrainer[] | 
     return parseList(data, (item) => {
         if (!isRecord(item)) return null;
         const trainerId = readId(item.trainer_id);
+        const userId = readNullableId(item.user_id);
         const nombre = readText(item.nombre);
         const apellidos = readText(item.apellidos);
         const role = oneOf(item.role, ["org_owner", "org_manager", "trainer"] as const);
+        const gymIds = readIdList(item.gym_ids);
         const clients = readCount(item.active_clients);
         const upcoming = readCount(item.upcoming_sessions_7d);
         const withoutNext = readCount(item.clients_without_next_session);
         const lastResponse = readNullableText(item.last_trainer_response_at);
         if (
             trainerId == null ||
+            userId === undefined ||
             nombre == null ||
             apellidos == null ||
             role == null ||
+            typeof item.access_all_gyms !== "boolean" ||
+            gymIds == null ||
             clients == null ||
             upcoming == null ||
             withoutNext == null ||
@@ -317,6 +337,9 @@ export function parseSupervisionTrainers(data: unknown): SupervisionTrainer[] | 
         }
         return {
             trainer_id: trainerId,
+            user_id: userId,
+            access_all_gyms: item.access_all_gyms,
+            gym_ids: gymIds,
             nombre,
             apellidos,
             role,
