@@ -65,6 +65,7 @@ function props(overrides: Partial<OrgClientsViewProps> = {}): OrgClientsViewProp
         onClear: vi.fn(),
         onCloseClient: vi.fn(),
         onRetry: vi.fn(),
+        onInvite: vi.fn(),
         clientHref: (clientId) => `/dashboard/org/clients?cliente=${clientId}`,
         today: new Date(2026, 11, 3),
         ...overrides,
@@ -79,6 +80,7 @@ describe("OrgClientsView", () => {
         expect(screen.getAllByText("Al día").length).toBeGreaterThan(0);
         expect(screen.queryByRole("columnheader", { name: "Centro" })).not.toBeInTheDocument();
         expect(screen.queryByLabelText("Sede")).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Invitar atleta" })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: /reasignar/i })).not.toBeInTheDocument();
     });
 

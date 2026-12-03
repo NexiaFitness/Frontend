@@ -98,9 +98,35 @@ export const ORG_COLUMN_ADDRESS = "Dirección";
 
 export const ORG_EMPTY_CLIENTS_TITLE = "Todavía no hay clientes";
 
-export const ORG_EMPTY_CLIENTS_BODY = "Cuando un entrenador tenga clientes, aparecerán aquí.";
+export const ORG_EMPTY_CLIENTS_BODY = "Invita a un atleta. Aparece aquí y entra cuando acepta.";
 
-export const ORG_EMPTY_CLIENTS_ACTION = "Ir a Equipo";
+export const ORG_EMPTY_CLIENTS_ACTION = "Invitar atleta";
+
+export const ORG_INVITE_ATHLETE = "Invitar atleta";
+
+export const ORG_INVITE_ATHLETE_TITLE = "Invitar atleta";
+
+export const ORG_INVITE_ATHLETE_BODY = "Entra en la empresa cuando acepta. Si no eliges entrenador, queda sin responsable.";
+
+export const ORG_INVITE_NAME = "Nombre";
+
+export const ORG_INVITE_LAST_NAME = "Apellidos";
+
+export const ORG_INVITE_EMAIL = "Correo";
+
+export const ORG_INVITE_SEND = "Enviar invitación";
+
+export const ORG_INVITE_CANCEL = "Cancelar";
+
+export const ORG_INVITE_NAME_REQUIRED = "El nombre es obligatorio.";
+
+export const ORG_INVITE_EMAIL_REQUIRED = "El correo no es válido.";
+
+export const ORG_INVITE_SENT = "Invitación enviada.";
+
+export const ORG_INVITE_LINK = "En este entorno el enlace también sale aquí.";
+
+export const ORG_INVITE_FAILED = "No se pudo enviar la invitación.";
 
 export const ORG_EMPTY_FILTER_TITLE = "Ningún resultado coincide";
 

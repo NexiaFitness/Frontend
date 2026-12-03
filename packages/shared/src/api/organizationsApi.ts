@@ -28,6 +28,7 @@ import {
     type OrgGymSummary,
     type OrgTrainerActivityOut,
 } from "../types/orgPortal";
+import { parseOrgAthleteInvitation, type OrgAthleteInvitation, type OrgAthleteInvitationCreate } from "../types/orgAthleteInvite";
 import {
     parseSupervisionHome,
     parseSupervisionQueue,
@@ -167,6 +168,19 @@ export const organizationsApi = baseApi.injectEndpoints({
                 readPortalPayload(data, parseSupervisionTrainers, "Respuesta de equipo incompleta"),
             providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
         }),
+        sendOrgAthleteInvitation: builder.mutation<
+            OrgAthleteInvitation,
+            { orgId: number; body: OrgAthleteInvitationCreate }
+        >({
+            query: ({ orgId, body }) => ({
+                url: `/organizations/${orgId}/athlete-invitations`,
+                method: "POST",
+                body,
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseOrgAthleteInvitation, "Respuesta de invitación incompleta"),
+            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
+        }),
         getOrgGyms: builder.query<OrgGymSummary[], number>({
             query: (orgId) => ({
                 url: `/organizations/${orgId}/gyms`,
@@ -215,5 +229,6 @@ export const {
     useGetOrgSupervisionRosterQuery,
     useGetOrgSupervisionTrainersQuery,
     useGetOrgGymsQuery,
+    useSendOrgAthleteInvitationMutation,
     useSwitchOrganizationMutation,
 } = organizationsApi;

@@ -6,11 +6,15 @@
  */
 
 import { OrgClientsView } from "@/components/organization/OrgClientsView";
+import { OrgInviteAthleteModal } from "@/components/organization/OrgInviteAthleteModal";
+import { useOrgAthleteInvite } from "@/hooks/organization/useOrgAthleteInvite";
 import { useOrgClients } from "@/hooks/organization/useOrgClients";
 
 export default function OrgClientsPage() {
     const clients = useOrgClients();
+    const invite = useOrgAthleteInvite();
     return (
+        <>
         <OrgClientsView
             clients={clients.clients}
             totalClients={clients.totalClients}
@@ -40,7 +44,17 @@ export default function OrgClientsPage() {
             onClear={clients.clear}
             onCloseClient={clients.closeClient}
             onRetry={clients.onRetry}
+            onInvite={invite.openInvite}
             clientHref={clients.clientHref}
         />
+        <OrgInviteAthleteModal
+            open={invite.open}
+            sending={invite.sending}
+            error={invite.error}
+            link={invite.link}
+            onClose={invite.close}
+            onSubmit={(values) => void invite.submit(values)}
+        />
+        </>
     );
 }

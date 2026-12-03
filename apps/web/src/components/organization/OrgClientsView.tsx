@@ -7,9 +7,8 @@
  */
 
 import React, { useMemo } from "react";
-import { Link } from "react-router-dom";
 import type { SupervisionQueueItem, SupervisionRosterRow } from "@nexia/shared";
-import { buttonClass } from "@/components/ui/buttons/buttonPresentation";
+import { Button } from "@/components/ui/buttons/Button";
 import { Badge } from "@/components/ui/Badge";
 import { NexiaEmptyState, ResourceQueryState } from "@/components/ui/feedback";
 import { NexiaFilterBar } from "@/components/ui/filters/NexiaFilterBar";
@@ -46,6 +45,7 @@ import {
     ORG_COLUMN_STATUS,
     ORG_COLUMN_TRAINER,
     ORG_EMPTY_CLIENTS_ACTION,
+    ORG_INVITE_ATHLETE,
     ORG_EMPTY_CLIENTS_BODY,
     ORG_EMPTY_CLIENTS_TITLE,
     ORG_EMPTY_FILTER_BODY,
@@ -94,6 +94,7 @@ export interface OrgClientsViewProps {
     onClear: () => void;
     onCloseClient: () => void;
     onRetry: () => void;
+    onInvite: () => void;
     clientHref: (clientId: number) => string;
     today?: Date;
 }
@@ -127,6 +128,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     onClear,
     onCloseClient,
     onRetry,
+    onInvite,
     clientHref,
     today = new Date(),
 }) => {
@@ -210,10 +212,17 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     return (
         <div className={ORG_PORTAL_PAGE}>
             <div className={ORG_PORTAL_STACK}>
-                <OrgPortalHeader
-                    title={ORG_CLIENTS_TITLE}
-                    subtitle={status === "ready" ? orgCountLabel(totalClients, "cliente", "clientes") : undefined}
-                />
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <OrgPortalHeader
+                        title={ORG_CLIENTS_TITLE}
+                        subtitle={status === "ready" ? orgCountLabel(totalClients, "cliente", "clientes") : undefined}
+                    />
+                    {status === "ready" && totalClients > 0 ? (
+                        <Button type="button" onClick={onInvite}>
+                            {ORG_INVITE_ATHLETE}
+                        </Button>
+                    ) : null}
+                </div>
                 {status === "error" ? (
                     <ResourceQueryState error={error} resource="generic" onRetry={onRetry} />
                 ) : rosterEmpty ? (
@@ -221,9 +230,9 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                         title={ORG_EMPTY_CLIENTS_TITLE}
                         description={ORG_EMPTY_CLIENTS_BODY}
                         action={
-                            <Link to="/dashboard/org/team" className={buttonClass("ghost-primary", "sm")}>
+                            <Button type="button" onClick={onInvite}>
                                 {ORG_EMPTY_CLIENTS_ACTION}
-                            </Link>
+                            </Button>
                         }
                     />
                 ) : (

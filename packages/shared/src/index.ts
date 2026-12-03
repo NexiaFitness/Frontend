@@ -23,6 +23,7 @@ export * from "./api/organizationsApi";
 export * from "./types/organization";
 export * from "./types/orgPortal";
 export * from "./types/orgSupervision";
+export * from "./types/orgAthleteInvite";
 export { applyRememberedOrganization } from "./store/applyRememberedOrganization";
 export * from "./api/adminDashboardApi";
 export * from "./types/adminDashboard";
