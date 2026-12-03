@@ -1,7 +1,7 @@
 /**
- * useOrgTeam.ts — Entrenadores que ya tienen clientes a la vista.
- * Contexto: F1-P5b lee /supervision/trainers. No invita ni lista pendientes.
- * Notas de mantenimiento: quien no tiene clientes en estos centros no sale.
+ * useOrgTeam.ts — Quien ya tiene ficha de entrenador, tenga clientes o no.
+ * Contexto: F1-P5b lee /supervision/trainers?include_without_clients=true.
+ * Notas de mantenimiento: Inicio usa la misma ruta sin ese parámetro.
  * @author Frontend Team
  * @since 2026-12-02
  */
@@ -25,7 +25,10 @@ function readTrainer(trainer: SupervisionTrainer, columnId: string): string | nu
 export function useOrgTeam() {
     const { activeOrgId, org } = useOrgCompany();
     const companyReady = activeOrgId != null && org != null && org.is_personal === false;
-    const teamQuery = useGetOrgSupervisionTrainersQuery(activeOrgId ?? 0, { skip: !companyReady });
+    const teamQuery = useGetOrgSupervisionTrainersQuery(
+        { orgId: activeOrgId ?? 0, includeWithoutClients: true },
+        { skip: !companyReady },
+    );
     const list = useOrgListParams();
     const trainers = useMemo(() => teamQuery.data ?? [], [teamQuery.data]);
     const filtered = useMemo(

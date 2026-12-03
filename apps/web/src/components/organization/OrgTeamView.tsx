@@ -1,6 +1,6 @@
 /**
  * OrgTeamView.tsx — Equipo con carga de la semana.
- * Contexto: F1-P5b. La semana sale de quien tiene clientes. Invitar abre el alta.
+ * Contexto: F1-P5b. La semana incluye a quien ya aceptó y todavía no tiene clientes.
  * Notas de mantenimiento: «sin próxima sesión» solo se tiñe cuando es mayor que cero.
  * «Invitar» abre el alta de un puesto. No crea un cliente.
  * @author Frontend Team

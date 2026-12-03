@@ -104,6 +104,16 @@ function readSwitchOrgResponse(data: unknown): SwitchOrgResponse | null {
     };
 }
 
+type SupervisionTrainersQuery = number | { orgId: number; includeWithoutClients: true };
+
+function supervisionTrainersRequest(arg: SupervisionTrainersQuery): {
+    orgId: number;
+    params?: { include_without_clients: true };
+} {
+    if (typeof arg === "number") return { orgId: arg };
+    return { orgId: arg.orgId, params: { include_without_clients: true } };
+}
+
 export const organizationsApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         getMyOrganizations: builder.query<OrganizationWithRoleOut[], void>({
@@ -166,14 +176,20 @@ export const organizationsApi = baseApi.injectEndpoints({
                 readPortalPayload(data, parseSupervisionRoster, "Respuesta de clientes incompleta"),
             providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
         }),
-        getOrgSupervisionTrainers: builder.query<SupervisionTrainer[], number>({
-            query: (orgId) => ({
-                url: `/organizations/${orgId}/supervision/trainers`,
-                method: "GET",
-            }),
+        getOrgSupervisionTrainers: builder.query<SupervisionTrainer[], SupervisionTrainersQuery>({
+            query: (arg) => {
+                const request = supervisionTrainersRequest(arg);
+                return {
+                    url: `/organizations/${request.orgId}/supervision/trainers`,
+                    method: "GET",
+                    ...(request.params ? { params: request.params } : {}),
+                };
+            },
             transformResponse: (data: unknown) =>
                 readPortalPayload(data, parseSupervisionTrainers, "Respuesta de equipo incompleta"),
-            providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
+            providesTags: (_result, _error, arg) => [
+                { type: "Organization", id: supervisionTrainersRequest(arg).orgId },
+            ],
         }),
         sendOrgAthleteInvitation: builder.mutation<
             OrgAthleteInvitation,
