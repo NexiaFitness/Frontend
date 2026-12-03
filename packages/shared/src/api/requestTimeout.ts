@@ -1,9 +1,12 @@
 /**
  * requestTimeout.ts — Timeout por defecto de las peticiones de baseApi.
  * Contexto: sin timeout, una peticion colgada dejaba pantallas (p. ej. registro del atleta) en carga
- * indefinida; fetchBaseQuery convierte el corte en un error TIMEOUT_ERROR que la UI ya sabe mostrar.
- * Notas de mantenimiento: valor en API_CONFIG.TIMEOUT; un endpoint puede fijar su propio `timeout`
- * en FetchArgs. Las subidas (cuerpo FormData) quedan fuera porque pueden tardar legitimamente mas.
+ * indefinida. El corte se devuelve como TIMEOUT_ERROR.
+ * Notas de mantenimiento: el `timeout` de fetchBaseQuery (RTK 2.10) registra
+ * `abort` sin el controlador y, al cambiar de empresa, `resetApiState` aborta
+ * las peticiones en curso y la consola recibe «Illegal invocation». El plazo se
+ * arma aquí y la petición sale sin ese campo. Valor en API_CONFIG.TIMEOUT; un
+ * endpoint puede fijar el suyo. Las subidas (cuerpo FormData) quedan fuera.
  * @author Claude Code (agente de depuracion)
  * @since 2026-10-13
  */
@@ -54,20 +57,68 @@ export function resolveRequestTimeoutMs(
     return API_CONFIG.TIMEOUT;
 }
 
-export function withRequestTimeout(
-    args: string | FetchArgs,
-    timeoutMs: number,
-    endpointName?: string
-): string | FetchArgs {
-    const resolved = resolveRequestTimeoutMs(args, endpointName);
-    if (resolved === undefined) {
-        if (typeof args === "string") return args;
-        const { timeout: _removed, ...rest } = args;
-        return rest;
+function withoutTimeout(args: string | FetchArgs): string | FetchArgs {
+    if (typeof args === "string" || args.timeout === undefined) return args;
+    const { timeout: _removed, ...rest } = args;
+    return rest;
+}
+
+function isFetchError(result: unknown): result is { error: { status: "FETCH_ERROR"; error: string } } {
+    if (typeof result !== "object" || result == null || !("error" in result)) return false;
+    const error = result.error;
+    return typeof error === "object"
+        && error != null
+        && "status" in error
+        && error.status === "FETCH_ERROR"
+        && "error" in error
+        && typeof error.error === "string";
+}
+
+function follow(signal: AbortSignal, abort: () => void): () => void {
+    if (signal.aborted) {
+        abort();
+        return () => {};
     }
-    const ms = resolved ?? timeoutMs;
-    if (typeof args === "string") return { url: args, timeout: ms };
-    if (args.timeout !== undefined) return args;
-    if (typeof FormData !== "undefined" && args.body instanceof FormData) return args;
-    return { ...args, timeout: ms };
+    const onAbort = () => abort();
+    signal.addEventListener("abort", onAbort);
+    return () => signal.removeEventListener("abort", onAbort);
+}
+
+export async function runWithRequestTimeout<T>(
+    args: string | FetchArgs,
+    parent: AbortSignal,
+    endpointName: string | undefined,
+    run: (next: string | FetchArgs) => PromiseLike<T>,
+): Promise<T> {
+    const resolved = resolveRequestTimeoutMs(args, endpointName);
+    const ms = resolved != null && resolved > 0 ? resolved : undefined;
+    const stripped = withoutTimeout(args);
+    if (ms === undefined) {
+        return run(stripped);
+    }
+
+    const controller = new AbortController();
+    let didTimeout = false;
+    const timer = setTimeout(() => {
+        didTimeout = true;
+        controller.abort();
+    }, ms);
+    const own = typeof args === "string" ? undefined : args.signal;
+    const stopParent = follow(parent, () => controller.abort());
+    const stopOwn = own != null && own !== parent ? follow(own, () => controller.abort()) : () => {};
+    const next: FetchArgs = typeof stripped === "string"
+        ? { url: stripped, signal: controller.signal }
+        : { ...stripped, signal: controller.signal };
+
+    try {
+        const result = await run(next);
+        if (didTimeout && isFetchError(result)) {
+            return { ...result, error: { status: "TIMEOUT_ERROR", error: result.error.error } };
+        }
+        return result;
+    } finally {
+        clearTimeout(timer);
+        stopParent();
+        stopOwn();
+    }
 }

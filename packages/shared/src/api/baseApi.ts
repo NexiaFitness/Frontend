@@ -21,7 +21,7 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import { API_CONFIG, AUTH_CONFIG } from "@nexia/shared/config/constants";
-import { withRequestTimeout } from "./requestTimeout";
+import { runWithRequestTimeout } from "./requestTimeout";
 import {
     CLIENT_VERSION_HEADER,
     clearRefreshNetworkFailure,
@@ -311,10 +311,11 @@ const baseQueryWithReauth: BaseQueryFn<
     const restoreConsole = suppressExpectedConsoleErrors();
     
     try {
-        const result = await baseQuery(
-            withRequestTimeout(args, API_CONFIG.TIMEOUT, String(api.endpoint ?? "")),
-            api,
-            extraOptions
+        const result = await runWithRequestTimeout(
+            args,
+            api.signal,
+            String(api.endpoint ?? ""),
+            (next) => Promise.resolve(baseQuery(next, api, extraOptions)),
         );
         captureResponseMeta(result.meta);
 
@@ -393,10 +394,11 @@ const baseQueryWithReauth: BaseQueryFn<
                     },
                 });
 
-                const retryResult = await baseQuery(
-                    withRequestTimeout(args, API_CONFIG.TIMEOUT, String(api.endpoint ?? "")),
-                    api,
-                    extraOptions
+                const retryResult = await runWithRequestTimeout(
+                    args,
+                    api.signal,
+                    String(api.endpoint ?? ""),
+                    (next) => Promise.resolve(baseQuery(next, api, extraOptions)),
                 );
                 captureResponseMeta(retryResult.meta);
                 if (retryResult.error) {
