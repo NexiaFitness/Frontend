@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { OrganizationWithRoleOut } from "@nexia/shared";
 
-import { companyPortalIsHome, resolveOrgPortalAccess } from "../orgPortalAccess";
+import {
+    companyPortalIsHome,
+    contextEntryPath,
+    orderContextOrganizations,
+    resolveOrgPortalAccess,
+    showsContextSelector,
+} from "../orgPortalAccess";
 
 function org(overrides: Partial<OrganizationWithRoleOut> = {}): OrganizationWithRoleOut {
     return {
@@ -117,6 +123,20 @@ describe("resolveOrgPortalAccess", () => {
                 organizations: undefined,
             }),
         ).toEqual({ kind: "loading" });
+    });
+
+    it("el selector es de la cuenta profesional y la empresa nueva abre Inicio", () => {
+        expect(showsContextSelector("trainer")).toBe(true);
+        expect(showsContextSelector("athlete")).toBe(false);
+        expect(showsContextSelector("admin")).toBe(false);
+        const personal = org({ id: 2, is_personal: true, name: "Ada", org_role: "org_owner" });
+        const company = org({ id: 14, org_role: "org_owner" });
+        const trainerSeat = org({ id: 15, org_role: "trainer" });
+        expect(orderContextOrganizations([company, personal]).map((item) => item.id)).toEqual([2, 14]);
+        expect(contextEntryPath(personal)).toBe("/dashboard");
+        expect(contextEntryPath(company)).toBe("/dashboard/org");
+        expect(contextEntryPath({ ...company, org_role: "org_manager" })).toBe("/dashboard/org");
+        expect(contextEntryPath(trainerSeat)).toBe("/dashboard");
     });
 
     it("un fallo de la lista no se disfraza de dashboard de entrenador", () => {

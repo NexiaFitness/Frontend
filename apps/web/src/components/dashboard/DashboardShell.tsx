@@ -22,6 +22,7 @@ import {
 } from "@/lib/dashboardScroll";
 import { useSelector } from "react-redux";
 import { DashboardSidebar } from "./DashboardSidebar";
+import { OrgContextSelector } from "@/components/organization/OrgContextSelector";
 import { AppNavbar } from "@/components/ui/layout/navbar/AppNavbar";
 import { AthleteMobileShell } from "@/components/athlete/AthleteMobileShell";
 import { resolveDashboardNavigation } from "@/config/navigationByRole";
@@ -55,9 +56,16 @@ export const DashboardShell: React.FC = () => {
     });
     const menuItems = nav.menuItems.map(({ label, path }) => ({ label, path }));
     const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
+    const [contextPinned, setContextPinned] = useState(false);
 
     const onHoverExpand = useCallback(() => setSidebarCollapsed(false), []);
-    const onHoverCollapse = useCallback(() => setSidebarCollapsed(true), []);
+    const onHoverCollapse = useCallback(() => {
+        if (!contextPinned) setSidebarCollapsed(true);
+    }, [contextPinned]);
+    const pinContext = useCallback((pinned: boolean) => {
+        setContextPinned(pinned);
+        if (pinned) setSidebarCollapsed(false);
+    }, []);
     const onToggleClick = useCallback(() => setSidebarCollapsed((prev) => !prev), []);
 
     const authOverlay = (
@@ -105,6 +113,9 @@ export const DashboardShell: React.FC = () => {
                 variant="dashboard"
                 menuItems={menuItems}
                 footerSubtitle={nav.footerSubtitle}
+                contextMenu={(close) => (
+                    <OrgContextSelector compact={false} onSettled={close} />
+                )}
             />
 
             <DashboardSidebar
@@ -115,6 +126,9 @@ export const DashboardShell: React.FC = () => {
                 onHoverExpand={onHoverExpand}
                 onHoverCollapse={onHoverCollapse}
                 onToggleClick={onToggleClick}
+                contextControl={
+                    <OrgContextSelector compact={sidebarCollapsed} onPinnedChange={pinContext} />
+                }
             />
 
             <main

@@ -218,3 +218,21 @@ export function orgPersonName(nombre: string, apellidos: string): string {
 }
 
 export const ORG_PORTAL_INTRO = cn("text-sm text-muted-foreground");
+
+export const ORG_CONTEXT_PERSONAL = "Mi espacio";
+
+export const ORG_CONTEXT_PLACEHOLDER = "Contexto";
+
+export const ORG_CONTEXT_CREATE = "Crear empresa";
+
+export const ORG_CONTEXT_NAME = "Nombre de la empresa";
+
+export const ORG_CONTEXT_NAME_REQUIRED = "Escribe el nombre de la empresa.";
+
+export const ORG_CONTEXT_CANCEL = "Cancelar";
+
+export const ORG_CONTEXT_SWITCH_FAILED = "No se ha podido cambiar de contexto.";
+
+export const ORG_CONTEXT_CREATE_FAILED = "No se ha podido crear la empresa.";
+
+export const ORG_CONTEXT_LIST_FAILED = "No se han podido cargar los contextos.";

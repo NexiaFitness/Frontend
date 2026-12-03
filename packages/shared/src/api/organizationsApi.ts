@@ -37,6 +37,10 @@ import {
     type OrgProfessionalInvitationPending,
 } from "../types/orgProfessionalInvite";
 import {
+    parseBusinessOrganizationCreated,
+    type BusinessOrganizationCreated,
+} from "../types/orgBusiness";
+import {
     parseSupervisionHome,
     parseSupervisionQueue,
     parseSupervisionRoster,
@@ -121,6 +125,15 @@ export const organizationsApi = baseApi.injectEndpoints({
                 url: "/organizations/me",
                 method: "GET",
             }),
+        }),
+        createBusinessOrganization: builder.mutation<BusinessOrganizationCreated, { name: string }>({
+            query: (body) => ({
+                url: "/organizations/business",
+                method: "POST",
+                body,
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseBusinessOrganizationCreated, "Respuesta de empresa incompleta"),
         }),
         getOrgDashboard: builder.query<OrgDashboardMetrics, number>({
             query: (orgId) => ({
@@ -274,6 +287,7 @@ export const organizationsApi = baseApi.injectEndpoints({
 
 export const {
     useGetMyOrganizationsQuery,
+    useCreateBusinessOrganizationMutation,
     useGetOrgDashboardQuery,
     useGetOrgClientsQuery,
     useGetOrgTrainerActivityQuery,

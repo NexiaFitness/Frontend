@@ -23,6 +23,8 @@ export interface DashboardDrawerProps {
     onClose: () => void;
     menuItems: Array<{ label: string; path: string }>;
     footerSubtitle?: string;
+    /** Recibe el cierre del cajón para usarlo cuando el contexto ya cambió. */
+    contextMenu?: (close: () => void) => React.ReactNode;
     user: {
         nombre?: string;
         apellidos?: string;
@@ -35,6 +37,7 @@ export const DashboardDrawer: React.FC<DashboardDrawerProps> = ({
     menuItems,
     user,
     footerSubtitle = "Entrenador",
+    contextMenu,
 }) => {
     const location = useLocation();
     const isActiveLink = (href: string) => {
@@ -81,6 +84,9 @@ export const DashboardDrawer: React.FC<DashboardDrawerProps> = ({
             >
                 <NexiaGlassAccentRim />
                 <nav className={cn("flex-1 overflow-y-auto px-6 pt-10", NEXIA_SCROLLBAR)}>
+                    {contextMenu != null ? (
+                        <div className="empty:hidden mb-6">{contextMenu(onClose)}</div>
+                    ) : null}
                     <h3 className={`mb-3 ${SIDE_MENU_SECTION_LABEL}`}>Navegación</h3>
                     <NexiaPremiumDivider className="mb-6 w-full" />
                     <ul className="space-y-2">

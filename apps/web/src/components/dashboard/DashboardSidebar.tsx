@@ -37,6 +37,8 @@ export interface DashboardSidebarProps {
     onHoverExpand?: () => void;
     onHoverCollapse?: () => void;
     onToggleClick?: () => void;
+    /** Selector de contexto. Si el hijo no pinta nada, la cabecera no ocupa sitio. */
+    contextControl?: React.ReactNode;
 }
 
 const COLLAPSE_DELAY_MS = 200;
@@ -49,6 +51,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     onHoverExpand,
     onHoverCollapse,
     onToggleClick,
+    contextControl,
 }) => {
     const location = useLocation();
     const navigate = useNavigate();
@@ -154,6 +157,16 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                 </button>
             )}
             <div className="flex-1 flex flex-col min-h-0">
+                {contextControl != null ? (
+                    <div
+                        className={cn(
+                            "empty:hidden",
+                            isCollapsed ? "px-2 pt-2" : "border-b border-border px-2 py-3",
+                        )}
+                    >
+                        {contextControl}
+                    </div>
+                ) : null}
                 <nav
                     className={cn(
                         "flex-1 overflow-y-auto flex flex-col gap-1 py-4 px-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]",

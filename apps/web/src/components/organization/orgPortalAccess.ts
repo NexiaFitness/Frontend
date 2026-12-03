@@ -4,6 +4,7 @@
  * activa es una empresa (is_personal en false) y si sigue existiendo.
  * Notas de mantenimiento: Ajustes exige org_owner. Trainer y atleta vuelven
  * al dashboard de su rol. Sin datos todavía, se espera: no se redirige a ciegas.
+ * El selector lo ve toda cuenta profesional, también con un solo contexto.
  * @author Frontend Team
  * @since 2026-12-02
  */
@@ -56,4 +57,33 @@ export function companyPortalIsHome(input: {
     if (input.activeOrgId == null || input.organizations == null) return false;
     const org = input.organizations.find((item) => item.id === input.activeOrgId);
     return org != null && org.is_personal === false;
+}
+
+/** El selector es la puerta de «Crear empresa». Un atleta y el admin de plataforma no lo ven. */
+export function showsContextSelector(userRole: string | undefined): boolean {
+    return userRole === "trainer";
+}
+
+/** Mi espacio primero. Las empresas conservan el orden en que llegaron. */
+export function orderContextOrganizations<T extends { is_personal: boolean }>(
+    organizations: readonly T[],
+): T[] {
+    return [
+        ...organizations.filter((organization) => organization.is_personal),
+        ...organizations.filter((organization) => !organization.is_personal),
+    ];
+}
+
+/**
+ * Inicio de una empresa si el puesto dirige. Mi espacio y el entrenador
+ * de una empresa entran en el panel de entrenador.
+ */
+export function contextEntryPath(org: {
+    is_personal: boolean;
+    org_role: OrgRole;
+}): "/dashboard" | "/dashboard/org" {
+    if (!org.is_personal && (org.org_role === "org_owner" || org.org_role === "org_manager")) {
+        return "/dashboard/org";
+    }
+    return "/dashboard";
 }

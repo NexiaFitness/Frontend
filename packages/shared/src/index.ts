@@ -25,6 +25,7 @@ export * from "./types/orgPortal";
 export * from "./types/orgSupervision";
 export * from "./types/orgAthleteInvite";
 export * from "./types/orgProfessionalInvite";
+export * from "./types/orgBusiness";
 export { applyRememberedOrganization } from "./store/applyRememberedOrganization";
 export * from "./api/adminDashboardApi";
 export * from "./types/adminDashboard";
