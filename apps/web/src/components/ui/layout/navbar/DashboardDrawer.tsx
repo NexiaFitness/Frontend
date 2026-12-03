@@ -21,7 +21,7 @@ import {
 export interface DashboardDrawerProps {
     isOpen: boolean;
     onClose: () => void;
-    menuItems: Array<{ label: string; path: string }>;
+    menuItems: Array<{ label: string; path: string; section?: string }>;
     footerSubtitle?: string;
     /** Recibe el cierre del cajón para usarlo cuando el contexto ya cambió. */
     contextMenu?: (close: () => void) => React.ReactNode;
@@ -90,14 +90,17 @@ export const DashboardDrawer: React.FC<DashboardDrawerProps> = ({
                     <h3 className={`mb-3 ${SIDE_MENU_SECTION_LABEL}`}>Navegación</h3>
                     <NexiaPremiumDivider className="mb-6 w-full" />
                     <ul className="space-y-2">
-                        {menuItems.map(({ path, label }, index) => (
-                            <li key={`${path}-${label}-${index}`}>
+                        {menuItems.map((item, index) => (
+                            <li key={`${item.path}-${item.label}-${index}`}>
+                                {item.section != null && item.section !== menuItems[index - 1]?.section ? (
+                                    <p className={`mb-2 mt-6 ${SIDE_MENU_SECTION_LABEL}`}>{item.section}</p>
+                                ) : null}
                                 <Link
-                                    to={path}
+                                    to={item.path}
                                     onClick={onClose}
-                                    className={sideMenuLinkClass(isActiveLink(path))}
+                                    className={sideMenuLinkClass(isActiveLink(item.path))}
                                 >
-                                    <span>{label}</span>
+                                    <span>{item.label}</span>
                                 </Link>
                             </li>
                         ))}

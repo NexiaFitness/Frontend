@@ -7,12 +7,19 @@
 
 import { OrgInviteTeamModal } from "@/components/organization/OrgInviteTeamModal";
 import { OrgTeamView } from "@/components/organization/OrgTeamView";
+import { coachingOfferOnTeam } from "@/components/organization/orgPortalAccess";
+import { useOrgCoaching } from "@/hooks/organization/useOrgCoaching";
 import { useOrgProfessionalInvite } from "@/hooks/organization/useOrgProfessionalInvite";
 import { useOrgTeam } from "@/hooks/organization/useOrgTeam";
 
 export default function OrgTeamPage() {
     const team = useOrgTeam();
     const invite = useOrgProfessionalInvite();
+    const coaching = useOrgCoaching();
+    const offer = coachingOfferOnTeam({
+        orgRole: coaching.orgRole,
+        coachesClients: coaching.ready ? coaching.coachesClients : true,
+    });
     return (
         <>
         <OrgTeamView
@@ -32,6 +39,10 @@ export default function OrgTeamPage() {
             onRetry={team.onRetry}
             onInvite={invite.openInvite}
             pending={invite.pending}
+            coachingOffer={offer}
+            coachingBusy={coaching.busy}
+            coachingError={coaching.error}
+            onStartCoaching={coaching.start}
         />
         <OrgInviteTeamModal
             open={invite.open}

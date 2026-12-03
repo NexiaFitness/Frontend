@@ -50,6 +50,7 @@ function company(): OrganizationWithRoleOut {
         updated_at: "2026-01-01T00:00:00Z",
         org_role: "org_owner",
         coaches_clients: false,
+        coaching_offer_dismissed: false,
         has_own_clients: false,
     };
 }

@@ -176,9 +176,20 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                     {menuItems.map((item, index) => {
                         const Icon = item.icon;
                         const active = isActive(item.path);
+                        const section =
+                            !isCollapsed &&
+                            item.section != null &&
+                            item.section !== menuItems[index - 1]?.section
+                                ? item.section
+                                : null;
                         return (
+                            <React.Fragment key={`${item.path}-${item.label}-${index}`}>
+                            {section != null ? (
+                                <p className="px-3 pb-1 pt-4 text-xs font-medium text-muted-foreground">
+                                    {section}
+                                </p>
+                            ) : null}
                             <Link
-                                key={`${item.path}-${item.label}-${index}`}
                                 to={item.path}
                                 title={isCollapsed ? item.label : undefined}
                                 aria-label={isCollapsed ? item.label : undefined}
@@ -198,6 +209,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                                     <span className="truncate">{item.label}</span>
                                 )}
                             </Link>
+                            </React.Fragment>
                         );
                     })}
                 </nav>

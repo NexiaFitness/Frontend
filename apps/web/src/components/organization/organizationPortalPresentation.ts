@@ -172,6 +172,12 @@ export const ORG_HOME_SEE_TEAM = "Ver equipo";
 
 export const ORG_HOME_SEE_CLIENT = "Ver";
 
+export const ORG_COACHING_OFFER = "También entreno clientes en esta empresa";
+
+export const ORG_COACHING_LATER = "Ahora no";
+
+export const ORG_COACHING_FAILED = "No se ha podido guardar. Inténtalo de nuevo.";
+
 export const ORG_HOME_EMPTY_QUEUE_TITLE = "Todo en orden";
 
 export const ORG_HOME_EMPTY_QUEUE_BODY = "Ningún cliente necesita atención ahora.";

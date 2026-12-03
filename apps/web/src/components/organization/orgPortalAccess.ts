@@ -78,6 +78,27 @@ export function orderContextOrganizations<T extends { is_personal: boolean }>(
  * Inicio de una empresa si el puesto dirige. Mi espacio y el entrenador
  * de una empresa entran en el panel de entrenador.
  */
+/** Inicio vacío, y solo hasta que lo deje pasar. */
+export function coachingOfferOnHome(input: {
+    orgRole: OrgRole | null;
+    coachesClients: boolean;
+    offerDismissed: boolean;
+    activeClients: number | null;
+}): boolean {
+    if (!coachingOfferOnTeam(input)) return false;
+    if (input.offerDismissed || input.activeClients == null) return false;
+    return input.activeClients === 0;
+}
+
+/** Equipo la sigue ofreciendo aunque Inicio ya la haya ocultado. */
+export function coachingOfferOnTeam(input: {
+    orgRole: OrgRole | null;
+    coachesClients: boolean;
+}): boolean {
+    if (input.orgRole !== "org_owner" && input.orgRole !== "org_manager") return false;
+    return input.coachesClients === false;
+}
+
 export function contextEntryPath(org: {
     is_personal: boolean;
     org_role: OrgRole;

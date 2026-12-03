@@ -18,6 +18,7 @@ import {
     type SwitchOrgArgs,
     type SwitchOrgResponse,
 } from "../types/organization";
+import { parseCoachingContext, type CoachingContext } from "../types/orgCoaching";
 import {
     parseOrgClients,
     parseOrgDashboardMetrics,
@@ -256,6 +257,29 @@ export const organizationsApi = baseApi.injectEndpoints({
                 readPortalPayload(data, parseOrgGyms, "Respuesta de centros incompleta"),
             providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
         }),
+        startOrgCoaching: builder.mutation<CoachingContext, number>({
+            query: (orgId) => ({
+                url: `/organizations/${orgId}/coaching`,
+                method: "POST",
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseCoachingContext, "Respuesta de entrenamiento incompleta"),
+            invalidatesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
+            async onQueryStarted(_orgId, { dispatch, queryFulfilled }) {
+                await rememberCoaching(dispatch, queryFulfilled);
+            },
+        }),
+        dismissOrgCoachingOffer: builder.mutation<CoachingContext, number>({
+            query: (orgId) => ({
+                url: `/organizations/${orgId}/coaching-offer/dismiss`,
+                method: "POST",
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseCoachingContext, "Respuesta de entrenamiento incompleta"),
+            async onQueryStarted(_orgId, { dispatch, queryFulfilled }) {
+                await rememberCoaching(dispatch, queryFulfilled);
+            },
+        }),
         switchOrganization: builder.mutation<SwitchOrgResponse, SwitchOrgArgs>({
             async queryFn(arg, api, _extraOptions, baseQuery) {
                 const result = await baseQuery({
@@ -299,5 +323,27 @@ export const {
     useSendOrgAthleteInvitationMutation,
     useSendOrgProfessionalInvitationMutation,
     useGetOrgProfessionalInvitationsQuery,
+    useStartOrgCoachingMutation,
+    useDismissOrgCoachingOfferMutation,
     useSwitchOrganizationMutation,
 } = organizationsApi;
+
+async function rememberCoaching(
+    dispatch: (action: unknown) => void,
+    queryFulfilled: Promise<{ data: CoachingContext }>,
+): Promise<void> {
+    try {
+        const { data } = await queryFulfilled;
+        dispatch(
+            organizationsApi.util.updateQueryData("getMyOrganizations", undefined, (draft) => {
+                const row = draft.find((item) => item.id === data.organization_id);
+                if (row == null) return;
+                row.coaches_clients = data.coaches_clients;
+                row.coaching_offer_dismissed = data.coaching_offer_dismissed;
+                row.has_own_clients = data.has_own_clients;
+            }),
+        );
+    } catch {
+        // The screen shows the request error. The list stays as it was.
+    }
+}

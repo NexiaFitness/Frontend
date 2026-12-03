@@ -49,6 +49,26 @@ describe("resolveDashboardNavigation", () => {
         );
     });
 
+    it("Mi trabajo entra cuando tiene clientes propios en la empresa", () => {
+        const nav = resolveDashboardNavigation({
+            userRole: "trainer",
+            orgRole: "org_owner",
+            activeOrgIsCompany: true,
+            hasOwnClients: true,
+        });
+        expect(nav.menuItems.map((item) => item.label)).toEqual([
+            "Inicio",
+            "Clientes",
+            "Equipo",
+            "Ajustes",
+            "Mis clientes",
+            "Planificación",
+            "Agenda",
+            "Sesiones",
+        ]);
+        expect(nav.menuItems.filter((item) => item.section === "Mi trabajo")).toHaveLength(4);
+    });
+
     it("Mi espacio no cambia el menú del entrenador", () => {
         const nav = resolveDashboardNavigation({
             userRole: "trainer",

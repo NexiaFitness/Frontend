@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { OrganizationWithRoleOut } from "@nexia/shared";
 
 import {
+    coachingOfferOnHome,
+    coachingOfferOnTeam,
     companyPortalIsHome,
     contextEntryPath,
     orderContextOrganizations,
@@ -27,6 +29,7 @@ function org(overrides: Partial<OrganizationWithRoleOut> = {}): OrganizationWith
         updated_at: "2026-01-01T00:00:00Z",
         org_role: "org_owner",
         coaches_clients: false,
+        coaching_offer_dismissed: false,
         has_own_clients: false,
         ...overrides,
     };
@@ -150,5 +153,30 @@ describe("resolveOrgPortalAccess", () => {
                 organizationsError: true,
             }),
         ).toEqual({ kind: "error" });
+    });
+});
+
+describe("coachingOffer", () => {
+    const lead = { orgRole: "org_owner" as const, coachesClients: false, offerDismissed: false, activeClients: 0 };
+
+    it("el inicio vacío la ofrece y Equipo también", () => {
+        expect(coachingOfferOnHome(lead)).toBe(true);
+        expect(coachingOfferOnTeam(lead)).toBe(true);
+    });
+
+    it("dejarla pasar la quita de Inicio y la deja en Equipo", () => {
+        const dismissed = { ...lead, offerDismissed: true };
+        expect(coachingOfferOnHome(dismissed)).toBe(false);
+        expect(coachingOfferOnTeam(dismissed)).toBe(true);
+    });
+
+    it("con clientes no sale en Inicio, y al activarla no sale en ningún sitio", () => {
+        expect(coachingOfferOnHome({ ...lead, activeClients: 2 })).toBe(false);
+        expect(coachingOfferOnTeam({ ...lead, coachesClients: true })).toBe(false);
+        expect(coachingOfferOnHome({ ...lead, coachesClients: true })).toBe(false);
+    });
+
+    it("un entrenador de la empresa no la ve", () => {
+        expect(coachingOfferOnTeam({ orgRole: "trainer", coachesClients: false })).toBe(false);
     });
 });

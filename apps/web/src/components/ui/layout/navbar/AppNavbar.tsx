@@ -32,7 +32,7 @@ export interface AppNavbarProps {
     /** Variante obligatoria; decidida por el layout que monta AppNavbar. */
     variant: "public" | "dashboard";
     /** Items del menú dashboard (solo en variante dashboard). */
-    menuItems?: Array<{ label: string; path: string }>;
+    menuItems?: Array<{ label: string; path: string; section?: string }>;
     /** Subtítulo del footer del drawer dashboard (solo en variante dashboard). */
     footerSubtitle?: string;
     /** Selector de contexto del cajón móvil. Recibe el cierre del cajón. */

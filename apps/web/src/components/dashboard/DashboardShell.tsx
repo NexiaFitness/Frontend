@@ -53,8 +53,9 @@ export const DashboardShell: React.FC = () => {
         orgRole,
         activeOrgIsCompany:
             (activeOrg != null && activeOrg.is_personal === false) || (companyListPending && companyRoute),
+        hasOwnClients: activeOrg?.has_own_clients === true,
     });
-    const menuItems = nav.menuItems.map(({ label, path }) => ({ label, path }));
+    const menuItems = nav.menuItems.map(({ label, path, section }) => ({ label, path, section }));
     const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
     const [contextPinned, setContextPinned] = useState(false);
 

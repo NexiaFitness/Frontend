@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/Badge";
 import { NexiaSkeletonCard, NexiaSkeletonRow } from "@/components/ui/skeleton";
 import { NEXIA_TONE_BADGE_VARIANT } from "@/components/ui/tone/tonePresentation";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
+import { OrgCoachingOffer } from "./OrgCoachingOffer";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
     homeFigures,
@@ -64,6 +65,11 @@ export interface OrgHomeViewProps {
     teamError: unknown;
     onRetryHome: () => void;
     onRetryTeam: () => void;
+    coachingOffer: boolean;
+    coachingBusy: boolean;
+    coachingError: string | null;
+    onStartCoaching: () => void;
+    onDismissCoaching: () => void;
     today?: Date;
 }
 
@@ -78,6 +84,11 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
     teamError,
     onRetryHome,
     onRetryTeam,
+    coachingOffer,
+    coachingBusy,
+    coachingError,
+    onStartCoaching,
+    onDismissCoaching,
     today = new Date(),
 }) => {
     const figures = homeStatus === "ready" && home != null ? homeFigures(home, gymCount) : [];
@@ -135,6 +146,16 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                                 density="compact"
                                 title={ORG_HOME_EMPTY_QUEUE_TITLE}
                                 description={ORG_HOME_EMPTY_QUEUE_BODY}
+                                action={
+                                    coachingOffer ? (
+                                        <OrgCoachingOffer
+                                            busy={coachingBusy}
+                                            error={coachingError}
+                                            onStart={onStartCoaching}
+                                            onDismiss={onDismissCoaching}
+                                        />
+                                    ) : undefined
+                                }
                             />
                         ) : (
                             <ul>

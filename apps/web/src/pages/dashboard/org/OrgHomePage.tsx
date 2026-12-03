@@ -6,10 +6,19 @@
  */
 
 import { OrgHomeView } from "@/components/organization/OrgHomeView";
+import { coachingOfferOnHome } from "@/components/organization/orgPortalAccess";
+import { useOrgCoaching } from "@/hooks/organization/useOrgCoaching";
 import { useOrgHome } from "@/hooks/organization/useOrgHome";
 
 export default function OrgHomePage() {
     const home = useOrgHome();
+    const coaching = useOrgCoaching();
+    const offer = coachingOfferOnHome({
+        orgRole: coaching.orgRole,
+        coachesClients: coaching.ready ? coaching.coachesClients : true,
+        offerDismissed: coaching.offerDismissed,
+        activeClients: home.homeStatus === "ready" ? (home.home?.active_clients ?? null) : null,
+    });
     return (
         <OrgHomeView
             orgName={home.orgName}
@@ -22,6 +31,11 @@ export default function OrgHomePage() {
             teamError={home.teamError}
             onRetryHome={home.retryHome}
             onRetryTeam={home.retryTeam}
+            coachingOffer={offer}
+            coachingBusy={coaching.busy}
+            coachingError={coaching.error}
+            onStartCoaching={coaching.start}
+            onDismissCoaching={coaching.dismiss}
         />
     );
 }

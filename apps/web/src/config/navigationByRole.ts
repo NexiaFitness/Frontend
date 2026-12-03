@@ -40,6 +40,7 @@ export interface NavigationItem {
     label: string;
     path: string;
     icon: LucideIcon;
+    section?: string;
 }
 
 export interface RoleNavigation {
@@ -103,6 +104,13 @@ const ORG_PORTAL_SETTINGS: NavigationItem = {
     icon: Settings,
 };
 
+const ORG_OWN_WORK: NavigationItem[] = [
+    { label: "Mis clientes", path: "/dashboard/clients", icon: Users, section: "Mi trabajo" },
+    { label: "Planificación", path: "/dashboard/training-plans", icon: ClipboardList, section: "Mi trabajo" },
+    { label: "Agenda", path: "/dashboard/scheduling", icon: Calendar, section: "Mi trabajo" },
+    { label: "Sesiones", path: "/dashboard/sessions", icon: Play, section: "Mi trabajo" },
+];
+
 /**
  * Menú del dashboard. La empresa sustituye al de entrenador solo si la org
  * activa no es personal y el token es de dueño o gerente.
@@ -111,6 +119,7 @@ export function resolveDashboardNavigation(input: {
     userRole: string | undefined;
     orgRole: OrgRole | null;
     activeOrgIsCompany: boolean;
+    hasOwnClients?: boolean;
 }): RoleNavigation {
     if (input.userRole === "admin") return ADMIN_NAV;
     if (input.userRole === "athlete") return ATHLETE_NAV;
@@ -119,11 +128,13 @@ export function resolveDashboardNavigation(input: {
         input.activeOrgIsCompany &&
         (input.orgRole === "org_owner" || input.orgRole === "org_manager")
     ) {
+        const menuItems =
+            input.orgRole === "org_owner" ? [...ORG_PORTAL_MENU, ORG_PORTAL_SETTINGS] : [...ORG_PORTAL_MENU];
+        if (input.hasOwnClients) menuItems.push(...ORG_OWN_WORK);
         return {
             headerTitle: "Empresa",
             footerSubtitle: input.orgRole === "org_owner" ? "Administrador" : "Responsable de centro",
-            menuItems:
-                input.orgRole === "org_owner" ? [...ORG_PORTAL_MENU, ORG_PORTAL_SETTINGS] : ORG_PORTAL_MENU,
+            menuItems,
         };
     }
     return getNavigationForRole(input.userRole);

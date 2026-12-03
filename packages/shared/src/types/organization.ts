@@ -36,6 +36,8 @@ export interface OrganizationWithRoleOut {
     org_role: OrgRole;
     /** This membership trains clients in this organization. */
     coaches_clients: boolean;
+    /** Inicio already hid the offer. Equipo can still show it. */
+    coaching_offer_dismissed: boolean;
     /** Active primary clients of this card in this organization. */
     has_own_clients: boolean;
 }

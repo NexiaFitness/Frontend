@@ -16,6 +16,7 @@ import { PaginationBar } from "@/components/ui/pagination/PaginationBar";
 import { NexiaDataTable, type NexiaDataTableColumn, type NexiaSortDirection } from "@/components/ui/table";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import { personLabel, roleLabel } from "./orgSupervisionCopy";
+import { OrgCoachingOffer } from "./OrgCoachingOffer";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
     ORG_COLUMN_CLIENTS,
@@ -59,6 +60,10 @@ export interface OrgTeamViewProps {
     onRetry: () => void;
     onInvite: () => void;
     pending: OrgProfessionalInvitationPending[];
+    coachingOffer: boolean;
+    coachingBusy: boolean;
+    coachingError: string | null;
+    onStartCoaching: () => void;
 }
 
 export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
@@ -78,6 +83,10 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
     onRetry,
     onInvite,
     pending,
+    coachingOffer,
+    coachingBusy,
+    coachingError,
+    onStartCoaching,
 }) => {
     const columns = useMemo<NexiaDataTableColumn<SupervisionTrainer>[]>(
         () => [
@@ -142,10 +151,21 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                         title={ORG_TEAM_TITLE}
                         subtitle={status === "ready" ? orgCountLabel(totalTrainers, "entrenador", "entrenadores") : undefined}
                     />
-                    {status === "ready" && totalTrainers > 0 ? (
-                        <Button type="button" onClick={onInvite}>
-                            {ORG_INVITE_TEAM}
-                        </Button>
+                    {status === "ready" && (totalTrainers > 0 || coachingOffer) ? (
+                        <div className="flex flex-col items-stretch gap-2 sm:items-end">
+                            {coachingOffer ? (
+                                <OrgCoachingOffer
+                                    busy={coachingBusy}
+                                    error={coachingError}
+                                    onStart={onStartCoaching}
+                                />
+                            ) : null}
+                            {totalTrainers > 0 ? (
+                                <Button type="button" onClick={onInvite}>
+                                    {ORG_INVITE_TEAM}
+                                </Button>
+                            ) : null}
+                        </div>
                     ) : null}
                 </div>
                 {pending.length > 0 ? (
