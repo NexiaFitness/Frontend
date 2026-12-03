@@ -3,6 +3,7 @@
  * Contexto: F1-P5b lee F1-CF2-BE. Las bandas son las de PD-DIR-01: por debajo
  * de la mitad es urgente, desde la mitad y por debajo de 80 % es atención.
  * Notas de mantenimiento: un motivo desconocido no llega aquí. El parser lo rechaza.
+ * Sin clientes, la primera cifra no dice «Todos tienen entrenador».
  * @author Frontend Team
  * @since 2026-12-03
  */
@@ -153,9 +154,11 @@ export function homeFigures(home: SupervisionHome, gymCount: number): OrgFigure[
             label: ORG_HOME_ATTENTION,
             value: String(home.attention_count),
             meta:
-                home.without_trainer_count === 0
-                    ? "Todos tienen entrenador"
-                    : countMeta(home.without_trainer_count, "sin entrenador", "sin entrenador"),
+                home.active_clients === 0
+                    ? undefined
+                    : home.without_trainer_count === 0
+                      ? "Todos tienen entrenador"
+                      : countMeta(home.without_trainer_count, "sin entrenador", "sin entrenador"),
             tone: attentionTone,
         },
         {

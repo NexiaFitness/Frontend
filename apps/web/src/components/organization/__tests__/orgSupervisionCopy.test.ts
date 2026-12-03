@@ -48,6 +48,16 @@ describe("homeFigures", () => {
         );
         expect(figures[2]).toMatchObject({ value: "25 %", tone: "destructive" });
     });
+
+    it("no dice que todos tienen entrenador cuando no hay clientes", () => {
+        const figures = homeFigures({ ...emptyHome, active_clients: 0 }, 1);
+        expect(figures[0]?.meta).toBeUndefined();
+    });
+
+    it("dice que todos tienen entrenador cuando hay clientes y ninguno está sin él", () => {
+        const figures = homeFigures(emptyHome, 1);
+        expect(figures[0]?.meta).toBe("Todos tienen entrenador");
+    });
 });
 
 describe("adherenceLabel", () => {
