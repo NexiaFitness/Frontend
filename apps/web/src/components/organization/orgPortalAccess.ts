@@ -22,7 +22,7 @@ export function resolveOrgPortalAccess(input: {
     activeOrgId: number | null;
     orgRole: OrgRole | null;
     settings: boolean;
-    organizations: OrganizationWithRoleOut[] | undefined;
+    organizations: readonly OrganizationWithRoleOut[] | undefined;
     organizationsError: boolean;
 }): OrgPortalDecision {
     if (input.orgRole == null || !MANAGER_ROLES.includes(input.orgRole)) {
@@ -49,7 +49,7 @@ export function companyPortalIsHome(input: {
     userRole: string | undefined;
     orgRole: OrgRole | null;
     activeOrgId: number | null;
-    organizations: OrganizationWithRoleOut[] | undefined;
+    organizations: readonly OrganizationWithRoleOut[] | undefined;
 }): boolean {
     if (input.userRole !== "trainer") return false;
     if (input.orgRole !== "org_owner" && input.orgRole !== "org_manager") return false;

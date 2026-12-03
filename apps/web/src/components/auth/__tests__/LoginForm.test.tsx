@@ -61,7 +61,9 @@ describe("LoginForm", () => {
             token: null,
             isAuthenticated: false,
             isLoading: false,
-            error: null
+            error: null,
+            activeOrgId: null,
+            orgRole: null,
           }
         }
       });

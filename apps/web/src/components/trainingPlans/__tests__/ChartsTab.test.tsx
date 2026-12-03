@@ -106,6 +106,8 @@ describe("ChartsTab (Analítica)", () => {
                             isAuthenticated: true,
                             isLoading: false,
                             error: null,
+                            activeOrgId: null,
+                            orgRole: null,
                         },
                     },
                 }

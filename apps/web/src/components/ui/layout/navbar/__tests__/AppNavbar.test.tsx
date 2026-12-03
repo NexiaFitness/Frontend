@@ -31,6 +31,8 @@ const dashboardAuthState: Partial<RootState> = {
         isAuthenticated: true,
         isLoading: false,
         error: null,
+        activeOrgId: null,
+        orgRole: null,
     },
 };
 
