@@ -2,7 +2,8 @@
  * OrgTeamView.tsx — Equipo con carga de la semana.
  * Contexto: F1-P5b. La semana incluye a quien ya aceptó y todavía no tiene clientes.
  * Notas de mantenimiento: «sin próxima sesión» solo se tiñe cuando es mayor que cero.
- * «Invitar» abre el alta de un puesto. No crea un cliente.
+ * «Invitar al equipo» abre el alta de un puesto. No crea un cliente.
+ * La oferta de entrenar va bajo el título, no en la fila de ese botón.
  * @author Frontend Team
  * @since 2026-12-02
  */
@@ -146,26 +147,25 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
     return (
         <div className={ORG_PORTAL_PAGE}>
             <div className={ORG_PORTAL_STACK}>
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <OrgPortalHeader
-                        title={ORG_TEAM_TITLE}
-                        subtitle={status === "ready" ? orgCountLabel(totalTrainers, "entrenador", "entrenadores") : undefined}
-                    />
-                    {status === "ready" && (totalTrainers > 0 || coachingOffer) ? (
-                        <div className="flex flex-col items-stretch gap-2 sm:items-end">
-                            {coachingOffer ? (
-                                <OrgCoachingOffer
-                                    busy={coachingBusy}
-                                    error={coachingError}
-                                    onStart={onStartCoaching}
-                                />
-                            ) : null}
-                            {totalTrainers > 0 ? (
-                                <Button type="button" onClick={onInvite}>
-                                    {ORG_INVITE_TEAM}
-                                </Button>
-                            ) : null}
-                        </div>
+                <div className="flex flex-col gap-3">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                        <OrgPortalHeader
+                            title={ORG_TEAM_TITLE}
+                            subtitle={status === "ready" ? orgCountLabel(totalTrainers, "entrenador", "entrenadores") : undefined}
+                        />
+                        {status === "ready" && totalTrainers > 0 ? (
+                            <Button type="button" onClick={onInvite}>
+                                {ORG_INVITE_TEAM}
+                            </Button>
+                        ) : null}
+                    </div>
+                    {status === "ready" && coachingOffer ? (
+                        <OrgCoachingOffer
+                            align="start"
+                            busy={coachingBusy}
+                            error={coachingError}
+                            onStart={onStartCoaching}
+                        />
                     ) : null}
                 </div>
                 {pending.length > 0 ? (
@@ -202,9 +202,13 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                                     label: ORG_TEAM_SEARCH_LABEL,
                                     placeholder: ORG_TEAM_SEARCH_PLACEHOLDER,
                                 }}
-                                onClear={onClear}
+                                onClear={query.trim().length > 0 ? onClear : undefined}
                                 clearLabel={ORG_FILTER_CLEAR}
-                                resultLabel={orgCountLabel(filteredCount, "entrenador", "entrenadores")}
+                                resultLabel={
+                                    query.trim().length > 0
+                                        ? orgCountLabel(filteredCount, "entrenador", "entrenadores")
+                                        : undefined
+                                }
                             />
                         ) : null}
                         {filterEmpty ? (
