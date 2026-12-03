@@ -42,6 +42,15 @@ export default function OrgTeamPage() {
             onRetry={team.onRetry}
             onInvite={invite.openInvite}
             pending={invite.pending}
+            invitationBusyId={invite.invitationBusyId}
+            invitationError={invite.invitationError}
+            invitationLink={invite.invitationLink}
+            onResendInvitation={(invitationId) => {
+                void invite.resend(invitationId);
+            }}
+            onCancelInvitation={(invitationId) => {
+                void invite.cancelInvitation(invitationId);
+            }}
             coachingOffer={offer}
             coachingBusy={coaching.busy}
             coachingError={coaching.error}

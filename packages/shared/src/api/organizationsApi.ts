@@ -6,6 +6,8 @@
  * caché, para que clientes, planes y sesiones se pidan ya con la org nueva.
  * Las lecturas del portal (dashboard, clientes, actividad, centros) usan el
  * tag Organization y se invalidan al cambiar de empresa.
+ * Supera 400 líneas: las mutaciones del portal comparten ese tag. Partir
+ * reenviar y cancelar escondería la misma caché.
  * @author Frontend
  * @since v6.3.0
  */
@@ -294,6 +296,38 @@ export const organizationsApi = baseApi.injectEndpoints({
                 ),
             providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
         }),
+        resendOrgProfessionalInvitation: builder.mutation<
+            OrgProfessionalInvitation,
+            { orgId: number; invitationId: number }
+        >({
+            query: ({ orgId, invitationId }) => ({
+                url: `/organizations/${orgId}/professional-invitations/${invitationId}/resend`,
+                method: "POST",
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(
+                    data,
+                    parseOrgProfessionalInvitation,
+                    "Respuesta de invitación incompleta",
+                ),
+            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
+        }),
+        cancelOrgProfessionalInvitation: builder.mutation<
+            OrgProfessionalInvitation,
+            { orgId: number; invitationId: number }
+        >({
+            query: ({ orgId, invitationId }) => ({
+                url: `/organizations/${orgId}/professional-invitations/${invitationId}/cancel`,
+                method: "POST",
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(
+                    data,
+                    parseOrgProfessionalInvitation,
+                    "Respuesta de invitación incompleta",
+                ),
+            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
+        }),
         getOrgGyms: builder.query<OrgGymSummary[], number>({
             query: (orgId) => ({
                 url: `/organizations/${orgId}/gyms`,
@@ -394,6 +428,8 @@ export const {
     useSetOrgMemberGymsMutation,
     useSendOrgProfessionalInvitationMutation,
     useGetOrgProfessionalInvitationsQuery,
+    useResendOrgProfessionalInvitationMutation,
+    useCancelOrgProfessionalInvitationMutation,
     useStartOrgCoachingMutation,
     useDismissOrgCoachingOfferMutation,
     useSwitchOrganizationMutation,

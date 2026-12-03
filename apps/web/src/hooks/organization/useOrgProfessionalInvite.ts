@@ -9,13 +9,16 @@
 
 import { useState } from "react";
 import {
+    useCancelOrgProfessionalInvitationMutation,
     useGetOrgGymsQuery,
     useGetOrgProfessionalInvitationsQuery,
+    useResendOrgProfessionalInvitationMutation,
     useSendOrgProfessionalInvitationMutation,
 } from "@nexia/shared";
 import type { OrgProfessionalRole } from "@nexia/shared";
 import type { OrgTeamInviteRole, OrgTeamInviteValues } from "@/components/organization/OrgInviteTeamModal";
 import { roleLabel } from "@/components/organization/orgSupervisionCopy";
+import { ORG_INVITE_CANCEL_FAILED, ORG_INVITE_RESEND_FAILED } from "@/components/organization/organizationPortalPresentation";
 import { readInvitationError } from "./useOrgAthleteInvite";
 import { useOrgCompany } from "./useOrgCompany";
 
@@ -35,6 +38,10 @@ export function useOrgProfessionalInvite() {
     const [open, setOpen] = useState(false);
     const [link, setLink] = useState<string | null>(null);
     const [send, state] = useSendOrgProfessionalInvitationMutation();
+    const [resendInvitation, resendState] = useResendOrgProfessionalInvitationMutation();
+    const [cancelInvitation, cancelState] = useCancelOrgProfessionalInvitationMutation();
+    const [rowError, setRowError] = useState<{ id: number; message: string } | null>(null);
+    const [resentLink, setResentLink] = useState<{ id: number; link: string } | null>(null);
     const pendingQuery = useGetOrgProfessionalInvitationsQuery(activeOrgId ?? 0, { skip: !companyReady });
     const gymsQuery = useGetOrgGymsQuery(activeOrgId ?? 0, { skip: !companyReady });
 
@@ -73,5 +80,33 @@ export function useOrgProfessionalInvite() {
         roles: teamInviteRoles(orgRole),
         gyms: gymsQuery.data ?? [],
         pending: pendingQuery.data ?? [],
+        invitationBusyId: resendState.isLoading
+            ? resendState.originalArgs?.invitationId ?? null
+            : cancelState.isLoading
+              ? cancelState.originalArgs?.invitationId ?? null
+              : null,
+        invitationError: rowError,
+        invitationLink: resentLink,
+        resend: async (invitationId: number) => {
+            if (activeOrgId == null) return;
+            setRowError(null);
+            setResentLink(null);
+            try {
+                const sent = await resendInvitation({ orgId: activeOrgId, invitationId }).unwrap();
+                if (sent.magic_link != null) setResentLink({ id: sent.id, link: sent.magic_link });
+            } catch (error) {
+                setRowError({ id: invitationId, message: readInvitationError(error, ORG_INVITE_RESEND_FAILED) });
+            }
+        },
+        cancelInvitation: async (invitationId: number) => {
+            if (activeOrgId == null) return;
+            setRowError(null);
+            try {
+                await cancelInvitation({ orgId: activeOrgId, invitationId }).unwrap();
+                setResentLink(null);
+            } catch (error) {
+                setRowError({ id: invitationId, message: readInvitationError(error, ORG_INVITE_CANCEL_FAILED) });
+            }
+        },
     };
 }

@@ -12,7 +12,7 @@ import { ORG_INVITE_FAILED } from "@/components/organization/organizationPortalP
 import type { OrgAthleteInviteValues } from "@/components/organization/OrgInviteAthleteModal";
 import { useOrgCompany } from "./useOrgCompany";
 
-export function readInvitationError(error: unknown): string {
+export function readInvitationError(error: unknown, fallback = ORG_INVITE_FAILED): string {
     if (typeof error === "object" && error !== null && "data" in error) {
         const data = (error as { data?: unknown }).data;
         if (typeof data === "object" && data !== null && "detail" in data) {
@@ -20,7 +20,7 @@ export function readInvitationError(error: unknown): string {
             if (typeof detail === "string" && detail.length > 0) return detail;
         }
     }
-    return ORG_INVITE_FAILED;
+    return fallback;
 }
 
 export function useOrgAthleteInvite() {

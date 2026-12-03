@@ -33,7 +33,10 @@ import {
     ORG_EMPTY_TEAM_ACTION,
     ORG_EMPTY_TEAM_BODY,
     ORG_EMPTY_TEAM_TITLE,
+    ORG_INVITE_CANCEL,
+    ORG_INVITE_LINK,
     ORG_INVITE_PENDING,
+    ORG_INVITE_RESEND,
     ORG_INVITE_TEAM,
     ORG_FILTER_CLEAR,
     ORG_PORTAL_PAGE,
@@ -63,6 +66,11 @@ export interface OrgTeamViewProps {
     onRetry: () => void;
     onInvite: () => void;
     pending: OrgProfessionalInvitationPending[];
+    invitationBusyId: number | null;
+    invitationError: { id: number; message: string } | null;
+    invitationLink: { id: number; link: string } | null;
+    onResendInvitation: (invitationId: number) => void;
+    onCancelInvitation: (invitationId: number) => void;
     coachingOffer: boolean;
     coachingBusy: boolean;
     coachingError: string | null;
@@ -88,6 +96,11 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
     onRetry,
     onInvite,
     pending,
+    invitationBusyId,
+    invitationError,
+    invitationLink,
+    onResendInvitation,
+    onCancelInvitation,
     coachingOffer,
     coachingBusy,
     coachingError,
@@ -198,12 +211,54 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                 {pending.length > 0 ? (
                     <section className="flex flex-col gap-2">
                         <h2 className="text-sm font-medium text-foreground">{ORG_INVITE_PENDING}</h2>
-                        <ul className="flex flex-col gap-1 text-sm text-muted-foreground">
-                            {pending.map((row) => (
-                                <li key={row.id}>
-                                    {row.email} · {roleLabel(row.role)}
-                                </li>
-                            ))}
+                        <ul className="flex flex-col gap-2 text-sm">
+                            {pending.map((row) => {
+                                const busy = invitationBusyId === row.id;
+                                return (
+                                    <li key={row.id} className="flex flex-col gap-1">
+                                        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                                            <span className="text-muted-foreground">
+                                                {row.email} · {roleLabel(row.role)}
+                                            </span>
+                                            <span className="flex gap-1">
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    disabled={busy}
+                                                    aria-label={`${ORG_INVITE_RESEND} la invitación de ${row.email}`}
+                                                    onClick={() => onResendInvitation(row.id)}
+                                                >
+                                                    {ORG_INVITE_RESEND}
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    disabled={busy}
+                                                    aria-label={`${ORG_INVITE_CANCEL} la invitación de ${row.email}`}
+                                                    onClick={() => onCancelInvitation(row.id)}
+                                                >
+                                                    {ORG_INVITE_CANCEL}
+                                                </Button>
+                                            </span>
+                                        </div>
+                                        {invitationError?.id === row.id ? (
+                                            <p className="text-sm text-destructive" role="alert">
+                                                {invitationError.message}
+                                            </p>
+                                        ) : null}
+                                        {invitationLink?.id === row.id ? (
+                                            <p className="text-sm text-muted-foreground">
+                                                {ORG_INVITE_LINK}{" "}
+                                                <a className="underline" href={invitationLink.link}>
+                                                    {invitationLink.link}
+                                                </a>
+                                            </p>
+                                        ) : null}
+                                    </li>
+                                );
+                            })}
                         </ul>
                     </section>
                 ) : null}
