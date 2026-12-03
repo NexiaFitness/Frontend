@@ -1,6 +1,6 @@
 /**
- * useOrgSettings.ts — Nombre de la empresa y centros, en solo lectura.
- * Contexto: F1-P5b. La ruta existe para el dueño. El alta de sedes no entra aquí.
+ * useOrgSettings.ts — Nombre de la empresa y centros visibles.
+ * Contexto: F1-P5b. El alta y la edición viven en useOrgGymForm.
  * Notas de mantenimiento: los centros salen de useOrgCompany, la misma lectura
  * que decide la columna de sede en Clientes.
  * @author Frontend Team

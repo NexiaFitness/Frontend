@@ -22,11 +22,13 @@ import { parseCoachingContext, type CoachingContext } from "../types/orgCoaching
 import {
     parseOrgClients,
     parseOrgDashboardMetrics,
+    parseOrgGym,
     parseOrgGyms,
     parseOrgTrainerActivity,
     type OrgClientOut,
     type OrgDashboardMetrics,
     type OrgGymSummary,
+    type OrgGymWrite,
     type OrgTrainerActivityOut,
 } from "../types/orgPortal";
 import { parseOrgAthleteInvitation, type OrgAthleteInvitation, type OrgAthleteInvitationCreate } from "../types/orgAthleteInvite";
@@ -257,6 +259,26 @@ export const organizationsApi = baseApi.injectEndpoints({
                 readPortalPayload(data, parseOrgGyms, "Respuesta de centros incompleta"),
             providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
         }),
+        createOrgGym: builder.mutation<OrgGymSummary, { orgId: number } & OrgGymWrite>({
+            query: ({ orgId, name, address }) => ({
+                url: `/organizations/${orgId}/gyms`,
+                method: "POST",
+                body: { name, address },
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseOrgGym, "Respuesta de centro incompleta"),
+            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
+        }),
+        updateOrgGym: builder.mutation<OrgGymSummary, { orgId: number; gymId: number } & OrgGymWrite>({
+            query: ({ orgId, gymId, name, address }) => ({
+                url: `/organizations/${orgId}/gyms/${gymId}`,
+                method: "PATCH",
+                body: { name, address },
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseOrgGym, "Respuesta de centro incompleta"),
+            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
+        }),
         startOrgCoaching: builder.mutation<CoachingContext, number>({
             query: (orgId) => ({
                 url: `/organizations/${orgId}/coaching`,
@@ -320,6 +342,8 @@ export const {
     useGetOrgSupervisionRosterQuery,
     useGetOrgSupervisionTrainersQuery,
     useGetOrgGymsQuery,
+    useCreateOrgGymMutation,
+    useUpdateOrgGymMutation,
     useSendOrgAthleteInvitationMutation,
     useSendOrgProfessionalInvitationMutation,
     useGetOrgProfessionalInvitationsQuery,

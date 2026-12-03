@@ -154,16 +154,23 @@ export function parseOrgClients(data: unknown): OrgClientOut[] | null {
     });
 }
 
+export interface OrgGymWrite {
+    name: string;
+    address: string | null;
+}
+
+export function parseOrgGym(item: unknown): OrgGymSummary | null {
+    if (!isRecord(item)) return null;
+    const id = readId(item.id);
+    if (id == null || typeof item.name !== "string") return null;
+    if (item.address != null && typeof item.address !== "string") return null;
+    return {
+        id,
+        name: item.name,
+        address: typeof item.address === "string" ? item.address : null,
+    };
+}
+
 export function parseOrgGyms(data: unknown): OrgGymSummary[] | null {
-    return parseList(data, (item) => {
-        if (!isRecord(item)) return null;
-        const id = readId(item.id);
-        if (id == null || typeof item.name !== "string") return null;
-        if (item.address != null && typeof item.address !== "string") return null;
-        return {
-            id,
-            name: item.name,
-            address: typeof item.address === "string" ? item.address : null,
-        };
-    });
+    return parseList(data, parseOrgGym);
 }

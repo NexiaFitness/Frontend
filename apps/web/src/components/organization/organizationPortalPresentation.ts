@@ -50,6 +50,31 @@ export const ORG_SETTINGS_TITLE = "Ajustes";
 
 export const ORG_SETTINGS_INTRO = "Centros de la empresa.";
 
+export const ORG_GYM_ADD = "Añadir centro";
+
+export const ORG_GYM_EDIT = "Editar";
+
+export const ORG_GYM_CREATE_TITLE = "Nuevo centro";
+
+export const ORG_GYM_EDIT_TITLE = "Editar centro";
+
+export const ORG_GYM_NAME = "Nombre";
+
+export const ORG_GYM_NAME_REQUIRED = "El nombre es obligatorio.";
+
+export const ORG_GYM_ADDRESS = "Dirección";
+
+export const ORG_GYM_CREATE = "Crear centro";
+
+export const ORG_GYM_SAVE = "Guardar";
+
+export const ORG_GYM_FAILED = "No se pudo guardar el centro.";
+
+export const ORG_GYM_ONE_SITE =
+    "Si abres otro centro, añádelo aquí: los clientes y el equipo se podrán filtrar por centro.";
+
+export const ORG_COLUMN_ACTIONS = "Acciones";
+
 export const ORG_CLIENTS_SEARCH_LABEL = "Buscar cliente";
 
 export const ORG_CLIENTS_SEARCH_PLACEHOLDER = "Nombre del cliente";

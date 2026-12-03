@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
     parseOrgClients,
     parseOrgDashboardMetrics,
+    parseOrgGym,
     parseOrgGyms,
     parseOrgTrainerActivity,
 } from "./orgPortal";
@@ -93,5 +94,9 @@ describe("parseOrgGyms", () => {
                 },
             ]),
         ).toEqual([{ id: 2, name: "Centro", address: null }]);
+    });
+
+    it("rechaza un centro sin nombre de texto", () => {
+        expect(parseOrgGym({ id: 2, name: 4, address: null })).toBeNull();
     });
 });
