@@ -7,21 +7,33 @@
  */
 
 import { OrgSettingsView } from "@/components/organization/OrgSettingsView";
+import { useOrgCompanyForm } from "@/hooks/organization/useOrgCompanyForm";
 import { useOrgGymForm } from "@/hooks/organization/useOrgGymForm";
 import { useOrgSettings } from "@/hooks/organization/useOrgSettings";
 
 export default function OrgSettingsPage() {
     const settings = useOrgSettings();
+    const company = useOrgCompanyForm();
     const gym = useOrgGymForm();
     return (
         <OrgSettingsView
+            orgId={settings.orgId}
             orgName={settings.orgName}
+            description={settings.description}
+            billingEmail={settings.billingEmail}
+            section={settings.section}
+            onSection={settings.setSection}
             gyms={settings.gyms}
             status={settings.status}
             error={settings.error}
             onRetry={settings.onRetry}
             onAdd={gym.openCreate}
             onEdit={gym.openEdit}
+            companySending={company.sending}
+            companyError={company.error}
+            onCompanySubmit={(values) => {
+                void company.submit(values);
+            }}
             gymOpen={gym.open}
             gymMode={gym.mode}
             gymKey={gym.formKey}

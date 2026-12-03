@@ -48,7 +48,27 @@ export const ORG_TEAM_TITLE = "Equipo";
 
 export const ORG_SETTINGS_TITLE = "Ajustes";
 
+export const ORG_SETTINGS_TABS_LABEL = "Secciones de ajustes";
+
+export const ORG_SETTINGS_TAB_COMPANY = "Empresa";
+
+export const ORG_SETTINGS_TAB_SITES = "Centros";
+
+export const ORG_SETTINGS_COMPANY_INTRO = "Nombre y datos de la empresa.";
+
 export const ORG_SETTINGS_INTRO = "Centros de la empresa.";
+
+export const ORG_COMPANY_NAME = "Nombre";
+
+export const ORG_COMPANY_DESCRIPTION = "Descripción";
+
+export const ORG_COMPANY_BILLING_EMAIL = "Correo de facturación";
+
+export const ORG_COMPANY_SAVE = "Guardar cambios";
+
+export const ORG_COMPANY_FAILED = "No se pudieron guardar los datos de la empresa.";
+
+export const ORG_COMPANY_EMAIL_INVALID = "El correo no es válido.";
 
 export const ORG_GYM_ADD = "Añadir centro";
 

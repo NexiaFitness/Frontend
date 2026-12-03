@@ -42,6 +42,29 @@ export interface OrganizationWithRoleOut {
     has_own_clients: boolean;
 }
 
+/** PATCH /organizations/{id} — solo los datos que el dueño guarda en Ajustes. */
+export interface OrgCompanySaved {
+    id: number;
+    name: string;
+    description: string | null;
+    billing_email: string | null;
+}
+
+export function parseOrgCompanySaved(data: unknown): OrgCompanySaved | null {
+    if (typeof data !== "object" || data === null) return null;
+    const body = data as Record<string, unknown>;
+    if (typeof body.id !== "number" || !Number.isInteger(body.id) || body.id <= 0) return null;
+    if (typeof body.name !== "string" || body.name.trim().length === 0) return null;
+    if (body.description != null && typeof body.description !== "string") return null;
+    if (body.billing_email != null && typeof body.billing_email !== "string") return null;
+    return {
+        id: body.id,
+        name: body.name,
+        description: typeof body.description === "string" ? body.description : null,
+        billing_email: typeof body.billing_email === "string" ? body.billing_email : null,
+    };
+}
+
 /**
  * POST /auth/switch-org/{org_id}.
  * refresh_token solo viene si el cuerpo envió el refresh: P1b rota la sesión.

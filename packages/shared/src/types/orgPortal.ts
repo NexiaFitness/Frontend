@@ -39,6 +39,8 @@ export interface OrgGymSummary {
     id: number;
     name: string;
     address: string | null;
+    /** Clientes activos con esta sede. Si el payload aún no lo trae, es 0. */
+    client_count: number;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -164,10 +166,13 @@ export function parseOrgGym(item: unknown): OrgGymSummary | null {
     const id = readId(item.id);
     if (id == null || typeof item.name !== "string") return null;
     if (item.address != null && typeof item.address !== "string") return null;
+    const clientCount = item.client_count == null ? 0 : readCount(item.client_count);
+    if (clientCount == null) return null;
     return {
         id,
         name: item.name,
         address: typeof item.address === "string" ? item.address : null,
+        client_count: clientCount,
     };
 }
 

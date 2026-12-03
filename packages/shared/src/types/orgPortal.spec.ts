@@ -93,10 +93,20 @@ describe("parseOrgGyms", () => {
                     user_id: null,
                 },
             ]),
-        ).toEqual([{ id: 2, name: "Centro", address: null }]);
+        ).toEqual([{ id: 2, name: "Centro", address: null, client_count: 0 }]);
     });
 
-    it("rechaza un centro sin nombre de texto", () => {
+    it("lee el número de clientes activos de la sede", () => {
+        expect(parseOrgGym({ id: 2, name: "Centro", address: null, client_count: 4 })).toEqual({
+            id: 2,
+            name: "Centro",
+            address: null,
+            client_count: 4,
+        });
+    });
+
+    it("rechaza un centro sin nombre de texto o con un conteo imposible", () => {
         expect(parseOrgGym({ id: 2, name: 4, address: null })).toBeNull();
+        expect(parseOrgGym({ id: 2, name: "Centro", address: null, client_count: -1 })).toBeNull();
     });
 });

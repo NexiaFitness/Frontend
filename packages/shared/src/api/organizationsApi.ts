@@ -13,7 +13,9 @@
 import { baseApi } from "./baseApi";
 import { orgSwitched } from "../store/authSlice";
 import {
+    parseOrgCompanySaved,
     parseOrgRole,
+    type OrgCompanySaved,
     type OrganizationWithRoleOut,
     type SwitchOrgArgs,
     type SwitchOrgResponse,
@@ -128,6 +130,21 @@ export const organizationsApi = baseApi.injectEndpoints({
                 url: "/organizations/me",
                 method: "GET",
             }),
+        }),
+        updateOrganization: builder.mutation<
+            OrgCompanySaved,
+            { orgId: number; name: string; description: string | null; billing_email: string | null }
+        >({
+            query: ({ orgId, name, description, billing_email }) => ({
+                url: `/organizations/${orgId}`,
+                method: "PATCH",
+                body: { name, description, billing_email },
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseOrgCompanySaved, "Respuesta de empresa incompleta"),
+            async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+                await rememberCompany(dispatch, queryFulfilled);
+            },
         }),
         createBusinessOrganization: builder.mutation<BusinessOrganizationCreated, { name: string }>({
             query: (body) => ({
@@ -333,6 +350,7 @@ export const organizationsApi = baseApi.injectEndpoints({
 
 export const {
     useGetMyOrganizationsQuery,
+    useUpdateOrganizationMutation,
     useCreateBusinessOrganizationMutation,
     useGetOrgDashboardQuery,
     useGetOrgClientsQuery,
@@ -351,6 +369,26 @@ export const {
     useDismissOrgCoachingOfferMutation,
     useSwitchOrganizationMutation,
 } = organizationsApi;
+
+async function rememberCompany(
+    dispatch: (action: unknown) => void,
+    queryFulfilled: Promise<{ data: OrgCompanySaved }>,
+): Promise<void> {
+    try {
+        const { data } = await queryFulfilled;
+        dispatch(
+            organizationsApi.util.updateQueryData("getMyOrganizations", undefined, (draft) => {
+                const row = draft.find((item) => item.id === data.id);
+                if (row == null) return;
+                row.name = data.name;
+                row.description = data.description;
+                row.billing_email = data.billing_email;
+            }),
+        );
+    } catch {
+        // The form shows the request error. The list stays as it was.
+    }
+}
 
 async function rememberCoaching(
     dispatch: (action: unknown) => void,
