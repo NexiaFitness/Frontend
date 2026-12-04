@@ -1,0 +1,100 @@
+/**
+ * useOrgRemoveMember.ts — Abre la baja y llama al acto único.
+ * Contexto: F1-P4. El dueño y el responsable de centro pueden quitar.
+ * Notas de mantenimiento: el texto de error es el de la API.
+ * @author Frontend Team
+ * @since 2026-12-04
+ */
+
+import { useMemo, useState } from "react";
+import {
+    removalDestinationReason,
+    useGetMemberRemovalQuery,
+    useGetOrgSupervisionTrainersQuery,
+    useRemoveOrgMemberMutation,
+    type SupervisionTrainer,
+} from "@nexia/shared";
+import { ORG_REMOVE_FAILED } from "@/components/organization/organizationPortalPresentation";
+import { personLabel } from "@/components/organization/orgSupervisionCopy";
+import { readOrgApiError } from "./useOrgGymForm";
+import { useOrgCompany } from "./useOrgCompany";
+
+function seatOf(trainer: SupervisionTrainer) {
+    return {
+        trainerId: trainer.trainer_id,
+        label: personLabel(trainer.nombre, trainer.apellidos),
+        accessAllGyms: trainer.access_all_gyms,
+        gymIds: trainer.gym_ids,
+    };
+}
+
+export function useOrgRemoveMember() {
+    const { activeOrgId, org, orgRole, gymsQuery } = useOrgCompany();
+    const companyReady = activeOrgId != null && org != null && org.is_personal === false;
+    const [person, setPerson] = useState<SupervisionTrainer | null>(null);
+    const trainersQuery = useGetOrgSupervisionTrainersQuery(
+        { orgId: activeOrgId ?? 0, includeWithoutClients: true },
+        { skip: !companyReady || person == null },
+    );
+    const preview = useGetMemberRemovalQuery(
+        { orgId: activeOrgId ?? 0, userId: person?.user_id ?? 0 },
+        { skip: !companyReady || person?.user_id == null },
+    );
+    const [remove, removeState] = useRemoveOrgMemberMutation();
+    const gyms = gymsQuery.data ?? [];
+    const soleGymId = gyms.length === 1 ? gyms[0].id : null;
+    const removedTrainerId = person?.trainer_id ?? 0;
+    const destinations = useMemo(() => {
+        const homeGymIds = preview.data?.homeGymIds ?? [];
+        const unavailable = new Map<number, string>();
+        const options = (trainersQuery.data ?? []).map((trainer) => {
+            const seat = seatOf(trainer);
+            const reason = removalDestinationReason(seat, homeGymIds, soleGymId, removedTrainerId);
+            if (reason != null) unavailable.set(seat.trainerId, reason);
+            return { value: seat.trainerId, label: seat.label };
+        });
+        return { options, unavailable };
+    }, [preview.data, removedTrainerId, soleGymId, trainersQuery.data]);
+
+    const close = () => {
+        setPerson(null);
+        removeState.reset();
+    };
+
+    const submit = async (picked: { release: boolean; trainerId: number | null }) => {
+        if (activeOrgId == null || person?.user_id == null || removeState.isLoading) return;
+        try {
+            await remove({
+                orgId: activeOrgId,
+                userId: person.user_id,
+                destinationTrainerId: picked.trainerId ?? undefined,
+                releaseClients: picked.release,
+            }).unwrap();
+            close();
+        } catch {
+            // The modal shows the API text.
+        }
+    };
+
+    const failed = preview.isError ? preview.error : removeState.isError ? removeState.error : null;
+
+    return {
+        canRemove: orgRole === "org_owner" || orgRole === "org_manager",
+        open: person != null,
+        personName: person == null ? "" : personLabel(person.nombre, person.apellidos),
+        clientCount: preview.data?.clientCount ?? 0,
+        gymNames: preview.data?.gymsWithoutCenterLead ?? [],
+        options: destinations.options,
+        unavailable: destinations.unavailable,
+        loading: person != null && (preview.isLoading || preview.isFetching),
+        sending: removeState.isLoading,
+        error: failed != null ? readOrgApiError(failed, ORG_REMOVE_FAILED) : null,
+        openRemove: (trainer: SupervisionTrainer) => {
+            if (trainer.user_id == null) return;
+            removeState.reset();
+            setPerson(trainer);
+        },
+        close,
+        submit,
+    };
+}

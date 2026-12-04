@@ -1,0 +1,51 @@
+/**
+ * memberRemoval.ts — Destino al quitar a quien lleva clientes.
+ * Contexto: F1-P4. En el mismo acto se reasignan todos o se dejan
+ * sin responsable. Quien no cubre alguna sede de esos clientes no vale.
+ * Notas de mantenimiento: la misma sede que coversClientGym.
+ * @author Frontend Team
+ * @since 2026-12-04
+ */
+
+import { coversClientGym, RESPONSIBLE_OTHER_SITE, type ResponsibleSeat } from "./responsibleSeat";
+
+export const REMOVAL_SELF = "Es quien se quita.";
+
+export interface MemberRemovalPreview {
+    clientCount: number;
+    homeGymIds: (number | null)[];
+    gymsWithoutCenterLead: string[];
+}
+
+export function removalDestinationReason(
+    seat: ResponsibleSeat,
+    homeGymIds: readonly (number | null)[],
+    soleGymId: number | null,
+    removedTrainerId: number,
+): string | null {
+    if (seat.trainerId === removedTrainerId) return REMOVAL_SELF;
+    const misses = homeGymIds.some((homeGymId) => !coversClientGym(seat, homeGymId, soleGymId));
+    return misses ? RESPONSIBLE_OTHER_SITE : null;
+}
+
+export function parseMemberRemovalPreview(data: unknown): MemberRemovalPreview | null {
+    if (typeof data !== "object" || data === null) return null;
+    const row = data as Record<string, unknown>;
+    if (typeof row.client_count !== "number" || !Number.isInteger(row.client_count)) return null;
+    if (!Array.isArray(row.home_gym_ids) || !Array.isArray(row.gyms_without_center_lead)) return null;
+    const homeGymIds: (number | null)[] = [];
+    for (const gymId of row.home_gym_ids) {
+        if (gymId == null) {
+            homeGymIds.push(null);
+            continue;
+        }
+        if (typeof gymId !== "number" || !Number.isInteger(gymId)) return null;
+        homeGymIds.push(gymId);
+    }
+    const gymsWithoutCenterLead: string[] = [];
+    for (const name of row.gyms_without_center_lead) {
+        if (typeof name !== "string") return null;
+        gymsWithoutCenterLead.push(name);
+    }
+    return { clientCount: row.client_count, homeGymIds, gymsWithoutCenterLead };
+}

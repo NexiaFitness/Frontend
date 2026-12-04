@@ -21,6 +21,8 @@ import { OrgCoachingOffer } from "./OrgCoachingOffer";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
     ORG_ACCESS_EDIT,
+    ORG_REMOVE,
+    ORG_REMOVE_TITLE,
     ORG_COLUMN_ACTIONS,
     ORG_COLUMN_CLIENTS,
     ORG_COLUMN_LAST_NAME,
@@ -77,6 +79,8 @@ export interface OrgTeamViewProps {
     onStartCoaching: () => void;
     canEditAccess: boolean;
     onEditAccess: (trainer: SupervisionTrainer) => void;
+    canRemove: boolean;
+    onRemove: (trainer: SupervisionTrainer) => void;
 }
 
 export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
@@ -107,6 +111,8 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
     onStartCoaching,
     canEditAccess,
     onEditAccess,
+    canRemove,
+    onRemove,
 }) => {
     const columns = useMemo<NexiaDataTableColumn<SupervisionTrainer>[]>(
         () => [
@@ -156,7 +162,7 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                     </span>
                 ),
             },
-            ...(canEditAccess
+            ...(canEditAccess || canRemove
                 ? [
                       {
                           id: "access",
@@ -164,21 +170,36 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                           priority: 1 as const,
                           cell: (trainer: SupervisionTrainer) =>
                               trainer.user_id == null ? null : (
-                                  <Button
-                                      type="button"
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={() => onEditAccess(trainer)}
-                                      aria-label={`${ORG_ACCESS_EDIT} de ${personLabel(trainer.nombre, trainer.apellidos)}`}
-                                  >
-                                      {ORG_ACCESS_EDIT}
-                                  </Button>
+                                  <span className="flex gap-1">
+                                      {canEditAccess ? (
+                                          <Button
+                                              type="button"
+                                              variant="ghost"
+                                              size="sm"
+                                              onClick={() => onEditAccess(trainer)}
+                                              aria-label={`${ORG_ACCESS_EDIT} de ${personLabel(trainer.nombre, trainer.apellidos)}`}
+                                          >
+                                              {ORG_ACCESS_EDIT}
+                                          </Button>
+                                      ) : null}
+                                      {canRemove ? (
+                                          <Button
+                                              type="button"
+                                              variant="ghost"
+                                              size="sm"
+                                              onClick={() => onRemove(trainer)}
+                                              aria-label={`${ORG_REMOVE_TITLE} a ${personLabel(trainer.nombre, trainer.apellidos)}`}
+                                          >
+                                              {ORG_REMOVE}
+                                          </Button>
+                                      ) : null}
+                                  </span>
                               ),
                       },
                   ]
                 : []),
         ],
-        [canEditAccess, onEditAccess],
+        [canEditAccess, canRemove, onEditAccess, onRemove],
     );
 
     const rosterEmpty = status === "ready" && totalTrainers === 0;

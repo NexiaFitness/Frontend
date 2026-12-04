@@ -23,6 +23,7 @@ import {
     type SwitchOrgResponse,
 } from "../types/organization";
 import { parseCoachingContext, type CoachingContext } from "../types/orgCoaching";
+import { parseMemberRemovalPreview, type MemberRemovalPreview } from "../organization/memberRemoval";
 import { parseResponsibleSaved } from "../organization/responsibleSeat";
 import {
     parseOrgClients,
@@ -255,6 +256,38 @@ export const organizationsApi = baseApi.injectEndpoints({
                 readPortalPayload(data, parseResponsibleSaved, "Respuesta de responsable incompleta"),
             invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
         }),
+        getMemberRemoval: builder.query<
+            MemberRemovalPreview,
+            { orgId: number; userId: number }
+        >({
+            query: ({ orgId, userId }) => ({
+                url: `/organizations/${orgId}/members/${userId}/removal`,
+                method: "GET",
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseMemberRemovalPreview, "Respuesta de baja incompleta"),
+        }),
+        removeOrgMember: builder.mutation<
+            { detail: string },
+            {
+                orgId: number;
+                userId: number;
+                destinationTrainerId?: number;
+                releaseClients?: boolean;
+            }
+        >({
+            query: ({ orgId, userId, destinationTrainerId, releaseClients }) => ({
+                url: `/organizations/${orgId}/members/${userId}/remove`,
+                method: "POST",
+                body: {
+                    destination_trainer_id: destinationTrainerId ?? null,
+                    release_clients: releaseClients === true,
+                },
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseResponsibleSaved, "Respuesta de baja incompleta"),
+            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
+        }),
         sendOrgAthleteInvitation: builder.mutation<
             OrgAthleteInvitation,
             { orgId: number; body: OrgAthleteInvitationCreate }
@@ -452,6 +485,8 @@ export const {
     useUpdateOrgGymMutation,
     useAssignOrgClientMutation,
     useReassignOrgClientMutation,
+    useGetMemberRemovalQuery,
+    useRemoveOrgMemberMutation,
     useSendOrgAthleteInvitationMutation,
     useUpdateOrgMemberRoleMutation,
     useSetOrgMemberGymsMutation,

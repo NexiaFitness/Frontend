@@ -7,17 +7,20 @@
 
 import { OrgAccessModal } from "@/components/organization/OrgAccessModal";
 import { OrgInviteTeamModal } from "@/components/organization/OrgInviteTeamModal";
+import { OrgRemoveMemberModal } from "@/components/organization/OrgRemoveMemberModal";
 import { OrgTeamView } from "@/components/organization/OrgTeamView";
 import { coachingOfferOnTeam } from "@/components/organization/orgPortalAccess";
 import { useOrgCoaching } from "@/hooks/organization/useOrgCoaching";
 import { useOrgMemberAccess } from "@/hooks/organization/useOrgMemberAccess";
 import { useOrgProfessionalInvite } from "@/hooks/organization/useOrgProfessionalInvite";
+import { useOrgRemoveMember } from "@/hooks/organization/useOrgRemoveMember";
 import { useOrgTeam } from "@/hooks/organization/useOrgTeam";
 
 export default function OrgTeamPage() {
     const team = useOrgTeam();
     const invite = useOrgProfessionalInvite();
     const access = useOrgMemberAccess();
+    const removal = useOrgRemoveMember();
     const coaching = useOrgCoaching();
     const offer = coachingOfferOnTeam({
         orgRole: coaching.orgRole,
@@ -57,6 +60,8 @@ export default function OrgTeamPage() {
             onStartCoaching={coaching.start}
             canEditAccess={access.canEdit}
             onEditAccess={access.openEdit}
+            canRemove={removal.canRemove}
+            onRemove={removal.openRemove}
         />
         <OrgAccessModal
             key={access.person?.user_id ?? "closed"}
@@ -76,6 +81,21 @@ export default function OrgTeamPage() {
             onClose={access.close}
             onSubmit={(values) => {
                 void access.submit(values);
+            }}
+        />
+        <OrgRemoveMemberModal
+            open={removal.open}
+            personName={removal.personName}
+            clientCount={removal.clientCount}
+            gymNames={removal.gymNames}
+            options={removal.options}
+            unavailable={removal.unavailable}
+            loading={removal.loading}
+            sending={removal.sending}
+            error={removal.error}
+            onClose={removal.close}
+            onSubmit={(picked) => {
+                void removal.submit(picked);
             }}
         />
         <OrgInviteTeamModal

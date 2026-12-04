@@ -268,6 +268,18 @@ export const ORG_RESPONSIBLE_EMPTY = "No hay entrenadores con ese nombre.";
 export const ORG_RESPONSIBLE_REQUIRED = "Elige un entrenador.";
 export const ORG_RESPONSIBLE_FAILED = "No se pudo cambiar el responsable.";
 export const ORG_RESPONSIBLE_CHOSEN = "Entrenador";
+export const ORG_REMOVE = "Quitar";
+export const ORG_REMOVE_TITLE = "Quitar de la empresa";
+export const ORG_REMOVE_FAILED = "No se pudo quitar de la empresa.";
+export const ORG_REMOVE_NONE = "Se quita el puesto. Las sesiones hechas se conservan.";
+export const ORG_REMOVE_RELEASE = "Dejarlos sin responsable";
+export const ORG_REMOVE_DESTINATION = "Elige un destino para sus clientes.";
+export const ORG_REMOVE_GYMS =
+    "Estas sedes se quedan sin responsable de centro. No impide quitarlo.";
+
+export function orgRemovalClientLabel(count: number): string {
+    return count === 1 ? "Lleva 1 cliente." : `Lleva ${count} clientes.`;
+}
 
 export const ORG_PANEL_MISSING = "Este cliente no está en los centros que ves.";
 
