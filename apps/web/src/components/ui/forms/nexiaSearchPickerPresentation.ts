@@ -4,6 +4,7 @@
  * Contexto: H10. Panel flotante en escritorio (misma receta que NexiaPremiumModal: negro,
  * borde cyan, sombra profunda) y hoja inferior en móvil (el propio NexiaPremiumModal).
  * Notas de mantenimiento: filas de 48 px en la hoja (táctil) y de 36 px en el panel.
+ * El panel va a document.body y queda por encima del modal (z-100), igual que el calendario.
  *
  * @author Frontend Team
  * @since v10.0.0
@@ -17,7 +18,7 @@ export const NEXIA_SEARCH_PICKER_GAP_PX = 8;
 export const NEXIA_SEARCH_PICKER_EDGE_PX = 16;
 
 export const NEXIA_SEARCH_PICKER_POPOVER = cn(
-    "fixed z-[90] flex max-h-[min(24rem,70vh)] flex-col overflow-hidden rounded-xl",
+    "fixed z-[200] flex max-h-[min(24rem,70vh)] flex-col overflow-hidden rounded-xl",
     "border border-primary/30 bg-black p-2",
     "shadow-[0_28px_90px_-18px] shadow-black/90",
     "animate-in fade-in zoom-in-95 duration-150 motion-reduce:animate-none"

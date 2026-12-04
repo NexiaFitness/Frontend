@@ -7,12 +7,15 @@
 
 import { OrgClientsView } from "@/components/organization/OrgClientsView";
 import { OrgInviteAthleteModal } from "@/components/organization/OrgInviteAthleteModal";
+import { OrgResponsibleModal } from "@/components/organization/OrgResponsibleModal";
 import { useOrgAthleteInvite } from "@/hooks/organization/useOrgAthleteInvite";
+import { useOrgClientResponsible } from "@/hooks/organization/useOrgClientResponsible";
 import { useOrgClients } from "@/hooks/organization/useOrgClients";
 
 export default function OrgClientsPage() {
     const clients = useOrgClients();
     const invite = useOrgAthleteInvite();
+    const responsible = useOrgClientResponsible(clients.openClient);
     return (
         <>
         <OrgClientsView
@@ -43,9 +46,21 @@ export default function OrgClientsPage() {
             onPageChange={clients.setPage}
             onClear={clients.clear}
             onCloseClient={clients.closeClient}
+            onAssignResponsible={responsible.openModal}
             onRetry={clients.onRetry}
             onInvite={invite.openInvite}
             clientHref={clients.clientHref}
+        />
+        <OrgResponsibleModal
+            open={responsible.open}
+            mode={responsible.mode}
+            clientName={responsible.clientName}
+            options={responsible.options}
+            unavailable={responsible.unavailable}
+            sending={responsible.sending}
+            error={responsible.error}
+            onClose={responsible.close}
+            onSubmit={(trainerId) => void responsible.submit(trainerId)}
         />
         <OrgInviteAthleteModal
             open={invite.open}

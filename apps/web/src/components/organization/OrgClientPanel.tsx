@@ -1,6 +1,6 @@
 /**
  * OrgClientPanel.tsx — Resumen de un cliente sobre la lista.
- * Contexto: F1-P5b. Solo lectura. Reasignar no se pinta en este corte.
+ * Contexto: F1-P5b. La ficha es de lectura. F1-P4 añade Asignar o Reasignar.
  * Notas de mantenimiento: los datos son la fila del roster y, si existe, su motivo.
  * @author Frontend Team
  * @since 2026-12-03
@@ -38,6 +38,8 @@ export interface OrgClientPanelProps {
     reason: SupervisionQueueItem | null;
     missing: boolean;
     showSite: boolean;
+    assignLabel: "Asignar" | "Reasignar";
+    onAssign: () => void;
     onClose: () => void;
     today?: Date;
 }
@@ -48,6 +50,8 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
     reason,
     missing,
     showSite,
+    assignLabel,
+    onAssign,
     onClose,
     today = new Date(),
 }) => (
@@ -109,10 +113,15 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
                     </dl>
                 </>
             )}
-            <div className="mt-auto">
+            <div className="mt-auto flex items-center justify-between gap-3">
                 <Button type="button" variant="ghost" onClick={onClose}>
                     {ORG_PANEL_CLOSE}
                 </Button>
+                {client == null ? null : (
+                    <Button type="button" onClick={onAssign}>
+                        {assignLabel}
+                    </Button>
+                )}
             </div>
         </div>
     </SidePanel>

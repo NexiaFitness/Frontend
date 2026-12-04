@@ -1,13 +1,13 @@
 /**
  * OrgClientsView.tsx — Clientes con responsable, estado y cumplimiento.
- * Contexto: F1-P5b. La fila abre el resumen. No hay correo ni plan ni reasignar.
+ * Contexto: F1-P5b. La fila abre el resumen. Asignar o Reasignar vive en la ficha.
  * Notas de mantenimiento: la sede solo entra si quien mira ve más de un centro.
  * @author Frontend Team
  * @since 2026-12-02
  */
 
 import React, { useMemo } from "react";
-import type { SupervisionQueueItem, SupervisionRosterRow } from "@nexia/shared";
+import { responsibleAction, type SupervisionQueueItem, type SupervisionRosterRow } from "@nexia/shared";
 import { Button } from "@/components/ui/buttons/Button";
 import { Badge } from "@/components/ui/Badge";
 import { NexiaEmptyState, ResourceQueryState } from "@/components/ui/feedback";
@@ -93,6 +93,7 @@ export interface OrgClientsViewProps {
     onPageChange: (page: number) => void;
     onClear: () => void;
     onCloseClient: () => void;
+    onAssignResponsible: () => void;
     onRetry: () => void;
     onInvite: () => void;
     clientHref: (clientId: number) => string;
@@ -127,6 +128,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     onPageChange,
     onClear,
     onCloseClient,
+    onAssignResponsible,
     onRetry,
     onInvite,
     clientHref,
@@ -321,6 +323,8 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                 reason={openReason}
                 missing={openMissing}
                 showSite={showSite}
+                assignLabel={responsibleAction(openClient?.trainer_id != null)}
+                onAssign={onAssignResponsible}
                 onClose={onCloseClient}
                 today={today}
             />

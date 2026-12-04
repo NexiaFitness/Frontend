@@ -7,7 +7,7 @@
  * Las lecturas del portal (dashboard, clientes, actividad, centros) usan el
  * tag Organization y se invalidan al cambiar de empresa.
  * Supera 400 líneas: las mutaciones del portal comparten ese tag. Partir
- * reenviar y cancelar escondería la misma caché.
+ * reenviar, cancelar, asignar o reasignar escondería la misma caché.
  * @author Frontend
  * @since v6.3.0
  */
@@ -23,6 +23,7 @@ import {
     type SwitchOrgResponse,
 } from "../types/organization";
 import { parseCoachingContext, type CoachingContext } from "../types/orgCoaching";
+import { parseResponsibleSaved } from "../organization/responsibleSeat";
 import {
     parseOrgClients,
     parseOrgDashboardMetrics,
@@ -228,6 +229,32 @@ export const organizationsApi = baseApi.injectEndpoints({
                 { type: "Organization", id: supervisionTrainersRequest(arg).orgId },
             ],
         }),
+        assignOrgClient: builder.mutation<
+            { detail: string },
+            { orgId: number; clientId: number; trainerId: number }
+        >({
+            query: ({ orgId, clientId, trainerId }) => ({
+                url: `/organizations/${orgId}/clients/${clientId}/assign`,
+                method: "POST",
+                body: { trainer_id: trainerId },
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseResponsibleSaved, "Respuesta de responsable incompleta"),
+            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
+        }),
+        reassignOrgClient: builder.mutation<
+            { detail: string },
+            { orgId: number; clientId: number; trainerId: number; previousTrainerId: number }
+        >({
+            query: ({ orgId, clientId, trainerId, previousTrainerId }) => ({
+                url: `/organizations/${orgId}/clients/${clientId}/reassign`,
+                method: "POST",
+                body: { new_trainer_id: trainerId, old_trainer_id: previousTrainerId },
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseResponsibleSaved, "Respuesta de responsable incompleta"),
+            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
+        }),
         sendOrgAthleteInvitation: builder.mutation<
             OrgAthleteInvitation,
             { orgId: number; body: OrgAthleteInvitationCreate }
@@ -423,6 +450,8 @@ export const {
     useGetOrgGymsQuery,
     useCreateOrgGymMutation,
     useUpdateOrgGymMutation,
+    useAssignOrgClientMutation,
+    useReassignOrgClientMutation,
     useSendOrgAthleteInvitationMutation,
     useUpdateOrgMemberRoleMutation,
     useSetOrgMemberGymsMutation,

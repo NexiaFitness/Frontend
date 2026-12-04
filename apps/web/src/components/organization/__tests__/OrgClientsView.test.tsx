@@ -1,7 +1,7 @@
 /**
  * OrgClientsView.test.tsx — U2. Una sede no pinta columna ni filtro de sede.
  * Contexto: F1-P5b. La vista recibe el roster de supervisión. Con dos centros,
- * la columna Centro y el selector Sede sí están. Reasignar no se pinta.
+ * la columna Centro y el selector Sede sí están. Reasignar está en la ficha.
  * @author Frontend Team
  * @since 2026-12-02
  */
@@ -64,6 +64,7 @@ function props(overrides: Partial<OrgClientsViewProps> = {}): OrgClientsViewProp
         onPageChange: vi.fn(),
         onClear: vi.fn(),
         onCloseClient: vi.fn(),
+        onAssignResponsible: vi.fn(),
         onRetry: vi.fn(),
         onInvite: vi.fn(),
         clientHref: (clientId) => `/dashboard/org/clients?cliente=${clientId}`,
@@ -81,7 +82,18 @@ describe("OrgClientsView", () => {
         expect(screen.queryByRole("columnheader", { name: "Centro" })).not.toBeInTheDocument();
         expect(screen.queryByLabelText("Sede")).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Invitar atleta" })).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: /reasignar/i })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Reasignar" })).not.toBeInTheDocument();
+    });
+
+    it("la ficha de quien ya tiene responsable ofrece Reasignar", () => {
+        render(<OrgClientsView {...props({ openClient: ana })} />);
+        expect(screen.getByRole("button", { name: "Reasignar" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Asignar" })).not.toBeInTheDocument();
+    });
+
+    it("la ficha de quien no tiene responsable ofrece Asignar", () => {
+        render(<OrgClientsView {...props({ openClient: { ...ana, trainer_id: null } })} />);
+        expect(screen.getByRole("button", { name: "Asignar" })).toBeInTheDocument();
     });
 
     it("con dos sedes muestra la columna Centro y el filtro Sede", () => {
