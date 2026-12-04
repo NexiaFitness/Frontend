@@ -1,0 +1,104 @@
+/**
+ * useOrgStopCoaching.ts — Abre dejar de entrenar y llama al acto único.
+ * Contexto: F1-FICHA-CONTEXTO. El destino es el de la baja. El puesto sigue.
+ * Notas de mantenimiento: el texto de error es el de la API.
+ * @author Frontend Team
+ * @since 2026-12-04
+ */
+
+import { useMemo, useState } from "react";
+import { useSelector } from "react-redux";
+import {
+    COACHING_STOP_SELF,
+    removalDestinationReason,
+    selectUser,
+    useGetOrgSupervisionTrainersQuery,
+    useGetStopCoachingQuery,
+    useStopOrgCoachingMutation,
+    type SupervisionTrainer,
+} from "@nexia/shared";
+import type { RootState } from "@nexia/shared/store";
+import { ORG_COACHING_STOP_FAILED } from "@/components/organization/organizationPortalPresentation";
+import { personLabel } from "@/components/organization/orgSupervisionCopy";
+import { readOrgApiError } from "./useOrgGymForm";
+import { useOrgCompany } from "./useOrgCompany";
+
+function seatOf(trainer: SupervisionTrainer) {
+    return {
+        trainerId: trainer.trainer_id,
+        label: personLabel(trainer.nombre, trainer.apellidos),
+        accessAllGyms: trainer.access_all_gyms,
+        gymIds: trainer.gym_ids,
+    };
+}
+
+export function useOrgStopCoaching() {
+    const userId = useSelector((state: RootState) => selectUser(state)?.id ?? null);
+    const { activeOrgId, org, gymsQuery } = useOrgCompany();
+    const companyReady = activeOrgId != null && org != null && org.is_personal === false;
+    const [open, setOpen] = useState(false);
+    const trainersQuery = useGetOrgSupervisionTrainersQuery(
+        { orgId: activeOrgId ?? 0, includeWithoutClients: true },
+        { skip: !companyReady || !open },
+    );
+    const preview = useGetStopCoachingQuery(activeOrgId ?? 0, { skip: !companyReady || !open });
+    const [stop, stopState] = useStopOrgCoachingMutation();
+    const gyms = gymsQuery.data ?? [];
+    const soleGymId = gyms.length === 1 ? gyms[0].id : null;
+    const ownTrainerId =
+        (trainersQuery.data ?? []).find((trainer) => trainer.user_id === userId)?.trainer_id ?? 0;
+    const destinations = useMemo(() => {
+        const homeGymIds = preview.data?.homeGymIds ?? [];
+        const unavailable = new Map<number, string>();
+        const options = (trainersQuery.data ?? []).map((trainer) => {
+            const seat = seatOf(trainer);
+            const reason = removalDestinationReason(
+                seat,
+                homeGymIds,
+                soleGymId,
+                ownTrainerId,
+                COACHING_STOP_SELF,
+            );
+            if (reason != null) unavailable.set(seat.trainerId, reason);
+            return { value: seat.trainerId, label: seat.label };
+        });
+        return { options, unavailable };
+    }, [ownTrainerId, preview.data, soleGymId, trainersQuery.data]);
+
+    const close = () => {
+        setOpen(false);
+        stopState.reset();
+    };
+
+    const submit = async (picked: { release: boolean; trainerId: number | null }) => {
+        if (activeOrgId == null || stopState.isLoading) return;
+        try {
+            await stop({
+                orgId: activeOrgId,
+                destinationTrainerId: picked.trainerId ?? undefined,
+                releaseClients: picked.release,
+            }).unwrap();
+            close();
+        } catch {
+            // The modal shows the API text.
+        }
+    };
+
+    const failed = preview.isError ? preview.error : stopState.isError ? stopState.error : null;
+
+    return {
+        open,
+        clientCount: preview.data?.clientCount ?? 0,
+        options: destinations.options,
+        unavailable: destinations.unavailable,
+        loading: open && (preview.isLoading || preview.isFetching),
+        sending: stopState.isLoading,
+        error: failed != null ? readOrgApiError(failed, ORG_COACHING_STOP_FAILED) : null,
+        openStop: () => {
+            stopState.reset();
+            setOpen(true);
+        },
+        close,
+        submit,
+    };
+}

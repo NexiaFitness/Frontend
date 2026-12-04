@@ -1,6 +1,7 @@
 /**
  * orgCoaching.ts — Activar el entrenamiento en una empresa, o dejar pasar la oferta.
- * Contexto: POST /organizations/{id}/coaching y POST …/coaching-offer/dismiss.
+ * Contexto: POST /organizations/{id}/coaching, POST …/coaching-offer/dismiss
+ * y POST …/coaching/stop. El puesto no cambia.
  * Notas de mantenimiento: no cambia el puesto. La ficha sigue donde nació.
  * @author Frontend
  * @since 2026-12-03

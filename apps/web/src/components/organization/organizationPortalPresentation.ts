@@ -231,6 +231,17 @@ export const ORG_COACHING_LATER = "Ahora no";
 
 export const ORG_COACHING_FAILED = "No se ha podido guardar. Inténtalo de nuevo.";
 
+export const ORG_COACHING_STOP = "Dejar de entrenar en esta empresa";
+
+export const ORG_COACHING_STOP_TITLE = "Dejar de entrenar";
+
+export const ORG_COACHING_STOP_NONE =
+    "El puesto sigue. Dejas de entrenar clientes aquí. Las sesiones hechas se conservan.";
+
+export const ORG_COACHING_STOP_CONFIRM = "Dejar de entrenar";
+
+export const ORG_COACHING_STOP_FAILED = "No se ha podido dejar de entrenar.";
+
 export const ORG_HOME_EMPTY_QUEUE_TITLE = "Todo en orden";
 
 export const ORG_HOME_EMPTY_QUEUE_BODY = "Ningún cliente necesita atención ahora.";

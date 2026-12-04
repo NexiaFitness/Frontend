@@ -7,7 +7,8 @@
  * Las lecturas del portal (dashboard, clientes, actividad, centros) usan el
  * tag Organization y se invalidan al cambiar de empresa.
  * Supera 400 líneas: las mutaciones del portal comparten ese tag. Partir
- * reenviar, cancelar, asignar o reasignar escondería la misma caché.
+ * reenviar, cancelar, asignar, reasignar o dejar de entrenar escondería
+ * la misma caché.
  * @author Frontend
  * @since v6.3.0
  */
@@ -440,6 +441,33 @@ export const organizationsApi = baseApi.injectEndpoints({
                 await rememberCoaching(dispatch, queryFulfilled);
             },
         }),
+        getStopCoaching: builder.query<MemberRemovalPreview, number>({
+            query: (orgId) => ({
+                url: `/organizations/${orgId}/coaching/stop`,
+                method: "GET",
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseMemberRemovalPreview, "Respuesta de entrenamiento incompleta"),
+        }),
+        stopOrgCoaching: builder.mutation<
+            CoachingContext,
+            { orgId: number; destinationTrainerId?: number; releaseClients?: boolean }
+        >({
+            query: ({ orgId, destinationTrainerId, releaseClients }) => ({
+                url: `/organizations/${orgId}/coaching/stop`,
+                method: "POST",
+                body: {
+                    destination_trainer_id: destinationTrainerId ?? null,
+                    release_clients: releaseClients === true,
+                },
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseCoachingContext, "Respuesta de entrenamiento incompleta"),
+            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
+            async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+                await rememberCoaching(dispatch, queryFulfilled);
+            },
+        }),
         switchOrganization: builder.mutation<SwitchOrgResponse, SwitchOrgArgs>({
             async queryFn(arg, api, _extraOptions, baseQuery) {
                 const result = await baseQuery({
@@ -496,6 +524,8 @@ export const {
     useCancelOrgProfessionalInvitationMutation,
     useStartOrgCoachingMutation,
     useDismissOrgCoachingOfferMutation,
+    useGetStopCoachingQuery,
+    useStopOrgCoachingMutation,
     useSwitchOrganizationMutation,
 } = organizationsApi;
 

@@ -4,6 +4,7 @@
  * Notas de mantenimiento: «sin próxima sesión» solo se tiñe cuando es mayor que cero.
  * «Invitar al equipo» abre el alta de un puesto. No crea un cliente.
  * La oferta de entrenar va bajo el título, no en la fila de ese botón.
+ * Dejar de entrenar ocupa ese mismo sitio cuando ya entrena.
  * @author Frontend Team
  * @since 2026-12-02
  */
@@ -23,6 +24,7 @@ import {
     ORG_ACCESS_EDIT,
     ORG_REMOVE,
     ORG_REMOVE_TITLE,
+    ORG_COACHING_STOP,
     ORG_COLUMN_ACTIONS,
     ORG_COLUMN_CLIENTS,
     ORG_COLUMN_LAST_NAME,
@@ -77,6 +79,8 @@ export interface OrgTeamViewProps {
     coachingBusy: boolean;
     coachingError: string | null;
     onStartCoaching: () => void;
+    coachingStop: boolean;
+    onStopCoaching: () => void;
     canEditAccess: boolean;
     onEditAccess: (trainer: SupervisionTrainer) => void;
     canRemove: boolean;
@@ -109,6 +113,8 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
     coachingBusy,
     coachingError,
     onStartCoaching,
+    coachingStop,
+    onStopCoaching,
     canEditAccess,
     onEditAccess,
     canRemove,
@@ -227,6 +233,13 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                             error={coachingError}
                             onStart={onStartCoaching}
                         />
+                    ) : null}
+                    {status === "ready" && coachingStop ? (
+                        <div className="flex flex-col items-start">
+                            <Button type="button" variant="ghost" size="sm" onClick={onStopCoaching}>
+                                {ORG_COACHING_STOP}
+                            </Button>
+                        </div>
                     ) : null}
                 </div>
                 {pending.length > 0 ? (

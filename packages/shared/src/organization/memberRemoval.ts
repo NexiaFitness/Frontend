@@ -3,6 +3,7 @@
  * Contexto: F1-P4. En el mismo acto se reasignan todos o se dejan
  * sin responsable. Quien no cubre alguna sede de esos clientes no vale.
  * Notas de mantenimiento: la misma sede que coversClientGym.
+ * Dejar de entrenar usa el mismo motivo de sede y otro texto para uno mismo.
  * @author Frontend Team
  * @since 2026-12-04
  */
@@ -10,6 +11,8 @@
 import { coversClientGym, RESPONSIBLE_OTHER_SITE, type ResponsibleSeat } from "./responsibleSeat";
 
 export const REMOVAL_SELF = "Es quien se quita.";
+
+export const COACHING_STOP_SELF = "Es quien deja de entrenar.";
 
 export interface MemberRemovalPreview {
     clientCount: number;
@@ -22,8 +25,9 @@ export function removalDestinationReason(
     homeGymIds: readonly (number | null)[],
     soleGymId: number | null,
     removedTrainerId: number,
+    selfReason: string = REMOVAL_SELF,
 ): string | null {
-    if (seat.trainerId === removedTrainerId) return REMOVAL_SELF;
+    if (seat.trainerId === removedTrainerId) return selfReason;
     const misses = homeGymIds.some((homeGymId) => !coversClientGym(seat, homeGymId, soleGymId));
     return misses ? RESPONSIBLE_OTHER_SITE : null;
 }

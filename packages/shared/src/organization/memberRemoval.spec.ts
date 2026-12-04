@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { REMOVAL_SELF, parseMemberRemovalPreview, removalDestinationReason } from "./memberRemoval";
+import {
+    COACHING_STOP_SELF,
+    REMOVAL_SELF,
+    parseMemberRemovalPreview,
+    removalDestinationReason,
+} from "./memberRemoval";
 import { RESPONSIBLE_OTHER_SITE } from "./responsibleSeat";
 
 const leo = { trainerId: 8, label: "Leo Portal", accessAllGyms: false, gymIds: [2] };
@@ -8,6 +13,7 @@ const nora = { trainerId: 9, label: "Nora Norte", accessAllGyms: false, gymIds: 
 describe("removalDestinationReason", () => {
     it("quien se quita no puede ser el destino", () => {
         expect(removalDestinationReason(leo, [2], null, 8)).toBe(REMOVAL_SELF);
+        expect(removalDestinationReason(leo, [2], null, 8, COACHING_STOP_SELF)).toBe(COACHING_STOP_SELF);
     });
 
     it("tiene que cubrir la sede de cada cliente", () => {

@@ -8,12 +8,14 @@
 import { OrgAccessModal } from "@/components/organization/OrgAccessModal";
 import { OrgInviteTeamModal } from "@/components/organization/OrgInviteTeamModal";
 import { OrgRemoveMemberModal } from "@/components/organization/OrgRemoveMemberModal";
+import { OrgStopCoachingModal } from "@/components/organization/OrgStopCoachingModal";
 import { OrgTeamView } from "@/components/organization/OrgTeamView";
-import { coachingOfferOnTeam } from "@/components/organization/orgPortalAccess";
+import { coachingOfferOnTeam, coachingStopOnTeam } from "@/components/organization/orgPortalAccess";
 import { useOrgCoaching } from "@/hooks/organization/useOrgCoaching";
 import { useOrgMemberAccess } from "@/hooks/organization/useOrgMemberAccess";
 import { useOrgProfessionalInvite } from "@/hooks/organization/useOrgProfessionalInvite";
 import { useOrgRemoveMember } from "@/hooks/organization/useOrgRemoveMember";
+import { useOrgStopCoaching } from "@/hooks/organization/useOrgStopCoaching";
 import { useOrgTeam } from "@/hooks/organization/useOrgTeam";
 
 export default function OrgTeamPage() {
@@ -22,9 +24,14 @@ export default function OrgTeamPage() {
     const access = useOrgMemberAccess();
     const removal = useOrgRemoveMember();
     const coaching = useOrgCoaching();
+    const stopCoaching = useOrgStopCoaching();
     const offer = coachingOfferOnTeam({
         orgRole: coaching.orgRole,
         coachesClients: coaching.ready ? coaching.coachesClients : true,
+    });
+    const stop = coachingStopOnTeam({
+        orgRole: coaching.orgRole,
+        coachesClients: coaching.ready ? coaching.coachesClients : false,
     });
     return (
         <>
@@ -58,6 +65,8 @@ export default function OrgTeamPage() {
             coachingBusy={coaching.busy}
             coachingError={coaching.error}
             onStartCoaching={coaching.start}
+            coachingStop={stop}
+            onStopCoaching={stopCoaching.openStop}
             canEditAccess={access.canEdit}
             onEditAccess={access.openEdit}
             canRemove={removal.canRemove}
@@ -96,6 +105,19 @@ export default function OrgTeamPage() {
             onClose={removal.close}
             onSubmit={(picked) => {
                 void removal.submit(picked);
+            }}
+        />
+        <OrgStopCoachingModal
+            open={stopCoaching.open}
+            clientCount={stopCoaching.clientCount}
+            options={stopCoaching.options}
+            unavailable={stopCoaching.unavailable}
+            loading={stopCoaching.loading}
+            sending={stopCoaching.sending}
+            error={stopCoaching.error}
+            onClose={stopCoaching.close}
+            onSubmit={(picked) => {
+                void stopCoaching.submit(picked);
             }}
         />
         <OrgInviteTeamModal

@@ -99,6 +99,15 @@ export function coachingOfferOnTeam(input: {
     return input.coachesClients === false;
 }
 
+/** Equipo, bajo el título, cuando esta persona ya entrena en la empresa. */
+export function coachingStopOnTeam(input: {
+    orgRole: OrgRole | null;
+    coachesClients: boolean;
+}): boolean {
+    if (input.orgRole !== "org_owner" && input.orgRole !== "org_manager") return false;
+    return input.coachesClients === true;
+}
+
 export function contextEntryPath(org: {
     is_personal: boolean;
     org_role: OrgRole;

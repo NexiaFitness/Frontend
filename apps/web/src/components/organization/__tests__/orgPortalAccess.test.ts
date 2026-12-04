@@ -4,6 +4,7 @@ import type { OrganizationWithRoleOut } from "@nexia/shared";
 import {
     coachingOfferOnHome,
     coachingOfferOnTeam,
+    coachingStopOnTeam,
     companyPortalIsHome,
     contextEntryPath,
     orderContextOrganizations,
@@ -178,5 +179,12 @@ describe("coachingOffer", () => {
 
     it("un entrenador de la empresa no la ve", () => {
         expect(coachingOfferOnTeam({ orgRole: "trainer", coachesClients: false })).toBe(false);
+    });
+
+    it("apagar solo lo ve quien ya entrena y dirige", () => {
+        expect(coachingStopOnTeam({ orgRole: "org_owner", coachesClients: true })).toBe(true);
+        expect(coachingStopOnTeam({ orgRole: "org_manager", coachesClients: true })).toBe(true);
+        expect(coachingStopOnTeam({ orgRole: "org_owner", coachesClients: false })).toBe(false);
+        expect(coachingStopOnTeam({ orgRole: "trainer", coachesClients: true })).toBe(false);
     });
 });
