@@ -71,6 +71,11 @@ describe("getMutationErrorMessage — login y autenticación en español", () =>
       "Esta cuenta está desactivada. Contacta con tu entrenador o con soporte.",
     ],
     ["Email already registered", 400, "Este email ya está registrado."],
+    [
+      "Complete profile required",
+      403,
+      "Completa tu perfil profesional para gestionar clientes y entrenamientos.",
+    ],
     ["Current password is incorrect", 400, "La contraseña actual no es correcta."],
     ["Invalid OTP code", 400, "El código no es correcto. Revisa el código e inténtalo de nuevo."],
     ["OTP expired", 400, "El código ha caducado o no existe. Solicita uno nuevo."],

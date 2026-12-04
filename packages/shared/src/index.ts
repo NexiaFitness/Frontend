@@ -427,7 +427,7 @@ export * from "./utils/charts/chartAggregators";
 export * from "./utils/validations";
 export * from "./utils/calculations";
 export * from "./utils/sessionProgramming";
-export { getMutationErrorMessage } from "./utils/errorMessage";
+export { getMutationErrorMessage, isCompleteProfileRequired } from "./utils/errorMessage";
 export { formatCountNoun } from "./utils/formatCountNoun";
 export {
     displaySessionTitle,

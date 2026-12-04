@@ -16,6 +16,7 @@ import {
     useCompleteProfileModal,
     usePendingInvitationsForList,
     getMutationErrorMessage,
+    isCompleteProfileRequired,
 } from "@nexia/shared";
 import type { ClientStatus } from "@nexia/shared/types/client";
 import type { RootState } from "@nexia/shared/store";
@@ -115,7 +116,7 @@ export const ClientList: React.FC = () => {
         isError: invitationsError,
         error: invitationsQueryError,
     } = usePendingInvitationsForList({
-        skip: !isTrainerOrAdmin || !showInvitations,
+        skip: !isTrainerOrAdmin || !showInvitations || shouldBlock,
         search: searchDebounced.trim() || null,
         rosterEmails,
     });
@@ -149,7 +150,10 @@ export const ClientList: React.FC = () => {
         isLoading ||
         isFetching ||
         (showInvitations && invitationsLoading);
-    const listError = isError || (showInvitations && invitationsError);
+    const invitationsBlockedByProfile =
+        invitationsError && isCompleteProfileRequired(invitationsQueryError);
+    const listError =
+        isError || (showInvitations && invitationsError && !invitationsBlockedByProfile);
     const isEmpty =
         !listLoading &&
         !listError &&

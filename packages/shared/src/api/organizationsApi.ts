@@ -137,6 +137,8 @@ export const organizationsApi = baseApi.injectEndpoints({
                 url: "/organizations/me",
                 method: "GET",
             }),
+            providesTags: (result) =>
+                (result ?? []).map((org) => ({ type: "Organization" as const, id: org.id })),
         }),
         updateOrganization: builder.mutation<
             OrgCompanySaved,

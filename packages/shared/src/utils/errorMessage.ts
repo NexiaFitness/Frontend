@@ -74,6 +74,10 @@ function localizeHttpDetail(detail: string, status?: number): string {
         return "Esta cuenta está desactivada. Contacta con tu entrenador o con soporte.";
     }
 
+    if (normalized === "complete profile required") {
+        return "Completa tu perfil profesional para gestionar clientes y entrenamientos.";
+    }
+
     if (normalized === "email already registered") {
         return "Este email ya está registrado.";
     }
@@ -230,6 +234,14 @@ function resolveHttpStatus(error: object): number | undefined {
 /**
  * Mensaje legible desde el error devuelto por RTK Query (mutación o query).
  */
+export function isCompleteProfileRequired(error: unknown): boolean {
+    if (typeof error !== "object" || error == null || !("data" in error)) return false;
+    const data = (error as { data?: unknown }).data;
+    if (typeof data !== "object" || data == null || !("detail" in data)) return false;
+    const detail = (data as { detail?: unknown }).detail;
+    return typeof detail === "string" && detail.trim().toLowerCase() === "complete profile required";
+}
+
 export function getMutationErrorMessage(error: unknown): string {
     if (error == null) return FALLBACK;
     if (typeof error === "string") return localizeHttpDetail(error);
