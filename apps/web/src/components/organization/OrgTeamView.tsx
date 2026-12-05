@@ -84,6 +84,7 @@ export interface OrgTeamViewProps {
     canEditAccess: boolean;
     onEditAccess: (trainer: SupervisionTrainer) => void;
     canRemove: boolean;
+    canRemoveRow: (trainer: SupervisionTrainer) => boolean;
     onRemove: (trainer: SupervisionTrainer) => void;
 }
 
@@ -118,6 +119,7 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
     canEditAccess,
     onEditAccess,
     canRemove,
+    canRemoveRow,
     onRemove,
 }) => {
     const columns = useMemo<NexiaDataTableColumn<SupervisionTrainer>[]>(
@@ -188,7 +190,7 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                                               {ORG_ACCESS_EDIT}
                                           </Button>
                                       ) : null}
-                                      {canRemove ? (
+                                      {canRemove && canRemoveRow(trainer) ? (
                                           <Button
                                               type="button"
                                               variant="ghost"
@@ -205,7 +207,7 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                   ]
                 : []),
         ],
-        [canEditAccess, canRemove, onEditAccess, onRemove],
+        [canEditAccess, canRemove, canRemoveRow, onEditAccess, onRemove],
     );
 
     const rosterEmpty = status === "ready" && totalTrainers === 0;

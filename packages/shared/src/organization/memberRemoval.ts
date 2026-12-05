@@ -20,6 +20,37 @@ export interface MemberRemovalPreview {
     gymsWithoutCenterLead: string[];
 }
 
+export interface MemberRemovalActor {
+    userId: number | null;
+    role: string | null;
+    accessAllGyms: boolean;
+    gymIds: readonly number[];
+}
+
+export interface MemberRemovalTarget {
+    userId: number | null;
+    role: "org_owner" | "org_manager" | "trainer";
+    accessAllGyms: boolean;
+    gymIds: readonly number[];
+}
+
+/** Same centers the removal API accepts. The button uses this, not the viewer's role alone. */
+export function memberCanBeRemoved(
+    actor: MemberRemovalActor,
+    target: MemberRemovalTarget,
+    soleGymId: number | null,
+): boolean {
+    if (actor.role !== "org_owner" && actor.role !== "org_manager") return false;
+    if (target.userId == null || actor.userId == null || target.userId === actor.userId) return false;
+    if (actor.role === "org_manager" && target.role === "org_owner") return false;
+    if (actor.role === "org_owner" || actor.accessAllGyms) return true;
+    if (target.accessAllGyms) return false;
+    const covered =
+        target.gymIds.length > 0 ? target.gymIds : soleGymId == null ? [] : [soleGymId];
+    if (covered.length === 0) return false;
+    return covered.every((gymId) => actor.gymIds.includes(gymId));
+}
+
 export function removalDestinationReason(
     seat: ResponsibleSeat,
     homeGymIds: readonly (number | null)[],

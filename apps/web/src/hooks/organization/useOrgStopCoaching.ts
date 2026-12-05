@@ -34,7 +34,7 @@ function seatOf(trainer: SupervisionTrainer) {
 
 export function useOrgStopCoaching() {
     const userId = useSelector((state: RootState) => selectUser(state)?.id ?? null);
-    const { activeOrgId, org, gymsQuery } = useOrgCompany();
+    const { activeOrgId, org } = useOrgCompany();
     const companyReady = activeOrgId != null && org != null && org.is_personal === false;
     const [open, setOpen] = useState(false);
     const trainersQuery = useGetOrgSupervisionTrainersQuery(
@@ -43,8 +43,7 @@ export function useOrgStopCoaching() {
     );
     const preview = useGetStopCoachingQuery(activeOrgId ?? 0, { skip: !companyReady || !open });
     const [stop, stopState] = useStopOrgCoachingMutation();
-    const gyms = gymsQuery.data ?? [];
-    const soleGymId = gyms.length === 1 ? gyms[0].id : null;
+    const soleGymId = org?.sole_active_gym_id ?? null;
     const ownTrainerId =
         (trainersQuery.data ?? []).find((trainer) => trainer.user_id === userId)?.trainer_id ?? 0;
     const destinations = useMemo(() => {

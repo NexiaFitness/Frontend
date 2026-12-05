@@ -70,6 +70,7 @@ export default function OrgTeamPage() {
             canEditAccess={access.canEdit}
             onEditAccess={access.openEdit}
             canRemove={removal.canRemove}
+            canRemoveRow={removal.canRemoveRow}
             onRemove={removal.openRemove}
         />
         <OrgAccessModal

@@ -100,7 +100,7 @@ export const OrgRemoveMemberModal: React.FC<OrgRemoveMemberModalProps> = ({
             <form id="org-remove-member-form" className="flex flex-col gap-4" onSubmit={submit}>
                 {error != null ? <Alert variant="error" title={error} /> : null}
                 {localError != null ? <Alert variant="error" title={localError} /> : null}
-                {needsDestination ? (
+                {loading ? null : needsDestination ? (
                     <p className="text-sm text-foreground">{orgRemovalClientLabel(clientCount)}</p>
                 ) : (
                     <p className="text-sm text-muted-foreground">{ORG_REMOVE_NONE}</p>

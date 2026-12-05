@@ -1,17 +1,16 @@
 /**
- * useOrgMemberAccess.ts — Guarda el puesto y, si hay varios centros, las sedes.
- * Contexto: F1-P5b. PATCH del puesto y PUT de las sedes. Solo el dueño abre
- * el modal. La baja de quien tiene clientes sigue en F1-P4.
- * Notas de mantenimiento: el administrador ve todos los centros, así que
- * esa fila no llama al PUT. Un centro tampoco: no hay nada que repartir.
+ * useOrgMemberAccess.ts — Guarda el puesto y las sedes en una sola escritura.
+ * Contexto: F1-ALCANCE. El dueño abre el modal. Una empresa de un centro
+ * no marca acceso a todas: la sede única ya cubre la lista vacía.
+ * Notas de mantenimiento: el resultado lo decide el servicio. Si falla,
+ * el puesto no cambia.
  * @author Frontend Team
  * @since 2026-12-03
  */
 
 import { useState } from "react";
 import {
-    useSetOrgMemberGymsMutation,
-    useUpdateOrgMemberRoleMutation,
+    useSaveOrgMemberAccessMutation,
     type OrgProfessionalRole,
     type SupervisionTrainer,
 } from "@nexia/shared";
@@ -24,31 +23,25 @@ import { useOrgCompany } from "./useOrgCompany";
 export function useOrgMemberAccess() {
     const { activeOrgId, orgRole, gymsQuery } = useOrgCompany();
     const [person, setPerson] = useState<SupervisionTrainer | null>(null);
-    const [updateRole, roleState] = useUpdateOrgMemberRoleMutation();
-    const [setGyms, gymState] = useSetOrgMemberGymsMutation();
-    const sending = roleState.isLoading || gymState.isLoading;
-    const failed = roleState.isError ? roleState.error : gymState.isError ? gymState.error : null;
+    const [saveAccess, saveState] = useSaveOrgMemberAccessMutation();
     const gyms = gymsQuery.data ?? [];
 
     const close = () => {
         setPerson(null);
-        roleState.reset();
-        gymState.reset();
+        saveState.reset();
     };
 
     const submit = async (values: OrgAccessValues) => {
-        if (activeOrgId == null || person?.user_id == null || sending) return;
-        const userId = person.user_id;
+        if (activeOrgId == null || person?.user_id == null || saveState.isLoading) return;
+        const choosing = values.role !== "org_owner" && gyms.length > 1;
         try {
-            await updateRole({ orgId: activeOrgId, userId, role: values.role }).unwrap();
-            if (values.role !== "org_owner" && gyms.length > 1) {
-                await setGyms({
-                    orgId: activeOrgId,
-                    userId,
-                    access_all_gyms: values.allGyms,
-                    gym_ids: values.allGyms ? [] : values.gymIds,
-                }).unwrap();
-            }
+            await saveAccess({
+                orgId: activeOrgId,
+                userId: person.user_id,
+                role: values.role,
+                access_all_gyms: values.role === "org_owner" || (choosing && values.allGyms),
+                gym_ids: choosing && !values.allGyms ? values.gymIds : [],
+            }).unwrap();
             close();
         } catch {
             // The modal keeps the form and shows the request error.
@@ -61,12 +54,11 @@ export function useOrgMemberAccess() {
         person,
         gyms,
         roles: accessRoles(),
-        sending,
-        error: failed != null ? readOrgApiError(failed, ORG_ACCESS_FAILED) : null,
+        sending: saveState.isLoading,
+        error: saveState.isError ? readOrgApiError(saveState.error, ORG_ACCESS_FAILED) : null,
         openEdit: (trainer: SupervisionTrainer) => {
             if (trainer.user_id == null) return;
-            roleState.reset();
-            gymState.reset();
+            saveState.reset();
             setPerson(trainer);
         },
         close,

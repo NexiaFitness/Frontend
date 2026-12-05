@@ -31,7 +31,7 @@ function seatOf(trainer: SupervisionTrainer) {
 }
 
 export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
-    const { activeOrgId, org, gymsQuery } = useOrgCompany();
+    const { activeOrgId, org } = useOrgCompany();
     const companyReady = activeOrgId != null && org != null && org.is_personal === false;
     const trainersQuery = useGetOrgSupervisionTrainersQuery(
         { orgId: activeOrgId ?? 0, includeWithoutClients: true },
@@ -40,8 +40,7 @@ export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
     const [open, setOpen] = useState(false);
     const [assign, assignState] = useAssignOrgClientMutation();
     const [reassign, reassignState] = useReassignOrgClientMutation();
-    const gyms = gymsQuery.data ?? [];
-    const soleGymId = gyms.length === 1 ? gyms[0].id : null;
+    const soleGymId = org?.sole_active_gym_id ?? null;
     const choice = useMemo(
         () =>
             responsibleChoices(

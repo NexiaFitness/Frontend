@@ -32,6 +32,8 @@ function org(overrides: Partial<OrganizationWithRoleOut> = {}): OrganizationWith
         coaches_clients: false,
         coaching_offer_dismissed: false,
         has_own_clients: false,
+        access_all_gyms: true,
+        sole_active_gym_id: null,
         ...overrides,
     };
 }

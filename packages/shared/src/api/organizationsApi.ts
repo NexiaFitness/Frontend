@@ -329,6 +329,25 @@ export const organizationsApi = baseApi.injectEndpoints({
             transformResponse: () => null,
             invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
         }),
+        saveOrgMemberAccess: builder.mutation<
+            { user_id: number; role: OrgProfessionalRole },
+            {
+                orgId: number;
+                userId: number;
+                role: OrgProfessionalRole;
+                access_all_gyms: boolean;
+                gym_ids: number[];
+            }
+        >({
+            query: ({ orgId, userId, role, access_all_gyms, gym_ids }) => ({
+                url: `/organizations/${orgId}/members/${userId}/access`,
+                method: "PUT",
+                body: { role, access_all_gyms, gym_ids },
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseMemberRoleSaved, "Respuesta de puesto incompleta"),
+            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
+        }),
         sendOrgProfessionalInvitation: builder.mutation<
             OrgProfessionalInvitation,
             { orgId: number; body: OrgProfessionalInvitationCreate }
@@ -520,6 +539,7 @@ export const {
     useSendOrgAthleteInvitationMutation,
     useUpdateOrgMemberRoleMutation,
     useSetOrgMemberGymsMutation,
+    useSaveOrgMemberAccessMutation,
     useSendOrgProfessionalInvitationMutation,
     useGetOrgProfessionalInvitationsQuery,
     useResendOrgProfessionalInvitationMutation,

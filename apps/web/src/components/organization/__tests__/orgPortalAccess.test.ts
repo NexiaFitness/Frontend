@@ -9,6 +9,7 @@ import {
     contextEntryPath,
     orderContextOrganizations,
     resolveOrgPortalAccess,
+    resolveTrainerHomeEntry,
     showsContextSelector,
 } from "../orgPortalAccess";
 
@@ -32,6 +33,8 @@ function org(overrides: Partial<OrganizationWithRoleOut> = {}): OrganizationWith
         coaches_clients: false,
         coaching_offer_dismissed: false,
         has_own_clients: false,
+        access_all_gyms: true,
+        sole_active_gym_id: null,
         ...overrides,
     };
 }
@@ -154,6 +157,41 @@ describe("resolveOrgPortalAccess", () => {
                 organizationsError: true,
             }),
         ).toEqual({ kind: "error" });
+    });
+});
+
+describe("resolveTrainerHomeEntry", () => {
+    it("sin empresa ni Mi espacio es una frase", () => {
+        expect(
+            resolveTrainerHomeEntry({
+                userRole: "trainer",
+                orgRole: "org_owner",
+                activeOrgId: 14,
+                organizations: [],
+            }),
+        ).toBe("sentence");
+    });
+
+    it("Mi espacio se entra aunque la empresa activa ya no esté", () => {
+        expect(
+            resolveTrainerHomeEntry({
+                userRole: "trainer",
+                orgRole: "org_owner",
+                activeOrgId: 14,
+                organizations: [org({ id: 2, is_personal: true })],
+            }),
+        ).toBe("personal");
+    });
+
+    it("la empresa activa sigue siendo el portal", () => {
+        expect(
+            resolveTrainerHomeEntry({
+                userRole: "trainer",
+                orgRole: "org_owner",
+                activeOrgId: 14,
+                organizations: [org()],
+            }),
+        ).toBe("portal");
     });
 });
 

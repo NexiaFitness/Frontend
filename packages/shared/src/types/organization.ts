@@ -40,6 +40,10 @@ export interface OrganizationWithRoleOut {
     coaching_offer_dismissed: boolean;
     /** Active primary clients of this card in this organization. */
     has_own_clients: boolean;
+    /** This membership sees every center. Not the same as being listed on each one. */
+    access_all_gyms: boolean;
+    /** The company's only active center, or null when there are zero or several. */
+    sole_active_gym_id: number | null;
 }
 
 /** PATCH /organizations/{id} — solo los datos que el dueño guarda en Ajustes. */

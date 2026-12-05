@@ -6,9 +6,12 @@
  * @since 2026-12-04
  */
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { useSelector } from "react-redux";
 import {
+    memberCanBeRemoved,
     removalDestinationReason,
+    selectUser,
     useGetMemberRemovalQuery,
     useGetOrgSupervisionTrainersQuery,
     useRemoveOrgMemberMutation,
@@ -30,6 +33,7 @@ function seatOf(trainer: SupervisionTrainer) {
 
 export function useOrgRemoveMember() {
     const { activeOrgId, org, orgRole, gymsQuery } = useOrgCompany();
+    const actorUserId = useSelector(selectUser)?.id ?? null;
     const companyReady = activeOrgId != null && org != null && org.is_personal === false;
     const [person, setPerson] = useState<SupervisionTrainer | null>(null);
     const trainersQuery = useGetOrgSupervisionTrainersQuery(
@@ -41,8 +45,7 @@ export function useOrgRemoveMember() {
         { skip: !companyReady || person?.user_id == null },
     );
     const [remove, removeState] = useRemoveOrgMemberMutation();
-    const gyms = gymsQuery.data ?? [];
-    const soleGymId = gyms.length === 1 ? gyms[0].id : null;
+    const soleGymId = org?.sole_active_gym_id ?? null;
     const removedTrainerId = person?.trainer_id ?? 0;
     const destinations = useMemo(() => {
         const homeGymIds = preview.data?.homeGymIds ?? [];
@@ -77,9 +80,29 @@ export function useOrgRemoveMember() {
     };
 
     const failed = preview.isError ? preview.error : removeState.isError ? removeState.error : null;
+    const canRemoveRow = useCallback(
+        (trainer: SupervisionTrainer) =>
+            memberCanBeRemoved(
+                {
+                    userId: actorUserId,
+                    role: orgRole,
+                    accessAllGyms: org?.access_all_gyms === true,
+                    gymIds: (gymsQuery.data ?? []).map((gym) => gym.id),
+                },
+                {
+                    userId: trainer.user_id,
+                    role: trainer.role,
+                    accessAllGyms: trainer.access_all_gyms,
+                    gymIds: trainer.gym_ids,
+                },
+                org?.sole_active_gym_id ?? null,
+            ),
+        [actorUserId, gymsQuery.data, org, orgRole],
+    );
 
     return {
         canRemove: orgRole === "org_owner" || orgRole === "org_manager",
+        canRemoveRow,
         open: person != null,
         personName: person == null ? "" : personLabel(person.nombre, person.apellidos),
         clientCount: preview.data?.clientCount ?? 0,

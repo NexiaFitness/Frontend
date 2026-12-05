@@ -45,6 +45,36 @@ export function resolveOrgPortalAccess(input: {
     return { kind: "allow" };
 }
 
+export type TrainerHomeEntry = "portal" | "dashboard" | "personal" | "sentence";
+
+/**
+ * /dashboard when the active company is gone.
+ * Mi espacio is entered. No company and no Mi espacio is a sentence.
+ */
+export function resolveTrainerHomeEntry(input: {
+    userRole: string | undefined;
+    orgRole: OrgRole | null;
+    activeOrgId: number | null;
+    organizations: readonly OrganizationWithRoleOut[];
+}): TrainerHomeEntry {
+    if (
+        companyPortalIsHome({
+            userRole: input.userRole,
+            orgRole: input.orgRole,
+            activeOrgId: input.activeOrgId,
+            organizations: input.organizations,
+        })
+    ) {
+        return "portal";
+    }
+    if (input.organizations.some((organization) => organization.id === input.activeOrgId)) {
+        return "dashboard";
+    }
+    if (input.organizations.some((organization) => organization.is_personal)) return "personal";
+    if (input.organizations.some((organization) => !organization.is_personal)) return "dashboard";
+    return "sentence";
+}
+
 /** El índice /dashboard es el portal cuando la org activa es una empresa. */
 export function companyPortalIsHome(input: {
     userRole: string | undefined;
