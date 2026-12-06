@@ -1,8 +1,9 @@
 /**
  * TrainingPlanEdit.tsx — Edición de plan (editor unificado con creación).
  *
- * Contexto: `TrainingPlanEditorForm` + `useTrainingPlanEditor` en modo edit;
- * Validación de formulario; el PUT no aplica reglas de solape de instancias (solo documento).
+ * Contexto: `TrainingPlanEditorForm` + `useTrainingPlanEditor` en modo edit.
+ * Si el plan no carga, el status HTTP lo clasifica `ResourceQueryState`, igual que la ficha.
+ * El PUT no aplica reglas de solape de instancias (solo documento).
  *
  * @author Frontend Team
  * @since v5.0.0
@@ -14,7 +15,7 @@ import { useScrollDashboardWhenReady } from "@/hooks/useScrollDashboardWhenReady
 import { useParams, useNavigate } from "react-router-dom";
 import { LoadingSpinner } from "@/components/ui/feedback/LoadingSpinner";
 import { Alert } from "@/components/ui/feedback/Alert";
-import { Button } from "@/components/ui/buttons";
+import { ResourceQueryState } from "@/components/ui/feedback/ResourceQueryState";
 import { TrainingPlanEditorForm } from "@/components/trainingPlans/editor/TrainingPlanEditorForm";
 import { useTrainingPlanEditor } from "@/hooks/trainingPlans/useTrainingPlanEditor";
 import { useGetTrainingPlanQuery } from "@nexia/shared/api/trainingPlansApi";
@@ -82,15 +83,13 @@ export const TrainingPlanEdit: React.FC = () => {
 
     if (editor.isPlanLoadError) {
         return (
-            <div className="p-6">
-                <Alert variant="error">
-                    Error al cargar el plan. Por favor, intenta nuevamente.
-                </Alert>
-                <div className="mt-4">
-                    <Button variant="outline" onClick={() => navigate(listPath)}>
-                        Volver a la lista
-                    </Button>
-                </div>
+            <div data-testid="training-plan-edit">
+                <ResourceQueryState
+                    error={editor.planLoadError ?? { status: 404 }}
+                    resource="plan"
+                    onRetry={() => editor.refetchPlan()}
+                    fallbackPath={listPath}
+                />
             </div>
         );
     }

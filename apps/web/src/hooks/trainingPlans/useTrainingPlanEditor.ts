@@ -62,6 +62,9 @@ export interface UseTrainingPlanEditorResult {
     pendingPayload: ReturnType<typeof buildTrainingPlanCreatePayload> | null;
     /** Solo modo edición: fallo al cargar el plan (RTK `isError`). */
     isPlanLoadError: boolean;
+    /** Error de esa consulta. La pantalla lo clasifica; el hook no elige el copy. */
+    planLoadError: unknown;
+    refetchPlan: () => void;
 }
 
 export function useTrainingPlanEditor(
@@ -91,6 +94,8 @@ export function useTrainingPlanEditor(
         data: plan,
         isLoading: isLoadingPlan,
         isError: isPlanError,
+        error: planQueryError,
+        refetch: refetchPlanQuery,
     } = useGetTrainingPlanQuery(planId, {
         skip: mode.kind !== "edit" || !planId,
     });
@@ -326,5 +331,9 @@ export function useTrainingPlanEditor(
         handleCancelNavigation,
         pendingPayload: pendingCreatePayload,
         isPlanLoadError: mode.kind === "edit" && isPlanError,
+        planLoadError: mode.kind === "edit" ? planQueryError : undefined,
+        refetchPlan: () => {
+            void refetchPlanQuery();
+        },
     };
 }
