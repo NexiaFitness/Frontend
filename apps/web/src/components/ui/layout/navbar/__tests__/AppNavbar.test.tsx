@@ -91,4 +91,23 @@ describe("AppNavbar", () => {
         const trigger = screen.getByRole("button", { name: /abrir menú/i });
         expect(trigger).toBeInTheDocument();
     });
+
+    it("keeps the dashboard menu until the desktop sidebar", () => {
+        render(
+            <AppNavbar
+                variant="dashboard"
+                menuItems={[{ label: "Clientes", path: "/dashboard/clients" }]}
+            />,
+            { initialState: dashboardAuthState }
+        );
+        const trigger = screen.getByRole("button", { name: /abrir menú/i });
+        expect(trigger.parentElement).toHaveClass("lg:hidden");
+        expect(trigger.parentElement).not.toHaveClass("md:hidden");
+    });
+
+    it("hides the public menu once the links are on the bar", () => {
+        render(<AppNavbar variant="public" />);
+        const trigger = screen.getByRole("button", { name: /abrir menú/i });
+        expect(trigger.parentElement).toHaveClass("md:hidden");
+    });
 });

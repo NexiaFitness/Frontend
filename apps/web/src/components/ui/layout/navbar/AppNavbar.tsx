@@ -8,6 +8,9 @@
  *
  * Notas: No infiere contexto por ruta ni auth. useSelector solo para obtener user
  * en rama dashboard (datos de presentación para NavbarUserBlock y DashboardDrawer).
+ * El cajón del dashboard sigue visible hasta lg: la barra lateral entra en ese
+ * mismo corte (hidden lg:flex). El público esconde el botón en md, cuando ya
+ * se ven los enlaces.
  *
  * @author Frontend Team
  * @since v1.0.0
@@ -64,7 +67,7 @@ export const AppNavbar: React.FC<AppNavbarProps> = ({
                     <div className="flex items-center gap-4">
                         {showGlobalInbox && <TrainerGlobalInboxBell />}
                         <NavbarUserBlock user={user} />
-                        <div className="md:hidden">
+                        <div className="lg:hidden">
                             <NavbarMobileTrigger
                                 onClick={toggleMobileMenu}
                                 isOpen={isMobileMenuOpen}
