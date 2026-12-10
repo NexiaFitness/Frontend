@@ -36,7 +36,7 @@ function readRoster(row: Parameters<typeof orderRoster>[0][number], columnId: st
 
 export function useOrgClients() {
     const { activeOrgId, org, gymsQuery, showSite } = useOrgCompany();
-    const { gymId } = useOrgCenterRoute();
+    const { gymId, isCenterScope } = useOrgCenterRoute();
     const companyReady = activeOrgId != null && org != null && org.is_personal === false;
     const scope = orgSupervisionQuery(activeOrgId ?? 0, gymId);
     const rosterQuery = useGetOrgSupervisionRosterQuery(scope, { skip: !companyReady });
@@ -67,7 +67,7 @@ export function useOrgClients() {
         attention,
         gyms,
         trainers: trainerOptions(roster),
-        showSite,
+        showSite: showSite && !isCenterScope,
         query: list.query,
         trainerId: list.trainerId,
         view: list.view,

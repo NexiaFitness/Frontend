@@ -12,9 +12,7 @@ import React from "react";
 import { cn } from "@/lib/utils";
 import {
     ORG_SIDEBAR_CENTER_IDENTITY_INITIALS,
-    ORG_SIDEBAR_CENTER_IDENTITY_LABEL,
     ORG_SIDEBAR_CENTER_IDENTITY_NAME,
-    ORG_SIDEBAR_SECTION_CENTRO,
     ORG_SIDEBAR_IDENTITY,
 } from "./organizationPortalSidebarPresentation";
 
@@ -41,12 +39,9 @@ export const OrgCenterIdentity: React.FC<OrgCenterIdentityProps> = ({
             {centerInitials(centerName)}
         </span>
         {!collapsed ? (
-            <div className="min-w-0 flex-1">
-                <p className={ORG_SIDEBAR_CENTER_IDENTITY_LABEL}>{ORG_SIDEBAR_SECTION_CENTRO}</p>
-                <p className={ORG_SIDEBAR_CENTER_IDENTITY_NAME} title={centerName}>
-                    {centerName}
-                </p>
-            </div>
+            <span className={ORG_SIDEBAR_CENTER_IDENTITY_NAME} title={centerName}>
+                {centerName}
+            </span>
         ) : null}
     </div>
 );

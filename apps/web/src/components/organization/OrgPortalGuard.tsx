@@ -7,7 +7,7 @@
  * @since 2026-12-02
  */
 
-import React from "react";
+import React, { Suspense } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { selectActiveOrgId, selectOrgRole, useGetMyOrganizationsQuery } from "@nexia/shared";
@@ -55,7 +55,15 @@ export const OrgPortalGuard: React.FC = () => {
     }
     return (
         <OrgPortalCenterOnlyRedirect>
-            <Outlet />
+            <Suspense
+                fallback={
+                    <div className={ORG_PORTAL_PAGE}>
+                        <NexiaSkeletonCard />
+                    </div>
+                }
+            >
+                <Outlet />
+            </Suspense>
         </OrgPortalCenterOnlyRedirect>
     );
 };

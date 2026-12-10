@@ -2,7 +2,7 @@
  * OrgCenterPortalGuard.tsx — Rutas /dashboard/org/centros/:gymId visibles para el caller.
  */
 
-import React from "react";
+import React, { Suspense } from "react";
 import { Navigate, Outlet, useLocation, useParams } from "react-router-dom";
 import { resolveVisibleGym } from "@nexia/shared";
 import { NexiaSkeletonCard } from "@/components/ui/skeleton";
@@ -44,5 +44,15 @@ export const OrgCenterPortalGuard: React.FC = () => {
         );
     }
 
-    return <Outlet />;
+    return (
+        <Suspense
+            fallback={
+                <div className={ORG_PORTAL_PAGE}>
+                    <NexiaSkeletonCard />
+                </div>
+            }
+        >
+            <Outlet />
+        </Suspense>
+    );
 };

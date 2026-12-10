@@ -20,16 +20,23 @@ import {
     ORG_SIDEBAR_ATTENTION_SLOT,
     ORG_SIDEBAR_BACK_BUTTON,
     ORG_SIDEBAR_BACK_LABEL,
+    ORG_SIDEBAR_BACK_ORG_NAME,
+    ORG_SIDEBAR_BACK_SLOT,
     ORG_SIDEBAR_CENTER_ROW,
     ORG_SIDEBAR_CENTER_ROW_NAME,
     ORG_SIDEBAR_CENTERS_GROUP,
     ORG_SIDEBAR_DISCLOSURE_BUTTON,
     ORG_SIDEBAR_DISCLOSURE_CHEVRON,
+    ORG_SIDEBAR_DISCLOSURE_CHEVRON_OPEN,
     ORG_SIDEBAR_DISCLOSURE_COUNT,
     ORG_SIDEBAR_FLYOUT_PANEL,
+    ORG_SIDEBAR_NAV_LIST,
     ORG_SIDEBAR_OWN_WORK,
+    ORG_SIDEBAR_SECTION_CENTRO,
     ORG_SIDEBAR_SECTION_EMPRESA,
     ORG_SIDEBAR_SECTION_LABEL,
+    ORG_SIDEBAR_SECTION_SLOT,
+    ORG_SIDEBAR_SECTION_SLOT_LABEL,
     orgPortalNavLinkClass,
 } from "@/components/organization/organizationPortalSidebarPresentation";
 import {
@@ -162,11 +169,11 @@ export const OrgPortalNavView: React.FC<OrgPortalNavViewProps> = ({
 
         if (railCollapsed) {
             return (
-                <div className="mt-2">
+                <li>
                     <button
                         ref={flyoutTriggerRef}
                         type="button"
-                        className={cn(ORG_SIDEBAR_DISCLOSURE_BUTTON, "justify-center px-0")}
+                        className={cn(ORG_SIDEBAR_DISCLOSURE_BUTTON, "justify-center pl-[14px] pr-[14px]")}
                         aria-expanded={model.centersFlyoutOpen}
                         aria-controls={centersPanelId}
                         aria-label={ORG_SIDEBAR_CENTERS_GROUP}
@@ -174,12 +181,12 @@ export const OrgPortalNavView: React.FC<OrgPortalNavViewProps> = ({
                     >
                         <MapPin className="h-5 w-5 shrink-0" aria-hidden />
                     </button>
-                </div>
+                </li>
             );
         }
 
         return (
-            <div className="mt-2">
+            <li>
                 <button
                     type="button"
                     className={ORG_SIDEBAR_DISCLOSURE_BUTTON}
@@ -193,15 +200,17 @@ export const OrgPortalNavView: React.FC<OrgPortalNavViewProps> = ({
                     <ChevronRight
                         className={cn(
                             ORG_SIDEBAR_DISCLOSURE_CHEVRON,
-                            model.centersGroupOpen && "rotate-90 motion-reduce:rotate-0",
+                            model.centersGroupOpen && ORG_SIDEBAR_DISCLOSURE_CHEVRON_OPEN,
                         )}
                         aria-hidden
                     />
                 </button>
                 {model.centersGroupOpen ? (
-                    <ul id={centersPanelId}>{renderGymRows(false)}</ul>
+                    <ul id={centersPanelId} className={ORG_SIDEBAR_NAV_LIST}>
+                        {renderGymRows(false)}
+                    </ul>
                 ) : null}
-            </div>
+            </li>
         );
     };
 
@@ -232,28 +241,36 @@ export const OrgPortalNavView: React.FC<OrgPortalNavViewProps> = ({
             </ul>
         ) : null;
 
+    const sectionSlotLabel =
+        model.shellMode === "company" ? ORG_SIDEBAR_SECTION_EMPRESA : ORG_SIDEBAR_SECTION_CENTRO;
+
     const header =
         model.shellMode === "center" ? (
             <>
                 {model.showBackToCompany ? (
-                    <Button
-                        type="button"
-                        variant="ghost-primary"
-                        className={cn(ORG_SIDEBAR_BACK_BUTTON, "justify-start font-normal")}
-                        onClick={() => {
-                            enterCompany();
-                            followLink();
-                        }}
-                    >
-                        <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
-                        {!railCollapsed ? (
-                            <span className="truncate" title={model.orgName}>
-                                {ORG_SIDEBAR_BACK_LABEL} · {model.orgName}
-                            </span>
-                        ) : (
-                            <span className="sr-only">{ORG_SIDEBAR_BACK_LABEL}</span>
-                        )}
-                    </Button>
+                    <div className={ORG_SIDEBAR_BACK_SLOT}>
+                        <Button
+                            type="button"
+                            variant="ghost-primary"
+                            className={cn(ORG_SIDEBAR_BACK_BUTTON, "justify-start font-normal")}
+                            onClick={() => {
+                                enterCompany();
+                                followLink();
+                            }}
+                        >
+                            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
+                            {!railCollapsed ? (
+                                <span className="min-w-0 flex flex-col items-start text-left">
+                                    <span>{ORG_SIDEBAR_BACK_LABEL}</span>
+                                    <span className={ORG_SIDEBAR_BACK_ORG_NAME} title={model.orgName}>
+                                        {model.orgName}
+                                    </span>
+                                </span>
+                            ) : (
+                                <span className="sr-only">{ORG_SIDEBAR_BACK_LABEL}</span>
+                            )}
+                        </Button>
+                    </div>
                 ) : null}
                 {surface === "sidebar" ? (
                     <OrgCenterIdentity centerName={model.activeGymName} collapsed={railCollapsed} />
@@ -276,23 +293,28 @@ export const OrgPortalNavView: React.FC<OrgPortalNavViewProps> = ({
             {header}
 
             <nav className={cn("flex flex-1 flex-col gap-1 overflow-y-auto py-2", surface === "sidebar" ? "px-2" : "")}>
-                {model.shellMode === "company" && !railCollapsed ? (
-                    <p className={ORG_SIDEBAR_SECTION_LABEL}>{ORG_SIDEBAR_SECTION_EMPRESA}</p>
-                ) : null}
+                {surface === "sidebar" ? (
+                    <div className={ORG_SIDEBAR_SECTION_SLOT} aria-hidden={railCollapsed}>
+                        {!railCollapsed ? (
+                            <span className={ORG_SIDEBAR_SECTION_SLOT_LABEL}>{sectionSlotLabel}</span>
+                        ) : null}
+                    </div>
+                ) : (
+                    <p className={ORG_SIDEBAR_SECTION_LABEL}>{sectionSlotLabel}</p>
+                )}
 
-                <ul className="flex flex-col gap-1">
+                <ul className={ORG_SIDEBAR_NAV_LIST}>
                     {renderSectionLinks(
                         model.shellMode,
                         model.activeGymId,
                     )}
+                    {renderCentersGroup()}
                 </ul>
-
-                {renderCentersGroup()}
 
                 {model.ownWorkLinks.length > 0 ? (
                     <>
                         <p className={ORG_SIDEBAR_SECTION_LABEL}>{ORG_SIDEBAR_OWN_WORK}</p>
-                        <ul className="flex flex-col gap-1">
+                        <ul className={ORG_SIDEBAR_NAV_LIST}>
                             {model.ownWorkLinks.map((item) => {
                                 const Icon = item.icon;
                                 const active =

@@ -20,6 +20,19 @@ export const ORG_SIDEBAR_OWN_WORK = "Mi trabajo";
 
 export const ORG_SIDEBAR_BACK_LABEL = "Volver";
 
+/** Altura fija de fila en rail 4rem y panel expandido (B1). */
+export const ORG_SIDEBAR_ROW_HEIGHT = "min-h-touch";
+
+/** Hueco fijo para etiqueta Empresa | Centro (vacío en rail plegado). */
+export const ORG_SIDEBAR_SECTION_SLOT = cn(
+    "flex h-7 shrink-0 items-end px-3 pb-0.5",
+);
+
+export const ORG_SIDEBAR_SECTION_SLOT_LABEL = "text-xs font-medium text-muted-foreground";
+
+/** Orden de secciones primarias (tests + nav). */
+export const ORG_SIDEBAR_PRIMARY_NAV_ORDER = ["home", "clients", "team"] as const;
+
 export function orgPortalNavLinkClass(active: boolean, collapsed: boolean, surface: "sidebar" | "drawer"): string {
     if (surface === "drawer") {
         return cn(
@@ -30,7 +43,8 @@ export function orgPortalNavLinkClass(active: boolean, collapsed: boolean, surfa
         );
     }
     return cn(
-        "flex items-center gap-3 rounded-md border-l-[3px] py-2.5 text-sm transition-colors duration-150",
+        ORG_SIDEBAR_ROW_HEIGHT,
+        "flex w-full items-center gap-3 rounded-md border-l-[3px] text-sm transition-colors duration-150",
         collapsed ? "pl-[14px] pr-[14px]" : "pl-[14px] pr-3",
         active
             ? "border-l-primary bg-primary/10 text-primary"
@@ -39,14 +53,18 @@ export function orgPortalNavLinkClass(active: boolean, collapsed: boolean, surfa
 }
 
 export const ORG_SIDEBAR_DISCLOSURE_BUTTON = cn(
-    "flex min-h-touch w-full items-center gap-2 rounded-md py-2.5 text-sm text-muted-foreground",
+    ORG_SIDEBAR_ROW_HEIGHT,
+    "flex w-full items-center gap-2 rounded-md text-sm text-muted-foreground",
     "hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
     "pl-[14px] pr-3",
 );
 
 export const ORG_SIDEBAR_DISCLOSURE_CHEVRON = cn(
-    "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none",
+    "h-4 w-4 shrink-0 origin-center text-muted-foreground transition-transform duration-200",
+    "motion-reduce:transition-none",
 );
+
+export const ORG_SIDEBAR_DISCLOSURE_CHEVRON_OPEN = "rotate-90 motion-reduce:rotate-0";
 
 export const ORG_SIDEBAR_DISCLOSURE_COUNT = "ml-auto text-xs tabular-nums text-muted-foreground";
 
@@ -58,7 +76,13 @@ export const ORG_SIDEBAR_CENTER_ROW = cn(
 export const ORG_SIDEBAR_CENTER_ROW_NAME = "min-w-0 flex-1 line-clamp-2";
 
 export const ORG_SIDEBAR_IDENTITY = cn(
-    "flex items-center gap-3 px-3 py-3 min-h-touch border-b border-sidebar-border",
+    ORG_SIDEBAR_ROW_HEIGHT,
+    "flex shrink-0 items-center gap-3 border-b border-sidebar-border px-3",
+);
+
+export const ORG_SIDEBAR_BACK_SLOT = cn(
+    ORG_SIDEBAR_ROW_HEIGHT,
+    "flex shrink-0 items-stretch border-b border-sidebar-border",
 );
 
 export const ORG_SIDEBAR_IDENTITY_INITIALS = cn(
@@ -70,10 +94,13 @@ export const ORG_SIDEBAR_CENTER_IDENTITY_INITIALS = ORG_SIDEBAR_IDENTITY_INITIAL
 export const ORG_SIDEBAR_CENTER_IDENTITY_LABEL = "text-xs font-medium text-muted-foreground";
 
 export const ORG_SIDEBAR_CENTER_IDENTITY_NAME = cn(
-    "text-sm font-medium text-foreground line-clamp-2",
+    "text-sm font-medium text-foreground line-clamp-1",
 );
 
-export const ORG_SIDEBAR_SECTION_LABEL = "px-3 pb-1 pt-4 text-xs font-medium text-muted-foreground";
+/** Listas de nav: sin gap vertical entre filas (cada fila = min-h-touch). */
+export const ORG_SIDEBAR_NAV_LIST = "flex flex-col gap-0";
+
+export const ORG_SIDEBAR_SECTION_LABEL = cn(ORG_SIDEBAR_SECTION_SLOT_LABEL, "px-3 pb-1 pt-4");
 
 export const ORG_SIDEBAR_FLYOUT_PANEL = cn(
     "fixed z-[60] flex max-h-[min(70vh,24rem)] w-[13.75rem] flex-col overflow-y-auto",
@@ -83,6 +110,9 @@ export const ORG_SIDEBAR_FLYOUT_PANEL = cn(
 export const ORG_SIDEBAR_ATTENTION_SLOT = "ml-auto h-5 min-w-[1.25rem] shrink-0";
 
 export const ORG_SIDEBAR_BACK_BUTTON = cn(
-    "flex min-h-touch w-full items-center gap-2 px-3 py-2 text-sm font-medium text-primary",
-    "hover:bg-primary/10 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+    ORG_SIDEBAR_ROW_HEIGHT,
+    "flex h-full w-full items-center gap-2 rounded-none px-3 text-sm font-medium text-primary",
+    "hover:bg-primary/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
 );
+
+export const ORG_SIDEBAR_BACK_ORG_NAME = "line-clamp-1 text-xs font-normal text-muted-foreground";
