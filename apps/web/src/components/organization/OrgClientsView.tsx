@@ -16,6 +16,7 @@ import { PaginationBar } from "@/components/ui/pagination/PaginationBar";
 import { NexiaDataTable, type NexiaDataTableColumn, type NexiaSortDirection } from "@/components/ui/table";
 import { NEXIA_TONE_BADGE_VARIANT } from "@/components/ui/tone/tonePresentation";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
+import { OrgCenterScopeBanner } from "./OrgCenterScopeBanner";
 import { OrgClientPanel } from "./OrgClientPanel";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
@@ -55,8 +56,6 @@ import {
     ORG_NO_TRAINER,
     ORG_PORTAL_PAGE,
     ORG_PORTAL_STACK,
-    ORG_SITE_FILTER_ALL,
-    ORG_SITE_FILTER_LABEL,
     ORG_STATUS_INACTIVE,
     ORG_STATUS_OK,
     ORG_TRAINER_FILTER_ALL,
@@ -74,7 +73,6 @@ export interface OrgClientsViewProps {
     trainers: { value: string; label: string }[];
     showSite: boolean;
     query: string;
-    siteId: string;
     trainerId: string;
     view: OrgClientView;
     sort: OrgSort | null;
@@ -86,7 +84,6 @@ export interface OrgClientsViewProps {
     status: OrgQueryStatus;
     error: unknown;
     onQueryChange: (value: string) => void;
-    onSiteChange: (value: string) => void;
     onTrainerChange: (value: string) => void;
     onViewChange: (value: OrgClientView) => void;
     onSortChange: (columnId: string, direction: NexiaSortDirection) => void;
@@ -109,7 +106,6 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     trainers,
     showSite,
     query,
-    siteId,
     trainerId,
     view,
     sort,
@@ -121,7 +117,6 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     status,
     error,
     onQueryChange,
-    onSiteChange,
     onTrainerChange,
     onViewChange,
     onSortChange,
@@ -209,12 +204,13 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
 
     const rosterEmpty = status === "ready" && totalClients === 0;
     const filterEmpty = status === "ready" && totalClients > 0 && filteredCount === 0;
-    const filtersActive = query.trim().length > 0 || view !== "todos" || trainerId !== "" || siteId !== "";
+    const filtersActive = query.trim().length > 0 || view !== "todos" || trainerId !== "";
     const panelOpen = openClient != null || openMissing;
 
     return (
         <div className={ORG_PORTAL_PAGE}>
             <div className={ORG_PORTAL_STACK}>
+                <OrgCenterScopeBanner />
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <OrgPortalHeader
                         title={ORG_CLIENTS_TITLE}
@@ -266,20 +262,6 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                                         onChange: onTrainerChange,
                                         options: [{ value: "", label: ORG_TRAINER_FILTER_ALL }, ...trainers],
                                     },
-                                    ...(showSite
-                                        ? [
-                                              {
-                                                  id: "org-client-site",
-                                                  label: ORG_SITE_FILTER_LABEL,
-                                                  value: siteId,
-                                                  onChange: onSiteChange,
-                                                  options: [
-                                                      { value: "", label: ORG_SITE_FILTER_ALL },
-                                                      ...gyms.map((gym) => ({ value: String(gym.id), label: gym.name })),
-                                                  ],
-                                              },
-                                          ]
-                                        : []),
                                 ]}
                                 onClear={filtersActive ? onClear : undefined}
                                 clearLabel={ORG_FILTER_CLEAR}

@@ -1,0 +1,62 @@
+/**
+ * orgPortalPaths.ts — Rutas del portal de empresa y ámbito por centro.
+ */
+
+const ORG_ROOT = "/dashboard/org";
+
+export function orgCompanyHomePath(): string {
+    return ORG_ROOT;
+}
+
+export function orgCompanyClientsPath(): string {
+    return `${ORG_ROOT}/clients`;
+}
+
+export function orgCompanyTeamPath(): string {
+    return `${ORG_ROOT}/team`;
+}
+
+export function orgCompanySettingsPath(): string {
+    return `${ORG_ROOT}/settings`;
+}
+
+export function orgCenterHomePath(gymId: number): string {
+    return `${ORG_ROOT}/centros/${gymId}`;
+}
+
+export function orgCenterClientsPath(gymId: number): string {
+    return `${ORG_ROOT}/centros/${gymId}/clients`;
+}
+
+export function orgCenterTeamPath(gymId: number): string {
+    return `${ORG_ROOT}/centros/${gymId}/team`;
+}
+
+export function orgPortalPathForSection(
+    section: "home" | "clients" | "team",
+    gymId: number | null,
+): string {
+    if (gymId == null) {
+        if (section === "clients") return orgCompanyClientsPath();
+        if (section === "team") return orgCompanyTeamPath();
+        return orgCompanyHomePath();
+    }
+    if (section === "clients") return orgCenterClientsPath(gymId);
+    if (section === "team") return orgCenterTeamPath(gymId);
+    return orgCenterHomePath(gymId);
+}
+
+export function mapOrgNavPath(path: string, gymId: number | null): string {
+    if (gymId == null) return path;
+    if (path === ORG_ROOT || path === `${ORG_ROOT}/`) return orgCenterHomePath(gymId);
+    if (path === orgCompanyClientsPath()) return orgCenterClientsPath(gymId);
+    if (path === orgCompanyTeamPath()) return orgCenterTeamPath(gymId);
+    return path;
+}
+
+export function parseOrgCenterGymId(pathname: string): number | null {
+    const match = /^\/dashboard\/org\/centros\/(\d+)(?:\/|$)/.exec(pathname);
+    if (match == null) return null;
+    const id = Number(match[1]);
+    return Number.isInteger(id) && id > 0 ? id : null;
+}

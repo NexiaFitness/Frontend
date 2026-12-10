@@ -149,6 +149,20 @@ describe("DashboardSidebar", () => {
         });
     });
 
+    describe("contexto sidebar (prueba fondo Empresa)", () => {
+        it("pone data-sidebar-context=org cuando sidebarContext es org", () => {
+            renderSidebar({ sidebarContext: "org" });
+            const aside = screen.getByTestId("dashboard-nav-sidebar");
+            expect(aside).toHaveAttribute("data-sidebar-context", "org");
+        });
+
+        it("no pone data-sidebar-context sin la prop", () => {
+            renderSidebar();
+            const aside = screen.getByTestId("dashboard-nav-sidebar");
+            expect(aside).not.toHaveAttribute("data-sidebar-context");
+        });
+    });
+
     describe("hover callbacks", () => {
         it("llama onHoverExpand al entrar el ratón cuando hay soporte hover", () => {
             const originalMatchMedia = window.matchMedia;

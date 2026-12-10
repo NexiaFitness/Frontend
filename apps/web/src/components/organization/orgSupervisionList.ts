@@ -30,15 +30,12 @@ export function filterRoster(
     query: string,
     view: OrgClientView,
     trainerId: string,
-    siteId: string,
-    showSite: boolean,
 ): SupervisionRosterRow[] {
     const needle = query.trim().toLowerCase();
     return rows.filter((row) => {
         if (view === "atencion" && !queue.has(row.client_id)) return false;
         if (view === "sin-entrenador" && row.trainer_id != null) return false;
         if (trainerId.length > 0 && String(row.trainer_id ?? "") !== trainerId) return false;
-        if (showSite && siteId.length > 0 && String(row.home_gym_id ?? "") !== siteId) return false;
         if (needle.length === 0) return true;
         return `${row.nombre} ${row.apellidos}`.toLowerCase().includes(needle);
     });

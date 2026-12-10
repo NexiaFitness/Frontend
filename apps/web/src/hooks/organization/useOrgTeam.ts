@@ -11,6 +11,8 @@ import { useGetOrgSupervisionTrainersQuery, type SupervisionTrainer } from "@nex
 import { slicePage, sortByColumn } from "@/components/organization/orgPortalRoster";
 import { filterTrainers } from "@/components/organization/orgSupervisionList";
 import { orgQueryStatus, useOrgCompany } from "./useOrgCompany";
+import { useOrgCenterRoute } from "./useOrgCenterRoute";
+import { orgSupervisionQuery } from "./orgSupervisionScope";
 import { useOrgListParams } from "./useOrgListParams";
 
 function readTrainer(trainer: SupervisionTrainer, columnId: string): string | number {
@@ -24,9 +26,16 @@ function readTrainer(trainer: SupervisionTrainer, columnId: string): string | nu
 
 export function useOrgTeam() {
     const { activeOrgId, org } = useOrgCompany();
+    const { gymId } = useOrgCenterRoute();
     const companyReady = activeOrgId != null && org != null && org.is_personal === false;
+    const scope = orgSupervisionQuery(activeOrgId ?? 0, gymId);
+    const orgId = typeof scope === "number" ? scope : scope.orgId;
     const teamQuery = useGetOrgSupervisionTrainersQuery(
-        { orgId: activeOrgId ?? 0, includeWithoutClients: true },
+        {
+            orgId,
+            ...(typeof scope === "object" && scope.gymId != null ? { gymId: scope.gymId } : {}),
+            includeWithoutClients: true,
+        },
         { skip: !companyReady },
     );
     const list = useOrgListParams();

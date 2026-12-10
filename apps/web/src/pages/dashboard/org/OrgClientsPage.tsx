@@ -27,7 +27,6 @@ export default function OrgClientsPage() {
             trainers={clients.trainers}
             showSite={clients.showSite}
             query={clients.query}
-            siteId={clients.siteId}
             trainerId={clients.trainerId}
             view={clients.view}
             sort={clients.sort}
@@ -39,7 +38,6 @@ export default function OrgClientsPage() {
             status={clients.status}
             error={clients.error}
             onQueryChange={clients.setQuery}
-            onSiteChange={clients.setSiteId}
             onTrainerChange={clients.setTrainerId}
             onViewChange={clients.setView}
             onSortChange={(columnId, direction) => clients.setSort({ columnId, direction })}

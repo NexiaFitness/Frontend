@@ -103,9 +103,18 @@ export const ORG_TEAM_SEARCH_LABEL = "Buscar entrenador";
 
 export const ORG_TEAM_SEARCH_PLACEHOLDER = "Nombre del entrenador";
 
-export const ORG_SITE_FILTER_LABEL = "Sede";
+export const ORG_CENTER_SELECTOR_LABEL = "Centro";
 
-export const ORG_SITE_FILTER_ALL = "Todas las sedes";
+export const ORG_CENTER_SELECTOR_ALL = "Toda la empresa";
+
+export const ORG_CENTER_SELECTOR_PLACEHOLDER = "Centro";
+
+export const ORG_CENTER_SCOPE_SEE_ALL = "Ver toda la empresa";
+
+export const ORG_CENTER_ACCESS_DENIED = "No tienes acceso a ese centro";
+
+export const ORG_CENTER_SCOPE_BANNER_CLASS =
+    "flex flex-col gap-3 rounded-lg border border-border/60 bg-muted/20 px-4 py-3 sm:flex-row sm:items-center sm:justify-between";
 
 export const ORG_FILTER_CLEAR = "Limpiar filtros";
 
@@ -297,6 +306,17 @@ export function orgRemovalClientLabel(count: number): string {
 export const ORG_PANEL_MISSING = "Este cliente no está en los centros que ves.";
 
 export const ORG_PANEL_SATISFACTION = "Valoración del atleta";
+
+export type OrgCenterScopeAudience = "company" | "visible_centers";
+
+export function orgCenterScopeBannerText(
+    centerName: string,
+    fraction: string,
+    audience: OrgCenterScopeAudience,
+): string {
+    const scope = audience === "company" ? "la empresa" : "tus centros";
+    return `Estás viendo solo ${centerName}: ${fraction} clientes activos de ${scope}.`;
+}
 
 export function orgCountLabel(count: number, singular: string, plural: string): string {
     return `${count} ${count === 1 ? singular : plural}`;

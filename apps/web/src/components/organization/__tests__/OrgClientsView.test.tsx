@@ -45,7 +45,6 @@ function props(overrides: Partial<OrgClientsViewProps> = {}): OrgClientsViewProp
         trainers: [{ value: "9", label: "Luis Pérez" }],
         showSite: false,
         query: "",
-        siteId: "",
         trainerId: "",
         view: "todos",
         sort: null,
@@ -57,7 +56,6 @@ function props(overrides: Partial<OrgClientsViewProps> = {}): OrgClientsViewProp
         status: "ready",
         error: undefined,
         onQueryChange: vi.fn(),
-        onSiteChange: vi.fn(),
         onTrainerChange: vi.fn(),
         onViewChange: vi.fn(),
         onSortChange: vi.fn(),
@@ -80,7 +78,7 @@ describe("OrgClientsView", () => {
         expect(screen.getAllByText("Luis Pérez").length).toBeGreaterThan(0);
         expect(screen.getAllByText("Al día").length).toBeGreaterThan(0);
         expect(screen.queryByRole("columnheader", { name: "Centro" })).not.toBeInTheDocument();
-        expect(screen.queryByLabelText("Sede")).not.toBeInTheDocument();
+        expect(screen.queryByLabelText("Centro")).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Invitar atleta" })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Reasignar" })).not.toBeInTheDocument();
     });
@@ -96,7 +94,7 @@ describe("OrgClientsView", () => {
         expect(screen.getByRole("button", { name: "Asignar" })).toBeInTheDocument();
     });
 
-    it("con dos sedes muestra la columna Centro y el filtro Sede", () => {
+    it("con dos centros muestra la columna Centro sin filtro en la barra", () => {
         render(
             <OrgClientsView
                 {...props({
@@ -107,7 +105,7 @@ describe("OrgClientsView", () => {
             />,
         );
         expect(screen.getByRole("columnheader", { name: "Centro" })).toBeInTheDocument();
-        expect(screen.getByLabelText("Sede")).toBeInTheDocument();
+        expect(screen.queryByLabelText("Centro", { selector: "select" })).not.toBeInTheDocument();
         expect(screen.getAllByText("Sala única").length).toBeGreaterThan(0);
     });
 });

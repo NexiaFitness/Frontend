@@ -2,7 +2,7 @@
  * useOrgListParams.ts — Búsqueda, vista y cliente abierto, en la URL.
  * Contexto: F1-P5b. La barra es controlada. El panel de un cliente es el
  * parámetro cliente y no se borra al limpiar los filtros.
- * Notas de mantenimiento: la sede se ignora en la vista cuando hay un solo centro.
+ * Notas de mantenimiento: el centro activo viene de la ruta, no de la URL.
  * @author Frontend Team
  * @since 2026-12-02
  */
@@ -17,7 +17,6 @@ export function useOrgListParams() {
     const [page, setPage] = useState(1);
     const [sort, setSort] = useState<OrgSort | null>(null);
     const query = params.get("q") ?? "";
-    const siteId = params.get("sede") ?? "";
     const trainerId = params.get("entrenador") ?? "";
     const clientId = params.get("cliente") ?? "";
     const view = readClientView(params.get("vista"));
@@ -31,7 +30,6 @@ export function useOrgListParams() {
 
     return {
         query,
-        siteId,
         trainerId,
         clientId,
         view,
@@ -43,11 +41,6 @@ export function useOrgListParams() {
             write((next) => {
                 if (value.length > 0) next.set("q", value);
                 else next.delete("q");
-            }),
-        setSiteId: (value: string) =>
-            write((next) => {
-                if (value.length > 0) next.set("sede", value);
-                else next.delete("sede");
             }),
         setTrainerId: (value: string) =>
             write((next) => {
@@ -68,7 +61,6 @@ export function useOrgListParams() {
         clear: () =>
             write((next) => {
                 next.delete("q");
-                next.delete("sede");
                 next.delete("entrenador");
                 next.delete("vista");
             }),

@@ -64,6 +64,11 @@
     --bucket-accessory-foreground: 270 30% 74%;
   }
 
+  /* Portal empresa: prueba fondo sidebar (revierte borrando solo este bloque). */
+  [data-sidebar-context="org"] {
+    --sidebar-background: 224 52% 8%;
+  }
+
   * {
     @apply border-border;
   }

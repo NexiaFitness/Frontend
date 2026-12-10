@@ -22,7 +22,9 @@ import {
 } from "@/lib/dashboardScroll";
 import { useSelector } from "react-redux";
 import { DashboardSidebar } from "./DashboardSidebar";
+import { OrgCenterSelector } from "@/components/organization/OrgCenterSelector";
 import { OrgContextSelector } from "@/components/organization/OrgContextSelector";
+import { mapOrgNavPath, parseOrgCenterGymId } from "@/components/organization/orgPortalPaths";
 import { AppNavbar } from "@/components/ui/layout/navbar/AppNavbar";
 import { AthleteMobileShell } from "@/components/athlete/AthleteMobileShell";
 import { resolveDashboardNavigation } from "@/config/navigationByRole";
@@ -45,26 +47,39 @@ export const DashboardShell: React.FC = () => {
     const { data: organizations } = useGetMyOrganizationsQuery(undefined, {
         skip: !managesCompany || activeOrgId == null,
     });
+    const location = useLocation();
     const activeOrg = organizations?.find((organization) => organization.id === activeOrgId);
-    const companyRoute = useLocation().pathname.startsWith("/dashboard/org");
+    const companyRoute = location.pathname.startsWith("/dashboard/org");
+    const centerGymId = parseOrgCenterGymId(location.pathname);
     const companyListPending = managesCompany && activeOrgId != null && organizations == null;
+    const activeOrgIsCompany =
+        (activeOrg != null && activeOrg.is_personal === false) ||
+        (companyListPending && companyRoute);
     const nav = resolveDashboardNavigation({
         userRole: user?.role,
         orgRole,
-        activeOrgIsCompany:
-            (activeOrg != null && activeOrg.is_personal === false) || (companyListPending && companyRoute),
+        activeOrgIsCompany,
         hasOwnClients: activeOrg?.has_own_clients === true,
     });
-    const menuItems = nav.menuItems.map(({ label, path, section }) => ({ label, path, section }));
+    const scopedNavItems = nav.menuItems.map((item) => ({
+        ...item,
+        path: mapOrgNavPath(item.path, centerGymId),
+    }));
+    const menuItems = scopedNavItems.map(({ label, path, section }) => ({ label, path, section }));
     const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
     const [contextPinned, setContextPinned] = useState(false);
+    const [centerPinned, setCenterPinned] = useState(false);
 
     const onHoverExpand = useCallback(() => setSidebarCollapsed(false), []);
     const onHoverCollapse = useCallback(() => {
-        if (!contextPinned) setSidebarCollapsed(true);
-    }, [contextPinned]);
+        if (!contextPinned && !centerPinned) setSidebarCollapsed(true);
+    }, [contextPinned, centerPinned]);
     const pinContext = useCallback((pinned: boolean) => {
         setContextPinned(pinned);
+        if (pinned) setSidebarCollapsed(false);
+    }, []);
+    const pinCenter = useCallback((pinned: boolean) => {
+        setCenterPinned(pinned);
         if (pinned) setSidebarCollapsed(false);
     }, []);
     const onToggleClick = useCallback(() => setSidebarCollapsed((prev) => !prev), []);
@@ -120,15 +135,23 @@ export const DashboardShell: React.FC = () => {
             />
 
             <DashboardSidebar
-                menuItems={nav.menuItems}
+                menuItems={scopedNavItems}
                 headerTitle={nav.headerTitle}
                 footerSubtitle={nav.footerSubtitle}
                 isCollapsed={sidebarCollapsed}
                 onHoverExpand={onHoverExpand}
                 onHoverCollapse={onHoverCollapse}
                 onToggleClick={onToggleClick}
+                sidebarContext={activeOrgIsCompany ? "org" : undefined}
                 contextControl={
-                    <OrgContextSelector compact={sidebarCollapsed} onPinnedChange={pinContext} />
+                    activeOrgIsCompany ? (
+                        <div className="flex flex-col gap-1">
+                            <OrgContextSelector compact={sidebarCollapsed} onPinnedChange={pinContext} />
+                            <OrgCenterSelector compact={sidebarCollapsed} onPinnedChange={pinCenter} />
+                        </div>
+                    ) : (
+                        <OrgContextSelector compact={sidebarCollapsed} onPinnedChange={pinContext} />
+                    )
                 }
             />
 

@@ -10,6 +10,7 @@
 import React from "react";
 import { Route } from "react-router-dom";
 import { OrgPortalGuard } from "@/components/organization/OrgPortalGuard";
+import { OrgCenterPortalGuard } from "@/components/organization/OrgCenterPortalGuard";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 
 const OrgHomePage = lazyWithRetry(() => import("@/pages/dashboard/org/OrgHomePage"));
@@ -24,6 +25,11 @@ export function orgPortalRoutes(): React.ReactElement {
             <Route path="clients" element={<OrgClientsPage />} />
             <Route path="team" element={<OrgTeamPage />} />
             <Route path="settings" element={<OrgSettingsPage />} />
+            <Route path="centros/:gymId" element={<OrgCenterPortalGuard />}>
+                <Route index element={<OrgHomePage />} />
+                <Route path="clients" element={<OrgClientsPage />} />
+                <Route path="team" element={<OrgTeamPage />} />
+            </Route>
         </Route>
     );
 }

@@ -18,6 +18,7 @@ import { PaginationBar } from "@/components/ui/pagination/PaginationBar";
 import { NexiaDataTable, type NexiaDataTableColumn, type NexiaSortDirection } from "@/components/ui/table";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import { personLabel, roleLabel } from "./orgSupervisionCopy";
+import { OrgCenterScopeBanner } from "./OrgCenterScopeBanner";
 import { OrgCoachingOffer } from "./OrgCoachingOffer";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
@@ -216,6 +217,7 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
     return (
         <div className={ORG_PORTAL_PAGE}>
             <div className={ORG_PORTAL_STACK}>
+                <OrgCenterScopeBanner />
                 <div className="flex flex-col gap-3">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                         <OrgPortalHeader

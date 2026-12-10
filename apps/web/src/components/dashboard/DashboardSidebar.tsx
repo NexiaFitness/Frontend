@@ -3,19 +3,23 @@
  *
  * Contexto:
  * - Navegación lateral única por rol (trainer, admin, athlete).
- * - Visible solo en desktop (hidden lg:flex).
+ * - Solo escritorio: `hidden lg:flex`. En móvil/tablet el menú sale de la navbar
+ *   (AppNavbar / drawer); la prueba de fondo Empresa no aplica ahí.
  * - Recibe menuItems, headerTitle, footerSubtitle desde DashboardShell.
  * - Estado colapsado/expandido controlado por prop isCollapsed (Fase 1).
  * - Hover expande, mouse leave colapsa con debounce 200ms (Fase 2).
  * - Toggle para tablet/touch cuando no hay soporte hover (Fase 3).
  * - Prefetch de rutas lazy en hover/focus (BUILD_WARNINGS_ANALYSIS.md Fase 3).
  *
- * Diseño: docs/specs/SIDE_MENU_SPEC.md — colores surface/border/primary/accent,
- * animaciones 200ms, paddings py-4 px-2, ítems px-3 py-2.5, footer p-3.
+ * Diseño: `bg-sidebar` y `border-sidebar-border` (tokens en index.css). El shell
+ * puede pasar `sidebarContext="org"`; el atributo `data-sidebar-context` activa
+ * `--sidebar-background` en CSS. Es una prueba temporal: revierte borrando el
+ * bloque `[data-sidebar-context="org"]` en apps/web/src/index.css.
+ * Logo solo en navbar, no en esta barra.
  *
  * @author Frontend Team
  * @since v5.0.0 - Nexia Sparkle Flow (Sidebar colapsable Fase 4)
- * @updated v5.x - Especificación de diseño unificada
+ * @updated v6.x - Tokens sidebar; contexto org vía data-attribute + CSS
  */
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -29,11 +33,15 @@ import { prefetchRoute } from "@/utils/routePrefetch";
 import type { RootState } from "@nexia/shared/store";
 import type { NavigationItem } from "@/config/navigationByRole";
 
+export type DashboardSidebarContext = "org";
+
 export interface DashboardSidebarProps {
     menuItems: NavigationItem[];
     headerTitle: string;
     footerSubtitle: string;
     isCollapsed: boolean;
+    /** Contexto activo; p. ej. `org` activa variables en index.css vía data-sidebar-context */
+    sidebarContext?: DashboardSidebarContext;
     onHoverExpand?: () => void;
     onHoverCollapse?: () => void;
     onToggleClick?: () => void;
@@ -52,6 +60,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     onHoverCollapse,
     onToggleClick,
     contextControl,
+    sidebarContext,
 }) => {
     const location = useLocation();
     const navigate = useNavigate();
@@ -132,8 +141,9 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     return (
         <aside
             data-testid="dashboard-nav-sidebar"
+            data-sidebar-context={sidebarContext}
             className={cn(
-                "hidden lg:flex fixed left-0 top-navbar-dashboard-desktop h-[calc(100vh-theme(space.navbar-dashboard-desktop))] shrink-0 flex-col z-10 bg-surface border-r border-border overflow-hidden transition-all duration-200 ease-in-out pt-[env(safe-area-inset-top)]",
+                "hidden lg:flex fixed left-0 top-navbar-dashboard-desktop h-[calc(100vh-theme(space.navbar-dashboard-desktop))] shrink-0 flex-col z-10 bg-sidebar border-r border-sidebar-border overflow-hidden transition-all duration-200 ease-in-out pt-[env(safe-area-inset-top)]",
                 isCollapsed ? "w-sidebar-collapsed" : "w-sidebar-expanded"
             )}
             onMouseEnter={hasHover ? handleMouseEnter : undefined}
@@ -145,7 +155,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                     onClick={onToggleClick}
                     aria-label={isCollapsed ? "Expandir menú" : "Colapsar menú"}
                     className={cn(
-                        "shrink-0 flex items-center justify-center w-full h-12 border-b border-border text-muted-foreground hover:bg-accent hover:text-foreground transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset",
+                        "shrink-0 flex items-center justify-center w-full h-12 border-b border-sidebar-border text-muted-foreground hover:bg-accent hover:text-foreground transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset",
                         isCollapsed ? "p-2" : "p-4"
                     )}
                 >
@@ -161,7 +171,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                     <div
                         className={cn(
                             "empty:hidden",
-                            isCollapsed ? "px-2 pt-2" : "border-b border-border px-2 py-3",
+                            isCollapsed ? "px-2 pt-2" : "border-b border-sidebar-border px-2 py-3",
                         )}
                     >
                         {contextControl}
@@ -170,7 +180,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                 <nav
                     className={cn(
                         "flex-1 overflow-y-auto flex flex-col gap-1 py-4 px-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]",
-                        !isCollapsed && "border-b border-border"
+                        !isCollapsed && "border-b border-sidebar-border"
                     )}
                 >
                     {menuItems.map((item, index) => {
@@ -216,7 +226,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
 
                 <div
                     className={cn(
-                        "shrink-0 border-t border-border py-4",
+                        "shrink-0 border-t border-sidebar-border py-4",
                         isCollapsed ? "pl-[14px] pr-[14px]" : "pl-[14px] pr-3"
                     )}
                 >

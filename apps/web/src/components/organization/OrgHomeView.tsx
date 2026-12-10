@@ -17,6 +17,10 @@ import { Badge } from "@/components/ui/Badge";
 import { NexiaSkeletonCard, NexiaSkeletonRow } from "@/components/ui/skeleton";
 import { NEXIA_TONE_BADGE_VARIANT } from "@/components/ui/tone/tonePresentation";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
+import { useOrgCenterRoute } from "@/hooks/organization/useOrgCenterRoute";
+import { orgPortalPathForSection } from "./orgPortalPaths";
+import { OrgCenterAccessDeniedAlert } from "./OrgCenterAccessDeniedAlert";
+import { OrgCenterScopeBanner } from "./OrgCenterScopeBanner";
 import { OrgCoachingOffer } from "./OrgCoachingOffer";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
@@ -91,11 +95,16 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
     onDismissCoaching,
     today = new Date(),
 }) => {
+    const { gymId } = useOrgCenterRoute();
+    const clientsAttentionPath = `${orgPortalPathForSection("clients", gymId)}?vista=atencion`;
+    const teamPath = orgPortalPathForSection("team", gymId);
     const figures = homeStatus === "ready" && home != null ? homeFigures(home, gymCount) : [];
 
     return (
         <div className={ORG_PORTAL_PAGE}>
             <div className={ORG_PORTAL_STACK}>
+                <OrgCenterAccessDeniedAlert />
+                <OrgCenterScopeBanner />
                 <OrgPortalHeader title={ORG_HOME_TITLE} subtitle={orgName} />
                 {homeStatus === "error" ? (
                     <ResourceQueryState error={homeError} resource="generic" onRetry={onRetryHome} />
@@ -128,7 +137,7 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                             <h2 className={ORG_PORTAL_SECTION_TITLE}>{ORG_HOME_QUEUE_TITLE}</h2>
                             {homeStatus === "ready" && home != null && home.queue_total > home.queue.length ? (
                                 <Link
-                                    to="/dashboard/org/clients?vista=atencion"
+                                    to={clientsAttentionPath}
                                     className={buttonClass("ghost-primary", "sm")}
                                 >
                                     {`${ORG_HOME_SEE_ALL} (${home.queue_total})`}
@@ -175,7 +184,7 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                                                 </p>
                                             </div>
                                             <Link
-                                                to={`/dashboard/org/clients?cliente=${item.client_id}`}
+                                                to={`${orgPortalPathForSection("clients", gymId)}?cliente=${item.client_id}`}
                                                 className={buttonClass("ghost-primary", "sm")}
                                             >
                                                 {ORG_HOME_SEE_CLIENT}
@@ -192,7 +201,7 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                     <section className={ORG_PORTAL_SECTION}>
                         <div className={ORG_PORTAL_SECTION_HEAD}>
                             <h2 className={ORG_PORTAL_SECTION_TITLE}>{ORG_HOME_TEAM_TITLE}</h2>
-                            <Link to="/dashboard/org/team" className={buttonClass("ghost", "sm")}>
+                            <Link to={teamPath} className={buttonClass("ghost", "sm")}>
                                 {ORG_HOME_SEE_TEAM}
                             </Link>
                         </div>

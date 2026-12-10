@@ -10,12 +10,19 @@ import { useMemo } from "react";
 import { useGetOrgSupervisionHomeQuery, useGetOrgSupervisionTrainersQuery } from "@nexia/shared";
 import { orderTrainersForHome } from "@/components/organization/orgSupervisionList";
 import { orgQueryStatus, useOrgCompany } from "./useOrgCompany";
+import { useOrgCenterRoute } from "./useOrgCenterRoute";
+import { orgSupervisionQuery } from "./orgSupervisionScope";
 
 export function useOrgHome() {
     const { activeOrgId, org, gymsQuery } = useOrgCompany();
+    const { gymId } = useOrgCenterRoute();
     const companyReady = activeOrgId != null && org != null && org.is_personal === false;
-    const homeQuery = useGetOrgSupervisionHomeQuery(activeOrgId ?? 0, { skip: !companyReady });
-    const teamQuery = useGetOrgSupervisionTrainersQuery(activeOrgId ?? 0, { skip: !companyReady });
+    const scope = orgSupervisionQuery(activeOrgId ?? 0, gymId);
+    const homeQuery = useGetOrgSupervisionHomeQuery(scope, { skip: !companyReady });
+    const teamQuery = useGetOrgSupervisionTrainersQuery(
+        typeof scope === "number" ? scope : { orgId: scope.orgId, gymId: scope.gymId },
+        { skip: !companyReady },
+    );
     const trainers = useMemo(() => orderTrainersForHome(teamQuery.data ?? []), [teamQuery.data]);
 
     return {

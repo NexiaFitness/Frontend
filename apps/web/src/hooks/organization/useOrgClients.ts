@@ -10,7 +10,10 @@ import { useMemo } from "react";
 import { useGetOrgSupervisionQueueQuery, useGetOrgSupervisionRosterQuery } from "@nexia/shared";
 import { slicePage } from "@/components/organization/orgPortalRoster";
 import { filterRoster, orderRoster, queueByClient, trainerOptions } from "@/components/organization/orgSupervisionList";
+import { orgPortalPathForSection } from "@/components/organization/orgPortalPaths";
 import { useOrgCompany, type OrgQueryStatus } from "./useOrgCompany";
+import { useOrgCenterRoute } from "./useOrgCenterRoute";
+import { orgSupervisionQuery } from "./orgSupervisionScope";
 import { useOrgListParams } from "./useOrgListParams";
 
 function readStatus(
@@ -33,9 +36,11 @@ function readRoster(row: Parameters<typeof orderRoster>[0][number], columnId: st
 
 export function useOrgClients() {
     const { activeOrgId, org, gymsQuery, showSite } = useOrgCompany();
+    const { gymId } = useOrgCenterRoute();
     const companyReady = activeOrgId != null && org != null && org.is_personal === false;
-    const rosterQuery = useGetOrgSupervisionRosterQuery(activeOrgId ?? 0, { skip: !companyReady });
-    const queueQuery = useGetOrgSupervisionQueueQuery(activeOrgId ?? 0, { skip: !companyReady });
+    const scope = orgSupervisionQuery(activeOrgId ?? 0, gymId);
+    const rosterQuery = useGetOrgSupervisionRosterQuery(scope, { skip: !companyReady });
+    const queueQuery = useGetOrgSupervisionQueueQuery(scope, { skip: !companyReady });
     const list = useOrgListParams();
     const roster = useMemo(() => rosterQuery.data ?? [], [rosterQuery.data]);
     const attention = useMemo(() => queueByClient(queueQuery.data ?? []), [queueQuery.data]);
@@ -44,12 +49,12 @@ export function useOrgClients() {
     const filtered = useMemo(
         () =>
             orderRoster(
-                filterRoster(roster, attention, list.query, list.view, list.trainerId, list.siteId, showSite),
+                filterRoster(roster, attention, list.query, list.view, list.trainerId),
                 attention,
                 list.sort,
                 readRoster,
             ),
-        [attention, list.query, list.siteId, list.sort, list.trainerId, list.view, roster, showSite],
+        [attention, list.query, list.sort, list.trainerId, list.view, roster],
     );
     const page = slicePage(filtered, list.page);
     const openId = Number(list.clientId);
@@ -64,7 +69,6 @@ export function useOrgClients() {
         trainers: trainerOptions(roster),
         showSite,
         query: list.query,
-        siteId: showSite ? list.siteId : "",
         trainerId: list.trainerId,
         view: list.view,
         sort: list.sort,
@@ -74,18 +78,17 @@ export function useOrgClients() {
         openMissing: list.clientId.length > 0 && rosterQuery.isSuccess && openClient == null,
         openReason: openClient == null ? null : attention.get(openClient.client_id) ?? null,
         setQuery: list.setQuery,
-        setSiteId: list.setSiteId,
         setTrainerId: list.setTrainerId,
         setView: list.setView,
         closeClient: () => list.setClientId(""),
         clientHref: (clientId: number) => {
             const next = new URLSearchParams();
             if (list.query.length > 0) next.set("q", list.query);
-            if (showSite && list.siteId.length > 0) next.set("sede", list.siteId);
             if (list.trainerId.length > 0) next.set("entrenador", list.trainerId);
             if (list.view !== "todos") next.set("vista", list.view);
             next.set("cliente", String(clientId));
-            return `/dashboard/org/clients?${next.toString()}`;
+            const base = orgPortalPathForSection("clients", gymId);
+            return `${base}?${next.toString()}`;
         },
         setSort: list.setSort,
         setPage: list.setPage,
