@@ -120,14 +120,43 @@ function readSwitchOrgResponse(data: unknown): SwitchOrgResponse | null {
     };
 }
 
-type SupervisionTrainersQuery = number | { orgId: number; includeWithoutClients: true };
+export type OrgSupervisionQuery =
+    | number
+    | {
+          orgId: number;
+          gymId?: number;
+      };
+
+type SupervisionTrainersQuery =
+    | OrgSupervisionQuery
+    | { orgId: number; gymId?: number; includeWithoutClients: true };
+
+function readSupervisionOrgId(arg: OrgSupervisionQuery): number {
+    return typeof arg === "number" ? arg : arg.orgId;
+}
+
+function supervisionQueryParams(
+    arg: OrgSupervisionQuery | { orgId: number; gymId?: number },
+): { gym_id?: number } | undefined {
+    if (typeof arg === "number") return undefined;
+    if (arg.gymId == null) return undefined;
+    return { gym_id: arg.gymId };
+}
 
 function supervisionTrainersRequest(arg: SupervisionTrainersQuery): {
     orgId: number;
-    params?: { include_without_clients: true };
+    params?: { gym_id?: number; include_without_clients?: true };
 } {
     if (typeof arg === "number") return { orgId: arg };
-    return { orgId: arg.orgId, params: { include_without_clients: true } };
+    const params: { gym_id?: number; include_without_clients?: true } = {};
+    if (arg.gymId != null) params.gym_id = arg.gymId;
+    if ("includeWithoutClients" in arg && arg.includeWithoutClients) {
+        params.include_without_clients = true;
+    }
+    return {
+        orgId: arg.orgId,
+        ...(Object.keys(params).length > 0 ? { params } : {}),
+    };
 }
 
 export const organizationsApi = baseApi.injectEndpoints({
@@ -191,32 +220,53 @@ export const organizationsApi = baseApi.injectEndpoints({
                 readPortalPayload(data, parseOrgTrainerActivity, "Respuesta de actividad incompleta"),
             providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
         }),
-        getOrgSupervisionHome: builder.query<SupervisionHome, number>({
-            query: (orgId) => ({
-                url: `/organizations/${orgId}/supervision/home`,
-                method: "GET",
-            }),
+        getOrgSupervisionHome: builder.query<SupervisionHome, OrgSupervisionQuery>({
+            query: (arg) => {
+                const orgId = readSupervisionOrgId(arg);
+                const params = supervisionQueryParams(arg);
+                return {
+                    url: `/organizations/${orgId}/supervision/home`,
+                    method: "GET",
+                    ...(params ? { params } : {}),
+                };
+            },
             transformResponse: (data: unknown) =>
                 readPortalPayload(data, parseSupervisionHome, "Respuesta de inicio incompleta"),
-            providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
+            providesTags: (_result, _error, arg) => [
+                { type: "Organization", id: readSupervisionOrgId(arg) },
+            ],
         }),
-        getOrgSupervisionQueue: builder.query<SupervisionQueueItem[], number>({
-            query: (orgId) => ({
-                url: `/organizations/${orgId}/supervision/queue`,
-                method: "GET",
-            }),
+        getOrgSupervisionQueue: builder.query<SupervisionQueueItem[], OrgSupervisionQuery>({
+            query: (arg) => {
+                const orgId = readSupervisionOrgId(arg);
+                const params = supervisionQueryParams(arg);
+                return {
+                    url: `/organizations/${orgId}/supervision/queue`,
+                    method: "GET",
+                    ...(params ? { params } : {}),
+                };
+            },
             transformResponse: (data: unknown) =>
                 readPortalPayload(data, parseSupervisionQueue, "Respuesta de atención incompleta"),
-            providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
+            providesTags: (_result, _error, arg) => [
+                { type: "Organization", id: readSupervisionOrgId(arg) },
+            ],
         }),
-        getOrgSupervisionRoster: builder.query<SupervisionRosterRow[], number>({
-            query: (orgId) => ({
-                url: `/organizations/${orgId}/supervision/roster`,
-                method: "GET",
-            }),
+        getOrgSupervisionRoster: builder.query<SupervisionRosterRow[], OrgSupervisionQuery>({
+            query: (arg) => {
+                const orgId = readSupervisionOrgId(arg);
+                const params = supervisionQueryParams(arg);
+                return {
+                    url: `/organizations/${orgId}/supervision/roster`,
+                    method: "GET",
+                    ...(params ? { params } : {}),
+                };
+            },
             transformResponse: (data: unknown) =>
                 readPortalPayload(data, parseSupervisionRoster, "Respuesta de clientes incompleta"),
-            providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
+            providesTags: (_result, _error, arg) => [
+                { type: "Organization", id: readSupervisionOrgId(arg) },
+            ],
         }),
         getOrgSupervisionTrainers: builder.query<SupervisionTrainer[], SupervisionTrainersQuery>({
             query: (arg) => {

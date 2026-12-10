@@ -42,6 +42,8 @@ export interface SupervisionHome {
     attention_count: number;
     without_trainer_count: number;
     active_clients: number;
+    /** Present when the request used gym_id: active clients across the caller's visible centers. */
+    scope_active_clients?: number | null;
     compliance_status: SupervisionComplianceStatus;
     compliance_ratio: number | null;
     compliance_completed: number;
@@ -211,6 +213,11 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
     const satisfactionCount = readCount(data.satisfaction_count);
     const queue = parseList(data.queue, parseSupervisionQueueItem);
     const queueTotal = readCount(data.queue_total);
+    const scopeActiveRaw = data.scope_active_clients;
+    const scopeActive =
+        scopeActiveRaw === undefined
+            ? undefined
+            : readNullableInt(scopeActiveRaw);
     if (
         attention == null ||
         withoutTrainer == null ||
@@ -222,7 +229,8 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
         average === undefined ||
         satisfactionCount == null ||
         queue == null ||
-        queueTotal == null
+        queueTotal == null ||
+        scopeActive === undefined
     ) {
         return null;
     }
@@ -230,6 +238,7 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
         attention_count: attention,
         without_trainer_count: withoutTrainer,
         active_clients: active,
+        ...(scopeActive !== undefined ? { scope_active_clients: scopeActive } : {}),
         compliance_status: status,
         compliance_ratio: ratio,
         compliance_completed: completed,

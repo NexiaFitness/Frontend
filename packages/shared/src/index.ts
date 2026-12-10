@@ -28,6 +28,8 @@ export * from "./types/orgProfessionalInvite";
 export * from "./types/orgBusiness";
 export * from "./types/orgCoaching";
 export * from "./organization/responsibleSeat";
+export * from "./organization/centerScopeCount";
+export * from "./organization/resolveVisibleGym";
 export * from "./organization/memberRemoval";
 export { applyRememberedOrganization } from "./store/applyRememberedOrganization";
 export * from "./api/adminDashboardApi";
