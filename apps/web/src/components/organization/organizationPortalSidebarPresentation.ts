@@ -8,6 +8,7 @@
  * @since 2026-12-10
  */
 
+import { Z_DASHBOARD_SIDEBAR_FLYOUT } from "@/lib/stackingPresentation";
 import { cn } from "@/lib/utils";
 
 export const ORG_SIDEBAR_SECTION_EMPRESA = "Empresa";
@@ -103,7 +104,8 @@ export const ORG_SIDEBAR_NAV_LIST = "flex flex-col gap-0";
 export const ORG_SIDEBAR_SECTION_LABEL = cn(ORG_SIDEBAR_SECTION_SLOT_LABEL, "px-3 pb-1 pt-4");
 
 export const ORG_SIDEBAR_FLYOUT_PANEL = cn(
-    "fixed z-[60] flex max-h-[min(70vh,24rem)] w-[13.75rem] flex-col overflow-y-auto",
+    "fixed flex max-h-[min(70vh,24rem)] w-[13.75rem] flex-col overflow-y-auto",
+    Z_DASHBOARD_SIDEBAR_FLYOUT,
     "rounded-r-md border border-sidebar-border border-l-0 bg-sidebar py-2 shadow-lg",
 );
 

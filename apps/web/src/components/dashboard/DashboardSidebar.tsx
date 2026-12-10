@@ -28,6 +28,7 @@ import { useSelector } from "react-redux";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLogout } from "@nexia/shared";
 import { LogoutConfirmationModal } from "@/components/auth/modals/LogoutConfirmationModal";
+import { Z_DASHBOARD_SIDEBAR } from "@/lib/stackingPresentation";
 import { cn } from "@/lib/utils";
 import { prefetchRoute } from "@/utils/routePrefetch";
 import type { RootState } from "@nexia/shared/store";
@@ -147,7 +148,8 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
             data-sidebar-context={sidebarContext}
             data-sidebar-overlay={!isCollapsed ? "expanded" : "collapsed"}
             className={cn(
-                "hidden lg:flex fixed left-0 top-navbar-dashboard-desktop h-[calc(100vh-theme(space.navbar-dashboard-desktop))] w-sidebar-collapsed shrink-0 flex-col z-10 overflow-visible pt-[env(safe-area-inset-top)]",
+                "hidden lg:flex fixed left-0 top-navbar-dashboard-desktop h-[calc(100vh-theme(space.navbar-dashboard-desktop))] w-sidebar-collapsed shrink-0 flex-col overflow-visible pt-[env(safe-area-inset-top)]",
+                Z_DASHBOARD_SIDEBAR,
             )}
             onMouseEnter={hasHover ? handleMouseEnter : undefined}
             onMouseLeave={hasHover ? handleMouseLeave : undefined}
@@ -155,7 +157,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
             <div
                 className={cn(
                     "absolute left-0 top-0 flex h-full flex-col overflow-hidden border-r border-sidebar-border bg-sidebar transition-[width,box-shadow] duration-200 ease-in-out",
-                    isCollapsed ? "w-sidebar-collapsed" : "w-sidebar-expanded shadow-lg z-30",
+                    isCollapsed ? "w-sidebar-collapsed" : "w-sidebar-expanded shadow-lg",
                 )}
             >
             {!hasHover && onToggleClick && (

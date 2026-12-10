@@ -140,6 +140,19 @@ export default {
                 /** Labels muy pequeños (10px). */
                 'label': ['0.625rem', { lineHeight: '0.875rem' }],
             },
+            /**
+             * Escapa de apilamiento (no bajar z de controles en main; subir chrome fijo).
+             * sidebar < navbar < modal < popover < menu < toast
+             */
+            zIndex: {
+                sidebar: "40",
+                navbar: "50",
+                dropdown: "60",
+                modal: "100",
+                popover: "200",
+                menu: "250",
+                toast: "9999",
+            },
         },
     },
     plugins: [forms],
