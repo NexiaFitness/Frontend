@@ -17,8 +17,8 @@ import { NexiaFilterBar } from "@/components/ui/filters/NexiaFilterBar";
 import { PaginationBar } from "@/components/ui/pagination/PaginationBar";
 import { NexiaDataTable, type NexiaDataTableColumn, type NexiaSortDirection } from "@/components/ui/table";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
+import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHeader";
 import { personLabel, roleLabel } from "./orgSupervisionCopy";
-import { OrgCenterScopeBanner } from "./OrgCenterScopeBanner";
 import { OrgCoachingOffer } from "./OrgCoachingOffer";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
@@ -213,16 +213,19 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
 
     const rosterEmpty = status === "ready" && totalTrainers === 0;
     const filterEmpty = status === "ready" && totalTrainers > 0 && filteredCount === 0;
+    const countSubtitle =
+        status === "ready" ? orgCountLabel(totalTrainers, "entrenador", "entrenadores") : undefined;
+    const pageHeader = useOrgPortalPageHeader(ORG_TEAM_TITLE, countSubtitle);
 
     return (
         <div className={ORG_PORTAL_PAGE}>
             <div className={ORG_PORTAL_STACK}>
-                <OrgCenterScopeBanner />
                 <div className="flex flex-col gap-3">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                         <OrgPortalHeader
-                            title={ORG_TEAM_TITLE}
-                            subtitle={status === "ready" ? orgCountLabel(totalTrainers, "entrenador", "entrenadores") : undefined}
+                            eyebrow={pageHeader.eyebrow}
+                            title={pageHeader.title}
+                            subtitle={pageHeader.subtitle}
                         />
                         {status === "ready" && totalTrainers > 0 ? (
                             <Button type="button" onClick={onInvite}>

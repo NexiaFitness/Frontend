@@ -7,7 +7,7 @@
  *   (AppNavbar / drawer); la prueba de fondo Empresa no aplica ahí.
  * - Recibe menuItems, headerTitle, footerSubtitle desde DashboardShell.
  * - Estado colapsado/expandido controlado por prop isCollapsed (Fase 1).
- * - Hover expande, mouse leave colapsa con debounce 200ms (Fase 2).
+ * - Hover expande panel en overlay (B1): el main no cambia de margen (Fase 2 N2B).
  * - Toggle para tablet/touch cuando no hay soporte hover (Fase 3).
  * - Prefetch de rutas lazy en hover/focus (BUILD_WARNINGS_ANALYSIS.md Fase 3).
  *
@@ -145,13 +145,19 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
         <aside
             data-testid="dashboard-nav-sidebar"
             data-sidebar-context={sidebarContext}
+            data-sidebar-overlay={!isCollapsed ? "expanded" : "collapsed"}
             className={cn(
-                "hidden lg:flex fixed left-0 top-navbar-dashboard-desktop h-[calc(100vh-theme(space.navbar-dashboard-desktop))] shrink-0 flex-col z-10 bg-sidebar border-r border-sidebar-border overflow-hidden transition-all duration-200 ease-in-out pt-[env(safe-area-inset-top)]",
-                isCollapsed ? "w-sidebar-collapsed" : "w-sidebar-expanded"
+                "hidden lg:flex fixed left-0 top-navbar-dashboard-desktop h-[calc(100vh-theme(space.navbar-dashboard-desktop))] w-sidebar-collapsed shrink-0 flex-col z-10 overflow-visible pt-[env(safe-area-inset-top)]",
             )}
             onMouseEnter={hasHover ? handleMouseEnter : undefined}
             onMouseLeave={hasHover ? handleMouseLeave : undefined}
         >
+            <div
+                className={cn(
+                    "absolute left-0 top-0 flex h-full flex-col overflow-hidden border-r border-sidebar-border bg-sidebar transition-[width,box-shadow] duration-200 ease-in-out",
+                    isCollapsed ? "w-sidebar-collapsed" : "w-sidebar-expanded shadow-lg z-30",
+                )}
+            >
             {!hasHover && onToggleClick && (
                 <button
                     type="button"
@@ -290,6 +296,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                     <p className="mt-1 text-xs text-destructive/90">{error}</p>
                 </div>
             )}
+            </div>
         </aside>
     );
 };

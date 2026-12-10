@@ -15,6 +15,7 @@ import { NexiaSkeletonCard } from "@/components/ui/skeleton";
 import { ResourceQueryState } from "@/components/ui/feedback";
 import { ORG_PORTAL_PAGE } from "./organizationPortalPresentation";
 import { resolveOrgPortalAccess } from "./orgPortalAccess";
+import { OrgPortalCenterOnlyRedirect } from "./OrgPortalCenterOnlyRedirect";
 
 export const OrgPortalGuard: React.FC = () => {
     const location = useLocation();
@@ -52,5 +53,9 @@ export const OrgPortalGuard: React.FC = () => {
             </div>
         );
     }
-    return <Outlet />;
+    return (
+        <OrgPortalCenterOnlyRedirect>
+            <Outlet />
+        </OrgPortalCenterOnlyRedirect>
+    );
 };

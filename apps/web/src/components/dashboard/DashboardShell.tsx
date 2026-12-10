@@ -9,7 +9,7 @@
  *
  * @author Frontend Team
  * @since v5.0.0 - Nexia Sparkle Flow (Sidebar colapsable Fase 4)
- * @updated 2026-12-10 — Árbol portal empresa; contexto en navbar
+ * @updated 2026-12-10 — N2B org nav; sidebar hover overlay (B1)
  */
 
 import React, { useCallback, useState } from "react";
@@ -59,11 +59,11 @@ export const DashboardShell: React.FC = () => {
         hasOwnClients: activeOrg?.has_own_clients === true,
     });
     const menuItems = nav.menuItems.map(({ label, path, section }) => ({ label, path, section }));
-    const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
+    const [sidebarOverlayExpanded, setSidebarOverlayExpanded] = useState(false);
 
-    const onHoverExpand = useCallback(() => setSidebarCollapsed(false), []);
-    const onHoverCollapse = useCallback(() => setSidebarCollapsed(true), []);
-    const onToggleClick = useCallback(() => setSidebarCollapsed((prev) => !prev), []);
+    const onHoverExpand = useCallback(() => setSidebarOverlayExpanded(true), []);
+    const onHoverCollapse = useCallback(() => setSidebarOverlayExpanded(false), []);
+    const onToggleClick = useCallback(() => setSidebarOverlayExpanded((prev) => !prev), []);
 
     const authOverlay = (
         <>
@@ -97,15 +97,16 @@ export const DashboardShell: React.FC = () => {
         );
     }
 
+    const sidebarContentCollapsed = !sidebarOverlayExpanded;
     const orgPortalNav = activeOrgIsCompany ? (
-        <OrgPortalNavView surface="sidebar" isCollapsed={sidebarCollapsed} />
+        <OrgPortalNavView surface="sidebar" isCollapsed={sidebarContentCollapsed} />
     ) : undefined;
 
     return (
         <div
             className={cn(
                 "min-h-screen w-full bg-background [--sidebar-width:0]",
-                sidebarCollapsed ? "lg:[--sidebar-width:4rem]" : "lg:[--sidebar-width:13.75rem]"
+                "lg:[--sidebar-width:4rem]"
             )}
         >
             {authOverlay}
@@ -125,7 +126,7 @@ export const DashboardShell: React.FC = () => {
                 menuItems={nav.menuItems}
                 headerTitle={nav.headerTitle}
                 footerSubtitle={nav.footerSubtitle}
-                isCollapsed={sidebarCollapsed}
+                isCollapsed={sidebarContentCollapsed}
                 onHoverExpand={onHoverExpand}
                 onHoverCollapse={onHoverCollapse}
                 onToggleClick={onToggleClick}
@@ -136,10 +137,10 @@ export const DashboardShell: React.FC = () => {
             <main
                 id={DASHBOARD_MAIN_SCROLL_ID}
                 className={cn(
-                    "min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overflow-anchor-none px-6 pb-8 pt-7 transition-all duration-200 ease-in-out",
+                    "min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overflow-anchor-none px-6 pb-8 pt-7",
                     DASHBOARD_MAIN_SCROLL_PADDING_CLASS,
                     "h-[calc(100vh-theme(space.navbar-dashboard-mobile))] lg:h-[calc(100vh-theme(space.navbar-dashboard-desktop))]",
-                    sidebarCollapsed ? "lg:ml-sidebar-collapsed" : "lg:ml-sidebar-expanded",
+                    "lg:ml-sidebar-collapsed",
                     user?.role === USER_ROLES.ATHLETE && "lg:px-8"
                 )}
             >

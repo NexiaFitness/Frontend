@@ -16,7 +16,7 @@ import { PaginationBar } from "@/components/ui/pagination/PaginationBar";
 import { NexiaDataTable, type NexiaDataTableColumn, type NexiaSortDirection } from "@/components/ui/table";
 import { NEXIA_TONE_BADGE_VARIANT } from "@/components/ui/tone/tonePresentation";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
-import { OrgCenterScopeBanner } from "./OrgCenterScopeBanner";
+import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHeader";
 import { OrgClientPanel } from "./OrgClientPanel";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
@@ -206,15 +206,18 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     const filterEmpty = status === "ready" && totalClients > 0 && filteredCount === 0;
     const filtersActive = query.trim().length > 0 || view !== "todos" || trainerId !== "";
     const panelOpen = openClient != null || openMissing;
+    const countSubtitle =
+        status === "ready" ? orgCountLabel(totalClients, "cliente", "clientes") : undefined;
+    const pageHeader = useOrgPortalPageHeader(ORG_CLIENTS_TITLE, countSubtitle);
 
     return (
         <div className={ORG_PORTAL_PAGE}>
             <div className={ORG_PORTAL_STACK}>
-                <OrgCenterScopeBanner />
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <OrgPortalHeader
-                        title={ORG_CLIENTS_TITLE}
-                        subtitle={status === "ready" ? orgCountLabel(totalClients, "cliente", "clientes") : undefined}
+                        eyebrow={pageHeader.eyebrow}
+                        title={pageHeader.title}
+                        subtitle={pageHeader.subtitle}
                     />
                     {status === "ready" && totalClients > 0 ? (
                         <Button type="button" onClick={onInvite}>

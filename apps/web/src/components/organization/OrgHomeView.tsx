@@ -17,10 +17,10 @@ import { Badge } from "@/components/ui/Badge";
 import { NexiaSkeletonCard, NexiaSkeletonRow } from "@/components/ui/skeleton";
 import { NEXIA_TONE_BADGE_VARIANT } from "@/components/ui/tone/tonePresentation";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
+import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHeader";
 import { useOrgCenterRoute } from "@/hooks/organization/useOrgCenterRoute";
 import { orgPortalPathForSection } from "./orgPortalPaths";
 import { OrgCenterAccessDeniedAlert } from "./OrgCenterAccessDeniedAlert";
-import { OrgCenterScopeBanner } from "./OrgCenterScopeBanner";
 import { OrgCoachingOffer } from "./OrgCoachingOffer";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
@@ -78,7 +78,7 @@ export interface OrgHomeViewProps {
 }
 
 export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
-    orgName,
+    orgName: _orgName,
     home,
     trainers,
     gymCount,
@@ -95,17 +95,22 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
     onDismissCoaching,
     today = new Date(),
 }) => {
-    const { gymId } = useOrgCenterRoute();
+    const { gymId, isCenterScope } = useOrgCenterRoute();
     const clientsAttentionPath = `${orgPortalPathForSection("clients", gymId)}?vista=atencion`;
     const teamPath = orgPortalPathForSection("team", gymId);
-    const figures = homeStatus === "ready" && home != null ? homeFigures(home, gymCount) : [];
+    const pageHeader = useOrgPortalPageHeader(ORG_HOME_TITLE);
+    const gymCountMeta = isCenterScope ? null : gymCount > 1 ? gymCount : null;
+    const figures = homeStatus === "ready" && home != null ? homeFigures(home, gymCountMeta) : [];
 
     return (
         <div className={ORG_PORTAL_PAGE}>
             <div className={ORG_PORTAL_STACK}>
                 <OrgCenterAccessDeniedAlert />
-                <OrgCenterScopeBanner />
-                <OrgPortalHeader title={ORG_HOME_TITLE} subtitle={orgName} />
+                <OrgPortalHeader
+                    eyebrow={pageHeader.eyebrow}
+                    title={pageHeader.title}
+                    subtitle={isCenterScope ? undefined : pageHeader.subtitle}
+                />
                 {homeStatus === "error" ? (
                     <ResourceQueryState error={homeError} resource="generic" onRetry={onRetryHome} />
                 ) : (

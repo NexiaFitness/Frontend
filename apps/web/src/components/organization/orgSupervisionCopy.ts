@@ -128,7 +128,8 @@ export function countMeta(count: number, singular: string, plural: string): stri
     return `${count} ${count === 1 ? singular : plural}`;
 }
 
-export function homeFigures(home: SupervisionHome, gymCount: number): OrgFigure[] {
+/** Si `gymCountMeta` es null (p. ej. ámbito centro), no se muestra «N centros». */
+export function homeFigures(home: SupervisionHome, gymCountMeta: number | null): OrgFigure[] {
     const urgent =
         home.without_trainer_count > 0 || home.queue.some((item) => item.severity === "urgent");
     const attentionTone: OrgFigureTone =
@@ -164,7 +165,10 @@ export function homeFigures(home: SupervisionHome, gymCount: number): OrgFigure[
         {
             label: ORG_HOME_ACTIVE,
             value: String(home.active_clients),
-            meta: gymCount > 1 ? countMeta(gymCount, "centro", "centros") : undefined,
+            meta:
+                gymCountMeta != null && gymCountMeta > 1
+                    ? countMeta(gymCountMeta, "centro", "centros")
+                    : undefined,
             tone: "neutral",
         },
         { label: ORG_HOME_COMPLIANCE, ...compliance },
