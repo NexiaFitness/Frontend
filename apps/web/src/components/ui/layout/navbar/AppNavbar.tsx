@@ -38,8 +38,8 @@ export interface AppNavbarProps {
     menuItems?: Array<{ label: string; path: string; section?: string }>;
     /** Subtítulo del footer del drawer dashboard (solo en variante dashboard). */
     footerSubtitle?: string;
-    /** Selector de contexto del cajón móvil. Recibe el cierre del cajón. */
-    contextMenu?: (close: () => void) => React.ReactNode;
+    /** Árbol portal empresa en el drawer móvil (N2). */
+    orgPortalNavigation?: React.ReactNode;
     /** Apariencia opcional de la cabecera pública, decidida por su layout. */
     publicAppearance?: NavbarPublicAppearance;
 }
@@ -48,7 +48,7 @@ export const AppNavbar: React.FC<AppNavbarProps> = ({
     variant,
     menuItems = [],
     footerSubtitle,
-    contextMenu,
+    orgPortalNavigation,
     publicAppearance = "default",
 }) => {
     const { user } = useSelector((state: RootState) => state.auth);
@@ -82,7 +82,7 @@ export const AppNavbar: React.FC<AppNavbarProps> = ({
                     menuItems={menuItems}
                     user={user}
                     footerSubtitle={footerSubtitle}
-                    contextMenu={contextMenu}
+                    orgPortalNavigation={orgPortalNavigation}
                 />
             </>
         );

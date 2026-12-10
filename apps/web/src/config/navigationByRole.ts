@@ -92,19 +92,19 @@ const ATHLETE_NAV: RoleNavigation = {
     ],
 };
 
-const ORG_PORTAL_MENU: NavigationItem[] = [
+export const ORG_PORTAL_MENU: NavigationItem[] = [
     { label: "Inicio", path: "/dashboard/org", icon: LayoutDashboard },
     { label: "Clientes", path: "/dashboard/org/clients", icon: Users },
     { label: "Equipo", path: "/dashboard/org/team", icon: Contact },
 ];
 
-const ORG_PORTAL_SETTINGS: NavigationItem = {
+export const ORG_PORTAL_SETTINGS: NavigationItem = {
     label: "Ajustes",
     path: "/dashboard/org/settings",
     icon: Settings,
 };
 
-const ORG_OWN_WORK: NavigationItem[] = [
+export const ORG_OWN_WORK: NavigationItem[] = [
     { label: "Mis clientes", path: "/dashboard/clients", icon: Users, section: "Mi trabajo" },
     { label: "Planificación", path: "/dashboard/training-plans", icon: ClipboardList, section: "Mi trabajo" },
     { label: "Agenda", path: "/dashboard/scheduling", icon: Calendar, section: "Mi trabajo" },

@@ -9,7 +9,7 @@
  *
  * @author Frontend Team
  * @since v5.0.0 - Nexia Sparkle Flow (Sidebar colapsable Fase 4)
- * @updated v6.1.0 - AthleteMobileShell en móvil
+ * @updated 2026-12-10 — Árbol portal empresa; contexto en navbar
  */
 
 import React, { useCallback, useState } from "react";
@@ -22,9 +22,7 @@ import {
 } from "@/lib/dashboardScroll";
 import { useSelector } from "react-redux";
 import { DashboardSidebar } from "./DashboardSidebar";
-import { OrgCenterSelector } from "@/components/organization/OrgCenterSelector";
-import { OrgContextSelector } from "@/components/organization/OrgContextSelector";
-import { mapOrgNavPath, parseOrgCenterGymId } from "@/components/organization/orgPortalPaths";
+import { OrgPortalNavView } from "@/components/organization/OrgPortalNavView";
 import { AppNavbar } from "@/components/ui/layout/navbar/AppNavbar";
 import { AthleteMobileShell } from "@/components/athlete/AthleteMobileShell";
 import { resolveDashboardNavigation } from "@/config/navigationByRole";
@@ -50,7 +48,6 @@ export const DashboardShell: React.FC = () => {
     const location = useLocation();
     const activeOrg = organizations?.find((organization) => organization.id === activeOrgId);
     const companyRoute = location.pathname.startsWith("/dashboard/org");
-    const centerGymId = parseOrgCenterGymId(location.pathname);
     const companyListPending = managesCompany && activeOrgId != null && organizations == null;
     const activeOrgIsCompany =
         (activeOrg != null && activeOrg.is_personal === false) ||
@@ -61,27 +58,11 @@ export const DashboardShell: React.FC = () => {
         activeOrgIsCompany,
         hasOwnClients: activeOrg?.has_own_clients === true,
     });
-    const scopedNavItems = nav.menuItems.map((item) => ({
-        ...item,
-        path: mapOrgNavPath(item.path, centerGymId),
-    }));
-    const menuItems = scopedNavItems.map(({ label, path, section }) => ({ label, path, section }));
+    const menuItems = nav.menuItems.map(({ label, path, section }) => ({ label, path, section }));
     const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
-    const [contextPinned, setContextPinned] = useState(false);
-    const [centerPinned, setCenterPinned] = useState(false);
 
     const onHoverExpand = useCallback(() => setSidebarCollapsed(false), []);
-    const onHoverCollapse = useCallback(() => {
-        if (!contextPinned && !centerPinned) setSidebarCollapsed(true);
-    }, [contextPinned, centerPinned]);
-    const pinContext = useCallback((pinned: boolean) => {
-        setContextPinned(pinned);
-        if (pinned) setSidebarCollapsed(false);
-    }, []);
-    const pinCenter = useCallback((pinned: boolean) => {
-        setCenterPinned(pinned);
-        if (pinned) setSidebarCollapsed(false);
-    }, []);
+    const onHoverCollapse = useCallback(() => setSidebarCollapsed(true), []);
     const onToggleClick = useCallback(() => setSidebarCollapsed((prev) => !prev), []);
 
     const authOverlay = (
@@ -116,6 +97,10 @@ export const DashboardShell: React.FC = () => {
         );
     }
 
+    const orgPortalNav = activeOrgIsCompany ? (
+        <OrgPortalNavView surface="sidebar" isCollapsed={sidebarCollapsed} />
+    ) : undefined;
+
     return (
         <div
             className={cn(
@@ -127,15 +112,17 @@ export const DashboardShell: React.FC = () => {
 
             <AppNavbar
                 variant="dashboard"
-                menuItems={menuItems}
+                menuItems={activeOrgIsCompany ? [] : menuItems}
                 footerSubtitle={nav.footerSubtitle}
-                contextMenu={(close) => (
-                    <OrgContextSelector compact={false} onSettled={close} />
-                )}
+                orgPortalNavigation={
+                    activeOrgIsCompany ? (
+                        <OrgPortalNavView surface="drawer" isCollapsed={false} />
+                    ) : undefined
+                }
             />
 
             <DashboardSidebar
-                menuItems={scopedNavItems}
+                menuItems={nav.menuItems}
                 headerTitle={nav.headerTitle}
                 footerSubtitle={nav.footerSubtitle}
                 isCollapsed={sidebarCollapsed}
@@ -143,16 +130,7 @@ export const DashboardShell: React.FC = () => {
                 onHoverCollapse={onHoverCollapse}
                 onToggleClick={onToggleClick}
                 sidebarContext={activeOrgIsCompany ? "org" : undefined}
-                contextControl={
-                    activeOrgIsCompany ? (
-                        <div className="flex flex-col gap-1">
-                            <OrgContextSelector compact={sidebarCollapsed} onPinnedChange={pinContext} />
-                            <OrgCenterSelector compact={sidebarCollapsed} onPinnedChange={pinCenter} />
-                        </div>
-                    ) : (
-                        <OrgContextSelector compact={sidebarCollapsed} onPinnedChange={pinContext} />
-                    )
-                }
+                orgPortalNavigation={orgPortalNav}
             />
 
             <main

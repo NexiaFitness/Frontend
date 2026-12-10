@@ -1,19 +1,20 @@
 /**
- * NavbarUserBlock — Nombre del usuario en gris y círculo con iniciales (avatar).
+ * NavbarUserBlock.tsx — Usuario en navbar (nombre, avatar, menú de contexto org).
  *
- * Contexto: Pieza reutilizable de la navbar unificada para contexto dashboard.
- * Solo presentación; recibe user por props (desde store en el orquestador).
- *
- * Notas: Si user es null no se renderiza nada. Sin botones "Ver clientes" ni
- * "Nueva sesión". Iniciales = primera letra de nombre + primera de apellidos.
+ * Contexto: dashboard. Entrenadores abren menú de contexto / crear empresa (N1).
+ * Notas de mantenimiento: atleta y admin solo presentación; sin menú org.
  *
  * @author Frontend Team
  * @since v1.0.0
+ * @updated 2026-12-10 — Menú de contexto en navbar
  */
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import clsx from "clsx";
 import type { User } from "@nexia/shared/types/auth";
+import { showsContextSelector } from "@/components/organization/orgPortalAccess";
+import { OrgUserContextMenu } from "@/components/organization/OrgUserContextMenu";
+import { NAVBAR_USER_MENU_TRIGGER } from "./navbarUserMenuPresentation";
 
 export interface NavbarUserBlockProps {
     user: User | null;
@@ -26,26 +27,20 @@ function getInitials(nombre: string, apellidos: string): string {
     return n && a ? `${n}${a}` : n || a || "";
 }
 
-export const NavbarUserBlock: React.FC<NavbarUserBlockProps> = ({
-    user,
-    className,
-}) => {
+export const NavbarUserBlock: React.FC<NavbarUserBlockProps> = ({ user, className }) => {
+    const [menuOpen, setMenuOpen] = useState(false);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+
     if (!user) {
         return null;
     }
 
     const displayName = [user.nombre, user.apellidos].filter(Boolean).join(" ");
     const initials = getInitials(user.nombre, user.apellidos);
+    const contextMenuEnabled = showsContextSelector(user.role);
 
-    return (
-        <div
-            className={clsx(
-                "flex items-center gap-3 shrink-0",
-                className
-            )}
-            data-slot="navbar-user-block"
-            data-testid="navbar-user-block"
-        >
+    const inner = (
+        <>
             <span
                 className="hidden sm:block text-sm text-sidebar-foreground truncate max-w-[140px]"
                 title={displayName}
@@ -58,6 +53,40 @@ export const NavbarUserBlock: React.FC<NavbarUserBlockProps> = ({
             >
                 {initials}
             </span>
-        </div>
+        </>
+    );
+
+    if (!contextMenuEnabled) {
+        return (
+            <div
+                className={clsx("flex items-center gap-3 shrink-0", className)}
+                data-slot="navbar-user-block"
+                data-testid="navbar-user-block"
+            >
+                {inner}
+            </div>
+        );
+    }
+
+    return (
+        <>
+            <button
+                ref={triggerRef}
+                type="button"
+                className={clsx(NAVBAR_USER_MENU_TRIGGER, "shrink-0", className)}
+                data-slot="navbar-user-block"
+                data-testid="navbar-user-block"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((prev) => !prev)}
+            >
+                {inner}
+            </button>
+            <OrgUserContextMenu
+                open={menuOpen}
+                onClose={() => setMenuOpen(false)}
+                anchorRef={triggerRef}
+            />
+        </>
     );
 };

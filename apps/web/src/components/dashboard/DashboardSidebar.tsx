@@ -47,6 +47,8 @@ export interface DashboardSidebarProps {
     onToggleClick?: () => void;
     /** Selector de contexto. Si el hijo no pinta nada, la cabecera no ocupa sitio. */
     contextControl?: React.ReactNode;
+    /** Árbol portal empresa (N2). Sustituye contextControl y menú plano. */
+    orgPortalNavigation?: React.ReactNode;
 }
 
 const COLLAPSE_DELAY_MS = 200;
@@ -60,6 +62,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     onHoverCollapse,
     onToggleClick,
     contextControl,
+    orgPortalNavigation,
     sidebarContext,
 }) => {
     const location = useLocation();
@@ -167,6 +170,10 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                 </button>
             )}
             <div className="flex-1 flex flex-col min-h-0">
+                {orgPortalNavigation != null ? (
+                    orgPortalNavigation
+                ) : (
+                <>
                 {contextControl != null ? (
                     <div
                         className={cn(
@@ -223,6 +230,8 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                         );
                     })}
                 </nav>
+                </>
+                )}
 
                 <div
                     className={cn(

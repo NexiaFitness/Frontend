@@ -1,6 +1,12 @@
 /**
  * DashboardDrawer.tsx — Drawer lateral móvil dashboard (entrenador/admin/atleta desktop shell).
- * Paridad visual con NexiaSideMenu: glass, rim cyan, divisores premium.
+ *
+ * Contexto: Paridad visual con NexiaSideMenu. Portal empresa usa el mismo árbol que sidebar (N2).
+ * Notas de mantenimiento: sin selector de contexto legacy en el cajón.
+ *
+ * @author Frontend Team
+ * @since v5.0.0
+ * @updated 2026-12-10
  */
 
 import React from "react";
@@ -23,8 +29,7 @@ export interface DashboardDrawerProps {
     onClose: () => void;
     menuItems: Array<{ label: string; path: string; section?: string }>;
     footerSubtitle?: string;
-    /** Recibe el cierre del cajón para usarlo cuando el contexto ya cambió. */
-    contextMenu?: (close: () => void) => React.ReactNode;
+    orgPortalNavigation?: React.ReactNode;
     user: {
         nombre?: string;
         apellidos?: string;
@@ -37,7 +42,7 @@ export const DashboardDrawer: React.FC<DashboardDrawerProps> = ({
     menuItems,
     user,
     footerSubtitle = "Entrenador",
-    contextMenu,
+    orgPortalNavigation,
 }) => {
     const location = useLocation();
     const isActiveLink = (href: string) => {
@@ -84,9 +89,19 @@ export const DashboardDrawer: React.FC<DashboardDrawerProps> = ({
             >
                 <NexiaGlassAccentRim />
                 <nav className={cn("flex-1 overflow-y-auto px-6 pt-10", NEXIA_SCROLLBAR)}>
-                    {contextMenu != null ? (
-                        <div className="empty:hidden mb-6">{contextMenu(onClose)}</div>
-                    ) : null}
+                    {orgPortalNavigation != null ? (
+                        <div className="mb-4">
+                            {React.isValidElement(orgPortalNavigation)
+                                ? React.cloneElement(
+                                      orgPortalNavigation as React.ReactElement<{
+                                          onAfterNavigate?: () => void;
+                                      }>,
+                                      { onAfterNavigate: onClose },
+                                  )
+                                : orgPortalNavigation}
+                        </div>
+                    ) : (
+                    <>
                     <h3 className={`mb-3 ${SIDE_MENU_SECTION_LABEL}`}>Navegación</h3>
                     <NexiaPremiumDivider className="mb-6 w-full" />
                     <ul className="space-y-2">
@@ -105,6 +120,8 @@ export const DashboardDrawer: React.FC<DashboardDrawerProps> = ({
                             </li>
                         ))}
                     </ul>
+                    </>
+                    )}
                 </nav>
 
                 <div className="relative border-t border-border/40 p-6 pt-5">

@@ -26,8 +26,8 @@ vi.mock("@/components/ui/layout/navbar/AppNavbar", () => ({
     AppNavbar: () => <div data-testid="app-navbar" />,
 }));
 
-vi.mock("@/components/organization/OrgContextSelector", () => ({
-    OrgContextSelector: () => null,
+vi.mock("@/components/organization/OrgPortalNavView", () => ({
+    OrgPortalNavView: () => <div data-testid="org-portal-nav" />,
 }));
 
 const orgQuery = vi.hoisted(() => ({
