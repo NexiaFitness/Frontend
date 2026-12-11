@@ -1,7 +1,7 @@
 /**
  * NexiaDataTable.tsx — Tabla con prioridad de columnas, lista en móvil y ordenación.
  * Contexto: F1-UI0. P5b la usa en Clientes y Equipo. La paginación y el estado de error entran por props: el error de consulta sigue siendo ResourceQueryState, en la pantalla.
- * Notas de mantenimiento: por debajo de md se pinta una lista; desde md, una tabla real. Las dos están en el DOM y el CSS oculta una. Si hay href, la fila es un Link; si hay onRowActivate, un botón. El href gana cuando llegan los dos. La columna ancla del enlace es la primera de prioridad 1.
+ * Notas de mantenimiento: por debajo de md se pinta una lista; desde md, una tabla real. Las dos están en el DOM y el CSS oculta una. Si hay href, la fila es un Link; si hay onRowActivate, un botón. El href gana cuando llegan los dos. La columna ancla del enlace es la primera de prioridad 1. `surface="plain"` no añade cristal: la tarjeta la pone quien envuelve la tabla.
  * @author Frontend Team
  * @since 2026-12-02
  */
@@ -16,15 +16,18 @@ import { NexiaSkeletonLine, NexiaSkeletonRow } from "@/components/ui/skeleton";
 import {
     NEXIA_DATA_TABLE,
     NEXIA_DATA_TABLE_BODY,
-    NEXIA_DATA_TABLE_CELL,
-    NEXIA_DATA_TABLE_HEAD_CELL,
-    NEXIA_DATA_TABLE_LIST,
     NEXIA_DATA_TABLE_LIST_DIVIDER,
     NEXIA_DATA_TABLE_LIST_LINK,
+    NEXIA_DATA_TABLE_LIST_LINK_PLAIN,
+    NEXIA_DATA_TABLE_PLAIN_BLEED,
     NEXIA_DATA_TABLE_LIST_META,
     NEXIA_DATA_TABLE_LIST_PRIMARY,
-    NEXIA_DATA_TABLE_PANEL,
     NEXIA_DATA_TABLE_ROOT,
+    nexiaDataTableCellClass,
+    nexiaDataTableHeadCellClass,
+    nexiaDataTableListClass,
+    nexiaDataTablePanelClass,
+    type NexiaDataTableSurface,
     NEXIA_DATA_TABLE_ROW,
     NEXIA_DATA_TABLE_ROW_BUTTON,
     NEXIA_DATA_TABLE_ROW_LINK,
@@ -66,6 +69,7 @@ export interface NexiaDataTableProps<T> {
     loadingRowCount?: number;
     pagination?: React.ReactNode;
     className?: string;
+    surface?: NexiaDataTableSurface;
 }
 
 function nextDirection(
@@ -107,6 +111,7 @@ export function NexiaDataTable<T>({
     loadingRowCount = 6,
     pagination,
     className,
+    surface = "card",
 }: NexiaDataTableProps<T>) {
     const showLoading = status === "loading";
     const showRows = status === "ready" && rows.length > 0;
@@ -120,11 +125,20 @@ export function NexiaDataTable<T>({
 
     return (
         <div className={cn(NEXIA_DATA_TABLE_ROOT, className)}>
-            <ul aria-label={caption} className={NEXIA_DATA_TABLE_LIST}>
-                <NexiaGlassAccentRim />
+            <ul
+                aria-label={caption}
+                className={cn(nexiaDataTableListClass(surface), surface === "plain" && NEXIA_DATA_TABLE_PLAIN_BLEED)}
+            >
+                {surface === "card" ? <NexiaGlassAccentRim /> : null}
                 {showLoading
                     ? skeletonKeys.map((key, index) => (
-                          <li key={key} className={cn("px-3 py-3", index > 0 && NEXIA_DATA_TABLE_LIST_DIVIDER)}>
+                          <li
+                              key={key}
+                              className={cn(
+                                  surface === "plain" ? "px-4 py-3" : "px-3 py-3",
+                                  index > 0 && NEXIA_DATA_TABLE_LIST_DIVIDER,
+                              )}
+                          >
                               <NexiaSkeletonRow />
                           </li>
                       ))
@@ -136,13 +150,16 @@ export function NexiaDataTable<T>({
                                   label={getRowLabel(row)}
                                   href={getRowHref?.(row)}
                                   onActivate={onRowActivate}
+                                  plain={surface === "plain"}
                               />
                           </li>
                       ))}
             </ul>
 
-            <div className={NEXIA_DATA_TABLE_PANEL}>
-                <NexiaGlassAccentRim />
+            <div
+                className={cn(nexiaDataTablePanelClass(surface), surface === "plain" && NEXIA_DATA_TABLE_PLAIN_BLEED)}
+            >
+                {surface === "card" ? <NexiaGlassAccentRim /> : null}
                 <table className={NEXIA_DATA_TABLE}>
                     <caption className="sr-only">{caption}</caption>
                     <thead>
@@ -155,7 +172,7 @@ export function NexiaDataTable<T>({
                                         scope="col"
                                         aria-sort={ariaSort(sort, column.id, sortable)}
                                         className={cn(
-                                            NEXIA_DATA_TABLE_HEAD_CELL,
+                                            nexiaDataTableHeadCellClass(surface),
                                             nexiaDataTablePriorityClass(column.priority),
                                         )}
                                     >
@@ -192,7 +209,7 @@ export function NexiaDataTable<T>({
                                           <td
                                               key={column.id}
                                               className={cn(
-                                                  NEXIA_DATA_TABLE_CELL,
+                                                  nexiaDataTableCellClass(surface),
                                                   nexiaDataTablePriorityClass(column.priority),
                                               )}
                                           >
@@ -207,7 +224,7 @@ export function NexiaDataTable<T>({
                                           <td
                                               key={column.id}
                                               className={cn(
-                                                  NEXIA_DATA_TABLE_CELL,
+                                                  nexiaDataTableCellClass(surface),
                                                   nexiaDataTablePriorityClass(column.priority),
                                               )}
                                           >
@@ -284,12 +301,14 @@ function ListRow<T>({
     label,
     href,
     onActivate,
+    plain,
 }: {
     row: T;
     columns: NexiaDataTableColumn<T>[];
     label: string;
     href?: string;
     onActivate?: (row: T) => void;
+    plain: boolean;
 }) {
     const primary = columns.filter((column) => column.priority === 1);
     const secondary = columns.filter((column) => column.priority === 2);
@@ -310,7 +329,11 @@ function ListRow<T>({
 
     if (href) {
         return (
-            <Link to={href} aria-label={label} className={NEXIA_DATA_TABLE_LIST_LINK}>
+            <Link
+                to={href}
+                aria-label={label}
+                className={plain ? NEXIA_DATA_TABLE_LIST_LINK_PLAIN : NEXIA_DATA_TABLE_LIST_LINK}
+            >
                 {body}
             </Link>
         );
@@ -322,7 +345,10 @@ function ListRow<T>({
                 variant="ghost"
                 size="sm"
                 aria-label={label}
-                className={cn(NEXIA_DATA_TABLE_LIST_LINK, "h-auto hover:bg-primary/10")}
+                className={cn(
+                    plain ? NEXIA_DATA_TABLE_LIST_LINK_PLAIN : NEXIA_DATA_TABLE_LIST_LINK,
+                    "h-auto hover:bg-primary/10",
+                )}
                 onClick={() => onActivate(row)}
             >
                 {body}
@@ -330,6 +356,6 @@ function ListRow<T>({
         );
     }
     return (
-        <div className="px-3 py-3">{body}</div>
+        <div className={plain ? "px-4 py-3" : "px-3 py-3"}>{body}</div>
     );
 }

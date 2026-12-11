@@ -5,6 +5,8 @@
  * @since 2026-12-02
  */
 
+import { useSelector } from "react-redux";
+import { selectUser } from "@nexia/shared";
 import { OrgHomeView } from "@/components/organization/OrgHomeView";
 import { coachingOfferOnHome } from "@/components/organization/orgPortalAccess";
 import { useOrgCoaching } from "@/hooks/organization/useOrgCoaching";
@@ -12,6 +14,7 @@ import { useOrgHome } from "@/hooks/organization/useOrgHome";
 
 export default function OrgHomePage() {
     const home = useOrgHome();
+    const viewerUserId = useSelector(selectUser)?.id ?? null;
     const coaching = useOrgCoaching();
     const offer = coachingOfferOnHome({
         orgRole: coaching.orgRole,
@@ -41,6 +44,7 @@ export default function OrgHomePage() {
             centersStatus={home.centersStatus}
             centersError={home.centersError}
             onRetryCenters={home.retryCenters}
+            viewerUserId={viewerUserId}
         />
     );
 }

@@ -2,19 +2,26 @@
  * OrgHomeView.tsx — Inicio: cuatro cifras, cola y equipo de la semana.
  * Contexto: F1-P5b. Las cifras son las de PD-DIR-01. No hay botón de asignar.
  * Notas de mantenimiento: la cola de esta página ya viene cortada a ocho.
+ * La tabla entra plana: el cristal es el de la sección. La fila es el enlace.
  * @author Frontend Team
  * @since 2026-12-02
  */
 
-import React from "react";
+import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Activity, Star, UserRound, Users, type LucideIcon } from "lucide-react";
-import type { SupervisionCenterRow, SupervisionHome, SupervisionTrainer } from "@nexia/shared";
+import type {
+    SupervisionCenterRow,
+    SupervisionHome,
+    SupervisionQueueItem,
+    SupervisionTrainer,
+} from "@nexia/shared";
 import { buttonClass } from "@/components/ui/buttons/buttonPresentation";
 import { NexiaKpiCard } from "@/components/ui/cards/NexiaKpiCard";
 import { NexiaEmptyState, ResourceQueryState } from "@/components/ui/feedback";
 import { Badge } from "@/components/ui/Badge";
 import { NexiaSkeletonCard, NexiaSkeletonRow } from "@/components/ui/skeleton";
+import { NexiaDataTable, type NexiaDataTableColumn } from "@/components/ui/table";
 import { NEXIA_TONE_BADGE_VARIANT } from "@/components/ui/tone/tonePresentation";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHeader";
@@ -26,14 +33,23 @@ import { OrgHomeCentersSection } from "./OrgHomeCentersSection";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
     homeFigures,
+    homeQueueColumnIds,
+    homeQueueShowsCenter,
     orgHomeKpiIconTone,
-    lastSessionLabel,
     personLabel,
+    queueFactLabel,
+    queueRowLabel,
+    queueTrainer,
+    queueViewerTrainerId,
     reasonLabel,
     roleLabel,
     severityTone,
 } from "./orgSupervisionCopy";
 import {
+    ORG_HOME_COL_CENTER,
+    ORG_HOME_COL_CLIENT,
+    ORG_HOME_COL_REASON,
+    ORG_HOME_COL_TRAINER,
     ORG_HOME_EMPTY_QUEUE_BODY,
     ORG_HOME_TITLE,
     ORG_HOME_EMPTY_QUEUE_TITLE,
@@ -41,18 +57,16 @@ import {
     ORG_HOME_QUEUE,
     ORG_HOME_QUEUE_TITLE,
     ORG_HOME_SEE_ALL,
-    ORG_HOME_SEE_CLIENT,
     ORG_HOME_SEE_TEAM,
     ORG_HOME_SPLIT,
     ORG_HOME_TEAM_TITLE,
-    ORG_NO_TRAINER,
     ORG_PORTAL_KPI_GRID,
     ORG_PORTAL_KPI_GRID_CELL,
     ORG_PORTAL_META,
     ORG_PORTAL_PAGE,
     ORG_PORTAL_ROW,
-    ORG_PORTAL_ROW_MAIN,
     ORG_PORTAL_SECTION,
+    ORG_QUEUE_TRAINER_CLASS,
     ORG_PORTAL_SECTION_HEAD,
     ORG_PORTAL_SECTION_TITLE,
     ORG_PORTAL_STACK,
@@ -82,6 +96,7 @@ export interface OrgHomeViewProps {
     centersStatus: OrgQueryStatus;
     centersError: unknown;
     onRetryCenters: () => void;
+    viewerUserId: number | null;
     today?: Date;
 }
 
@@ -106,6 +121,7 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
     centersStatus,
     centersError,
     onRetryCenters,
+    viewerUserId,
     today = new Date(),
 }) => {
     const { gymId, isCenterScope } = useOrgCenterRoute();
@@ -114,6 +130,12 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
     const pageHeader = useOrgPortalPageHeader(ORG_HOME_TITLE);
     const gymCountMeta = isCenterScope ? null : gymCount > 1 ? gymCount : null;
     const figures = homeStatus === "ready" && home != null ? homeFigures(home, gymCountMeta) : [];
+    const showQueueCenter = homeQueueShowsCenter(isCenterScope, gymCount);
+    const viewerTrainerId = queueViewerTrainerId(trainers, viewerUserId);
+    const queueColumns = useMemo(
+        () => buildQueueColumns(showQueueCenter, viewerTrainerId, today),
+        [showQueueCenter, viewerTrainerId, today],
+    );
 
     return (
         <div className={ORG_PORTAL_PAGE}>
@@ -204,35 +226,17 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                                 }
                             />
                         ) : (
-                            <ul>
-                                {home.queue.map((item) => (
-                                    <li key={item.client_id} className={ORG_PORTAL_ROW}>
-                                        <div className={ORG_PORTAL_ROW_MAIN}>
-                                            <div className="min-w-0">
-                                                <p className="truncate font-medium">
-                                                    {personLabel(item.nombre, item.apellidos)}
-                                                </p>
-                                                <p className={ORG_PORTAL_META}>
-                                                    {item.trainer_id == null
-                                                        ? ORG_NO_TRAINER
-                                                        : personLabel(item.trainer_nombre ?? "", item.trainer_apellidos ?? "")}
-                                                    {item.home_gym_name ? ` · ${item.home_gym_name}` : ""}
-                                                    {item.since ? ` · ${lastSessionLabel(item.since, today)}` : ""}
-                                                </p>
-                                            </div>
-                                            <Link
-                                                to={`${orgPortalPathForSection("clients", gymId)}?cliente=${item.client_id}`}
-                                                className={buttonClass("ghost-primary", "sm")}
-                                            >
-                                                {ORG_HOME_SEE_CLIENT}
-                                            </Link>
-                                        </div>
-                                        <Badge variant={NEXIA_TONE_BADGE_VARIANT[severityTone(item.severity)]}>
-                                            {reasonLabel(item.code)}
-                                        </Badge>
-                                    </li>
-                                ))}
-                            </ul>
+                            <NexiaDataTable
+                                caption={ORG_HOME_QUEUE_TITLE}
+                                columns={queueColumns}
+                                rows={home.queue}
+                                getRowKey={(item) => String(item.client_id)}
+                                getRowLabel={queueRowLabel}
+                                getRowHref={(item) =>
+                                    `${orgPortalPathForSection("clients", gymId)}?cliente=${item.client_id}`
+                                }
+                                surface="plain"
+                            />
                         )}
                     </section>
                     <section className={ORG_PORTAL_SECTION}>
@@ -281,6 +285,58 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
         </div>
     );
 };
+
+function buildQueueColumns(
+    showCenter: boolean,
+    viewerTrainerId: number | null,
+    today: Date,
+): NexiaDataTableColumn<SupervisionQueueItem>[] {
+    const columns: Record<string, NexiaDataTableColumn<SupervisionQueueItem>> = {
+        client: {
+            id: "client",
+            header: ORG_HOME_COL_CLIENT,
+            priority: 1,
+            cell: (item) => personLabel(item.nombre, item.apellidos),
+        },
+        reason: {
+            id: "reason",
+            header: ORG_HOME_COL_REASON,
+            priority: 1,
+            cell: (item) => <QueueReason item={item} today={today} />,
+        },
+        trainer: {
+            id: "trainer",
+            header: ORG_HOME_COL_TRAINER,
+            priority: 2,
+            cell: (item) => {
+                const trainer = queueTrainer(item, viewerTrainerId);
+                return <span className={ORG_QUEUE_TRAINER_CLASS[trainer.kind]}>{trainer.label}</span>;
+            },
+        },
+        center: {
+            id: "center",
+            header: ORG_HOME_COL_CENTER,
+            priority: 3,
+            cell: (item) => item.home_gym_name ?? "—",
+        },
+    };
+    return homeQueueColumnIds(showCenter).flatMap((id) => {
+        const column = columns[id];
+        return column ? [column] : [];
+    });
+}
+
+function QueueReason({ item, today }: { item: SupervisionQueueItem; today: Date }) {
+    const fact = queueFactLabel(item, today);
+    return (
+        <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-0.5">
+            <Badge className="w-fit shrink-0" variant={NEXIA_TONE_BADGE_VARIANT[severityTone(item.severity)]}>
+                {reasonLabel(item.code)}
+            </Badge>
+            {fact ? <span className={ORG_PORTAL_META}>{fact}</span> : null}
+        </span>
+    );
+}
 
 function figuresOrSkeleton() {
     return Array.from({ length: 4 }, (_, index) => (

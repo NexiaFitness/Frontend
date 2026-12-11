@@ -3,7 +3,11 @@
  * Contexto: F1-CF2-BE. Home, cola, roster y entrenadores. El dashboard de
  * cinco conteos sigue en orgPortal y no se mezcla con estas cifras.
  * Notas de mantenimiento: un código o un estado que el parser no conoce
- * invalida la respuesta. La pantalla no inventa un motivo.
+ * invalida la respuesta. La pantalla no inventa un motivo. El hecho del
+ * motivo (fracción o nota abierta) es opcional: si la clave no viene, es
+ * null. Un par de cumplimiento a medias, o una nota que no es 1 o 2, rechaza
+ * la fila. Shared 6.3.1. Por encima de 400 líneas: los cuatro parsers comparten
+ * los lectores. Partirlos copiaría las guardas.
  * @author Frontend
  * @since 2026-12-03
  */
@@ -36,6 +40,12 @@ export interface SupervisionQueueItem {
     trainer_apellidos: string | null;
     home_gym_id: number | null;
     home_gym_name: string | null;
+    /** Sesiones completadas de 28 días. Solo cuando el motivo es el cumplimiento. */
+    adherence_completed: number | null;
+    /** Sesiones ya vencidas de esa ventana. Va siempre junto a completed. */
+    adherence_due: number | null;
+    /** Nota 1 o 2 que mantiene abierta la alerta. No es la última valoración. */
+    open_rating: number | null;
 }
 
 export interface SupervisionHome {
@@ -171,6 +181,19 @@ function readNullableInt(value: unknown): number | null | undefined {
     return value;
 }
 
+function readOptionalCount(record: Record<string, unknown>, key: string): number | null | undefined {
+    if (!Object.prototype.hasOwnProperty.call(record, key) || record[key] == null) return null;
+    return readCount(record[key]) ?? undefined;
+}
+
+/** 1 o 2. Ausente o null es null. Cualquier otro valor rechaza la fila. */
+function readOptionalOpenRating(record: Record<string, unknown>, key: string): number | null | undefined {
+    if (!Object.prototype.hasOwnProperty.call(record, key) || record[key] == null) return null;
+    const value = readCount(record[key]);
+    if (value !== 1 && value !== 2) return undefined;
+    return value;
+}
+
 function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | null {
     if (typeof value !== "string") return null;
     return allowed.includes(value as T) ? (value as T) : null;
@@ -200,6 +223,9 @@ export function parseSupervisionQueueItem(item: unknown): SupervisionQueueItem |
     const trainerApellidos = readNullableText(item.trainer_apellidos);
     const homeGymId = readNullableId(item.home_gym_id);
     const homeGymName = readNullableText(item.home_gym_name);
+    const adherenceCompleted = readOptionalCount(item, "adherence_completed");
+    const adherenceDue = readOptionalCount(item, "adherence_due");
+    const openRating = readOptionalOpenRating(item, "open_rating");
     if (
         clientId == null ||
         nombre == null ||
@@ -211,7 +237,11 @@ export function parseSupervisionQueueItem(item: unknown): SupervisionQueueItem |
         trainerNombre === undefined ||
         trainerApellidos === undefined ||
         homeGymId === undefined ||
-        homeGymName === undefined
+        homeGymName === undefined ||
+        adherenceCompleted === undefined ||
+        adherenceDue === undefined ||
+        openRating === undefined ||
+        (adherenceCompleted == null) !== (adherenceDue == null)
     ) {
         return null;
     }
@@ -227,6 +257,9 @@ export function parseSupervisionQueueItem(item: unknown): SupervisionQueueItem |
         trainer_apellidos: trainerApellidos,
         home_gym_id: homeGymId,
         home_gym_name: homeGymName,
+        adherence_completed: adherenceCompleted,
+        adherence_due: adherenceDue,
+        open_rating: openRating,
     };
 }
 
@@ -260,7 +293,8 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
         satisfactionCount == null ||
         queue == null ||
         queueTotal == null ||
-        scopeActive === undefined
+        // Ausente es válido. Presente y mal formado no: si no, Inicio entero desaparece.
+        (scopeActiveRaw !== undefined && scopeActive === undefined)
     ) {
         return null;
     }

@@ -12,8 +12,10 @@ import type {
     SupervisionCenterMetrics,
     SupervisionCenterRow,
     SupervisionHome,
+    SupervisionQueueItem,
     SupervisionReasonCode,
     SupervisionSeverity,
+    SupervisionTrainer,
 } from "@nexia/shared";
 import {
     ORG_HOME_ACTIVE,
@@ -24,6 +26,8 @@ import {
     ORG_NO_NAME,
     ORG_NO_SESSION,
     ORG_NO_UPCOMING,
+    ORG_QUEUE_YOU,
+    ORG_TRAINER_UNASSIGNED,
 } from "./organizationPortalPresentation";
 
 /** Misma frontera que el backend: urgente por debajo de 0,50 y despejado desde 0,80. */
@@ -131,6 +135,71 @@ export function nextSessionLabel(value: string | null, today: Date): string {
 export function personLabel(nombre: string, apellidos: string): string {
     const name = `${nombre} ${apellidos}`.trim();
     return name.length > 0 ? name : ORG_NO_NAME;
+}
+
+export type QueueTrainerKind = "unassigned" | "self" | "named";
+
+/** Centro en la cola solo cuando Inicio es el de la empresa y hay más de uno. */
+export function homeQueueShowsCenter(isCenterScope: boolean, gymCount: number): boolean {
+    return !isCenterScope && gymCount > 1;
+}
+
+export function homeQueueColumnIds(showsCenter: boolean): readonly string[] {
+    const columns = ["client", "reason", "trainer"];
+    if (showsCenter) columns.push("center");
+    return columns;
+}
+
+export function queueViewerTrainerId(
+    trainers: readonly Pick<SupervisionTrainer, "trainer_id" | "user_id">[],
+    userId: number | null,
+): number | null {
+    if (userId == null) return null;
+    const match = trainers.find((person) => person.user_id === userId);
+    return match?.trainer_id ?? null;
+}
+
+export function queueTrainer(
+    item: Pick<SupervisionQueueItem, "trainer_id" | "trainer_nombre" | "trainer_apellidos">,
+    viewerTrainerId: number | null,
+): { label: string; kind: QueueTrainerKind } {
+    if (item.trainer_id == null) return { label: ORG_TRAINER_UNASSIGNED, kind: "unassigned" };
+    if (viewerTrainerId != null && item.trainer_id === viewerTrainerId) {
+        return { label: ORG_QUEUE_YOU, kind: "self" };
+    }
+    return {
+        label: personLabel(item.trainer_nombre ?? "", item.trainer_apellidos ?? ""),
+        kind: "named",
+    };
+}
+
+function datedFact(value: string | null, today: Date): string | null {
+    if (value == null || value.length === 0) return null;
+    const label = relativeDayLabel(value, today, "");
+    return label.length > 0 ? label : null;
+}
+
+/** El dato del motivo elegido. Vacío cuando el chip ya dice todo. */
+export function queueFactLabel(item: SupervisionQueueItem, today: Date): string | null {
+    if (item.code === "NO_UPCOMING_SESSIONS" || item.code === "FEEDBACK_UNREVIEWED") {
+        return datedFact(item.since, today);
+    }
+    if (item.code === "LOW_ADHERENCE") {
+        if (item.adherence_completed == null || item.adherence_due == null || item.adherence_due === 0) {
+            return null;
+        }
+        return `${item.adherence_completed} de ${item.adherence_due}`;
+    }
+    if (item.code === "LOW_RATING") {
+        if (item.open_rating == null) return null;
+        const when = datedFact(item.since, today);
+        return when ? `${item.open_rating} · ${when}` : String(item.open_rating);
+    }
+    return null;
+}
+
+export function queueRowLabel(item: SupervisionQueueItem): string {
+    return `${personLabel(item.nombre, item.apellidos)}, ${reasonLabel(item.code)}`;
 }
 
 export function countMeta(count: number, singular: string, plural: string): string {

@@ -39,6 +39,50 @@ describe("parseSupervisionHome", () => {
         expect(home?.attention_count).toBe(1);
         expect(home?.compliance_ratio).toBeNull();
         expect(home?.queue[0]?.code).toBe("NO_PRIMARY");
+        expect(home?.queue[0]?.adherence_completed).toBeNull();
+        expect(home?.queue[0]?.adherence_due).toBeNull();
+        expect(home?.queue[0]?.open_rating).toBeNull();
+        expect(
+            parseSupervisionHome({
+                attention_count: 1,
+                without_trainer_count: 1,
+                active_clients: 3,
+                compliance_status: "insufficient",
+                compliance_ratio: null,
+                compliance_completed: 0,
+                compliance_due: 0,
+                satisfaction_average: null,
+                satisfaction_count: 0,
+                queue: [queueItem],
+                queue_total: 1,
+                scope_active_clients: "dos",
+            }),
+        ).toBeNull();
+    });
+
+    it("guarda la fracción y la nota cuando vienen, y rechaza un par a medias", () => {
+        const withFact = parseSupervisionQueue([
+            {
+                ...queueItem,
+                code: "LOW_ADHERENCE",
+                severity: "attention",
+                adherence_completed: 3,
+                adherence_due: 8,
+                open_rating: null,
+            },
+        ]);
+        expect(withFact?.[0]?.adherence_completed).toBe(3);
+        expect(withFact?.[0]?.adherence_due).toBe(8);
+
+        const rating = parseSupervisionQueue([
+            { ...queueItem, code: "LOW_RATING", severity: "attention", open_rating: 2 },
+        ]);
+        expect(rating?.[0]?.open_rating).toBe(2);
+
+        expect(
+            parseSupervisionQueue([{ ...queueItem, adherence_completed: 3 }]),
+        ).toBeNull();
+        expect(parseSupervisionQueue([{ ...queueItem, open_rating: 4 }])).toBeNull();
     });
 
     it("rechaza un motivo que esta versión no pinta", () => {

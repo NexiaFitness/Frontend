@@ -1,7 +1,7 @@
 /**
  * dataTablePresentation.ts — Prioridad de columnas y superficies de la tabla genérica.
  * Contexto: F1-UI0. Por debajo de md la lista sustituye a la tabla. La prioridad 2 entra con la tabla; la 3, desde xl.
- * Notas de mantenimiento: un solo cristal por superficie, no uno por fila. El enlace de la fila se estira sobre el tr; el tr tiene que ser el ancestro posicionado. La cabecera usa text-xs: text-caption, dentro de cn(), se pierde junto a un color de texto.
+ * Notas de mantenimiento: un solo cristal por superficie, no uno por fila. El enlace de la fila se estira sobre el tr; el tr tiene que ser el ancestro posicionado. La cabecera usa text-xs: text-caption, dentro de cn(), se pierde junto a un color de texto. En plain la tabla vive en una tarjeta con p-4: el separador sale hasta el borde y el texto vuelve con px-4.
  * @author Frontend Team
  * @since 2026-12-02
  */
@@ -19,7 +19,11 @@ export function nexiaDataTablePriorityClass(priority: NexiaColumnPriority): stri
 
 export const NEXIA_DATA_TABLE_ROOT = "flex w-full min-w-0 flex-col gap-3";
 
+export type NexiaDataTableSurface = "card" | "plain";
+
 export const NEXIA_DATA_TABLE_LIST = cn(NEXIA_GLASS_CARD, "relative md:hidden");
+
+export const NEXIA_DATA_TABLE_LIST_PLAIN = "relative md:hidden";
 
 export const NEXIA_DATA_TABLE_PANEL = cn(
     NEXIA_GLASS_CARD,
@@ -27,16 +31,43 @@ export const NEXIA_DATA_TABLE_PANEL = cn(
     "relative hidden w-full min-w-0 md:block",
 );
 
+export const NEXIA_DATA_TABLE_PANEL_PLAIN = "relative hidden w-full min-w-0 md:block";
+
+export function nexiaDataTableListClass(surface: NexiaDataTableSurface): string {
+    return surface === "plain" ? NEXIA_DATA_TABLE_LIST_PLAIN : NEXIA_DATA_TABLE_LIST;
+}
+
+export function nexiaDataTablePanelClass(surface: NexiaDataTableSurface): string {
+    return surface === "plain" ? NEXIA_DATA_TABLE_PANEL_PLAIN : NEXIA_DATA_TABLE_PANEL;
+}
+
 export const NEXIA_DATA_TABLE = "w-full border-collapse text-left";
 
 export const NEXIA_DATA_TABLE_HEAD_CELL =
     "border-b border-border/70 px-3 py-2 text-left align-middle text-xs font-semibold uppercase tracking-wide text-muted-foreground";
+
+/** La tarjeta ya tiene p-4. Sin esto el borde de la celda se queda corto y no llega al borde. */
+export const NEXIA_DATA_TABLE_PLAIN_BLEED = "-mx-4 w-[calc(100%+2rem)]";
+
+export const NEXIA_DATA_TABLE_HEAD_CELL_PLAIN =
+    "border-b border-border/60 px-4 py-2 text-left align-middle text-xs font-semibold uppercase tracking-wide text-muted-foreground";
 
 export const NEXIA_DATA_TABLE_SORT_BUTTON =
     "min-h-touch w-full justify-start px-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:bg-primary/10 hover:text-foreground md:min-h-0";
 
 export const NEXIA_DATA_TABLE_CELL =
     "border-b border-border/60 px-3 py-3 align-middle text-sm text-foreground";
+
+export const NEXIA_DATA_TABLE_CELL_PLAIN =
+    "border-b border-border/60 px-4 py-3 align-middle text-sm text-foreground";
+
+export function nexiaDataTableHeadCellClass(surface: NexiaDataTableSurface): string {
+    return surface === "plain" ? NEXIA_DATA_TABLE_HEAD_CELL_PLAIN : NEXIA_DATA_TABLE_HEAD_CELL;
+}
+
+export function nexiaDataTableCellClass(surface: NexiaDataTableSurface): string {
+    return surface === "plain" ? NEXIA_DATA_TABLE_CELL_PLAIN : NEXIA_DATA_TABLE_CELL;
+}
 
 export const NEXIA_DATA_TABLE_ROW =
     "relative focus-within:bg-primary/5 focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring";
@@ -56,6 +87,8 @@ export const NEXIA_DATA_TABLE_LIST_LINK = cn(
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
     "motion-safe:active:scale-[0.995] motion-reduce:active:scale-100",
 );
+
+export const NEXIA_DATA_TABLE_LIST_LINK_PLAIN = cn(NEXIA_DATA_TABLE_LIST_LINK, "px-4");
 
 export const NEXIA_DATA_TABLE_LIST_PRIMARY = "w-full min-w-0 truncate text-sm font-medium text-foreground";
 

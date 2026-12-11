@@ -136,4 +136,25 @@ describe("NexiaDataTable", () => {
         expect(screen.queryByRole("link", { name: "Ver a Ana García" })).not.toBeInTheDocument();
         expect(document.querySelectorAll('[data-nexia-skeleton="row"]')).toHaveLength(2);
     });
+
+    it("plain no añade el cristal: la tarjeta la pone quien envuelve la tabla", () => {
+        const view = renderTable({ surface: "plain" });
+        const plainList = screen.getByRole("list", { name: "Clientes de la empresa" });
+        expect(plainList.className).not.toContain("backdrop-blur");
+        expect(plainList.className).toContain("-mx-4");
+
+        view.rerender(
+            <NexiaDataTable
+                caption="Clientes de la empresa"
+                columns={columns}
+                rows={rows}
+                getRowKey={(row) => row.id}
+                getRowLabel={(row) => `Ver a ${row.name}`}
+                getRowHref={(row) => `/clientes/${row.id}`}
+            />,
+        );
+        const cardList = screen.getByRole("list", { name: "Clientes de la empresa" });
+        expect(cardList.className).toContain("backdrop-blur");
+        expect(cardList.className).not.toContain("-mx-4");
+    });
 });

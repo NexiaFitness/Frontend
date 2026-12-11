@@ -248,7 +248,23 @@ export const ORG_HOME_SEE_ALL = "Ver todos";
 
 export const ORG_HOME_SEE_TEAM = "Ver equipo";
 
-export const ORG_HOME_SEE_CLIENT = "Ver";
+export const ORG_HOME_COL_CLIENT = "Cliente";
+
+export const ORG_HOME_COL_REASON = "Motivo";
+
+export const ORG_HOME_COL_TRAINER = "Entrenador";
+
+export const ORG_HOME_COL_CENTER = "Centro";
+
+export const ORG_QUEUE_YOU = "Tú";
+
+export const ORG_TRAINER_UNASSIGNED = "Sin asignar";
+
+export const ORG_QUEUE_TRAINER_CLASS = {
+    unassigned: ORG_PORTAL_META,
+    self: "font-medium",
+    named: "",
+} as const;
 
 export const ORG_COACHING_OFFER = "También entreno clientes en esta empresa";
 
