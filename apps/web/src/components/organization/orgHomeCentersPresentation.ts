@@ -10,6 +10,7 @@ import {
     ORG_PORTAL_BLOCK_HEAD,
     ORG_PORTAL_BLOCK_TITLE,
     ORG_PORTAL_META,
+    ORG_PORTAL_HEADER_LINK,
     ORG_PORTAL_SECTION_HEAD,
 } from "./organizationPortalPresentation";
 
@@ -43,7 +44,7 @@ export const ORG_HOME_CENTER_CARD_HEAD = cn(ORG_PORTAL_SECTION_HEAD, "items-cent
 
 export const ORG_HOME_CENTER_CARD_TITLE = "text-sm font-semibold text-foreground";
 
-export const ORG_HOME_CENTER_OPEN = "inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary";
+export const ORG_HOME_CENTER_OPEN = ORG_PORTAL_HEADER_LINK;
 
 export const ORG_HOME_CENTER_SUBLINE = ORG_PORTAL_META;
 

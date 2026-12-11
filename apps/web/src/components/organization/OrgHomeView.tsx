@@ -60,6 +60,7 @@ import {
     ORG_HOME_SEE_TEAM,
     ORG_HOME_SPLIT,
     ORG_HOME_TEAM_TITLE,
+    ORG_PORTAL_HEADER_LINK,
     ORG_PORTAL_KPI_GRID,
     ORG_PORTAL_KPI_GRID_CELL,
     ORG_PORTAL_META,
@@ -240,9 +241,9 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                         )}
                     </section>
                     <section className={ORG_PORTAL_SECTION}>
-                        <div className={ORG_PORTAL_SECTION_HEAD}>
+                        <div className={`${ORG_PORTAL_SECTION_HEAD} items-center`}>
                             <h2 className={ORG_PORTAL_SECTION_TITLE}>{ORG_HOME_TEAM_TITLE}</h2>
-                            <Link to={teamPath} className={buttonClass("ghost", "sm")}>
+                            <Link to={teamPath} className={ORG_PORTAL_HEADER_LINK}>
                                 {ORG_HOME_SEE_TEAM}
                             </Link>
                         </div>

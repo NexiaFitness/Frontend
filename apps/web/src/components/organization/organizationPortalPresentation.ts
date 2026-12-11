@@ -27,11 +27,15 @@ export const ORG_HOME_SPLIT = "grid grid-cols-1 items-start gap-4 lg:grid-cols-3
 
 export const ORG_HOME_QUEUE = "lg:col-span-2";
 
-export const ORG_PORTAL_SECTION = cn(NEXIA_GLASS_CARD, NEXIA_GLASS_CARD_DESKTOP, "relative flex flex-col gap-3 p-4 pt-5");
+export const ORG_PORTAL_SECTION = cn(NEXIA_GLASS_CARD, NEXIA_GLASS_CARD_DESKTOP, "relative flex flex-col gap-3 p-4");
 
 export const ORG_PORTAL_SECTION_HEAD = "flex items-start justify-between gap-3";
 
 export const ORG_PORTAL_SECTION_TITLE = "m-0 text-sm font-medium leading-snug text-foreground";
+
+/** Enlace de cabecera: mismo azul y misma línea que el título. No es un botón de 36 px. */
+export const ORG_PORTAL_HEADER_LINK =
+    "inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary";
 
 /**
  * Bloque con cabecera + contenido sin un único envoltorio glass (p. ej. rejilla de tarjetas en Inicio).
