@@ -10,6 +10,7 @@ import { ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { cn } from "@/lib/utils";
 import {
+    trainerDashboardTrendIsNumeric,
     TRAINER_DASHBOARD_KPI_BODY,
     TRAINER_DASHBOARD_KPI_CARD,
     TRAINER_DASHBOARD_KPI_COLOR,
@@ -46,6 +47,14 @@ function parseTrend(trend: string): number {
 }
 
 function TrendBadge({ trend }: { trend: string }) {
+    if (!trainerDashboardTrendIsNumeric(trend)) {
+        return (
+            <span className={cn(TRAINER_DASHBOARD_KPI_TREND, "min-w-0 shrink whitespace-normal font-medium")}>
+                <span className={TRAINER_DASHBOARD_KPI_TREND_NEUTRAL}>{trend}</span>
+            </span>
+        );
+    }
+
     const trendNum = parseTrend(trend);
     const trendClass =
         trendNum > 0

@@ -32,10 +32,11 @@ export const TRAINER_DASHBOARD_COPY = {
     clientsHint: "Barra = adherencia al plan · Cara = satisfacción post-sesión",
     activityTitle: "Actividad reciente",
     billingTitle: "Facturación",
+    billingEmpty: "Todavía no hay datos de cobros.",
+    noPreviousPeriod: "Sin periodo anterior",
     viewAll: "Ver todas",
     viewAllClients: "Ver todos",
     viewSchedule: "Ver agenda completa",
-    viewBilling: "Ver facturación",
     newAppointment: "Nueva cita",
     noAlerts: "No hay alertas en este momento",
     noSessionsToday: "No tienes sesiones programadas hoy.",
@@ -147,6 +148,20 @@ export const TRAINER_DASHBOARD_KPI_TREND_UP = "text-success";
 export const TRAINER_DASHBOARD_KPI_TREND_DOWN = "text-destructive";
 
 export const TRAINER_DASHBOARD_KPI_TREND_NEUTRAL = "text-muted-foreground";
+
+/** Same token as format_count_trend in crud_reports.py. Not copy. */
+const NO_PREVIOUS_PERIOD_TOKEN = "no_previous_period";
+
+export function trainerDashboardTrendLabel(trend: string): string {
+    if (trend === NO_PREVIOUS_PERIOD_TOKEN) {
+        return TRAINER_DASHBOARD_COPY.noPreviousPeriod;
+    }
+    return trend;
+}
+
+export function trainerDashboardTrendIsNumeric(trend: string): boolean {
+    return /^[+-]?\d+(?:\.\d+)?%?$/.test(trend.trim());
+}
 
 export const TRAINER_DASHBOARD_LIST = "space-y-2 sm:space-y-3";
 

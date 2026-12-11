@@ -29,6 +29,7 @@ import {
     TRAINER_DASHBOARD_PAGE,
     TRAINER_DASHBOARD_PAIR_ROW,
     TRAINER_DASHBOARD_STACK,
+    trainerDashboardTrendLabel,
 } from "@/components/dashboard/trainer/trainerDashboardPresentation";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import {
@@ -109,7 +110,7 @@ export const TrainerDashboard: React.FC = () => {
                     />
                     <KPICard
                         value={`${planAdherence.value}%`}
-                        trend={planAdherence.trend}
+                        trend={trainerDashboardTrendLabel(planAdherence.trend)}
                         label="Adherencia al Plan"
                         description="planificado vs ejecutado"
                         icon={ClipboardCheck}
