@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import type { SupervisionCenterRow, SupervisionTrainer } from "@nexia/shared";
 import { cn } from "@/lib/utils";
+import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { buttonClass } from "@/components/ui/buttons/buttonPresentation";
 import { ResourceQueryState } from "@/components/ui/feedback";
 import { NexiaSkeletonCard } from "@/components/ui/skeleton";
@@ -68,6 +69,7 @@ const OrgHomeCenterCard: React.FC<OrgHomeCenterCardProps> = ({ row, trainers }) 
             className={ORG_HOME_CENTER_CARD}
             aria-label={`${ORG_HOME_OPEN_CENTER}: ${row.gym_name}`}
         >
+            <NexiaGlassAccentRim />
             <div className={ORG_HOME_CENTER_CARD_HEAD}>
                 <h3 className={ORG_HOME_CENTER_CARD_TITLE}>{row.gym_name}</h3>
                 <span className={ORG_HOME_CENTER_OPEN}>

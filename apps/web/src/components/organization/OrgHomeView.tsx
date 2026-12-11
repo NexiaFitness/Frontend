@@ -21,6 +21,7 @@ import { NexiaKpiCard } from "@/components/ui/cards/NexiaKpiCard";
 import { NexiaEmptyState, ResourceQueryState } from "@/components/ui/feedback";
 import { Badge } from "@/components/ui/Badge";
 import { NexiaSkeletonCard, NexiaSkeletonRow } from "@/components/ui/skeleton";
+import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { NexiaDataTable, type NexiaDataTableColumn } from "@/components/ui/table";
 import { NEXIA_TONE_BADGE_VARIANT } from "@/components/ui/tone/tonePresentation";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
@@ -193,6 +194,7 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                 ) : null}
                 <div className={ORG_HOME_SPLIT}>
                     <section id="requiere-atencion" className={`${ORG_PORTAL_SECTION} ${ORG_HOME_QUEUE}`}>
+                        <NexiaGlassAccentRim />
                         <div className={ORG_PORTAL_SECTION_HEAD}>
                             <h2 className={ORG_PORTAL_SECTION_TITLE}>{ORG_HOME_QUEUE_TITLE}</h2>
                             {homeStatus === "ready" && home != null && home.queue_total > home.queue.length ? (
@@ -241,6 +243,7 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                         )}
                     </section>
                     <section className={ORG_PORTAL_SECTION}>
+                        <NexiaGlassAccentRim />
                         <div className={`${ORG_PORTAL_SECTION_HEAD} items-center`}>
                             <h2 className={ORG_PORTAL_SECTION_TITLE}>{ORG_HOME_TEAM_TITLE}</h2>
                             <Link to={teamPath} className={ORG_PORTAL_HEADER_LINK}>

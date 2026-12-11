@@ -33,7 +33,7 @@ export const ORG_HOME_CENTERS_SECTION_TITLE = ORG_PORTAL_BLOCK_TITLE;
 
 export const ORG_HOME_CENTERS_GRID = "grid grid-cols-1 items-stretch gap-3 md:grid-cols-2";
 
-/** Tarjeta sede: glass sin rim (navegación secundaria; el rim queda en KPIs). */
+/** Tarjeta sede: el mismo cristal y el mismo ribete que el resto de tarjetas de Inicio. */
 export const ORG_HOME_CENTER_CARD = cn(
     NEXIA_GLASS_CARD,
     NEXIA_GLASS_CARD_DESKTOP,
@@ -48,7 +48,11 @@ export const ORG_HOME_CENTER_OPEN = ORG_PORTAL_HEADER_LINK;
 
 export const ORG_HOME_CENTER_SUBLINE = ORG_PORTAL_META;
 
-export const ORG_HOME_CENTER_METRICS = "grid grid-cols-2 gap-3 sm:grid-cols-4";
+/**
+ * Dos por dos hasta que la tarjeta es ancha. Desde `md` hay dos tarjetas
+ * en fila; cuatro cifras a partir de `sm` las partía («Sin datos»).
+ */
+export const ORG_HOME_CENTER_METRICS = "grid grid-cols-2 gap-3 lg:grid-cols-4";
 
 export const ORG_HOME_CENTER_METRIC_LABEL = "mt-0.5 text-xs text-muted-foreground";
 
