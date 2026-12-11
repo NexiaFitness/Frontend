@@ -7,7 +7,12 @@
 
 import { describe, expect, it } from "vitest";
 import type { SupervisionHome } from "@nexia/shared";
-import { adherenceLabel, homeFigures, relativeDayLabel } from "../orgSupervisionCopy";
+import {
+    adherenceLabel,
+    formatSatisfactionTrend,
+    homeFigures,
+    relativeDayLabel,
+} from "../orgSupervisionCopy";
 
 const emptyHome: SupervisionHome = {
     attention_count: 0,
@@ -57,6 +62,32 @@ describe("homeFigures", () => {
     it("dice que todos tienen entrenador cuando hay clientes y ninguno está sin él", () => {
         const figures = homeFigures(emptyHome, 1);
         expect(figures[0]?.meta).toBe("Todos tienen entrenador");
+    });
+
+    it("oculta la media de satisfacción con menos de cuatro valoraciones", () => {
+        const figures = homeFigures(
+            { ...emptyHome, satisfaction_count: 3, satisfaction_trend: "" },
+            1,
+        );
+        expect(figures[3]).toMatchObject({ value: "Sin datos", meta: undefined });
+    });
+
+    it("escribe Sin periodo anterior cuando el periodo actual ya vale y el anterior no", () => {
+        const figures = homeFigures(
+            {
+                ...emptyHome,
+                satisfaction_average: 4.2,
+                satisfaction_count: 4,
+                satisfaction_trend: "no_previous_period",
+            },
+            1,
+        );
+        expect(figures[3]).toMatchObject({ value: "4,2", meta: "Sin periodo anterior" });
+    });
+
+    it("escribe el cambio en puntos con coma", () => {
+        expect(formatSatisfactionTrend("+1.0")).toBe("+1,0");
+        expect(formatSatisfactionTrend("-0.5")).toBe("-0,5");
     });
 });
 

@@ -24,6 +24,7 @@ import {
     ORG_HOME_SATISFACTION,
     ORG_NO_DATA,
     ORG_NO_NAME,
+    ORG_NO_PREVIOUS_PERIOD,
     ORG_NO_SESSION,
     ORG_NO_UPCOMING,
     ORG_QUEUE_YOU,
@@ -78,6 +79,21 @@ export function formatRatioPercent(ratio: number): string {
 
 export function formatSatisfaction(average: number): string {
     return average.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
+const NO_PREVIOUS_PERIOD_TOKEN = "no_previous_period";
+
+/** The API sends a dot. The screen uses a comma, same as the trainer card. */
+export function formatSatisfactionTrend(trend: string | undefined): string | undefined {
+    if (trend == null || trend === "") return undefined;
+    if (trend === NO_PREVIOUS_PERIOD_TOKEN) return ORG_NO_PREVIOUS_PERIOD;
+    if (!/^[+-]?\d+(?:\.\d+)?$/.test(trend.trim())) return undefined;
+    const value = Number(trend);
+    if (!Number.isFinite(value)) return undefined;
+    const body = Math.abs(value).toFixed(1).replace(".", ",");
+    if (value > 0) return `+${body}`;
+    if (value < 0) return `-${body}`;
+    return body;
 }
 
 export function complianceTone(ratio: number): OrgFigureTone {
@@ -303,6 +319,15 @@ export function orgHomeKpiIconTone(slotIndex: number, metricTone: OrgFigureTone)
     return "primary";
 }
 
+function satisfactionMeta(home: SupervisionHome): string | undefined {
+    const trend = formatSatisfactionTrend(home.satisfaction_trend);
+    if (trend != null) return trend;
+    if (home.satisfaction_average == null) {
+        return home.satisfaction_count === 0 ? "Sin valoraciones del atleta" : undefined;
+    }
+    return countMeta(home.satisfaction_count, "valoración", "valoraciones");
+}
+
 /** Si `gymCountMeta` es null (p. ej. ámbito centro), no se muestra «N centros». */
 export function homeFigures(home: SupervisionHome, gymCountMeta: number | null): OrgFigure[] {
     const urgent = supervisionAttentionUrgentFromHome(home);
@@ -342,10 +367,7 @@ export function homeFigures(home: SupervisionHome, gymCountMeta: number | null):
         {
             label: ORG_HOME_SATISFACTION,
             value: satisfaction.value,
-            meta:
-                home.satisfaction_count === 0 || home.satisfaction_average == null
-                    ? "Sin valoraciones del atleta"
-                    : countMeta(home.satisfaction_count, "valoración", "valoraciones"),
+            meta: satisfactionMeta(home),
             tone: satisfaction.tone,
         },
     ];

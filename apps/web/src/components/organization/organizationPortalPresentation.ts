@@ -295,6 +295,8 @@ export const ORG_HOME_EMPTY_TEAM_BODY = "Cuando un entrenador tenga clientes, ap
 
 export const ORG_NO_DATA = "Sin datos";
 
+export const ORG_NO_PREVIOUS_PERIOD = "Sin periodo anterior";
+
 export const ORG_NO_TRAINER = "Sin entrenador";
 
 export const ORG_STATUS_OK = "Al día";

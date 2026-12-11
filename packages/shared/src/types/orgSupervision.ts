@@ -60,6 +60,8 @@ export interface SupervisionHome {
     compliance_due: number;
     satisfaction_average: number | null;
     satisfaction_count: number;
+    /** Point change versus the previous 28 days, or no_previous_period. Empty when the figure is hidden. */
+    satisfaction_trend?: string;
     queue: SupervisionQueueItem[];
     queue_total: number;
 }
@@ -116,6 +118,7 @@ export interface SupervisionCenterMetrics {
     compliance_due: number;
     satisfaction_average: number | null;
     satisfaction_count: number;
+    satisfaction_trend?: string;
 }
 
 export interface SupervisionCenterRow extends SupervisionCenterMetrics {
@@ -166,6 +169,11 @@ function readNullableId(value: unknown): number | null | undefined {
 
 function readNullableText(value: unknown): string | null | undefined {
     if (value == null) return null;
+    return readText(value) ?? undefined;
+}
+
+function readOptionalTrend(value: unknown): string | undefined {
+    if (value == null) return "";
     return readText(value) ?? undefined;
 }
 
@@ -274,6 +282,7 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
     const due = readCount(data.compliance_due);
     const average = readNullableNumber(data.satisfaction_average);
     const satisfactionCount = readCount(data.satisfaction_count);
+    const satisfactionTrend = readOptionalTrend(data.satisfaction_trend);
     const queue = parseList(data.queue, parseSupervisionQueueItem);
     const queueTotal = readCount(data.queue_total);
     const scopeActiveRaw = data.scope_active_clients;
@@ -291,6 +300,7 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
         due == null ||
         average === undefined ||
         satisfactionCount == null ||
+        satisfactionTrend === undefined ||
         queue == null ||
         queueTotal == null ||
         // Ausente es válido. Presente y mal formado no: si no, Inicio entero desaparece.
@@ -309,6 +319,7 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
         compliance_due: due,
         satisfaction_average: average,
         satisfaction_count: satisfactionCount,
+        satisfaction_trend: satisfactionTrend,
         queue,
         queue_total: queueTotal,
     };
@@ -435,6 +446,7 @@ function parseSupervisionCenterMetrics(data: unknown): SupervisionCenterMetrics 
     const due = readCount(data.compliance_due);
     const average = readNullableNumber(data.satisfaction_average);
     const satisfactionCount = readCount(data.satisfaction_count);
+    const satisfactionTrend = readOptionalTrend(data.satisfaction_trend);
     if (
         active == null ||
         attention == null ||
@@ -444,7 +456,8 @@ function parseSupervisionCenterMetrics(data: unknown): SupervisionCenterMetrics 
         completed == null ||
         due == null ||
         average === undefined ||
-        satisfactionCount == null
+        satisfactionCount == null ||
+        satisfactionTrend === undefined
     ) {
         return null;
     }
@@ -458,6 +471,7 @@ function parseSupervisionCenterMetrics(data: unknown): SupervisionCenterMetrics 
         compliance_due: due,
         satisfaction_average: average,
         satisfaction_count: satisfactionCount,
+        satisfaction_trend: satisfactionTrend,
     };
 }
 
