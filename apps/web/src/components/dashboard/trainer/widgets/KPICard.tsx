@@ -11,6 +11,7 @@ import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim
 import { cn } from "@/lib/utils";
 import {
     trainerDashboardTrendIsNumeric,
+    trainerDashboardTrendNumber,
     TRAINER_DASHBOARD_KPI_BODY,
     TRAINER_DASHBOARD_KPI_CARD,
     TRAINER_DASHBOARD_KPI_COLOR,
@@ -42,12 +43,9 @@ interface KPICardProps {
     className?: string;
 }
 
-function parseTrend(trend: string): number {
-    return parseFloat(String(trend).replace(/[^0-9.-]/g, "")) || 0;
-}
-
 function TrendBadge({ trend }: { trend: string }) {
-    if (!trainerDashboardTrendIsNumeric(trend)) {
+    const trendNum = trainerDashboardTrendNumber(trend);
+    if (trendNum == null || !trainerDashboardTrendIsNumeric(trend)) {
         return (
             <span className={cn(TRAINER_DASHBOARD_KPI_TREND, "min-w-0 shrink whitespace-normal font-medium")}>
                 <span className={TRAINER_DASHBOARD_KPI_TREND_NEUTRAL}>{trend}</span>
@@ -55,7 +53,6 @@ function TrendBadge({ trend }: { trend: string }) {
         );
     }
 
-    const trendNum = parseTrend(trend);
     const trendClass =
         trendNum > 0
             ? TRAINER_DASHBOARD_KPI_TREND_UP

@@ -71,7 +71,8 @@ export const useClientImprovement = (): UseClientImprovementReturn => {
 // ========================================
 
 interface UseClientSatisfactionReturn {
-    value: string;
+    rating: number;
+    periodReady: boolean;
     trend: string;
     label: string;
     description: string;
@@ -94,16 +95,12 @@ export const useClientSatisfaction = (): UseClientSatisfactionReturn => {
         refetchOnReconnect: isAuthenticated,
     });
 
-    const hasRealData = (data?.total_reviews ?? 0) > 0;
-    const formattedValue = hasRealData && data?.rating
-        ? `${data.rating.toFixed(1)}/5`
-        : "--";
-
     return {
-        value: formattedValue,
-        trend: hasRealData ? (data?.trend ?? "") : "",
-        label: "Client Satisfaction",
-        description: "post-session feedback",
+        rating: data?.rating ?? 0,
+        periodReady: data?.period_ready ?? false,
+        trend: data?.trend ?? "",
+        label: "Satisfacción del Cliente",
+        description: "28 días",
         isLoading,
         isError,
     };
@@ -115,6 +112,7 @@ export const useClientSatisfaction = (): UseClientSatisfactionReturn => {
 
 interface UsePlanAdherenceReturn {
     value: number;
+    status: "value" | "insufficient";
     trend: string;
     label: string;
     description: string;
@@ -137,11 +135,14 @@ export const usePlanAdherence = (): UsePlanAdherenceReturn => {
         refetchOnReconnect: isAuthenticated,
     });
 
+    const status = data?.compliance_status === "insufficient" ? "insufficient" : "value";
+
     return {
         value: data?.adherence_percentage ?? 0,
+        status,
         trend: data?.trend ?? "",
-        label: "Plan Adherence",
-        description: "planned vs executed",
+        label: "Adherencia al Plan",
+        description: "28 días",
         isLoading,
         isError,
     };

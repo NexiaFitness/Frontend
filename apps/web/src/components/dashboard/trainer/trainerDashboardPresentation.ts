@@ -34,6 +34,8 @@ export const TRAINER_DASHBOARD_COPY = {
     billingTitle: "Facturación",
     billingEmpty: "Todavía no hay datos de cobros.",
     noPreviousPeriod: "Sin periodo anterior",
+    window28: "28 días",
+    noPeriodData: "Sin datos",
     viewAll: "Ver todas",
     viewAllClients: "Ver todos",
     viewSchedule: "Ver agenda completa",
@@ -149,18 +151,58 @@ export const TRAINER_DASHBOARD_KPI_TREND_DOWN = "text-destructive";
 
 export const TRAINER_DASHBOARD_KPI_TREND_NEUTRAL = "text-muted-foreground";
 
-/** Same token as format_count_trend in crud_reports.py. Not copy. */
+/** Same token as period_comparison.NO_PREVIOUS_PERIOD. Not copy. */
 const NO_PREVIOUS_PERIOD_TOKEN = "no_previous_period";
+
+function spanishDecimal(value: number): string {
+    return Math.abs(value).toFixed(1).replace(".", ",");
+}
+
+export function trainerDashboardTrendNumber(trend: string): number | null {
+    if (!trainerDashboardTrendIsNumeric(trend)) {
+        return null;
+    }
+    const value = Number(trend.trim().replace("%", "").replace(",", "."));
+    return Number.isFinite(value) ? value : null;
+}
 
 export function trainerDashboardTrendLabel(trend: string): string {
     if (trend === NO_PREVIOUS_PERIOD_TOKEN) {
         return TRAINER_DASHBOARD_COPY.noPreviousPeriod;
     }
-    return trend;
+    const value = trainerDashboardTrendNumber(trend);
+    if (value == null) {
+        return trend;
+    }
+    const body = spanishDecimal(value);
+    if (value > 0) {
+        return `+${body}`;
+    }
+    if (value < 0) {
+        return `-${body}`;
+    }
+    return body;
 }
 
 export function trainerDashboardTrendIsNumeric(trend: string): boolean {
-    return /^[+-]?\d+(?:\.\d+)?%?$/.test(trend.trim());
+    return /^[+-]?\d+(?:[.,]\d+)?%?$/.test(trend.trim());
+}
+
+export function trainerDashboardAdherenceValue(
+    percentage: number,
+    status: "value" | "insufficient",
+): string {
+    if (status === "insufficient") {
+        return TRAINER_DASHBOARD_COPY.noPeriodData;
+    }
+    return `${spanishDecimal(percentage)}\u00A0%`;
+}
+
+export function trainerDashboardSatisfactionValue(rating: number, periodReady: boolean): string {
+    if (!periodReady) {
+        return TRAINER_DASHBOARD_COPY.noPeriodData;
+    }
+    return `${spanishDecimal(rating)}/5`;
 }
 
 export const TRAINER_DASHBOARD_LIST = "space-y-2 sm:space-y-3";

@@ -39,6 +39,7 @@ export interface ClientSatisfactionResponse {
     rating: number;
     total_reviews: number;
     trend: string;
+    period_ready?: boolean;
 }
 
 /**
@@ -48,6 +49,7 @@ export interface ClientSatisfactionResponse {
 export interface PlanAdherenceResponse {
     adherence_percentage: number;
     trend: string;
+    compliance_status?: "value" | "insufficient";
 }
 
 /**

@@ -29,6 +29,8 @@ import {
     TRAINER_DASHBOARD_PAGE,
     TRAINER_DASHBOARD_PAIR_ROW,
     TRAINER_DASHBOARD_STACK,
+    trainerDashboardAdherenceValue,
+    trainerDashboardSatisfactionValue,
     trainerDashboardTrendLabel,
 } from "@/components/dashboard/trainer/trainerDashboardPresentation";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
@@ -92,7 +94,7 @@ export const TrainerDashboard: React.FC = () => {
                     />
                     <KPICard
                         value={clientImprovement.value}
-                        trend={clientImprovement.trend}
+                        trend={trainerDashboardTrendLabel(clientImprovement.trend)}
                         label={clientImprovement.label}
                         description={clientImprovement.description}
                         icon={TrendingUp}
@@ -100,19 +102,26 @@ export const TrainerDashboard: React.FC = () => {
                         isLoading={clientImprovement.isLoading}
                     />
                     <KPICard
-                        value={clientSatisfaction.value}
-                        trend={clientSatisfaction.trend}
+                        value={trainerDashboardSatisfactionValue(
+                            clientSatisfaction.rating,
+                            clientSatisfaction.periodReady,
+                        )}
+                        trend={
+                            clientSatisfaction.periodReady
+                                ? trainerDashboardTrendLabel(clientSatisfaction.trend)
+                                : ""
+                        }
                         label="Satisfacción del Cliente"
-                        description="feedback post-sesión"
+                        description={TRAINER_DASHBOARD_COPY.window28}
                         icon={Smile}
                         color="info"
                         isLoading={clientSatisfaction.isLoading}
                     />
                     <KPICard
-                        value={`${planAdherence.value}%`}
+                        value={trainerDashboardAdherenceValue(planAdherence.value, planAdherence.status)}
                         trend={trainerDashboardTrendLabel(planAdherence.trend)}
                         label="Adherencia al Plan"
-                        description="planificado vs ejecutado"
+                        description={TRAINER_DASHBOARD_COPY.window28}
                         icon={ClipboardCheck}
                         color="primary"
                         isLoading={planAdherence.isLoading}
