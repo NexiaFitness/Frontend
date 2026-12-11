@@ -8,7 +8,6 @@
 import { cn } from "@/lib/utils";
 import {
     ATHLETE_PRIMARY_CTA,
-    ATHLETE_SECTION_LABEL,
     NEXIA_PORTAL_CARD_DESCRIPTION,
     NEXIA_PORTAL_CARD_TITLE,
     NEXIA_PORTAL_GREETING_H1,
@@ -59,11 +58,7 @@ export const TRAINER_DASHBOARD_STACK = "relative space-y-5 sm:space-y-6 lg:space
 
 export const TRAINER_DASHBOARD_GREETING_WRAP = "space-y-4";
 
-export const TRAINER_DASHBOARD_KPI_GRID = cn(
-    "grid grid-cols-2 gap-3",
-    "sm:gap-4",
-    "lg:grid-cols-4 lg:gap-5",
-);
+export { KPI_CARD_GRID as TRAINER_DASHBOARD_KPI_GRID } from "@/components/ui/cards/kpiCardPresentation";
 
 export const TRAINER_DASHBOARD_LAYOUT = "flex flex-col gap-5 lg:flex-row lg:gap-8";
 
@@ -124,20 +119,28 @@ export const TRAINER_DASHBOARD_ALERT_COUNT_BADGE = cn(
     "px-2.5 py-0.5 text-xs font-semibold tabular-nums text-destructive",
 );
 
-export const TRAINER_DASHBOARD_KPI_CARD = cn(
-    NEXIA_GLASS_CARD,
-    NEXIA_GLASS_CARD_DESKTOP,
-    "relative p-4 pt-5 transition-all duration-150",
-    "hover:bg-surface-2/30 motion-safe:hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",
-);
+export {
+    KPI_CARD_BODY as TRAINER_DASHBOARD_KPI_BODY,
+    KPI_CARD_ICON as TRAINER_DASHBOARD_KPI_ICON,
+    KPI_CARD_ICON_WRAP as TRAINER_DASHBOARD_KPI_ICON_WRAP,
+    KPI_CARD_LABEL as TRAINER_DASHBOARD_KPI_LABEL,
+    KPI_CARD_SHELL_HOVER as TRAINER_DASHBOARD_KPI_CARD,
+    KPI_CARD_TEXT_STACK as TRAINER_DASHBOARD_KPI_TEXT_STACK,
+    KPI_CARD_VALUE as TRAINER_DASHBOARD_KPI_VALUE,
+} from "@/components/ui/cards/kpiCardPresentation";
 
-export const TRAINER_DASHBOARD_KPI_LABEL = ATHLETE_SECTION_LABEL;
+/** Fila 3: descripción y tendencia en la misma línea, seguidas (tendencia a la derecha del texto). */
+export const TRAINER_DASHBOARD_KPI_FOOTER_ROW = "flex w-full min-h-5 min-w-0 justify-start";
 
-export const TRAINER_DASHBOARD_KPI_VALUE = "mt-1 text-2xl font-bold tabular-nums text-foreground sm:text-3xl";
+export const TRAINER_DASHBOARD_KPI_FOOTER_INNER =
+    "inline-flex max-w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0";
 
-export const TRAINER_DASHBOARD_KPI_DESCRIPTION = NEXIA_PORTAL_CARD_DESCRIPTION;
+export const TRAINER_DASHBOARD_KPI_DESCRIPTION = cn(NEXIA_PORTAL_CARD_DESCRIPTION, "min-w-0 shrink");
 
-export const TRAINER_DASHBOARD_KPI_ICON_WRAP = "shrink-0 rounded-lg border border-border/60 bg-background/40 p-2.5 backdrop-blur-sm";
+/** Solo descripción (sin tendencia): anclada abajo a la izquierda. */
+export const TRAINER_DASHBOARD_KPI_DESCRIPTION_SOLO = cn(NEXIA_PORTAL_CARD_DESCRIPTION, "min-w-0");
+
+export const TRAINER_DASHBOARD_KPI_TREND = "inline-flex shrink-0 items-center gap-1 text-xs font-semibold tabular-nums";
 
 export const TRAINER_DASHBOARD_KPI_TREND_UP = "text-success";
 

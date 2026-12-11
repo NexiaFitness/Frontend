@@ -9,6 +9,7 @@
 
 import { cn } from "@/lib/utils";
 import { NEXIA_PORTAL_PAGE_EYEBROW } from "@/components/athlete/account/athleteSettingsPresentation";
+import { NEXIA_KPI_GRID, NEXIA_KPI_GRID_CELL } from "@/components/ui/cards/nexiaKpiCardPresentation";
 import { NEXIA_GLASS_CARD, NEXIA_GLASS_CARD_DESKTOP } from "@/components/ui/surface/glassSurfacePresentation";
 import { PLATFORM_PAGE_SHELL } from "@/components/ui/surface/platformPremiumPresentation";
 
@@ -18,7 +19,9 @@ export const ORG_PORTAL_STACK = "flex w-full min-w-0 flex-col gap-6";
 
 export const ORG_PORTAL_EYEBROW = NEXIA_PORTAL_PAGE_EYEBROW;
 
-export const ORG_PORTAL_KPI_GRID = "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4";
+export const ORG_PORTAL_KPI_GRID = NEXIA_KPI_GRID;
+
+export const ORG_PORTAL_KPI_GRID_CELL = NEXIA_KPI_GRID_CELL;
 
 export const ORG_HOME_SPLIT = "grid grid-cols-1 items-start gap-4 lg:grid-cols-3";
 
@@ -28,7 +31,20 @@ export const ORG_PORTAL_SECTION = cn(NEXIA_GLASS_CARD, NEXIA_GLASS_CARD_DESKTOP,
 
 export const ORG_PORTAL_SECTION_HEAD = "flex items-start justify-between gap-3";
 
-export const ORG_PORTAL_SECTION_TITLE = "text-sm font-medium text-foreground";
+export const ORG_PORTAL_SECTION_TITLE = "m-0 text-sm font-medium leading-snug text-foreground";
+
+/**
+ * Bloque con cabecera + contenido sin un único envoltorio glass (p. ej. rejilla de tarjetas en Inicio).
+ * gap-1.5 cabecera → hijos: las tarjetas ya llevan p-4; con gap-3 el título queda “flotando” frente a
+ * ORG_PORTAL_SECTION, donde el título vive dentro del mismo glass que la lista (solo gap-3).
+ */
+export const ORG_PORTAL_BLOCK = "flex w-full min-w-0 flex-col gap-1.5";
+
+export const ORG_PORTAL_BLOCK_HEAD = cn(ORG_PORTAL_SECTION_HEAD, "items-center");
+
+export const ORG_PORTAL_BLOCK_BODY = "flex min-w-0 flex-col gap-3";
+
+export const ORG_PORTAL_BLOCK_TITLE = ORG_PORTAL_SECTION_TITLE;
 
 export const ORG_PORTAL_ROW = "flex min-w-0 flex-col gap-1 border-t border-border/60 py-3 first:border-t-0 first:pt-0";
 

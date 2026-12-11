@@ -36,6 +36,11 @@ export default function OrgHomePage() {
             coachingError={coaching.error}
             onStartCoaching={coaching.start}
             onDismissCoaching={coaching.dismiss}
+            showHomeCenters={home.showHomeCenters}
+            centerRows={home.centerRows}
+            centersStatus={home.centersStatus}
+            centersError={home.centersError}
+            onRetryCenters={home.retryCenters}
         />
     );
 }

@@ -1,34 +1,18 @@
 /**
- * nexiaKpiCardPresentation.ts — Cristal, tipo y tono del indicador genérico.
- * Contexto: F1-UI0. Misma receta glass que el resto de la plataforma, sin la presentación del dashboard del entrenador.
- * Notas de mantenimiento: el número usa el techo del saludo (text-2xl, y text-3xl desde sm). En tono neutro el número se queda en primer plano.
- * @author Frontend Team
- * @since 2026-12-02
+ * nexiaKpiCardPresentation.ts — Reexporta tokens KPI compartidos + alias portal.
  */
 
-import { cn } from "@/lib/utils";
-import {
-    NEXIA_PORTAL_CARD_DESCRIPTION,
-    NEXIA_PORTAL_PAGE_EYEBROW,
-} from "@/components/athlete/account/athleteSettingsPresentation";
-import { NEXIA_GLASS_CARD, NEXIA_GLASS_CARD_DESKTOP } from "@/components/ui/surface/glassSurfacePresentation";
-import type { NexiaTone } from "@/components/ui/tone";
-
-export const NEXIA_KPI_CARD = cn(NEXIA_GLASS_CARD, NEXIA_GLASS_CARD_DESKTOP, "relative p-4 pt-5");
-
-export const NEXIA_KPI_LABEL = NEXIA_PORTAL_PAGE_EYEBROW;
-
-export const NEXIA_KPI_VALUE = "mt-1 text-2xl font-bold tabular-nums sm:text-3xl";
-
-export const NEXIA_KPI_VALUE_TONE: Record<NexiaTone, string> = {
-    neutral: "text-foreground",
-    primary: "text-primary",
-    success: "text-success",
-    warning: "text-warning",
-    destructive: "text-destructive",
-};
-
-export const NEXIA_KPI_META = cn(NEXIA_PORTAL_CARD_DESCRIPTION, "mt-1");
-
-export const NEXIA_KPI_ICON_WRAP =
-    "flex size-10 shrink-0 items-center justify-center rounded-lg border bg-background/40";
+export {
+    KPI_CARD_BODY as NEXIA_KPI_BODY,
+    KPI_CARD_DESCRIPTION as NEXIA_KPI_META,
+    KPI_CARD_GRID as NEXIA_KPI_GRID,
+    KPI_CARD_GRID_CELL as NEXIA_KPI_GRID_CELL,
+    KPI_CARD_ICON as NEXIA_KPI_ICON,
+    KPI_CARD_ICON_TONE as NEXIA_KPI_ICON_TONE,
+    KPI_CARD_ICON_WRAP as NEXIA_KPI_ICON_WRAP,
+    KPI_CARD_LABEL as NEXIA_KPI_LABEL,
+    KPI_CARD_SHELL_HOVER as NEXIA_KPI_CARD,
+    KPI_CARD_TEXT_STACK as NEXIA_KPI_TEXT_STACK,
+    KPI_CARD_VALUE as NEXIA_KPI_VALUE,
+    KPI_VALUE_TONE as NEXIA_KPI_VALUE_TONE,
+} from "./kpiCardPresentation";

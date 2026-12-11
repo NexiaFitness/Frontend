@@ -17,6 +17,7 @@ const OrgHomePage = lazyWithRetry(() => import("@/pages/dashboard/org/OrgHomePag
 const OrgClientsPage = lazyWithRetry(() => import("@/pages/dashboard/org/OrgClientsPage"));
 const OrgTeamPage = lazyWithRetry(() => import("@/pages/dashboard/org/OrgTeamPage"));
 const OrgSettingsPage = lazyWithRetry(() => import("@/pages/dashboard/org/OrgSettingsPage"));
+const OrgCentersPage = lazyWithRetry(() => import("@/pages/dashboard/org/OrgCentersPage"));
 
 export function orgPortalRoutes(): React.ReactElement {
     return (
@@ -24,6 +25,7 @@ export function orgPortalRoutes(): React.ReactElement {
             <Route index element={<OrgHomePage />} />
             <Route path="clients" element={<OrgClientsPage />} />
             <Route path="team" element={<OrgTeamPage />} />
+            <Route path="centros" element={<OrgCentersPage />} />
             <Route path="settings" element={<OrgSettingsPage />} />
             <Route path="centros/:gymId" element={<OrgCenterPortalGuard />}>
                 <Route index element={<OrgHomePage />} />

@@ -8,7 +8,13 @@
  * @since 2026-12-03
  */
 
-import type { SupervisionHome, SupervisionReasonCode, SupervisionSeverity } from "@nexia/shared";
+import type {
+    SupervisionCenterMetrics,
+    SupervisionCenterRow,
+    SupervisionHome,
+    SupervisionReasonCode,
+    SupervisionSeverity,
+} from "@nexia/shared";
 import {
     ORG_HOME_ACTIVE,
     ORG_HOME_ATTENTION,
@@ -25,6 +31,9 @@ const URGENT_ADHERENCE = 0.5;
 const CLEAR_ADHERENCE = 0.8;
 
 export type OrgFigureTone = "neutral" | "success" | "warning" | "destructive";
+
+/** Tinte del icono KPI inicio empresa — paridad dashboard entrenador (no gris por defecto). */
+export type OrgHomeKpiIconTone = "primary" | "success" | "warning" | "destructive";
 
 export interface OrgFigure {
     label: string;
@@ -128,39 +137,120 @@ export function countMeta(count: number, singular: string, plural: string): stri
     return `${count} ${count === 1 ? singular : plural}`;
 }
 
+export interface SupervisionMetricFigure {
+    value: string;
+    tone: OrgFigureTone;
+}
+
+/** PD-DIR-01: atención 0 = success; urgente = destructive; resto = warning. */
+export function supervisionAttentionTone(attentionCount: number, hasUrgentReason: boolean): OrgFigureTone {
+    if (attentionCount === 0) return "success";
+    return hasUrgentReason ? "destructive" : "warning";
+}
+
+export function supervisionAttentionUrgentFromHome(home: SupervisionHome): boolean {
+    return home.without_trainer_count > 0 || home.queue.some((item) => item.severity === "urgent");
+}
+
+/** En fila por centro no hay cola en el payload: sin entrenador cuenta como urgente. */
+export function supervisionAttentionUrgentFromCenter(
+    metrics: Pick<SupervisionCenterMetrics, "without_trainer_count">,
+): boolean {
+    return metrics.without_trainer_count > 0;
+}
+
+export function supervisionAttentionFigure(
+    attentionCount: number,
+    hasUrgentReason: boolean,
+): SupervisionMetricFigure {
+    return {
+        value: String(attentionCount),
+        tone: supervisionAttentionTone(attentionCount, hasUrgentReason),
+    };
+}
+
+export function supervisionActiveClientsFigure(activeClients: number): SupervisionMetricFigure {
+    return { value: String(activeClients), tone: "neutral" };
+}
+
+export function supervisionComplianceFigure(
+    metrics: Pick<
+        SupervisionCenterMetrics,
+        "compliance_status" | "compliance_ratio" | "compliance_completed" | "compliance_due"
+    >,
+    options?: { emptyLabel?: string; tableInsufficient?: boolean },
+): SupervisionMetricFigure {
+    const emptyLabel = options?.emptyLabel ?? ORG_NO_DATA;
+    if (metrics.compliance_status === "insufficient" || metrics.compliance_ratio == null) {
+        const value =
+            options?.tableInsufficient === true
+                ? adherenceLabel(
+                      "insufficient",
+                      metrics.compliance_completed,
+                      metrics.compliance_due,
+                      null,
+                  )
+                : emptyLabel;
+        return { value, tone: "neutral" };
+    }
+    return {
+        value: formatRatioPercent(metrics.compliance_ratio),
+        tone: complianceTone(metrics.compliance_ratio),
+    };
+}
+
+export function supervisionSatisfactionFigure(
+    metrics: Pick<SupervisionCenterMetrics, "satisfaction_count" | "satisfaction_average">,
+    emptyLabel: string = ORG_NO_DATA,
+): SupervisionMetricFigure {
+    if (metrics.satisfaction_count === 0 || metrics.satisfaction_average == null) {
+        return { value: emptyLabel, tone: "neutral" };
+    }
+    return { value: formatSatisfaction(metrics.satisfaction_average), tone: "neutral" };
+}
+
+export function centerRowMetricFigures(row: SupervisionCenterRow) {
+    const urgent = supervisionAttentionUrgentFromCenter(row);
+    return {
+        clients: supervisionActiveClientsFigure(row.active_clients),
+        attention: supervisionAttentionFigure(row.attention_count, urgent),
+        compliance: supervisionComplianceFigure(row),
+        satisfaction: supervisionSatisfactionFigure(row),
+    };
+}
+
+/**
+ * Color del icono por posición en la fila (misma idea que `color` en KPICard entrenador).
+ * 0 atención: semántico PD-DIR-01 · 1 clientes: primary · 2 cumplimiento: semántico si hay dato · 3 satisfacción: primary.
+ */
+export function orgHomeKpiIconTone(slotIndex: number, metricTone: OrgFigureTone): OrgHomeKpiIconTone {
+    if (slotIndex === 0) {
+        if (metricTone === "neutral") return "primary";
+        return metricTone;
+    }
+    if (slotIndex === 2 && metricTone !== "neutral") {
+        return metricTone;
+    }
+    return "primary";
+}
+
 /** Si `gymCountMeta` es null (p. ej. ámbito centro), no se muestra «N centros». */
 export function homeFigures(home: SupervisionHome, gymCountMeta: number | null): OrgFigure[] {
-    const urgent =
-        home.without_trainer_count > 0 || home.queue.some((item) => item.severity === "urgent");
-    const attentionTone: OrgFigureTone =
-        home.attention_count === 0 ? "success" : urgent ? "destructive" : "warning";
-    const compliance =
-        home.compliance_status === "insufficient" || home.compliance_ratio == null
-            ? { value: ORG_NO_DATA, meta: "Hacen falta 4 sesiones ya vencidas", tone: "neutral" as const }
-            : {
-                  value: formatRatioPercent(home.compliance_ratio),
-                  meta: `${home.compliance_completed} de ${home.compliance_due}`,
-                  tone: complianceTone(home.compliance_ratio),
-              };
-    const satisfaction =
-        home.satisfaction_count === 0 || home.satisfaction_average == null
-            ? { value: ORG_NO_DATA, meta: "Sin valoraciones del atleta", tone: "neutral" as const }
-            : {
-                  value: formatSatisfaction(home.satisfaction_average),
-                  meta: countMeta(home.satisfaction_count, "valoración", "valoraciones"),
-                  tone: "neutral" as const,
-              };
+    const urgent = supervisionAttentionUrgentFromHome(home);
+    const attention = supervisionAttentionFigure(home.attention_count, urgent);
+    const compliance = supervisionComplianceFigure(home, { emptyLabel: ORG_NO_DATA });
+    const satisfaction = supervisionSatisfactionFigure(home);
     return [
         {
             label: ORG_HOME_ATTENTION,
-            value: String(home.attention_count),
+            value: attention.value,
             meta:
                 home.active_clients === 0
                     ? undefined
                     : home.without_trainer_count === 0
                       ? "Todos tienen entrenador"
                       : countMeta(home.without_trainer_count, "sin entrenador", "sin entrenador"),
-            tone: attentionTone,
+            tone: attention.tone,
         },
         {
             label: ORG_HOME_ACTIVE,
@@ -171,7 +261,23 @@ export function homeFigures(home: SupervisionHome, gymCountMeta: number | null):
                     : undefined,
             tone: "neutral",
         },
-        { label: ORG_HOME_COMPLIANCE, ...compliance },
-        { label: ORG_HOME_SATISFACTION, ...satisfaction },
+        {
+            label: ORG_HOME_COMPLIANCE,
+            value: compliance.value,
+            meta:
+                home.compliance_status === "insufficient" || home.compliance_ratio == null
+                    ? "Hacen falta 4 sesiones ya vencidas"
+                    : `${home.compliance_completed} de ${home.compliance_due}`,
+            tone: compliance.tone,
+        },
+        {
+            label: ORG_HOME_SATISFACTION,
+            value: satisfaction.value,
+            meta:
+                home.satisfaction_count === 0 || home.satisfaction_average == null
+                    ? "Sin valoraciones del atleta"
+                    : countMeta(home.satisfaction_count, "valoración", "valoraciones"),
+            tone: satisfaction.tone,
+        },
     ];
 }

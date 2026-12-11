@@ -89,6 +89,36 @@ export interface SupervisionTrainer {
     last_trainer_response_at: string | null;
 }
 
+export interface SupervisionCenterManager {
+    user_id: number | null;
+    nombre: string;
+    apellidos: string;
+    role: string;
+}
+
+export interface SupervisionCenterMetrics {
+    active_clients: number;
+    attention_count: number;
+    without_trainer_count: number;
+    compliance_status: SupervisionComplianceStatus;
+    compliance_ratio: number | null;
+    compliance_completed: number;
+    compliance_due: number;
+    satisfaction_average: number | null;
+    satisfaction_count: number;
+}
+
+export interface SupervisionCenterRow extends SupervisionCenterMetrics {
+    gym_id: number | null;
+    gym_name: string | null;
+    managers: SupervisionCenterManager[];
+}
+
+export interface SupervisionCenters {
+    rows: SupervisionCenterRow[];
+    totals: SupervisionCenterMetrics;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null;
 }
@@ -358,4 +388,72 @@ export function parseSupervisionTrainers(data: unknown): SupervisionTrainer[] | 
             last_trainer_response_at: lastResponse,
         };
     });
+}
+
+function parseSupervisionCenterMetrics(data: unknown): SupervisionCenterMetrics | null {
+    if (!isRecord(data)) return null;
+    const active = readCount(data.active_clients);
+    const attention = readCount(data.attention_count);
+    const withoutTrainer = readCount(data.without_trainer_count);
+    const compliance = oneOf(data.compliance_status, ["insufficient", "value"] as const);
+    const ratio = readNullableNumber(data.compliance_ratio);
+    const completed = readCount(data.compliance_completed);
+    const due = readCount(data.compliance_due);
+    const average = readNullableNumber(data.satisfaction_average);
+    const satisfactionCount = readCount(data.satisfaction_count);
+    if (
+        active == null ||
+        attention == null ||
+        withoutTrainer == null ||
+        compliance == null ||
+        ratio === undefined ||
+        completed == null ||
+        due == null ||
+        average === undefined ||
+        satisfactionCount == null
+    ) {
+        return null;
+    }
+    return {
+        active_clients: active,
+        attention_count: attention,
+        without_trainer_count: withoutTrainer,
+        compliance_status: compliance,
+        compliance_ratio: ratio,
+        compliance_completed: completed,
+        compliance_due: due,
+        satisfaction_average: average,
+        satisfaction_count: satisfactionCount,
+    };
+}
+
+function parseSupervisionCenterManager(item: unknown): SupervisionCenterManager | null {
+    if (!isRecord(item)) return null;
+    const userId = readNullableId(item.user_id);
+    const nombre = readText(item.nombre);
+    const apellidos = readText(item.apellidos);
+    const role = readText(item.role);
+    if (userId === undefined || nombre == null || apellidos == null || role == null) return null;
+    return { user_id: userId, nombre, apellidos, role };
+}
+
+export function parseSupervisionCenters(data: unknown): SupervisionCenters | null {
+    if (!isRecord(data)) return null;
+    const totals = parseSupervisionCenterMetrics(data.totals);
+    const rows = parseList(data.rows, (item) => {
+        const metrics = parseSupervisionCenterMetrics(item);
+        if (!isRecord(item) || metrics == null) return null;
+        const gymId = readNullableId(item.gym_id);
+        const gymName = readNullableText(item.gym_name);
+        const managers = parseList(item.managers, parseSupervisionCenterManager);
+        if (gymId === undefined || gymName === undefined || managers == null) return null;
+        return {
+            ...metrics,
+            gym_id: gymId,
+            gym_name: gymName,
+            managers,
+        };
+    });
+    if (totals == null || rows == null) return null;
+    return { rows, totals };
 }

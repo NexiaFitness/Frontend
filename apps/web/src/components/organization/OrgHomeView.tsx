@@ -9,7 +9,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Activity, Star, UserRound, Users, type LucideIcon } from "lucide-react";
-import type { SupervisionHome, SupervisionTrainer } from "@nexia/shared";
+import type { SupervisionCenterRow, SupervisionHome, SupervisionTrainer } from "@nexia/shared";
 import { buttonClass } from "@/components/ui/buttons/buttonPresentation";
 import { NexiaKpiCard } from "@/components/ui/cards/NexiaKpiCard";
 import { NexiaEmptyState, ResourceQueryState } from "@/components/ui/feedback";
@@ -22,9 +22,11 @@ import { useOrgCenterRoute } from "@/hooks/organization/useOrgCenterRoute";
 import { orgPortalPathForSection } from "./orgPortalPaths";
 import { OrgCenterAccessDeniedAlert } from "./OrgCenterAccessDeniedAlert";
 import { OrgCoachingOffer } from "./OrgCoachingOffer";
+import { OrgHomeCentersSection } from "./OrgHomeCentersSection";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
     homeFigures,
+    orgHomeKpiIconTone,
     lastSessionLabel,
     personLabel,
     reasonLabel,
@@ -45,6 +47,7 @@ import {
     ORG_HOME_TEAM_TITLE,
     ORG_NO_TRAINER,
     ORG_PORTAL_KPI_GRID,
+    ORG_PORTAL_KPI_GRID_CELL,
     ORG_PORTAL_META,
     ORG_PORTAL_PAGE,
     ORG_PORTAL_ROW,
@@ -74,6 +77,11 @@ export interface OrgHomeViewProps {
     coachingError: string | null;
     onStartCoaching: () => void;
     onDismissCoaching: () => void;
+    showHomeCenters: boolean;
+    centerRows: SupervisionCenterRow[];
+    centersStatus: OrgQueryStatus;
+    centersError: unknown;
+    onRetryCenters: () => void;
     today?: Date;
 }
 
@@ -93,6 +101,11 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
     coachingError,
     onStartCoaching,
     onDismissCoaching,
+    showHomeCenters,
+    centerRows,
+    centersStatus,
+    centersError,
+    onRetryCenters,
     today = new Date(),
 }) => {
     const { gymId, isCenterScope } = useOrgCenterRoute();
@@ -123,19 +136,38 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                                           label={figure.label}
                                           value={figure.value}
                                           meta={figure.meta}
-                                          tone={figure.tone}
+                                          tone={orgHomeKpiIconTone(index, figure.tone)}
                                           icon={FIGURE_ICONS[index]}
                                       />
                                   );
-                                  if (index !== 0) return <div key={figure.label}>{card}</div>;
+                                  if (index !== 0) {
+                                      return (
+                                          <div key={figure.label} className={ORG_PORTAL_KPI_GRID_CELL}>
+                                              {card}
+                                          </div>
+                                      );
+                                  }
                                   return (
-                                      <a key={figure.label} href="#requiere-atencion" className="block rounded-xl">
+                                      <a
+                                          key={figure.label}
+                                          href="#requiere-atencion"
+                                          className={`${ORG_PORTAL_KPI_GRID_CELL} block rounded-xl`}
+                                      >
                                           {card}
                                       </a>
                                   );
                               })}
                     </div>
                 )}
+                {showHomeCenters ? (
+                    <OrgHomeCentersSection
+                        rows={centerRows}
+                        trainers={trainers}
+                        status={centersStatus}
+                        error={centersError}
+                        onRetry={onRetryCenters}
+                    />
+                ) : null}
                 <div className={ORG_HOME_SPLIT}>
                     <section id="requiere-atencion" className={`${ORG_PORTAL_SECTION} ${ORG_HOME_QUEUE}`}>
                         <div className={ORG_PORTAL_SECTION_HEAD}>
@@ -251,5 +283,9 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
 };
 
 function figuresOrSkeleton() {
-    return Array.from({ length: 4 }, (_, index) => <NexiaSkeletonCard key={index} />);
+    return Array.from({ length: 4 }, (_, index) => (
+        <div key={index} className={ORG_PORTAL_KPI_GRID_CELL}>
+            <NexiaSkeletonCard className="h-full min-h-[8.5rem]" />
+        </div>
+    ));
 }

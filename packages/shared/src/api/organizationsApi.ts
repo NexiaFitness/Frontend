@@ -53,10 +53,12 @@ import {
     type BusinessOrganizationCreated,
 } from "../types/orgBusiness";
 import {
+    parseSupervisionCenters,
     parseSupervisionHome,
     parseSupervisionQueue,
     parseSupervisionRoster,
     parseSupervisionTrainers,
+    type SupervisionCenters,
     type SupervisionHome,
     type SupervisionQueueItem,
     type SupervisionRosterRow,
@@ -267,6 +269,15 @@ export const organizationsApi = baseApi.injectEndpoints({
             providesTags: (_result, _error, arg) => [
                 { type: "Organization", id: readSupervisionOrgId(arg) },
             ],
+        }),
+        getOrgSupervisionCenters: builder.query<SupervisionCenters, number>({
+            query: (orgId) => ({
+                url: `/organizations/${orgId}/supervision/centers`,
+                method: "GET",
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseSupervisionCenters, "Respuesta de centros incompleta"),
+            providesTags: (_result, _error, orgId) => [{ type: "Organization", id: orgId }],
         }),
         getOrgSupervisionTrainers: builder.query<SupervisionTrainer[], SupervisionTrainersQuery>({
             query: (arg) => {
@@ -576,6 +587,7 @@ export const {
     useGetOrgClientsQuery,
     useGetOrgTrainerActivityQuery,
     useGetOrgSupervisionHomeQuery,
+    useGetOrgSupervisionCentersQuery,
     useGetOrgSupervisionQueueQuery,
     useGetOrgSupervisionRosterQuery,
     useGetOrgSupervisionTrainersQuery,

@@ -8,12 +8,23 @@
  * @since 2026-12-10
  */
 
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, ChevronRight, MapPin } from "lucide-react";
+import { useGetOrgSupervisionCentersQuery } from "@nexia/shared";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/buttons/Button";
-import { orgCenterHomePath } from "@/components/organization/orgPortalPaths";
+import {
+    orgCenterHomePath,
+    orgCompanyCentersPath,
+} from "@/components/organization/orgPortalPaths";
+import {
+    ORG_SIDEBAR_MAX_CENTER_ROWS,
+    ORG_SIDEBAR_VER_ALL_CENTERS,
+    orgCenterAttentionAriaLabel,
+} from "@/components/organization/orgCentersPresentation";
+import { useOrgCompany } from "@/hooks/organization/useOrgCompany";
 import { OrgCenterIdentity } from "@/components/organization/OrgCenterIdentity";
 import { OrgCompanyIdentity } from "@/components/organization/OrgCompanyIdentity";
 import {
@@ -65,6 +76,22 @@ export const OrgPortalNavView: React.FC<OrgPortalNavViewProps> = ({
 }) => {
     const navigate = useNavigate();
     const model = useOrgPortalNavModel();
+    const { activeOrgId } = useOrgCompany();
+    const centersQuery = useGetOrgSupervisionCentersQuery(activeOrgId ?? 0, {
+        skip: !model.canAccessCompanyShell || !model.showCentersGroup || activeOrgId == null,
+    });
+    const attentionByGym = useMemo(() => {
+        const map = new Map<number, number>();
+        for (const row of centersQuery.data?.rows ?? []) {
+            if (row.gym_id != null) map.set(row.gym_id, row.attention_count);
+        }
+        return map;
+    }, [centersQuery.data?.rows]);
+    const sidebarGyms = useMemo(() => {
+        if (model.gyms.length <= ORG_SIDEBAR_MAX_CENTER_ROWS) return model.gyms;
+        return model.gyms.slice(0, ORG_SIDEBAR_MAX_CENTER_ROWS);
+    }, [model.gyms]);
+    const showVerAllCenters = model.visibleGymCount > ORG_SIDEBAR_MAX_CENTER_ROWS;
     const { enterCompany } = useOrgCenterSwitch();
     const centersPanelId = useId();
     const flyoutTriggerRef = useRef<HTMLButtonElement>(null);
@@ -130,24 +157,68 @@ export const OrgPortalNavView: React.FC<OrgPortalNavViewProps> = ({
             );
         });
 
-    const renderGymRows = (inFlyout: boolean) =>
-        model.gyms.map((gym) => (
-            <li key={gym.id}>
-                <button
-                    type="button"
-                    className={ORG_SIDEBAR_CENTER_ROW}
-                    title={gym.name}
-                    onClick={() => {
-                        void navigate(orgCenterHomePath(gym.id));
-                        followLink();
-                        if (inFlyout) model.setCentersFlyoutOpen(false);
-                    }}
-                >
-                    <span className={ORG_SIDEBAR_CENTER_ROW_NAME}>{gym.name}</span>
-                    <span className={ORG_SIDEBAR_ATTENTION_SLOT} aria-hidden />
-                </button>
-            </li>
-        ));
+    const renderAttentionBadge = (gymId: number, inFlyout: boolean) => {
+        const showBadge = (railCollapsed && inFlyout) || (!railCollapsed && !inFlyout);
+        if (!showBadge) {
+            return <span className={ORG_SIDEBAR_ATTENTION_SLOT} aria-hidden />;
+        }
+        const count = attentionByGym.get(gymId) ?? 0;
+        if (count <= 0) {
+            return <span className={ORG_SIDEBAR_ATTENTION_SLOT} aria-hidden />;
+        }
+        return (
+            <Badge variant="destructive" className={ORG_SIDEBAR_ATTENTION_SLOT} aria-label={orgCenterAttentionAriaLabel(count)}>
+                {count}
+            </Badge>
+        );
+    };
+
+    const renderGymRows = (inFlyout: boolean) => (
+        <>
+            {sidebarGyms.map((gym) => (
+                <li key={gym.id}>
+                    <button
+                        type="button"
+                        className={ORG_SIDEBAR_CENTER_ROW}
+                        title={gym.name}
+                        onClick={() => {
+                            void navigate(orgCenterHomePath(gym.id));
+                            followLink();
+                            if (inFlyout) model.setCentersFlyoutOpen(false);
+                        }}
+                    >
+                        <span className={ORG_SIDEBAR_CENTER_ROW_NAME}>{gym.name}</span>
+                        {renderAttentionBadge(gym.id, inFlyout)}
+                    </button>
+                </li>
+            ))}
+            {showVerAllCenters && !railCollapsed && !inFlyout ? (
+                <li>
+                    <Link
+                        to={orgCompanyCentersPath()}
+                        className={ORG_SIDEBAR_CENTER_ROW}
+                        onClick={followLink}
+                    >
+                        <span className="text-sm font-medium text-primary">{ORG_SIDEBAR_VER_ALL_CENTERS}</span>
+                    </Link>
+                </li>
+            ) : null}
+            {showVerAllCenters && inFlyout ? (
+                <li>
+                    <Link
+                        to={orgCompanyCentersPath()}
+                        className={ORG_SIDEBAR_CENTER_ROW}
+                        onClick={() => {
+                            followLink();
+                            model.setCentersFlyoutOpen(false);
+                        }}
+                    >
+                        <span className="text-sm font-medium text-primary">{ORG_SIDEBAR_VER_ALL_CENTERS}</span>
+                    </Link>
+                </li>
+            ) : null}
+        </>
+    );
 
     const centersFlyout =
         model.shellMode === "company" &&

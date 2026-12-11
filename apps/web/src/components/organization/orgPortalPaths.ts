@@ -16,6 +16,10 @@ export function orgCompanyTeamPath(): string {
     return `${ORG_ROOT}/team`;
 }
 
+export function orgCompanyCentersPath(): string {
+    return `${ORG_ROOT}/centros`;
+}
+
 export function orgCompanySettingsPath(): string {
     return `${ORG_ROOT}/settings`;
 }

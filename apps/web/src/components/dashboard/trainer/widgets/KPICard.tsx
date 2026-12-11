@@ -10,11 +10,18 @@ import { ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { cn } from "@/lib/utils";
 import {
+    TRAINER_DASHBOARD_KPI_BODY,
     TRAINER_DASHBOARD_KPI_CARD,
     TRAINER_DASHBOARD_KPI_COLOR,
     TRAINER_DASHBOARD_KPI_DESCRIPTION,
+    TRAINER_DASHBOARD_KPI_DESCRIPTION_SOLO,
+    TRAINER_DASHBOARD_KPI_FOOTER_INNER,
+    TRAINER_DASHBOARD_KPI_FOOTER_ROW,
+    TRAINER_DASHBOARD_KPI_ICON,
     TRAINER_DASHBOARD_KPI_ICON_WRAP,
     TRAINER_DASHBOARD_KPI_LABEL,
+    TRAINER_DASHBOARD_KPI_TEXT_STACK,
+    TRAINER_DASHBOARD_KPI_TREND,
     TRAINER_DASHBOARD_KPI_TREND_DOWN,
     TRAINER_DASHBOARD_KPI_TREND_NEUTRAL,
     TRAINER_DASHBOARD_KPI_TREND_UP,
@@ -38,6 +45,29 @@ function parseTrend(trend: string): number {
     return parseFloat(String(trend).replace(/[^0-9.-]/g, "")) || 0;
 }
 
+function TrendBadge({ trend }: { trend: string }) {
+    const trendNum = parseTrend(trend);
+    const trendClass =
+        trendNum > 0
+            ? TRAINER_DASHBOARD_KPI_TREND_UP
+            : trendNum < 0
+              ? TRAINER_DASHBOARD_KPI_TREND_DOWN
+              : TRAINER_DASHBOARD_KPI_TREND_NEUTRAL;
+
+    return (
+        <span className={TRAINER_DASHBOARD_KPI_TREND}>
+            {trendNum > 0 ? (
+                <ArrowUpRight className={cn("h-3.5 w-3.5", trendClass)} aria-hidden />
+            ) : trendNum < 0 ? (
+                <ArrowDownRight className={cn("h-3.5 w-3.5", trendClass)} aria-hidden />
+            ) : (
+                <Minus className={cn("h-3.5 w-3.5", trendClass)} aria-hidden />
+            )}
+            <span className={trendClass}>{trend}</span>
+        </span>
+    );
+}
+
 export const KPICard: React.FC<KPICardProps> = ({
     value,
     trend,
@@ -52,11 +82,14 @@ export const KPICard: React.FC<KPICardProps> = ({
         return (
             <div className={cn(TRAINER_DASHBOARD_KPI_CARD, "animate-pulse", className)}>
                 <NexiaGlassAccentRim />
-                <div className="flex items-start justify-between gap-3">
-                    <div className="flex-1 space-y-2">
+                <div className={TRAINER_DASHBOARD_KPI_BODY}>
+                    <div className={cn(TRAINER_DASHBOARD_KPI_TEXT_STACK, "flex-1")}>
                         <div className="h-3 w-20 rounded bg-muted/50" />
                         <div className="h-8 w-14 rounded bg-muted/50" />
-                        <div className="h-3 w-24 rounded bg-muted/40" />
+                        <div className={TRAINER_DASHBOARD_KPI_FOOTER_ROW}>
+                            <div className="h-3 w-24 rounded bg-muted/40" />
+                            <div className="h-3 w-10 rounded bg-muted/40" />
+                        </div>
                     </div>
                     <div className={cn(TRAINER_DASHBOARD_KPI_ICON_WRAP, "size-10 animate-pulse bg-muted/40")} />
                 </div>
@@ -64,37 +97,28 @@ export const KPICard: React.FC<KPICardProps> = ({
         );
     }
 
-    const trendNum = parseTrend(trend);
-    const trendClass =
-        trendNum > 0
-            ? TRAINER_DASHBOARD_KPI_TREND_UP
-            : trendNum < 0
-              ? TRAINER_DASHBOARD_KPI_TREND_DOWN
-              : TRAINER_DASHBOARD_KPI_TREND_NEUTRAL;
+    const hasTrend = trend.length > 0;
 
     return (
         <article className={cn(TRAINER_DASHBOARD_KPI_CARD, className)}>
             <NexiaGlassAccentRim />
-            <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
+            <div className={TRAINER_DASHBOARD_KPI_BODY}>
+                <div className={TRAINER_DASHBOARD_KPI_TEXT_STACK}>
                     <p className={TRAINER_DASHBOARD_KPI_LABEL}>{label}</p>
                     <p className={TRAINER_DASHBOARD_KPI_VALUE}>{value}</p>
-                    <p className={TRAINER_DASHBOARD_KPI_DESCRIPTION}>{description}</p>
-                    {trend ? (
-                        <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold">
-                            {trendNum > 0 ? (
-                                <ArrowUpRight className={cn("h-3.5 w-3.5", trendClass)} aria-hidden />
-                            ) : trendNum < 0 ? (
-                                <ArrowDownRight className={cn("h-3.5 w-3.5", trendClass)} aria-hidden />
-                            ) : (
-                                <Minus className={cn("h-3.5 w-3.5", trendClass)} aria-hidden />
-                            )}
-                            <span className={trendClass}>{trend}</span>
-                        </span>
-                    ) : null}
+                    {hasTrend ? (
+                        <div className={TRAINER_DASHBOARD_KPI_FOOTER_ROW}>
+                            <span className={TRAINER_DASHBOARD_KPI_FOOTER_INNER}>
+                                <span className={TRAINER_DASHBOARD_KPI_DESCRIPTION}>{description}</span>
+                                <TrendBadge trend={trend} />
+                            </span>
+                        </div>
+                    ) : (
+                        <p className={TRAINER_DASHBOARD_KPI_DESCRIPTION_SOLO}>{description}</p>
+                    )}
                 </div>
                 <div className={cn(TRAINER_DASHBOARD_KPI_ICON_WRAP, TRAINER_DASHBOARD_KPI_COLOR[color])}>
-                    <Icon className="h-5 w-5" aria-hidden />
+                    <Icon className={TRAINER_DASHBOARD_KPI_ICON} aria-hidden />
                 </div>
             </div>
         </article>

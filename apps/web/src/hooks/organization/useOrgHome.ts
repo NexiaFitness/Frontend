@@ -7,16 +7,29 @@
  */
 
 import { useMemo } from "react";
-import { useGetOrgSupervisionHomeQuery, useGetOrgSupervisionTrainersQuery } from "@nexia/shared";
+import {
+    useGetOrgSupervisionCentersQuery,
+    useGetOrgSupervisionHomeQuery,
+    useGetOrgSupervisionTrainersQuery,
+} from "@nexia/shared";
 import { orderTrainersForHome } from "@/components/organization/orgSupervisionList";
+import { shouldShowHomeCentersBlock } from "@/components/organization/orgHomeCentersModel";
 import { orgQueryStatus, useOrgCompany } from "./useOrgCompany";
 import { useOrgCenterRoute } from "./useOrgCenterRoute";
+import { useOrgPortalNavModel } from "./useOrgPortalNavModel";
 import { orgSupervisionQuery } from "./orgSupervisionScope";
 
 export function useOrgHome() {
     const { activeOrgId, org, gymsQuery } = useOrgCompany();
-    const { gymId } = useOrgCenterRoute();
+    const { gymId, isCenterScope } = useOrgCenterRoute();
+    const nav = useOrgPortalNavModel();
     const companyReady = activeOrgId != null && org != null && org.is_personal === false;
+    const visibleGymCount = gymsQuery.data?.length ?? 0;
+    const showHomeCenters = shouldShowHomeCentersBlock(
+        visibleGymCount,
+        isCenterScope,
+        nav.canAccessCompanyShell,
+    );
     const scope = orgSupervisionQuery(activeOrgId ?? 0, gymId);
     const homeQuery = useGetOrgSupervisionHomeQuery(scope, { skip: !companyReady });
     const teamQuery = useGetOrgSupervisionTrainersQuery(
@@ -24,12 +37,20 @@ export function useOrgHome() {
         { skip: !companyReady },
     );
     const trainers = useMemo(() => orderTrainersForHome(teamQuery.data ?? []), [teamQuery.data]);
+    const centersQuery = useGetOrgSupervisionCentersQuery(activeOrgId ?? 0, {
+        skip: !companyReady || !showHomeCenters,
+    });
 
     return {
         orgName: org?.name ?? "",
         home: homeQuery.data,
         trainers,
-        gymCount: gymsQuery.data?.length ?? 0,
+        gymCount: visibleGymCount,
+        showHomeCenters,
+        centerRows: centersQuery.data?.rows ?? [],
+        centersStatus: showHomeCenters && companyReady ? orgQueryStatus(centersQuery) : "ready",
+        centersError: centersQuery.error,
+        retryCenters: () => centersQuery.refetch(),
         homeError: homeQuery.error,
         teamError: teamQuery.error,
         retryHome: () => homeQuery.refetch(),
