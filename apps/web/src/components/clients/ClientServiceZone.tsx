@@ -15,7 +15,6 @@ import { useLeaveNotice } from "@/hooks/clients/useLeaveNotice";
 import { ClientLeaveHost } from "./ClientLeaveHost";
 import { DeleteClientModal } from "./modals/DeleteClientModal";
 import {
-    LEAVE_COMPANY_BODY,
     LEAVE_PERSONAL_BODY,
     LEAVE_TITLE,
     REACTIVATE_BODY,
@@ -66,7 +65,7 @@ export const ClientServiceZone: React.FC<ClientServiceZoneProps> = ({ client, on
             <ClientLeaveHost notice={notice} />
             <h3 className="mb-2 text-lg font-semibold text-destructive">{SERVICE_ZONE_TITLE}</h3>
             <p className="mb-4 text-sm text-muted-foreground">
-                {personal ? LEAVE_PERSONAL_BODY : left ? LEAVE_COMPANY_BODY : UNLINK_ZONE_BODY}
+                {left ? REACTIVATE_BODY : personal ? LEAVE_PERSONAL_BODY : UNLINK_ZONE_BODY}
             </p>
             <div className="flex flex-wrap justify-end gap-3">
                 {!personal && !left ? (
