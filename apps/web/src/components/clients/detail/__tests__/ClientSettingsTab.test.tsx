@@ -198,9 +198,7 @@ describe("ClientSettingsTab", () => {
 
             // Confirmar eliminación (buscar el botón dentro del modal, no el del tab)
             // Hay dos botones con el mismo texto: uno en el tab y otro en el modal
-            const allUnlinkButtons = screen.getAllByRole("button", { name: /desvincular cliente/i });
-            // El segundo botón es el del modal (el primero es el del tab)
-            const confirmButton = allUnlinkButtons[1];
+            const confirmButton = screen.getByRole("button", { name: "Desvincular" });
             await user.click(confirmButton);
 
             // Esperar a que se complete la eliminación
@@ -235,7 +233,7 @@ describe("ClientSettingsTab", () => {
 
             await waitFor(() => {
                 expect(
-                    screen.getByText(/¿Estás seguro de que deseas desvincular a/i)
+                    screen.getByText("El cliente sigue en la empresa. Deja de ser su responsable.")
                 ).toBeInTheDocument();
                 expect(
                     screen.getByText(`${mockClient.nombre} ${mockClient.apellidos}`)
@@ -254,7 +252,9 @@ describe("ClientSettingsTab", () => {
             await user.click(unlinkButton);
 
             await waitFor(() => {
-                expect(screen.getByText(/esta acción es irreversible/i)).toBeInTheDocument();
+                expect(
+                    screen.getByText("El cliente sigue en la empresa. Deja de ser su responsable.")
+                ).toBeInTheDocument();
             });
         });
     });

@@ -15,12 +15,12 @@
  * @since v3.1.0
  */
 
-import React, { useState } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import type { Client } from "@nexia/shared/types/client";
 import { Button } from "@/components/ui/buttons";
 import { TYPOGRAPHY } from "@/utils/typography";
-import { DeleteClientModal } from "@/components/clients/modals/DeleteClientModal";
+import { ClientServiceZone } from "@/components/clients/ClientServiceZone";
 
 interface ClientSettingsTabProps {
     client: Client;
@@ -32,14 +32,9 @@ export const ClientSettingsTab: React.FC<ClientSettingsTabProps> = ({
     onDelete,
 }) => {
     const navigate = useNavigate();
-    const [showDeleteModal, setShowDeleteModal] = useState(false);
 
     const handleEdit = () => {
         navigate(`/dashboard/clients/${client.id}/edit`);
-    };
-
-    const handleDeleteSuccess = () => {
-        onDelete();
     };
 
     return (
@@ -89,32 +84,7 @@ export const ClientSettingsTab: React.FC<ClientSettingsTabProps> = ({
                 </div>
             </div>
 
-            {/* Danger Zone */}
-            <div className="bg-red-50 border-2 border-red-200 rounded-lg p-6">
-                <h3 className={`${TYPOGRAPHY.sectionTitle} text-red-900 mb-2 text-center lg:text-left`}>
-                    Zona de Peligro
-                </h3>
-                <p className="text-sm text-red-700 mb-4 text-center lg:text-left">
-                    Desvincular este cliente lo eliminará de tu lista. El cliente seguirá existiendo en el sistema.
-                </p>
-                <div className="flex justify-center lg:justify-end pt-4">
-                    <Button
-                        variant="danger"
-                        size="md"
-                        onClick={() => setShowDeleteModal(true)}
-                    >
-                        Desvincular Cliente
-                    </Button>
-                </div>
-            </div>
-
-            {/* Delete Modal */}
-            <DeleteClientModal
-                isOpen={showDeleteModal}
-                onClose={() => setShowDeleteModal(false)}
-                client={client}
-                onDeleteSuccess={handleDeleteSuccess}
-            />
+            <ClientServiceZone client={client} onUnlink={onDelete} />
         </div>
     );
 };

@@ -7,7 +7,7 @@
  */
 
 import { useMemo } from "react";
-import { useGetOrgSupervisionQueueQuery, useGetOrgSupervisionRosterQuery } from "@nexia/shared";
+import { splitServiceRoster, useGetOrgSupervisionQueueQuery, useGetOrgSupervisionRosterQuery } from "@nexia/shared";
 import { slicePage } from "@/components/organization/orgPortalRoster";
 import { filterRoster, orderRoster, queueByClient, trainerOptions } from "@/components/organization/orgSupervisionList";
 import { orgPortalPathForSection } from "@/components/organization/orgPortalPaths";
@@ -43,18 +43,19 @@ export function useOrgClients() {
     const queueQuery = useGetOrgSupervisionQueueQuery(scope, { skip: !companyReady });
     const list = useOrgListParams();
     const roster = useMemo(() => rosterQuery.data ?? [], [rosterQuery.data]);
+    const { inService, left } = useMemo(() => splitServiceRoster(roster), [roster]);
     const attention = useMemo(() => queueByClient(queueQuery.data ?? []), [queueQuery.data]);
     const gyms = useMemo(() => gymsQuery.data ?? [], [gymsQuery.data]);
 
     const filtered = useMemo(
         () =>
             orderRoster(
-                filterRoster(roster, attention, list.query, list.view, list.trainerId),
+                filterRoster(inService, attention, list.query, list.view, list.trainerId),
                 attention,
                 list.sort,
                 readRoster,
             ),
-        [attention, list.query, list.sort, list.trainerId, list.view, roster],
+        [attention, inService, list.query, list.sort, list.trainerId, list.view],
     );
     const page = slicePage(filtered, list.page);
     const openId = Number(list.clientId);
@@ -62,11 +63,13 @@ export function useOrgClients() {
 
     return {
         clients: page.rows,
-        totalClients: roster.length,
+        leftClients: left,
+        activeOrgId,
+        totalClients: inService.length,
         filteredCount: page.total,
         attention,
         gyms,
-        trainers: trainerOptions(roster),
+        trainers: trainerOptions(inService),
         showSite: showSite && !isCenterScope,
         query: list.query,
         trainerId: list.trainerId,

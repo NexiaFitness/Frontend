@@ -1,0 +1,113 @@
+/**
+ * relationshipApi.ts — Baja, deshacer y vuelta a alta.
+ * organizationsApi.ts no puede crecer. Estas rutas viven aquí.
+ */
+
+import { baseApi } from "./baseApi";
+import type { LeaveReason } from "../types/clientRelationship";
+import {
+    parseClientService,
+    parseLeftClients,
+    parseServiceChange,
+    type ClientService,
+    type LeftClient,
+    type ServiceChange,
+} from "../types/clientRelationship";
+
+function readPayload<T>(data: unknown, parse: (value: unknown) => T | null, message: string): T {
+    const parsed = parse(data);
+    if (parsed == null) throw new Error(message);
+    return parsed;
+}
+
+function serviceTags(orgId: number, clientId: number) {
+    return [
+        { type: "Client" as const, id: clientId },
+        { type: "Client" as const, id: "LIST" },
+        { type: "Client" as const, id: "LIST_WITH_METRICS" },
+        { type: "Client" as const, id: "LEFT" },
+        { type: "Organization" as const, id: orgId },
+    ];
+}
+
+export interface LeaveClientArg {
+    orgId: number;
+    clientId: number;
+    requestId: string;
+    leftReason?: LeaveReason;
+    leftReasonNote?: string;
+}
+
+export const relationshipApi = baseApi.injectEndpoints({
+    endpoints: (builder) => ({
+        getClientService: builder.query<ClientService, { orgId: number; clientId: number }>({
+            query: ({ orgId, clientId }) => ({
+                url: `/organizations/${orgId}/clients/${clientId}/service`,
+                method: "GET",
+            }),
+            transformResponse: (data: unknown) =>
+                readPayload(data, parseClientService, "Respuesta de baja incompleta"),
+            providesTags: (_result, _error, arg) => [{ type: "Client", id: arg.clientId }],
+        }),
+        getLeftClients: builder.query<LeftClient[], number>({
+            query: (orgId) => ({
+                url: `/organizations/${orgId}/clients/left`,
+                method: "GET",
+            }),
+            transformResponse: (data: unknown) =>
+                readPayload(data, parseLeftClients, "Respuesta de bajas incompleta"),
+            providesTags: [{ type: "Client", id: "LEFT" }],
+        }),
+        leaveClient: builder.mutation<ServiceChange, LeaveClientArg>({
+            query: ({ orgId, clientId, requestId, leftReason, leftReasonNote }) => ({
+                url: `/organizations/${orgId}/clients/${clientId}/leave`,
+                method: "POST",
+                body: {
+                    ...(leftReason ? { left_reason: leftReason } : {}),
+                    ...(leftReasonNote ? { left_reason_note: leftReasonNote } : {}),
+                },
+                headers: { "X-Request-ID": requestId },
+            }),
+            transformResponse: (data: unknown) =>
+                readPayload(data, parseServiceChange, "Respuesta de baja incompleta"),
+            invalidatesTags: (_result, _error, arg) => serviceTags(arg.orgId, arg.clientId),
+        }),
+        undoLeave: builder.mutation<
+            ServiceChange,
+            { orgId: number; clientId: number; leftEventId: number; requestId: string }
+        >({
+            query: ({ orgId, clientId, leftEventId, requestId }) => ({
+                url: `/organizations/${orgId}/clients/${clientId}/leave/undo`,
+                method: "POST",
+                body: { left_event_id: leftEventId },
+                headers: { "X-Request-ID": requestId },
+            }),
+            transformResponse: (data: unknown) =>
+                readPayload(data, parseServiceChange, "Respuesta de baja incompleta"),
+            invalidatesTags: (_result, _error, arg) => serviceTags(arg.orgId, arg.clientId),
+        }),
+        reactivateClient: builder.mutation<
+            ServiceChange,
+            { orgId: number; clientId: number; requestId: string }
+        >({
+            query: ({ orgId, clientId, requestId }) => ({
+                url: `/organizations/${orgId}/clients/${clientId}/reactivate`,
+                method: "POST",
+                body: {},
+                headers: { "X-Request-ID": requestId },
+            }),
+            transformResponse: (data: unknown) =>
+                readPayload(data, parseServiceChange, "Respuesta de baja incompleta"),
+            invalidatesTags: (_result, _error, arg) => serviceTags(arg.orgId, arg.clientId),
+        }),
+    }),
+    overrideExisting: false,
+});
+
+export const {
+    useGetClientServiceQuery,
+    useGetLeftClientsQuery,
+    useLeaveClientMutation,
+    useUndoLeaveMutation,
+    useReactivateClientMutation,
+} = relationshipApi;

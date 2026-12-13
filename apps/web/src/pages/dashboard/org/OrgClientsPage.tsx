@@ -5,9 +5,12 @@
  * @since 2026-12-02
  */
 
+import { useReactivateClientMutation } from "@nexia/shared";
+import { ClientLeaveHost } from "@/components/clients/ClientLeaveHost";
 import { OrgClientsView } from "@/components/organization/OrgClientsView";
 import { OrgInviteAthleteModal } from "@/components/organization/OrgInviteAthleteModal";
 import { OrgResponsibleModal } from "@/components/organization/OrgResponsibleModal";
+import { useLeaveNotice } from "@/hooks/clients/useLeaveNotice";
 import { useOrgAthleteInvite } from "@/hooks/organization/useOrgAthleteInvite";
 import { useOrgClientResponsible } from "@/hooks/organization/useOrgClientResponsible";
 import { useOrgClients } from "@/hooks/organization/useOrgClients";
@@ -16,9 +19,31 @@ export default function OrgClientsPage() {
     const clients = useOrgClients();
     const invite = useOrgAthleteInvite();
     const responsible = useOrgClientResponsible(clients.openClient);
+    const notice = useLeaveNotice(clients.activeOrgId);
+    const [reactivate] = useReactivateClientMutation();
+    const open = clients.openClient;
     return (
         <>
+        <ClientLeaveHost notice={notice} />
         <OrgClientsView
+            leftClients={clients.leftClients}
+            orgId={clients.activeOrgId}
+            onLeave={() => {
+                if (open == null) return;
+                notice.open({
+                    clientId: open.client_id,
+                    name: `${open.nombre} ${open.apellidos}`.trim(),
+                    personal: false,
+                });
+            }}
+            onReactivate={() => {
+                if (open == null || clients.activeOrgId == null) return;
+                void reactivate({
+                    orgId: clients.activeOrgId,
+                    clientId: open.client_id,
+                    requestId: crypto.randomUUID(),
+                });
+            }}
             clients={clients.clients}
             totalClients={clients.totalClients}
             filteredCount={clients.filteredCount}

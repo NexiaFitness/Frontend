@@ -115,6 +115,57 @@ describe("parseSupervisionRoster", () => {
         ]);
         expect(rows?.[0]?.adherence_status).toBe("insufficient");
         expect(rows?.[0]?.satisfaction_rating).toBeNull();
+        expect(rows?.[0]?.service_status).toBe("active");
+    });
+
+    it("rechaza un estado de servicio desconocido y conserva la baja", () => {
+        const left = parseSupervisionRoster([
+            {
+                client_id: 4,
+                nombre: "Ana",
+                apellidos: "García",
+                is_active: true,
+                service_status: "left",
+                trainer_id: null,
+                trainer_nombre: null,
+                trainer_apellidos: null,
+                home_gym_id: null,
+                home_gym_name: null,
+                last_completed_on: null,
+                next_session_on: null,
+                adherence_status: "insufficient",
+                adherence_ratio: null,
+                adherence_completed: 0,
+                adherence_due: 0,
+                satisfaction_rating: null,
+                satisfaction_on: null,
+            },
+        ]);
+        expect(left?.[0]?.service_status).toBe("left");
+        expect(
+            parseSupervisionRoster([
+                {
+                    client_id: 4,
+                    nombre: "Ana",
+                    apellidos: "García",
+                    is_active: true,
+                    service_status: "paused",
+                    trainer_id: null,
+                    trainer_nombre: null,
+                    trainer_apellidos: null,
+                    home_gym_id: null,
+                    home_gym_name: null,
+                    last_completed_on: null,
+                    next_session_on: null,
+                    adherence_status: "insufficient",
+                    adherence_ratio: null,
+                    adherence_completed: 0,
+                    adherence_due: 0,
+                    satisfaction_rating: null,
+                    satisfaction_on: null,
+                },
+            ]),
+        ).toBeNull();
     });
 });
 

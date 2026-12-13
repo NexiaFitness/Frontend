@@ -1,0 +1,92 @@
+/**
+ * useLeaveNotice.ts — La baja se confirma y, ocho segundos, se puede deshacer.
+ * El servidor acepta el deshacer dos minutos. La pantalla solo ofrece ocho.
+ */
+
+import { useEffect, useState } from "react";
+import { getMutationErrorMessage, useLeaveClientMutation, useUndoLeaveMutation } from "@nexia/shared";
+import type { LeaveReason } from "@nexia/shared";
+import { LEAVE_UNDO_MS } from "@/components/clients/clientLeavePresentation";
+
+export interface LeaveTarget {
+    clientId: number;
+    name: string;
+    personal: boolean;
+}
+
+export interface LeaveUndo {
+    clientId: number;
+    eventId: number;
+}
+
+export function useLeaveNotice(orgId: number | null) {
+    const [target, setTarget] = useState<LeaveTarget | null>(null);
+    const [undo, setUndo] = useState<LeaveUndo | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const [leaveClient, leaveState] = useLeaveClientMutation();
+    const [undoLeave, undoState] = useUndoLeaveMutation();
+
+    useEffect(() => {
+        if (undo == null) return;
+        const timer = window.setTimeout(() => setUndo(null), LEAVE_UNDO_MS);
+        return () => window.clearTimeout(timer);
+    }, [undo]);
+
+    function open(next: LeaveTarget) {
+        setError(null);
+        setTarget(next);
+    }
+
+    function close() {
+        if (leaveState.isLoading) return;
+        setTarget(null);
+        setError(null);
+    }
+
+    async function confirm(reason: LeaveReason | "", note: string) {
+        if (orgId == null || target == null) return;
+        setError(null);
+        try {
+            const result = await leaveClient({
+                orgId,
+                clientId: target.clientId,
+                requestId: crypto.randomUUID(),
+                ...(reason === "" ? {} : { leftReason: reason }),
+                ...(reason === "other" && note.trim().length > 0
+                    ? { leftReasonNote: note.trim() }
+                    : {}),
+            }).unwrap();
+            setUndo({ clientId: target.clientId, eventId: result.event_id });
+            setTarget(null);
+        } catch (caught) {
+            setError(getMutationErrorMessage(caught));
+        }
+    }
+
+    async function undoNow() {
+        if (orgId == null || undo == null) return;
+        try {
+            await undoLeave({
+                orgId,
+                clientId: undo.clientId,
+                leftEventId: undo.eventId,
+                requestId: crypto.randomUUID(),
+            }).unwrap();
+            setUndo(null);
+        } catch (caught) {
+            setError(getMutationErrorMessage(caught));
+        }
+    }
+
+    return {
+        target,
+        open,
+        close,
+        confirm,
+        leaving: leaveState.isLoading,
+        error,
+        undo,
+        undoNow,
+        undoing: undoState.isLoading,
+    };
+}

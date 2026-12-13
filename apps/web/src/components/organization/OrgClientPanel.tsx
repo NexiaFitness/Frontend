@@ -6,9 +6,11 @@
  * @since 2026-12-03
  */
 
-import React from "react";
+import React, { useState } from "react";
 import type { SupervisionQueueItem, SupervisionRosterRow } from "@nexia/shared";
 import { Button } from "@/components/ui/buttons/Button";
+import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
+import { LEAVE_TITLE, REACTIVATE_BODY, REACTIVATE_TITLE } from "@/components/clients/clientLeavePresentation";
 import { Badge } from "@/components/ui/Badge";
 import { SidePanel } from "@/components/ui/layout/SidePanel";
 import { NEXIA_TONE_BADGE_VARIANT } from "@/components/ui/tone/tonePresentation";
@@ -40,6 +42,8 @@ export interface OrgClientPanelProps {
     showSite: boolean;
     assignLabel: "Asignar" | "Reasignar";
     onAssign: () => void;
+    onLeave?: () => void;
+    onReactivate?: () => void;
     onClose: () => void;
     today?: Date;
 }
@@ -52,9 +56,14 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
     showSite,
     assignLabel,
     onAssign,
+    onLeave,
+    onReactivate,
     onClose,
     today = new Date(),
-}) => (
+}) => {
+    const [confirmBack, setConfirmBack] = useState(false);
+    const left = client?.service_status === "left";
+    return (
     <SidePanel
         isOpen={open}
         onClose={onClose}
@@ -117,12 +126,35 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
                 <Button type="button" variant="ghost" onClick={onClose}>
                     {ORG_PANEL_CLOSE}
                 </Button>
-                {client == null ? null : (
-                    <Button type="button" onClick={onAssign}>
-                        {assignLabel}
+                {client == null ? null : left ? (
+                    <Button type="button" onClick={() => setConfirmBack(true)}>
+                        {REACTIVATE_TITLE}
                     </Button>
+                ) : (
+                    <div className="flex gap-2">
+                        {onLeave ? (
+                            <Button type="button" variant="danger" onClick={onLeave}>
+                                {LEAVE_TITLE}
+                            </Button>
+                        ) : null}
+                        <Button type="button" onClick={onAssign}>
+                            {assignLabel}
+                        </Button>
+                    </div>
                 )}
             </div>
+            <NexiaPremiumConfirmModal
+                isOpen={confirmBack}
+                onClose={() => setConfirmBack(false)}
+                onConfirm={() => {
+                    setConfirmBack(false);
+                    onReactivate?.();
+                }}
+                title={REACTIVATE_TITLE}
+                confirmLabel={REACTIVATE_TITLE}
+                description={REACTIVATE_BODY}
+            />
         </div>
     </SidePanel>
-);
+    );
+};

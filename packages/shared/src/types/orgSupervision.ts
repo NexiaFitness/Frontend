@@ -6,7 +6,7 @@
  * invalida la respuesta. La pantalla no inventa un motivo. El hecho del
  * motivo (fracción o nota abierta) es opcional: si la clave no viene, es
  * null. Un par de cumplimiento a medias, o una nota que no es 1 o 2, rechaza
- * la fila. Shared 6.3.1. Por encima de 400 líneas: los cuatro parsers comparten
+ * la fila. Shared 6.3.2. Por encima de 400 líneas: los cuatro parsers comparten
  * los lectores. Partirlos copiaría las guardas.
  * @author Frontend
  * @since 2026-12-03
@@ -84,6 +84,8 @@ export interface SupervisionRosterRow {
     adherence_due: number;
     satisfaction_rating: number | null;
     satisfaction_on: string | null;
+    /** Absent on older payloads. Missing means still in service. */
+    service_status?: "active" | "left";
 }
 
 export interface SupervisionTrainer {
@@ -348,6 +350,7 @@ export function parseSupervisionRoster(data: unknown): SupervisionRosterRow[] | 
         const due = readCount(item.adherence_due);
         const rating = readNullableInt(item.satisfaction_rating);
         const satisfactionOn = readNullableText(item.satisfaction_on);
+        const serviceStatus = readServiceStatus(item.service_status);
         if (
             clientId == null ||
             nombre == null ||
@@ -365,7 +368,8 @@ export function parseSupervisionRoster(data: unknown): SupervisionRosterRow[] | 
             completed == null ||
             due == null ||
             rating === undefined ||
-            satisfactionOn === undefined
+            satisfactionOn === undefined ||
+            serviceStatus == null
         ) {
             return null;
         }
@@ -387,8 +391,15 @@ export function parseSupervisionRoster(data: unknown): SupervisionRosterRow[] | 
             adherence_due: due,
             satisfaction_rating: rating,
             satisfaction_on: satisfactionOn,
+            service_status: serviceStatus,
         };
     });
+}
+
+function readServiceStatus(value: unknown): "active" | "left" | null {
+    if (value === undefined) return "active";
+    if (value === "active" || value === "left") return value;
+    return null;
 }
 
 export function parseSupervisionTrainers(data: unknown): SupervisionTrainer[] | null {

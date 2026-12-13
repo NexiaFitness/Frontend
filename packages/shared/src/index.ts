@@ -50,6 +50,22 @@ export {
 export { parseAdminPhysicalTestsApiError } from "./utils/adminPhysicalTests/parseAdminPhysicalTestsApiError";
 export * from "./api/accountApi";
 export * from "./api/trainerApi";
+export * from "./api/relationshipApi";
+export {
+    parseClientService,
+    parseLeftClients,
+    parseServiceChange,
+    splitServiceRoster,
+    LEAVE_REASONS,
+} from "./types/clientRelationship";
+export type {
+    ClientService,
+    LeaveReason,
+    LeftClient,
+    ServiceChange,
+    ServiceRosterRow,
+    ServiceStatus,
+} from "./types/clientRelationship";
 export * from "./api/trainingPlansApi";
 export {
     useGetSessionsQuery,

@@ -10,7 +10,7 @@
  * @since v4.5.0
  */
 
-import React, { useState } from "react";
+import React from "react";
 import { useScrollDashboardWhenReady } from "@/hooks/useScrollDashboardWhenReady";
 import { useParams, useNavigate } from "react-router-dom";
 import { LoadingSpinner } from "@/components/ui/feedback/LoadingSpinner";
@@ -19,18 +19,14 @@ import { useGetClientQuery } from "@nexia/shared/api/clientsApi";
 import { ClientEditForm } from "@/components/clients/forms/ClientEditForm";
 import { ClientEquipmentSection } from "@/components/clients/ClientEquipmentSection";
 import { Button } from "@/components/ui/buttons";
-import { DeleteClientModal } from "@/components/clients/modals/DeleteClientModal";
+import { ClientServiceZone } from "@/components/clients/ClientServiceZone";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PageTitle } from "@/components/dashboard/shared/PageTitle";
-import {
-    PLATFORM_ONBOARDING_DANGER_ZONE,
-    PLATFORM_ONBOARDING_PAGE_EYEBROW,
-} from "@/components/ui/forms/platformFormPresentation";
+import { PLATFORM_ONBOARDING_PAGE_EYEBROW } from "@/components/ui/forms/platformFormPresentation";
 export const ClientEdit: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const clientId = parseInt(id || "0", 10);
-    const [showDeleteModal, setShowDeleteModal] = useState(false);
 
     const { data: client, isLoading, error } = useGetClientQuery(clientId, {
         skip: !id || isNaN(clientId),
@@ -97,7 +93,7 @@ export const ClientEdit: React.FC = () => {
                 <p className={PLATFORM_ONBOARDING_PAGE_EYEBROW}>Onboarding · Cliente</p>
                 <PageTitle
                     title="Editar perfil"
-                    subtitle="Modifica los datos personales, métricas antropométricas, parámetros de entrenamiento y notas del cliente. También puedes desvincular el cliente de tu lista."
+                    subtitle="Modifica los datos personales, métricas antropométricas, parámetros de entrenamiento y notas del cliente."
                 />
             </div>
 
@@ -105,34 +101,7 @@ export const ClientEdit: React.FC = () => {
 
             <ClientEquipmentSection clientId={clientId} />
 
-            {/* Zona de Peligro - Desvincular Cliente */}
-            <div className={PLATFORM_ONBOARDING_DANGER_ZONE}>
-                <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-destructive/80">
-                    Acciones irreversibles
-                </p>
-                <h3 className="text-lg font-semibold text-destructive mb-2">
-                    Zona de peligro
-                </h3>
-                <p className="text-sm text-muted-foreground mb-4">
-                    Desvincular este cliente lo eliminará de tu lista. El cliente seguirá existiendo en el sistema.
-                </p>
-                <div className="flex justify-end pt-2">
-                    <Button
-                        type="button"
-                        variant="danger"
-                        onClick={() => setShowDeleteModal(true)}
-                    >
-                        Desvincular cliente
-                    </Button>
-                </div>
-            </div>
-
-            <DeleteClientModal
-                isOpen={showDeleteModal}
-                onClose={() => setShowDeleteModal(false)}
-                client={client}
-                onDeleteSuccess={handleUnlinkSuccess}
-            />
+            <ClientServiceZone client={client} onUnlink={handleUnlinkSuccess} />
         </div>
     );
 };

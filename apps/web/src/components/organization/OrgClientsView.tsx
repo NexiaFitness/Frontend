@@ -17,6 +17,7 @@ import { NexiaDataTable, type NexiaDataTableColumn, type NexiaSortDirection } fr
 import { NEXIA_TONE_BADGE_VARIANT } from "@/components/ui/tone/tonePresentation";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHeader";
+import { LeftClientsSection } from "@/components/clients/LeftClientsSection";
 import { OrgClientPanel } from "./OrgClientPanel";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
@@ -66,6 +67,8 @@ import { ORG_PORTAL_PAGE_SIZE as PAGE_SIZE, type OrgSort } from "./orgPortalRost
 
 export interface OrgClientsViewProps {
     clients: SupervisionRosterRow[];
+    leftClients?: SupervisionRosterRow[];
+    orgId?: number | null;
     totalClients: number;
     filteredCount: number;
     attention: Map<number, SupervisionQueueItem>;
@@ -91,6 +94,8 @@ export interface OrgClientsViewProps {
     onClear: () => void;
     onCloseClient: () => void;
     onAssignResponsible: () => void;
+    onLeave?: () => void;
+    onReactivate?: () => void;
     onRetry: () => void;
     onInvite: () => void;
     clientHref: (clientId: number) => string;
@@ -99,6 +104,8 @@ export interface OrgClientsViewProps {
 
 export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     clients,
+    leftClients = [],
+    orgId = null,
     totalClients,
     filteredCount,
     attention,
@@ -124,6 +131,8 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     onClear,
     onCloseClient,
     onAssignResponsible,
+    onLeave,
+    onReactivate,
     onRetry,
     onInvite,
     clientHref,
@@ -202,7 +211,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
         ];
     }, [attention, gyms, showSite, today]);
 
-    const rosterEmpty = status === "ready" && totalClients === 0;
+    const rosterEmpty = status === "ready" && totalClients === 0 && leftClients.length === 0;
     const filterEmpty = status === "ready" && totalClients > 0 && filteredCount === 0;
     const filtersActive = query.trim().length > 0 || view !== "todos" || trainerId !== "";
     const panelOpen = openClient != null || openMissing;
@@ -273,7 +282,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                                 }
                             />
                         ) : null}
-                        {filterEmpty ? (
+                        {totalClients === 0 && status === "ready" ? null : filterEmpty ? (
                             <NexiaEmptyState title={ORG_EMPTY_FILTER_TITLE} description={ORG_EMPTY_FILTER_BODY} />
                         ) : (
                             <NexiaDataTable
@@ -299,6 +308,16 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                                 }
                             />
                         )}
+                        {orgId != null ? (
+                            <LeftClientsSection
+                                orgId={orgId}
+                                people={leftClients.map((client) => ({
+                                    id: client.client_id,
+                                    nombre: client.nombre,
+                                    apellidos: client.apellidos,
+                                }))}
+                            />
+                        ) : null}
                     </>
                 )}
             </div>
@@ -310,6 +329,8 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                 showSite={showSite}
                 assignLabel={responsibleAction(openClient?.trainer_id != null)}
                 onAssign={onAssignResponsible}
+                onLeave={onLeave}
+                onReactivate={onReactivate}
                 onClose={onCloseClient}
                 today={today}
             />

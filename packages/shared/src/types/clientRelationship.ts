@@ -1,0 +1,109 @@
+/**
+ * clientRelationship.ts — Baja, deshacer y vuelta a alta.
+ * Un motivo ausente es válido. «left» solo cuenta si la cuenta sigue viva.
+ */
+
+export const LEAVE_REASONS = ["price", "time", "result", "moved", "health", "other"] as const;
+
+export type LeaveReason = (typeof LEAVE_REASONS)[number];
+
+export type ServiceStatus = "active" | "left";
+
+export interface ClientService {
+    service_status: ServiceStatus;
+    can_leave: boolean;
+    can_reactivate: boolean;
+    is_personal: boolean;
+}
+
+export interface LeftClient {
+    client_id: number;
+    nombre: string;
+    apellidos: string;
+    left_event_id: number;
+}
+
+export interface ServiceChange {
+    event_id: number;
+    service_status: ServiceStatus;
+}
+
+export interface ServiceRosterRow {
+    is_active: boolean;
+    service_status?: ServiceStatus;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null;
+}
+
+function readStatus(value: unknown): ServiceStatus | null {
+    if (value === "active" || value === "left") return value;
+    return null;
+}
+
+export function parseClientService(data: unknown): ClientService | null {
+    if (!isRecord(data)) return null;
+    const serviceStatus = readStatus(data.service_status);
+    if (
+        serviceStatus == null ||
+        typeof data.can_leave !== "boolean" ||
+        typeof data.can_reactivate !== "boolean" ||
+        typeof data.is_personal !== "boolean"
+    ) {
+        return null;
+    }
+    return {
+        service_status: serviceStatus,
+        can_leave: data.can_leave,
+        can_reactivate: data.can_reactivate,
+        is_personal: data.is_personal,
+    };
+}
+
+export function parseLeftClients(data: unknown): LeftClient[] | null {
+    if (!Array.isArray(data)) return null;
+    const rows: LeftClient[] = [];
+    for (const item of data) {
+        if (!isRecord(item)) return null;
+        const clientId = item.client_id;
+        const eventId = item.left_event_id;
+        if (
+            typeof clientId !== "number" ||
+            typeof eventId !== "number" ||
+            typeof item.nombre !== "string" ||
+            typeof item.apellidos !== "string"
+        ) {
+            return null;
+        }
+        rows.push({
+            client_id: clientId,
+            nombre: item.nombre,
+            apellidos: item.apellidos,
+            left_event_id: eventId,
+        });
+    }
+    return rows;
+}
+
+export function parseServiceChange(data: unknown): ServiceChange | null {
+    if (!isRecord(data)) return null;
+    const serviceStatus = readStatus(data.service_status);
+    if (typeof data.event_id !== "number" || serviceStatus == null) return null;
+    return { event_id: data.event_id, service_status: serviceStatus };
+}
+
+/** In service counts. A left client is listed apart and does not enter the total. */
+export function splitServiceRoster<T extends ServiceRosterRow>(rows: T[]): {
+    inService: T[];
+    left: T[];
+} {
+    const inService: T[] = [];
+    const left: T[] = [];
+    for (const row of rows) {
+        if (!row.is_active) continue;
+        if (row.service_status === "left") left.push(row);
+        else inService.push(row);
+    }
+    return { inService, left };
+}

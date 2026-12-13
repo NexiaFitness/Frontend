@@ -14,6 +14,7 @@ import {
     NEXIA_PREMIUM_CONFIRM_AUXILIARY_CLASS,
     NEXIA_PREMIUM_MODAL_ENTITY_EMPHASIS_CLASS,
 } from "@/components/ui/modals";
+import { UNLINK_BODY, UNLINK_CONFIRM, UNLINK_TITLE } from "../clientLeavePresentation";
 
 interface DeleteClientModalProps {
     isOpen: boolean;
@@ -56,22 +57,16 @@ export const DeleteClientModal: React.FC<DeleteClientModalProps> = ({
             onConfirm={handleUnlink}
             isLoading={isLoading}
             loadingConfirmLabel="Desvinculando…"
-            title="Desvincular cliente"
+            title={UNLINK_TITLE}
             description={
                 <>
-                    ¿Estás seguro de que deseas desvincular a{" "}
-                    <span className={NEXIA_PREMIUM_MODAL_ENTITY_EMPHASIS_CLASS}>
-                        {clientName}
-                    </span>
-                    ?
+                    <span className={NEXIA_PREMIUM_MODAL_ENTITY_EMPHASIS_CLASS}>{clientName}</span>
                 </>
             }
             bodyContent={
-                <p className={NEXIA_PREMIUM_CONFIRM_AUXILIARY_CLASS}>
-                    Esta acción es irreversible.
-                </p>
+                <p className={NEXIA_PREMIUM_CONFIRM_AUXILIARY_CLASS}>{UNLINK_BODY}</p>
             }
-            confirmLabel="Desvincular cliente"
+            confirmLabel={UNLINK_CONFIRM}
         />
     );
 };

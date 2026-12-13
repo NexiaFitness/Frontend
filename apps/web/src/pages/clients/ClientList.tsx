@@ -10,7 +10,9 @@ import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { Plus } from "lucide-react";
 import {
+    selectActiveOrgId,
     useClientsListWithMetrics,
+    useGetLeftClientsQuery,
     useGetRecentActivityQuery,
     useGetCurrentTrainerProfileQuery,
     useCompleteProfileModal,
@@ -33,6 +35,7 @@ import { ClientListActivityAside } from "@/components/clients/ClientListActivity
 import { ClientListEmptyState } from "@/components/clients/ClientListEmptyState";
 import { ClientInvitationListRow } from "@/components/clients/ClientInvitationListRow";
 import { ClientListRow } from "@/components/clients/ClientListRow";
+import { LeftClientsSection } from "@/components/clients/LeftClientsSection";
 import {
     CLIENT_LIST_COPY,
     CLIENT_LIST_GLOW,
@@ -57,6 +60,7 @@ type StatusFilter = "all" | "active" | "paused";
 export const ClientList: React.FC = () => {
     const navigate = useNavigate();
     const { user } = useSelector((state: RootState) => state.auth);
+    const activeOrgId = useSelector(selectActiveOrgId);
     const { shouldBlock } = useCompleteProfileModal();
     const [showCompleteProfileModal, setShowCompleteProfileModal] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
@@ -102,6 +106,10 @@ export const ClientList: React.FC = () => {
         search: searchDebounced.trim() || null,
         status: statusParam ?? null,
         skip: !authReady,
+    });
+
+    const { data: leftClients } = useGetLeftClientsQuery(activeOrgId ?? 0, {
+        skip: activeOrgId == null || !authReady,
     });
 
     const rosterEmails = useMemo(
@@ -154,11 +162,13 @@ export const ClientList: React.FC = () => {
         invitationsError && isCompleteProfileRequired(invitationsQueryError);
     const listError =
         isError || (showInvitations && invitationsError && !invitationsBlockedByProfile);
+    const hasLeft = (leftClients?.length ?? 0) > 0;
     const isEmpty =
         !listLoading &&
         !listError &&
         items.length === 0 &&
-        (!showInvitations || invitationItems.length === 0);
+        (!showInvitations || invitationItems.length === 0) &&
+        !hasLeft;
     const rosterTotal = total + (showInvitations ? invitationItems.length : 0);
 
     const listErrorMessage = useMemo(() => {
@@ -290,6 +300,16 @@ export const ClientList: React.FC = () => {
 
                             <ClientListActivityAside items={activities} isLoading={activityLoading} />
                         </div>
+                    ) : null}
+                    {activeOrgId != null ? (
+                        <LeftClientsSection
+                            orgId={activeOrgId}
+                            people={(leftClients ?? []).map((client) => ({
+                                id: client.client_id,
+                                nombre: client.nombre,
+                                apellidos: client.apellidos,
+                            }))}
+                        />
                     ) : null}
                 </div>
             </div>

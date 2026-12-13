@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 6.3.2 — 2026-12-13
+
+### Added (baja y reactivación)
+
+- Estado de servicio del cliente y los hechos de la relación: alta, baja con motivo opcional, reactivación y deshacer. El deshacer apunta a esa baja y el par no cuenta.
+
 ## 6.3.0 — 2026-12-02
 
 ### Added (F1-P5a)

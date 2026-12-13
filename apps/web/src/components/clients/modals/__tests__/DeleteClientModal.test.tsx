@@ -62,7 +62,7 @@ describe("DeleteClientModal", () => {
             screen.getByRole("heading", { name: "Desvincular cliente" })
         ).toBeInTheDocument();
         expect(
-            screen.getByText(/¿Estás seguro de que deseas desvincular a/i)
+            screen.getByText("El cliente sigue en la empresa. Deja de ser su responsable.")
         ).toBeInTheDocument();
         expect(
             screen.getByText(`${mockClient.nombre} ${mockClient.apellidos}`)
@@ -72,7 +72,7 @@ describe("DeleteClientModal", () => {
     it("muestra la descripción del modal con el nombre del cliente", () => {
         render(<DeleteClientModal {...defaultProps} />);
         expect(
-            screen.getByText(/¿Estás seguro de que deseas desvincular a/i)
+            screen.getByText("El cliente sigue en la empresa. Deja de ser su responsable.")
         ).toBeInTheDocument();
         expect(
             screen.getByText(`${mockClient.nombre} ${mockClient.apellidos}`)
@@ -89,16 +89,17 @@ describe("DeleteClientModal", () => {
     it("ejecuta onDeleteSuccess tras confirmar eliminación", async () => {
         const user = userEvent.setup();
         render(<DeleteClientModal {...defaultProps} />);
-        await user.click(screen.getByRole("button", { name: /Desvincular cliente/i }));
+        await user.click(screen.getByRole("button", { name: "Desvincular" }));
         expect(mockUnlinkClient).toHaveBeenCalledTimes(1);
         expect(defaultProps.onDeleteSuccess).toHaveBeenCalledTimes(1);
         expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
     });
 
-    it("muestra mensaje de advertencia irreversible", () => {
+    it("explica que el cliente sigue en la empresa", () => {
         render(<DeleteClientModal {...defaultProps} />);
         expect(
-            screen.getByText("Esta acción es irreversible.")
+            screen.getByText("El cliente sigue en la empresa. Deja de ser su responsable.")
         ).toBeInTheDocument();
+        expect(screen.queryByText("Esta acción es irreversible.")).not.toBeInTheDocument();
     });
 });
