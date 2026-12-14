@@ -42,11 +42,18 @@ export type OrgFigureTone = "neutral" | "success" | "warning" | "destructive";
 /** Tinte del icono KPI inicio empresa — paridad dashboard entrenador (no gris por defecto). */
 export type OrgHomeKpiIconTone = "primary" | "success" | "warning" | "destructive";
 
+export interface OrgFigureTrend {
+    arrow: "up" | "down" | null;
+    label: string;
+}
+
 export interface OrgFigure {
     label: string;
     value: string;
     meta?: string;
     tone: OrgFigureTone;
+    /** Flecha solo si el número no es cero. La frase va sin flecha. */
+    trend?: OrgFigureTrend;
     /** The digit uses `tone`. Only «Requieren atención». The other three stay in the foreground. */
     paintValue?: boolean;
 }
@@ -328,9 +335,35 @@ export function orgHomeKpiIconTone(slotIndex: number, metricTone: OrgFigureTone)
     return "primary";
 }
 
+/** Punto distinto de cero. Un cero real y la frase no son flecha. */
+export function orgHomeArrow(raw: string | undefined): OrgFigureTrend | undefined {
+    const label = formatSatisfactionTrend(raw);
+    if (label == null || label === ORG_NO_PREVIOUS_PERIOD) return undefined;
+    const value = Number(String(raw).trim());
+    if (!Number.isFinite(value) || value === 0) return undefined;
+    return { arrow: value > 0 ? "up" : "down", label };
+}
+
+/** Personas, sin decimal. */
+export function orgHomeCountArrow(raw: string | undefined): OrgFigureTrend | undefined {
+    if (raw == null || !/^[+-]?\d+$/.test(raw.trim())) return undefined;
+    const value = Number(raw);
+    if (!Number.isFinite(value) || value === 0) return undefined;
+    return {
+        arrow: value > 0 ? "up" : "down",
+        label: value > 0 ? `+${value}` : String(value),
+    };
+}
+
+export function orgHomeSentence(raw: string | undefined): OrgFigureTrend | undefined {
+    if (formatSatisfactionTrend(raw) !== ORG_NO_PREVIOUS_PERIOD) return undefined;
+    return { arrow: null, label: ORG_NO_PREVIOUS_PERIOD };
+}
+
 function satisfactionMeta(home: SupervisionHome): string | undefined {
-    const trend = formatSatisfactionTrend(home.satisfaction_trend);
-    if (trend != null) return trend;
+    if (formatSatisfactionTrend(home.satisfaction_trend) === ORG_NO_PREVIOUS_PERIOD) {
+        return ORG_NO_PREVIOUS_PERIOD;
+    }
     if (home.satisfaction_average == null) {
         return home.satisfaction_count === 0 ? "Sin valoraciones del atleta" : undefined;
     }
@@ -364,6 +397,7 @@ export function homeFigures(home: SupervisionHome, gymCountMeta: number | null):
                     ? countMeta(gymCountMeta, "centro", "centros")
                     : undefined,
             tone: "neutral",
+            trend: orgHomeCountArrow(home.client_net),
         },
         {
             label: ORG_HOME_COMPLIANCE,
@@ -373,12 +407,14 @@ export function homeFigures(home: SupervisionHome, gymCountMeta: number | null):
                     ? "Hacen falta 4 sesiones ya vencidas"
                     : `${home.compliance_completed} de ${home.compliance_due}`,
             tone: compliance.tone,
+            trend: orgHomeArrow(home.compliance_trend) ?? orgHomeSentence(home.compliance_trend),
         },
         {
             label: ORG_HOME_SATISFACTION,
             value: satisfaction.value,
             meta: satisfactionMeta(home),
             tone: satisfaction.tone,
+            trend: orgHomeArrow(home.satisfaction_trend),
         },
     ];
 }

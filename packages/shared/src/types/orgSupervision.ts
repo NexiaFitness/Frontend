@@ -62,6 +62,10 @@ export interface SupervisionHome {
     satisfaction_count: number;
     /** Point change versus the previous 28 days, or no_previous_period. Empty when the figure is hidden. */
     satisfaction_trend?: string;
+    /** Percentage-point change of compliance. Empty until two closed windows exist. */
+    compliance_trend?: string;
+    /** Signed headcount over 28 closed days. Empty while any of those days is missing. */
+    client_net?: string;
     queue: SupervisionQueueItem[];
     queue_total: number;
     /** People Equipo would list in this scope, including an empty book. */
@@ -287,6 +291,8 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
     const average = readNullableNumber(data.satisfaction_average);
     const satisfactionCount = readCount(data.satisfaction_count);
     const satisfactionTrend = readOptionalTrend(data.satisfaction_trend);
+    const complianceTrend = readOptionalTrend(data.compliance_trend);
+    const clientNet = readOptionalTrend(data.client_net);
     const queue = parseList(data.queue, parseSupervisionQueueItem);
     const queueTotal = readCount(data.queue_total);
     const scopeActiveRaw = data.scope_active_clients;
@@ -307,6 +313,8 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
         average === undefined ||
         satisfactionCount == null ||
         satisfactionTrend === undefined ||
+        complianceTrend === undefined ||
+        clientNet === undefined ||
         queue == null ||
         queueTotal == null ||
         // Ausente es válido. Presente y mal formado no: si no, Inicio entero desaparece.
@@ -328,6 +336,8 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
         satisfaction_average: average,
         satisfaction_count: satisfactionCount,
         satisfaction_trend: satisfactionTrend,
+        compliance_trend: complianceTrend,
+        client_net: clientNet,
         queue,
         queue_total: queueTotal,
     };

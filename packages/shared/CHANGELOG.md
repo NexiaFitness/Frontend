@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 6.3.4 — 2026-12-14
+
+### Added (Inicio, serie oficial)
+
+- `SupervisionHome.compliance_trend` y `client_net`. Ausentes se leen como cadena vacía. Una cadena que no es texto rechaza el home.
+
 ## 6.3.3 — 2026-12-14
 
 ### Added (Inicio, equipo de la semana)

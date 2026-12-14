@@ -12,6 +12,8 @@ import {
     formatSatisfactionTrend,
     homeFigures,
     homeTeamIdleCopy,
+    orgHomeArrow,
+    orgHomeCountArrow,
     relativeDayLabel,
 } from "../orgSupervisionCopy";
 
@@ -105,6 +107,53 @@ describe("homeFigures", () => {
     it("escribe el cambio en puntos con coma", () => {
         expect(formatSatisfactionTrend("+1.0")).toBe("+1,0");
         expect(formatSatisfactionTrend("-0.5")).toBe("-0,5");
+    });
+
+    it("pinta flecha solo con un cambio distinto de cero", () => {
+        const up = homeFigures(
+            {
+                ...emptyHome,
+                satisfaction_average: 4.5,
+                satisfaction_count: 5,
+                satisfaction_trend: "+0.5",
+                compliance_status: "value",
+                compliance_ratio: 0.8,
+                compliance_completed: 8,
+                compliance_due: 10,
+                compliance_trend: "+10.0",
+                client_net: "+3",
+                active_clients: 4,
+            },
+            1,
+        );
+        expect(up[0]?.trend).toBeUndefined();
+        expect(up[1]?.trend).toEqual({ arrow: "up", label: "+3" });
+        expect(up[2]?.trend).toEqual({ arrow: "up", label: "+10,0" });
+        expect(up[3]?.trend).toEqual({ arrow: "up", label: "+0,5" });
+        expect(up[3]?.meta).toBe("5 valoraciones");
+        expect(orgHomeArrow("+0.0")).toBeUndefined();
+        expect(orgHomeArrow("no_previous_period")).toBeUndefined();
+        expect(orgHomeCountArrow("0")).toBeUndefined();
+        expect(orgHomeCountArrow("no_previous_period")).toBeUndefined();
+    });
+
+    it("la frase del periodo anterior no lleva flecha", () => {
+        const figures = homeFigures(
+            {
+                ...emptyHome,
+                compliance_status: "value",
+                compliance_ratio: 0.8,
+                compliance_completed: 8,
+                compliance_due: 10,
+                compliance_trend: "no_previous_period",
+            },
+            1,
+        );
+        expect(figures[2]?.trend).toEqual({
+            arrow: null,
+            label: "Sin periodo anterior",
+        });
+        expect(figures[2]?.meta).toBe("8 de 10");
     });
 });
 

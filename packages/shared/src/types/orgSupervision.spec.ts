@@ -43,6 +43,8 @@ describe("parseSupervisionHome", () => {
         expect(home?.queue[0]?.adherence_due).toBeNull();
         expect(home?.queue[0]?.open_rating).toBeNull();
         expect(home?.scope_staff_count).toBeUndefined();
+        expect(home?.compliance_trend).toBe("");
+        expect(home?.client_net).toBe("");
         expect(
             parseSupervisionHome({
                 attention_count: 0,
@@ -73,6 +75,22 @@ describe("parseSupervisionHome", () => {
                 queue: [],
                 queue_total: 0,
                 scope_staff_count: "dos",
+            }),
+        ).toBeNull();
+        expect(
+            parseSupervisionHome({
+                attention_count: 0,
+                without_trainer_count: 0,
+                active_clients: 0,
+                compliance_status: "insufficient",
+                compliance_ratio: null,
+                compliance_completed: 0,
+                compliance_due: 0,
+                satisfaction_average: null,
+                satisfaction_count: 0,
+                queue: [],
+                queue_total: 0,
+                client_net: 3,
             }),
         ).toBeNull();
         expect(

@@ -168,6 +168,7 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                                                   ? orgSupervisionMetricValueClass(figure.tone)
                                                   : undefined
                                           }
+                                          trend={figure.trend}
                                           icon={FIGURE_ICONS[index]}
                                       />
                                   );

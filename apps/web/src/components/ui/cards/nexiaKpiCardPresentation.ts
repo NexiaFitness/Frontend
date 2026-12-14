@@ -16,3 +16,10 @@ export {
     KPI_CARD_VALUE as NEXIA_KPI_VALUE,
     KPI_VALUE_TONE as NEXIA_KPI_VALUE_TONE,
 } from "./kpiCardPresentation";
+
+/** Misma flecha que la tarjeta del entrenador. El cero no se pinta. */
+export const NEXIA_KPI_TREND =
+    "inline-flex min-w-0 shrink-0 items-center gap-1 text-xs font-semibold tabular-nums";
+export const NEXIA_KPI_TREND_UP = "text-success";
+export const NEXIA_KPI_TREND_DOWN = "text-destructive";
+export const NEXIA_KPI_TREND_NEUTRAL = "text-muted-foreground";
