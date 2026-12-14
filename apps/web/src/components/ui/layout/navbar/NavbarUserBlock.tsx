@@ -10,11 +10,12 @@
  */
 
 import React, { useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import clsx from "clsx";
 import type { User } from "@nexia/shared/types/auth";
 import { showsContextSelector } from "@/components/organization/orgPortalAccess";
 import { OrgUserContextMenu } from "@/components/organization/OrgUserContextMenu";
-import { NAVBAR_USER_MENU_TRIGGER } from "./navbarUserMenuPresentation";
+import { NAVBAR_USER_MENU_CHEVRON, NAVBAR_USER_MENU_TRIGGER } from "./navbarUserMenuPresentation";
 
 export interface NavbarUserBlockProps {
     user: User | null;
@@ -81,6 +82,7 @@ export const NavbarUserBlock: React.FC<NavbarUserBlockProps> = ({ user, classNam
                 onClick={() => setMenuOpen((prev) => !prev)}
             >
                 {inner}
+                <ChevronDown className={NAVBAR_USER_MENU_CHEVRON} aria-hidden />
             </button>
             <OrgUserContextMenu
                 open={menuOpen}

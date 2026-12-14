@@ -63,16 +63,16 @@ describe("OrgUserContextMenu", () => {
             <OrgUserContextMenu open onClose={vi.fn()} anchorRef={anchorRef} />,
         );
         expect(screen.getByRole("menuitem", { name: "QA Centro Portal · Administrador" })).toBeInTheDocument();
-        expect(screen.getByRole("menuitem", { name: "Crear empresa" })).toBeInTheDocument();
+        expect(screen.getByRole("menuitem", { name: "Crear otra empresa" })).toBeInTheDocument();
     });
 
-    it("abre modal de alta al pulsar Crear empresa", async () => {
+    it("abre modal de alta al pulsar Crear otra empresa", async () => {
         const user = userEvent.setup();
         const anchorRef = { current: document.createElement("button") };
         render(
             <OrgUserContextMenu open onClose={vi.fn()} anchorRef={anchorRef} />,
         );
-        await user.click(screen.getByRole("menuitem", { name: "Crear empresa" }));
+        await user.click(screen.getByRole("menuitem", { name: "Crear otra empresa" }));
         expect(screen.getByRole("button", { name: "Crear empresa" })).toBeInTheDocument();
     });
 });

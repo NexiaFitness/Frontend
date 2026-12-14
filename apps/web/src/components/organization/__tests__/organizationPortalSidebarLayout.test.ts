@@ -18,8 +18,10 @@ describe("organizationPortalSidebarLayout", () => {
         expect(ORG_SIDEBAR_PRIMARY_NAV_ORDER).toEqual(["home", "clients", "team"]);
     });
 
-    it("misma altura mínima en identidad, enlaces y disclosure", () => {
-        expect(ORG_SIDEBAR_IDENTITY).toContain(ORG_SIDEBAR_ROW_HEIGHT);
+    it("la marca de empresa o centro tiene el aire del pie; los enlaces siguen en fila", () => {
+        expect(ORG_SIDEBAR_IDENTITY).toContain("py-4");
+        expect(ORG_SIDEBAR_IDENTITY).toContain("pl-[14px]");
+        expect(ORG_SIDEBAR_IDENTITY).not.toContain(ORG_SIDEBAR_ROW_HEIGHT);
         expect(ORG_SIDEBAR_DISCLOSURE_BUTTON).toContain(ORG_SIDEBAR_ROW_HEIGHT);
         expect(orgPortalNavLinkClass(false, true, "sidebar")).toContain(ORG_SIDEBAR_ROW_HEIGHT);
         expect(orgPortalNavLinkClass(false, false, "sidebar")).toContain(ORG_SIDEBAR_ROW_HEIGHT);

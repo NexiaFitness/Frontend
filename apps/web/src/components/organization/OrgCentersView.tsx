@@ -5,7 +5,6 @@
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
 import type { SupervisionCenterMetrics, SupervisionCenterRow } from "@nexia/shared";
-import { Badge } from "@/components/ui/Badge";
 import { buttonClass } from "@/components/ui/buttons/buttonPresentation";
 import { NexiaEmptyState, ResourceQueryState } from "@/components/ui/feedback";
 import { NexiaDataTable, type NexiaDataTableColumn } from "@/components/ui/table";
@@ -14,15 +13,11 @@ import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHeader";
 import { orgCompanySettingsPath, orgCenterHomePath } from "./orgPortalPaths";
 import {
-    supervisionAttentionFigure,
-    supervisionAttentionUrgentFromCenter,
+    centerAttentionCell,
     supervisionComplianceFigure,
     supervisionSatisfactionFigure,
 } from "./orgSupervisionCopy";
-import {
-    orgSupervisionAttentionBadgeVariant,
-    orgSupervisionMetricValueClass,
-} from "./orgSupervisionMetricPresentation";
+import { orgSupervisionMetricValueClass } from "./orgSupervisionMetricPresentation";
 import {
     ORG_CENTERS_EMPTY_BODY,
     ORG_CENTERS_EMPTY_SETTINGS,
@@ -83,18 +78,10 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
                 header: "Requieren atención",
                 priority: 2,
                 cell: (row) => {
-                    const figure = supervisionAttentionFigure(
-                        row.attention_count,
-                        supervisionAttentionUrgentFromCenter(row),
+                    const figure = centerAttentionCell(row);
+                    return (
+                        <span className={orgSupervisionMetricValueClass(figure.tone)}>{figure.value}</span>
                     );
-                    if (row.attention_count > 0) {
-                        return (
-                            <Badge variant={orgSupervisionAttentionBadgeVariant(figure.tone)}>
-                                {figure.value}
-                            </Badge>
-                        );
-                    }
-                    return <span className={orgSupervisionMetricValueClass(figure.tone)}>{figure.value}</span>;
                 },
             },
             {

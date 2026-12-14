@@ -76,9 +76,9 @@ export const ORG_SIDEBAR_CENTER_ROW = cn(
 
 export const ORG_SIDEBAR_CENTER_ROW_NAME = "min-w-0 flex-1 line-clamp-2";
 
+/** Mismo aire que el pie del rail (la inicial de la persona): py-4 y 14 px a los lados. */
 export const ORG_SIDEBAR_IDENTITY = cn(
-    ORG_SIDEBAR_ROW_HEIGHT,
-    "flex shrink-0 items-center gap-3 border-b border-sidebar-border px-3",
+    "flex shrink-0 items-center gap-3 border-b border-sidebar-border py-4 pl-[14px] pr-[14px]",
 );
 
 export const ORG_SIDEBAR_BACK_SLOT = cn(

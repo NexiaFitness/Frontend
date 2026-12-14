@@ -21,7 +21,10 @@ import {
 import { orderContextOrganizations } from "./orgPortalAccess";
 import { contextOptionLabel } from "./orgContextLabel";
 import { OrgCreateCompanyModal } from "./OrgCreateCompanyModal";
-import { ORG_CONTEXT_CREATE, ORG_CONTEXT_PLACEHOLDER } from "./organizationPortalPresentation";
+import {
+    ORG_CONTEXT_CREATE_ANOTHER,
+    ORG_CONTEXT_PLACEHOLDER,
+} from "./organizationPortalPresentation";
 import { useOrgContextSwitch } from "@/hooks/organization/useOrgContextSwitch";
 import { cn } from "@/lib/utils";
 
@@ -141,7 +144,7 @@ export const OrgUserContextMenu: React.FC<OrgUserContextMenuProps> = ({
                 className={NAVBAR_USER_MENU_ITEM}
                 onClick={openCreate}
             >
-                {ORG_CONTEXT_CREATE}
+                {ORG_CONTEXT_CREATE_ANOTHER}
             </button>
         </div>
     ) : null;

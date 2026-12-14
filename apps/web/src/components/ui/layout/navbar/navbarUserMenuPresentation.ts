@@ -27,3 +27,5 @@ export const NAVBAR_USER_MENU_TRIGGER = cn(
     "flex items-center gap-3 rounded-lg px-1 py-1 transition-colors",
     "hover:bg-accent/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
 );
+
+export const NAVBAR_USER_MENU_CHEVRON = "size-4 shrink-0 text-muted-foreground";

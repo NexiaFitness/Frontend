@@ -377,6 +377,9 @@ export const ORG_CONTEXT_PLACEHOLDER = "Contexto";
 
 export const ORG_CONTEXT_CREATE = "Crear empresa";
 
+/** En el menú del nombre, estando ya dentro de una empresa. El formulario sigue diciendo «Crear empresa». */
+export const ORG_CONTEXT_CREATE_ANOTHER = "Crear otra empresa";
+
 export const ORG_CONTEXT_NAME = "Nombre de la empresa";
 
 export const ORG_CONTEXT_NAME_REQUIRED = "Escribe el nombre de la empresa.";

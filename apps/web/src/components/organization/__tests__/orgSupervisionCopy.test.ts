@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import type { SupervisionHome } from "@nexia/shared";
 import {
     adherenceLabel,
+    centerAttentionCell,
     formatSatisfactionTrend,
     homeFigures,
     homeTeamIdleCopy,
@@ -30,6 +31,27 @@ const emptyHome: SupervisionHome = {
     queue: [],
     queue_total: 0,
 };
+
+describe("centerAttentionCell", () => {
+    it("dice el hecho que la fila sí conoce y no pinta un cero en verde", () => {
+        expect(centerAttentionCell({ attention_count: 0, without_trainer_count: 0 })).toEqual({
+            value: "0",
+            tone: "neutral",
+        });
+        expect(centerAttentionCell({ attention_count: 1, without_trainer_count: 1 })).toEqual({
+            value: "1 sin entrenador",
+            tone: "destructive",
+        });
+        expect(centerAttentionCell({ attention_count: 5, without_trainer_count: 1 })).toEqual({
+            value: "5 · 1 sin entrenador",
+            tone: "destructive",
+        });
+        expect(centerAttentionCell({ attention_count: 1, without_trainer_count: 0 })).toEqual({
+            value: "1",
+            tone: "warning",
+        });
+    });
+});
 
 describe("homeFigures", () => {
     it("pinta la atención con su tono y deja las otras cifras en primer plano", () => {

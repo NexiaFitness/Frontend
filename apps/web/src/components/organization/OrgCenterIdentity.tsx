@@ -34,7 +34,7 @@ export const OrgCenterIdentity: React.FC<OrgCenterIdentityProps> = ({
     collapsed,
     className,
 }) => (
-    <div className={cn(ORG_SIDEBAR_IDENTITY, collapsed && "justify-center px-2", className)}>
+    <div className={cn(ORG_SIDEBAR_IDENTITY, collapsed && "justify-center", className)}>
         <span className={ORG_SIDEBAR_CENTER_IDENTITY_INITIALS} aria-hidden title={centerName}>
             {centerInitials(centerName)}
         </span>
