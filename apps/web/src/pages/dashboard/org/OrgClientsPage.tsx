@@ -18,15 +18,16 @@ import { useOrgClients } from "@/hooks/organization/useOrgClients";
 
 export default function OrgClientsPage() {
     const clients = useOrgClients();
+    const { closeClient, openClient } = clients;
     const invite = useOrgAthleteInvite();
-    const responsible = useOrgClientResponsible(clients.openClient);
+    const responsible = useOrgClientResponsible(openClient);
     const notice = useLeaveNotice(clients.activeOrgId);
     const [reactivate] = useReactivateClientMutation();
     useEffect(() => {
-        if (notice.undo == null || clients.openClient == null) return;
-        clients.closeClient();
-    }, [notice.undo, clients.openClient, clients.closeClient]);
-    const open = clients.openClient;
+        if (notice.undo == null || openClient == null) return;
+        closeClient();
+    }, [notice.undo, openClient, closeClient]);
+    const open = openClient;
     return (
         <>
         <ClientLeaveHost notice={notice} />
