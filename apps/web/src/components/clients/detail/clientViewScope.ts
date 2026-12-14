@@ -2,10 +2,12 @@
  * clientViewScope.ts — Alcance de la ficha de un cliente: entrenador de referencia y
  * si quien la ve puede escribir.
  *
- * Contexto: la pestaña Progreso se usa en dos sitios. En la ficha del entrenador
- * (ClientDetail) el alcance sale del token y se puede escribir. En la vista
- * supervisada del admin (AdminSupervisedClientPage) es de solo lectura y el
- * entrenador viene explícito en la URL (`/admin/users/:userId/clients/:clientId`).
+ * Contexto: la ficha se usa en tres sitios. En la ficha del entrenador
+ * (ClientDetail) el alcance sale del token y se puede escribir, salvo que el
+ * cliente esté de baja: entonces es solo lectura y la única acción es volver
+ * a darle de alta. En la vista supervisada del admin
+ * (AdminSupervisedClientPage) es de solo lectura y el entrenador viene
+ * explícito en la URL (`/admin/users/:userId/clients/:clientId`).
  *
  * Notas de mantenimiento:
  * - Sin proveedor rige el valor por defecto: entrenador, escritura permitida.

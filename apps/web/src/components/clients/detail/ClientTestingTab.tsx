@@ -5,8 +5,7 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Activity, AlertCircle, Plus } from "lucide-react";
-import { TEST_CATEGORIES, TestCategory } from "@nexia/shared";
-import { getMutationErrorMessage } from "@nexia/shared";
+import { TEST_CATEGORIES, TestCategory, getMutationErrorMessage } from "@nexia/shared";
 import { useClientTests } from "@nexia/shared/hooks/clients/useClientTests";
 import { useTestingAiInsights } from "@nexia/shared/hooks/clients/useTestingAiInsights";
 import {
@@ -24,6 +23,7 @@ import { Badge } from "@/components/ui/Badge";
 import { RadarChart } from "@/components/ui/charts/RadarChart";
 import { ProgressLineChart } from "@/components/ui/charts/ProgressLineChart";
 import { Button } from "@/components/ui/buttons/Button";
+import { RecordWriteButton } from "./recordWrite";
 import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
 import { PageTitle } from "@/components/dashboard/shared";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
@@ -129,7 +129,7 @@ function TestingAiInsightBlock({
                     <p className="text-xs text-muted-foreground">
                         {TESTING_AI_INSIGHT_STALE_PROMPT}
                     </p>
-                    <Button
+                    <RecordWriteButton
                         type="button"
                         variant="ghost"
                         size="sm"
@@ -140,7 +140,7 @@ function TestingAiInsightBlock({
                         {isGenerating
                             ? TESTING_AI_INSIGHT_GENERATING
                             : TESTING_AI_INSIGHT_UPDATE}
-                    </Button>
+                    </RecordWriteButton>
                 </div>
             )}
             {error && (
@@ -205,7 +205,7 @@ function UpcomingTestsBanner({
                                     vencía {formatTestingDate(item.next_due_date)}
                                 </span>
                             </div>
-                            <Button
+                            <RecordWriteButton
                                 type="button"
                                 variant="outline"
                                 size="sm"
@@ -214,7 +214,7 @@ function UpcomingTestsBanner({
                                 }
                             >
                                 {TESTING_UPCOMING_CTA}
-                            </Button>
+                            </RecordWriteButton>
                         </li>
                     ))}
                 </ul>
@@ -451,7 +451,7 @@ export const ClientTestingTab: React.FC<ClientTestingTabProps> = ({ clientId }) 
                         subtitle={TESTING_TAB_SUBTITLE}
                     />
                 </div>
-                <Button
+                <RecordWriteButton
                     variant="ghost-primary"
                     size="sm"
                     onClick={() => goToRegisterEvaluation()}
@@ -459,7 +459,7 @@ export const ClientTestingTab: React.FC<ClientTestingTabProps> = ({ clientId }) 
                 >
                     <Plus className="size-4" aria-hidden />
                     {TESTING_CTA_REGISTER}
-                </Button>
+                </RecordWriteButton>
             </div>
 
             <UpcomingTestsBanner
@@ -524,7 +524,7 @@ export const ClientTestingTab: React.FC<ClientTestingTabProps> = ({ clientId }) 
                         <p className={TESTING_EMPTY_DESCRIPTION_CLASS}>
                             {TESTING_EMPTY_DESCRIPTION}
                         </p>
-                        <Button
+                        <RecordWriteButton
                             type="button"
                             variant="ghost-primary"
                             size="sm"
@@ -532,7 +532,7 @@ export const ClientTestingTab: React.FC<ClientTestingTabProps> = ({ clientId }) 
                             onClick={() => goToRegisterEvaluation()}
                         >
                             {TESTING_CTA_REGISTER}
-                        </Button>
+                        </RecordWriteButton>
                     </div>
                 </div>
             ) : (

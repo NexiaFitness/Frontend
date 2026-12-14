@@ -19,6 +19,7 @@ import { trainersHandlers } from "../mocks/handlers/trainers";
 import { fatigueHandlers } from "../mocks/handlers/fatigue";
 import { adminCatalogHandlers } from "../mocks/handlers/adminCatalog";
 import { adminUsersHandlers } from "../mocks/handlers/adminUsers";
+import { organizationsHandlers } from "../mocks/handlers/organizations";
 
 // Servidor MSW con handlers centralizados
 export const server = setupServer(
@@ -31,7 +32,8 @@ export const server = setupServer(
     ...trainersHandlers,
     ...fatigueHandlers,
     ...adminCatalogHandlers,
-    ...adminUsersHandlers
+    ...adminUsersHandlers,
+    ...organizationsHandlers,
 );
 
 // Setup global para tests

@@ -5,6 +5,7 @@
  * @since 2026-12-02
  */
 
+import { useEffect } from "react";
 import { useReactivateClientMutation } from "@nexia/shared";
 import { ClientLeaveHost } from "@/components/clients/ClientLeaveHost";
 import { OrgClientsView } from "@/components/organization/OrgClientsView";
@@ -21,6 +22,10 @@ export default function OrgClientsPage() {
     const responsible = useOrgClientResponsible(clients.openClient);
     const notice = useLeaveNotice(clients.activeOrgId);
     const [reactivate] = useReactivateClientMutation();
+    useEffect(() => {
+        if (notice.undo == null || clients.openClient == null) return;
+        clients.closeClient();
+    }, [notice.undo, clients.openClient, clients.closeClient]);
     const open = clients.openClient;
     return (
         <>

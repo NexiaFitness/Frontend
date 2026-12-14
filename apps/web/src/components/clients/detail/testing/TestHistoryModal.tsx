@@ -8,6 +8,7 @@ import { NexiaPremiumModal } from "@/components/ui/modals";
 import { LoadingSpinner } from "@/components/ui/feedback/LoadingSpinner";
 import { Badge } from "@/components/ui/Badge";
 import { useGetClientTestResultsQuery } from "@nexia/shared/api/clientsApi";
+import { useClientViewScope } from "../clientViewScope";
 import {
     TESTING_BASELINE_BADGE,
     TESTING_HISTORY_MODAL_TITLE,
@@ -36,6 +37,7 @@ export const TestHistoryModal: React.FC<TestHistoryModalProps> = ({
     onEdit,
     onDelete,
 }) => {
+    const { readOnly } = useClientViewScope();
     const { data: results = [], isLoading } = useGetClientTestResultsQuery(
         { clientId, testId: testId ?? undefined },
         { skip: !isOpen || testId == null },
@@ -79,6 +81,7 @@ export const TestHistoryModal: React.FC<TestHistoryModalProps> = ({
                                     {row.notes ? ` · ${row.notes}` : ""}
                                 </p>
                             </div>
+                            {readOnly ? null : (
                             <div className="flex shrink-0 items-center gap-0.5">
                                 <button
                                     type="button"
@@ -103,6 +106,7 @@ export const TestHistoryModal: React.FC<TestHistoryModalProps> = ({
                                     <Trash2 className="size-4" aria-hidden />
                                 </button>
                             </div>
+                            )}
                         </li>
                     ))}
                 </ul>

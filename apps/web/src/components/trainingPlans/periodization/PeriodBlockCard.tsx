@@ -65,7 +65,8 @@ interface Props {
     phaseSessionCount?: number;
     onEdit?: (block: PlanPeriodBlock) => void;
     onViewWeeks?: (block: PlanPeriodBlock) => void;
-    onDelete: (id: number, label: string) => void;
+    /** Ausente: la fase se lee y no se puede borrar (ficha de baja). */
+    onDelete?: (id: number, label: string) => void;
     onCreateSessionForBlock?: (block: PlanPeriodBlock) => void;
     volumeIntensityContext?: VolumeIntensityContext | null;
     volumeIntensityPhase?: PeriodizationVolumeNominalPhase;
@@ -203,6 +204,7 @@ export const PeriodBlockCard: React.FC<Props> = ({
                             <Pencil className="h-3.5 w-3.5" aria-hidden />
                         </PeriodBlockIconButton>
                     )}
+                    {onDelete ? (
                     <PeriodBlockIconButton
                         variant="delete"
                         onClick={(e) => {
@@ -213,6 +215,7 @@ export const PeriodBlockCard: React.FC<Props> = ({
                     >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden />
                     </PeriodBlockIconButton>
+                    ) : null}
                 </div>
             </header>
 

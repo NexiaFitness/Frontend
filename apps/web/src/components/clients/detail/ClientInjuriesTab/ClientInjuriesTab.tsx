@@ -23,6 +23,7 @@ import { useClientInjuries } from "@nexia/shared/hooks/injuries/useClientInjurie
 import { useUpdateInjuryMutation } from "@nexia/shared/api/injuriesApi";
 import type { InjuryWithDetails } from "@nexia/shared/types/injuries";
 import { InjuryFormModal } from "./InjuryFormModal";
+import { useClientViewScope } from "../clientViewScope";
 import { ClientInjuriesEmptyState } from "./ClientInjuriesEmptyState";
 import {
     CLIENT_INJURIES_FILTER_CHIP_ACTIVE,
@@ -75,6 +76,7 @@ function painColor(level: number): string {
 
 export const ClientInjuriesTab: React.FC<ClientInjuriesTabProps> = ({ clientId }) => {
     const { showError, showSuccess } = useToast();
+    const { readOnly } = useClientViewScope();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedInjury, setSelectedInjury] = useState<InjuryWithDetails | null>(null);
     const [filter, setFilter] = useState<FilterValue>("all");
@@ -135,7 +137,7 @@ export const ClientInjuriesTab: React.FC<ClientInjuriesTabProps> = ({ clientId }
                             : `${totalCount} registro${totalCount !== 1 ? "s" : ""}${activeCount > 0 ? ` · ${activeCount} activa${activeCount !== 1 ? "s" : ""}` : ""}`
                     }
                 />
-                {!isEmpty && (
+                {!isEmpty && !readOnly && (
                     <Button type="button" variant="primary" size="sm" onClick={openNew}>
                         Registrar lesión
                     </Button>
@@ -148,7 +150,7 @@ export const ClientInjuriesTab: React.FC<ClientInjuriesTabProps> = ({ clientId }
                     <LoadingSpinner size="lg" />
                 </div>
             ) : isEmpty ? (
-                <ClientInjuriesEmptyState onRegister={openNew} />
+                <ClientInjuriesEmptyState onRegister={readOnly ? undefined : openNew} />
             ) : (
                 <div className="space-y-3">
                     {/* Filters */}
@@ -227,6 +229,7 @@ export const ClientInjuriesTab: React.FC<ClientInjuriesTabProps> = ({ clientId }
                                                 </div>
 
                                                 {/* Actions */}
+                                                {readOnly ? null : (
                                                 <div className="flex shrink-0 items-center gap-0.5">
                                                     <button
                                                         type="button"
@@ -247,6 +250,7 @@ export const ClientInjuriesTab: React.FC<ClientInjuriesTabProps> = ({ clientId }
                                                         </button>
                                                     ) : null}
                                                 </div>
+                                                )}
                                             </div>
 
                                             {injury.notes && (

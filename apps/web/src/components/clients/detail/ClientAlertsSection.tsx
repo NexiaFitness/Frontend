@@ -25,6 +25,7 @@ import { useFatigueAlerts } from "@nexia/shared/hooks/clients/useFatigueAlerts";
 import { Alert } from "@/components/ui/feedback/Alert";
 import { useToast } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/buttons";
+import { useClientViewScope } from "./clientViewScope";
 import { FatigueAlertCard } from "../fatigue/FatigueAlertCard";
 import { CreateFatigueAlertModal } from "../fatigue/CreateFatigueAlertModal";
 import { getFatigueAlertContextualAction } from "@nexia/shared";
@@ -58,6 +59,7 @@ export const ClientAlertsSection: React.FC<ClientAlertsSectionProps> = ({
     hideContextualLinks = false,
 }) => {
     const navigate = useNavigate();
+    const { readOnly } = useClientViewScope();
     const [markingAsReadId, setMarkingAsReadId] = useState<number | null>(null);
     const [resolvingId, setResolvingId] = useState<number | null>(null);
     const [activeTab, setActiveTab] = useState<AlertsTab>("active");
@@ -211,7 +213,7 @@ export const ClientAlertsSection: React.FC<ClientAlertsSectionProps> = ({
                                 onResolve={handleResolve}
                                 isMarkingAsRead={markingAsReadId === alert.id}
                                 isResolving={resolvingId === alert.id}
-                                readOnly={false}
+                                readOnly={readOnly}
                             />
                             {!hideContextualLinks &&
                                 (() => {
@@ -279,7 +281,7 @@ export const ClientAlertsSection: React.FC<ClientAlertsSectionProps> = ({
                         </p>
                     )}
                 </div>
-                {!hideCreateButton && (
+                {!hideCreateButton && !readOnly && (
                     <Button variant="secondary" size="sm" onClick={() => setShowCreateModal(true)}>
                         Crear alerta
                     </Button>

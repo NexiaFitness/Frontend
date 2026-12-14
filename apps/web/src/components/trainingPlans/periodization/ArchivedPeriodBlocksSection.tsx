@@ -27,6 +27,7 @@ import {
     archivedBlockLabel,
     archivedBlockRange,
 } from "./archivedBlocksPresentation";
+import { useClientViewScope } from "@/components/clients/detail/clientViewScope";
 import { useArchivedBlockReactivation } from "./useArchivedBlockReactivation";
 
 interface Props {
@@ -35,6 +36,7 @@ interface Props {
 
 export const ArchivedPeriodBlocksSection: React.FC<Props> = ({ planId }) => {
     const reactivation = useArchivedBlockReactivation(planId);
+    const { readOnly } = useClientViewScope();
 
     if (reactivation.archivedBlocks.length === 0 && !reactivation.isOpen) {
         return null;
@@ -60,6 +62,7 @@ export const ArchivedPeriodBlocksSection: React.FC<Props> = ({ planId }) => {
                                 {archivedBlockRange(block)}
                             </p>
                         </div>
+                        {readOnly ? null : (
                         <Button
                             type="button"
                             variant="ghost-primary"
@@ -69,6 +72,7 @@ export const ArchivedPeriodBlocksSection: React.FC<Props> = ({ planId }) => {
                         >
                             {ARCHIVED_BLOCKS_REACTIVATE_LABEL}
                         </Button>
+                        )}
                     </li>
                 ))}
             </ul>

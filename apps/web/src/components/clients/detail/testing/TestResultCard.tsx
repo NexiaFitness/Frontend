@@ -7,6 +7,7 @@ import { History, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/buttons";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { Badge } from "@/components/ui/Badge";
+import { useClientViewScope } from "../clientViewScope";
 import {
     TESTING_BASELINE_BADGE,
     TESTING_BASELINE_CHIP,
@@ -51,7 +52,9 @@ export const TestResultCard: React.FC<TestResultCardProps> = ({
     onEdit,
     onHistory,
     onDelete,
-}) => (
+}) => {
+    const { readOnly } = useClientViewScope();
+    return (
     <article
         className={TESTING_RESULT_CARD}
         data-testid={`test-result-card-${test.testId}`}
@@ -60,6 +63,7 @@ export const TestResultCard: React.FC<TestResultCardProps> = ({
         <header className={TESTING_RESULT_CARD_HEADER}>
             <h3 className={TESTING_RESULT_CARD_TITLE}>{test.testName}</h3>
             <div className={TESTING_RESULT_CARD_ACTIONS}>
+                {readOnly ? null : (
                 <button
                     type="button"
                     className={TESTING_RESULT_ICON_BTN}
@@ -68,6 +72,7 @@ export const TestResultCard: React.FC<TestResultCardProps> = ({
                 >
                     <Pencil className="size-4" aria-hidden />
                 </button>
+                )}
                 <button
                     type="button"
                     className={TESTING_RESULT_ICON_BTN}
@@ -76,6 +81,7 @@ export const TestResultCard: React.FC<TestResultCardProps> = ({
                 >
                     <History className="size-4" aria-hidden />
                 </button>
+                {readOnly ? null : (
                 <button
                     type="button"
                     className={TESTING_RESULT_ICON_BTN_DANGER}
@@ -84,6 +90,7 @@ export const TestResultCard: React.FC<TestResultCardProps> = ({
                 >
                     <Trash2 className="size-4" aria-hidden />
                 </button>
+                )}
             </div>
         </header>
 
@@ -110,6 +117,7 @@ export const TestResultCard: React.FC<TestResultCardProps> = ({
 
         <p className={TESTING_RESULT_META}>{formatTestingDate(test.testDate)}</p>
 
+        {readOnly ? null : (
         <div className="mt-auto pt-4">
             <Button
                 type="button"
@@ -121,5 +129,7 @@ export const TestResultCard: React.FC<TestResultCardProps> = ({
                 {TESTING_CTA_RETEST}
             </Button>
         </div>
+        )}
     </article>
-);
+    );
+};

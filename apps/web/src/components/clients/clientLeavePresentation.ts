@@ -23,6 +23,7 @@ export const UNLINK_ZONE_BODY =
     "Desvincular este cliente. El cliente sigue en la empresa. Deja de ser su responsable.";
 
 export const LEFT_SECTION_TITLE = "De baja";
+export const LEFT_RECORD_TITLE = "Cliente de baja";
 export const REACTIVATE_TITLE = "Volver a dar de alta";
 export const REACTIVATE_BODY = "Vuelve a entrenar con este cliente.";
 export const REASON_LABEL = "Motivo";

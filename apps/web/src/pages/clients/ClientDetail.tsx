@@ -22,12 +22,14 @@ import React, { Suspense, lazy, useState, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useTabNavigation } from "@/hooks/useTabNavigation";
 import { useClientQuickNote } from "@/hooks/clients/useClientQuickNote";
+import { useClientServiceStatus } from "@/hooks/clients/useClientServiceStatus";
 import { Alert } from "@/components/ui/feedback/Alert";
 import { LoadingSpinner } from "@/components/ui/feedback/LoadingSpinner";
 import { ResourceQueryState } from "@/components/ui/feedback/ResourceQueryState";
 import { useClientDetail } from "@nexia/shared/hooks/clients/useClientDetail";
 import { TabsBar } from "@/components/ui/tabs";
 // Tabs components - estáticos (carga inmediata)
+import { LeftClientRecordNotice } from "@/components/clients/LeftClientRecordNotice";
 import { ClientHeader } from "@/components/clients/detail/ClientHeader";
 import { ClientOverviewTab } from "@/components/clients/detail/ClientOverviewTab";
 import { ClientDailyCoherenceTab } from "@/components/clients/detail/ClientDailyCoherenceTab";
@@ -35,7 +37,8 @@ import { ClientTestingTab } from "@/components/clients/detail/ClientTestingTab";
 import { ClientSessionsTab } from "@/components/clients/detail/ClientSessionsTab";
 import { ClientInjuriesTab } from "@/components/clients/detail/ClientInjuriesTab/ClientInjuriesTab";
 import { ClientPlanningTab } from "@/components/clients/detail/ClientPlanningTab";
-import { isBlockAuthoringActive, parseBlockAuthorParams } from "@/utils/blockAuthoringUrl";
+import { applyBlockAuthorParams, isBlockAuthoringActive, parseBlockAuthorParams } from "@/utils/blockAuthoringUrl";
+import { ClientViewScopeContext } from "@/components/clients/detail/clientViewScope";
 import { SelectTemplateModal } from "@/components/clients/detail/modals/SelectTemplateModal";
 import { PlanificarClientChoiceModal } from "@/components/clients/detail/modals/PlanificarClientChoiceModal";
 import { AssignTemplateModal } from "@/components/trainingPlans/AssignTemplateModal";
@@ -121,6 +124,20 @@ export const ClientDetail: React.FC = () => {
     }, [setSearchParams]);
 
     const clientId = parseInt(id || "0", 10);
+    const clientIsLeft = useClientServiceStatus(clientId) === "left";
+    const recordScope = React.useMemo(
+        () => ({ readOnly: clientIsLeft }),
+        [clientIsLeft],
+    );
+
+    React.useEffect(() => {
+        if (!clientIsLeft) return;
+        if (!isBlockAuthoringActive(parseBlockAuthorParams(searchParams))) return;
+        setSearchParams(
+            (prev) => applyBlockAuthorParams(prev, { mode: null }),
+            { replace: true },
+        );
+    }, [clientIsLeft, searchParams, setSearchParams]);
 
     // Cargar todos los datos del cliente
     const {
@@ -229,12 +246,12 @@ export const ClientDetail: React.FC = () => {
                         clientId={clientId}
                         trainingPlans={trainingPlans ?? []}
                         isLoadingPlans={isLoadingPlans}
-                        onPlanificar={handlePlanificar}
+                        onPlanificar={clientIsLeft ? undefined : handlePlanificar}
                         onViewPlan={handleViewPlan}
                     />
                 );
             case "sessions":
-                return <ClientSessionsTab clientId={clientId} />;
+                return <ClientSessionsTab clientId={clientId} readOnly={clientIsLeft} />;
             case "daily-coherence":
                 return <ClientDailyCoherenceTab clientId={clientId} />;
             case "testing":
@@ -255,7 +272,7 @@ export const ClientDetail: React.FC = () => {
                         trainingPlans={trainingPlans ?? []}
                         isLoadingPlans={isLoadingPlans}
                         focusPlanId={planningFocusPlanId}
-                        onPlanificar={handlePlanificar}
+                        onPlanificar={clientIsLeft ? undefined : handlePlanificar}
                     />
                 );
             case "injuries":
@@ -266,19 +283,31 @@ export const ClientDetail: React.FC = () => {
     };
 
     return (
+        <ClientViewScopeContext.Provider value={recordScope}>
         <div className={cn("space-y-8", hideClientHeader && "space-y-0")}>
             {!hideClientHeader ? (
                 <ClientHeader
                     client={client}
                     clientId={clientId}
-                    onEditProfile={() => navigate(`/dashboard/clients/${clientId}/edit`)}
+                    onEditProfile={
+                        clientIsLeft
+                            ? undefined
+                            : () => navigate(`/dashboard/clients/${clientId}/edit`)
+                    }
                     breadcrumbItems={breadcrumbItems}
-                    onSaveQuickNote={saveQuickNote}
+                    onSaveQuickNote={clientIsLeft ? undefined : saveQuickNote}
                     isSavingQuickNote={isSavingQuickNote}
                 />
             ) : null}
 
             {/* Tabs — barra de pestañas según spec (TabsBar reutilizable) */}
+            {!hideClientHeader && client ? (
+                <LeftClientRecordNotice
+                    clientId={clientId}
+                    name={`${client.nombre} ${client.apellidos}`.trim()}
+                />
+            ) : null}
+
             {!hideClientTabsBar && (
             <TabsBar
                 items={TABS}
@@ -321,5 +350,6 @@ export const ClientDetail: React.FC = () => {
             />
 
         </div>
+        </ClientViewScopeContext.Provider>
     );
 };

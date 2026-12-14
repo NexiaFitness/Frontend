@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 import { CLIENT_INJURIES_EMPTY_COPY } from "./clientInjuriesTabPresentation";
 
 export interface ClientInjuriesEmptyStateProps {
-    onRegister: () => void;
+    onRegister?: () => void;
     className?: string;
 }
 
@@ -45,6 +45,7 @@ export const ClientInjuriesEmptyState: React.FC<ClientInjuriesEmptyStateProps> =
         <p className={cn(TEMPLATE_LIBRARY_EMPTY_BODY, "relative z-[1]")}>
             {CLIENT_INJURIES_EMPTY_COPY.description}
         </p>
+        {onRegister ? (
         <Button
             type="button"
             variant="outline-primary"
@@ -58,5 +59,6 @@ export const ClientInjuriesEmptyState: React.FC<ClientInjuriesEmptyStateProps> =
         >
             {CLIENT_INJURIES_EMPTY_COPY.cta}
         </Button>
+        ) : null}
     </div>
 );

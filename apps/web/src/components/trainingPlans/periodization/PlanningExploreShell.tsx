@@ -20,6 +20,7 @@ import {
     canAddPeriodPhase,
     resolveNextPhaseStartDate,
 } from "./planningShellUtils";
+import { useClientViewScope } from "@/components/clients/detail/clientViewScope";
 import { ArchivedPeriodBlocksSection } from "./ArchivedPeriodBlocksSection";
 import { BlockCalendarRangeHint } from "./BlockCalendarRangeHint";
 import { PlanningProgramSummaryCard } from "./PlanningProgramSummaryCard";
@@ -122,11 +123,12 @@ export const PlanningExploreShell: React.FC<Props> = ({
     structureCoverageIncomplete = false,
     structureCoverageWeeklyStructurePath = null,
 }) => {
-    const hintFormPhase = isPickingPhaseRange ? calendarFormState.phase : "idle";
+    const { readOnly } = useClientViewScope();
+    const hintFormPhase = isPickingPhaseRange && !readOnly ? calendarFormState.phase : "idle";
 
     const showAddPhaseCard = useMemo(
-        () => canAddPeriodPhase(blocks, planStartDate, planEndDate),
-        [blocks, planStartDate, planEndDate],
+        () => !readOnly && canAddPeriodPhase(blocks, planStartDate, planEndDate),
+        [blocks, planStartDate, planEndDate, readOnly],
     );
 
     const suggestedPhaseStartDate = useMemo(
@@ -206,10 +208,12 @@ export const PlanningExploreShell: React.FC<Props> = ({
                                 phaseSessionCount={
                                     phaseSessionCountByBlock.get(block.id) ?? 0
                                 }
-                                onEdit={onEditBlock}
-                                onViewWeeks={onViewWeeks}
-                                onDelete={onDeleteBlock}
-                                onCreateSessionForBlock={onCreateSessionForBlock}
+                                onEdit={readOnly ? undefined : onEditBlock}
+                                onViewWeeks={readOnly ? undefined : onViewWeeks}
+                                onDelete={readOnly ? undefined : onDeleteBlock}
+                                onCreateSessionForBlock={
+                                    readOnly ? undefined : onCreateSessionForBlock
+                                }
                                 isFocused={focusedBlockId === block.id}
                                 onSelectFocus={onFocusBlock}
                                 volumeIntensityContext={buildVolumeContext(
@@ -225,6 +229,7 @@ export const PlanningExploreShell: React.FC<Props> = ({
                                     structureCoverageBlockId === block.id
                                 }
                                 structureCoverageWeeklyStructurePath={
+                                    !readOnly &&
                                     structureCoverageIncomplete &&
                                     structureCoverageBlockId === block.id
                                         ? structureCoverageWeeklyStructurePath
@@ -267,14 +272,15 @@ export const PlanningExploreShell: React.FC<Props> = ({
                             exceptionDates={exceptionDates}
                             structurePendingDates={structurePendingDates}
                             formState={calendarFormState}
-                            onDayClick={onDayClick}
-                            onDayRightClick={onDayRightClick}
+                            onDayClick={readOnly ? () => undefined : onDayClick}
+                            onDayRightClick={readOnly ? undefined : onDayRightClick}
                             habitualTrainingDays={habitualTrainingDays}
                         />
                     </div>
                 }
                 sidebar={
                     <div className={PLANNING_SHELL_PANEL_STACK}>
+                        {readOnly ? null : (
                         <BlockCalendarRangeHint
                             formPhase={hintFormPhase}
                             startDate={
@@ -292,6 +298,7 @@ export const PlanningExploreShell: React.FC<Props> = ({
                             canContinue={canContinueRange}
                             continueDisabledReason={continueRangeDisabledReason}
                         />
+                        )}
                         {focusedStructureDrift.length > 0 ? (
                             <PeriodBlockStructureDriftCallout
                                 sessions={focusedStructureDrift}

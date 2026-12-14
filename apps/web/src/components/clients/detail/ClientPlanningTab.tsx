@@ -35,15 +35,10 @@ import { useGetClientTrainingPlanWeeklySummaryQuery } from "@nexia/shared/api/cl
 import { useGetPhysicalQualitiesQuery } from "@nexia/shared/api/catalogsApi";
 import { LoadingSpinner, Alert, EmptyState, useToast } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/buttons";
-import { DashboardFixedFooter } from "@/components/dashboard/shared";
 import { PLATFORM_PAGE_WITH_FIXED_FOOTER } from "@/components/ui/surface/platformPremiumPresentation";
-import {
-    CLIENT_PLANNING_FOOTER_ACTIONS,
-    CLIENT_PLANNING_FOOTER_BTN,
-    CLIENT_PLANNING_FOOTER_PRIMARY,
-    CLIENT_PLANNING_FOOTER_ROW,
-    CLIENT_PLANNING_FOOTER_SECONDARY,
-} from "./clientPlanningPresentation";
+import { useClientViewScope } from "./clientViewScope";
+import { ClientPlanningWriteBar } from "./ClientPlanningWriteBar";
+import { RecordWriteButton } from "./recordWrite";
 import { cn } from "@/lib/utils";
 import {
     PlanPeriodizationSection,
@@ -95,6 +90,7 @@ export const ClientPlanningTab: React.FC<ClientPlanningTabProps> = ({
     onPlanificar,
 }) => {
     const navigate = useNavigate();
+    const { readOnly } = useClientViewScope();
     const [searchParams, setSearchParams] = useSearchParams();
     const blockAuthorActive = isBlockAuthoringActive(
         parseBlockAuthorParams(searchParams),
@@ -381,7 +377,8 @@ export const ClientPlanningTab: React.FC<ClientPlanningTabProps> = ({
         <div
             className={cn(
                 "min-w-0 space-y-6 overflow-x-hidden",
-                !(isPhaseAuthoring || blockAuthorActive) && PLATFORM_PAGE_WITH_FIXED_FOOTER,
+                !(isPhaseAuthoring || blockAuthorActive || readOnly) &&
+                    PLATFORM_PAGE_WITH_FIXED_FOOTER,
             )}
             data-testid="client-planning-tab"
         >
@@ -487,7 +484,7 @@ export const ClientPlanningTab: React.FC<ClientPlanningTabProps> = ({
                                                 >
                                                     Ir a sesiones
                                                 </Button>
-                                                <Button
+                                                <RecordWriteButton
                                                     variant="outline"
                                                     size="sm"
                                                     onClick={() => {
@@ -502,7 +499,7 @@ export const ClientPlanningTab: React.FC<ClientPlanningTabProps> = ({
                                                 >
                                                     <Plus className="size-4" aria-hidden />
                                                     Crear sesión
-                                                </Button>
+                                                </RecordWriteButton>
                                             </div>
                                         }
                                     />
@@ -541,51 +538,12 @@ export const ClientPlanningTab: React.FC<ClientPlanningTabProps> = ({
             ) : null}
 
             {!isPhaseAuthoring && !blockAuthorActive && (
-                <DashboardFixedFooter>
-                    {/*
-                      Footer partido §2.3 B. Sin «Planificar» aquí: con plan en vista
-                      el CTA duplica el hub (§2.6 / §5). Primary = Editar plan.
-                    */}
-                    <div className={CLIENT_PLANNING_FOOTER_ROW}>
-                        <div className="md:shrink-0">
-                            {!plan.was_converted_to_template ? (
-                                <Button
-                                    type="button"
-                                    variant="outline-primary"
-                                    size="sm"
-                                    className={CLIENT_PLANNING_FOOTER_SECONDARY}
-                                    onClick={() => setConvertModalOpen(true)}
-                                    data-testid="client-planning-convert-template"
-                                >
-                                    Convertir en plantilla
-                                </Button>
-                            ) : null}
-                        </div>
-                        <div className={CLIENT_PLANNING_FOOTER_ACTIONS}>
-                            <Button
-                                type="button"
-                                variant="outline-destructive"
-                                size="sm"
-                                className={CLIENT_PLANNING_FOOTER_BTN}
-                                onClick={() => setDeleteModalOpen(true)}
-                            >
-                                Eliminar plan
-                            </Button>
-                            <Button
-                                type="button"
-                                variant="primary"
-                                size="sm"
-                                className={CLIENT_PLANNING_FOOTER_PRIMARY}
-                                onClick={() =>
-                                    navigate(`/dashboard/training-plans/${plan.id}/edit`)
-                                }
-                                data-testid="client-planning-edit-plan"
-                            >
-                                Editar plan
-                            </Button>
-                        </div>
-                    </div>
-                </DashboardFixedFooter>
+                <ClientPlanningWriteBar
+                    showConvert={!plan.was_converted_to_template}
+                    onConvert={() => setConvertModalOpen(true)}
+                    onDelete={() => setDeleteModalOpen(true)}
+                    onEdit={() => navigate(`/dashboard/training-plans/${plan.id}/edit`)}
+                />
             )}
 
             <DeleteTrainingPlanModal

@@ -21,7 +21,7 @@
 
 import React, { useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
-import { Calendar, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useGetClientQuery, useGetClientTrainingSessionsQuery } from "@nexia/shared/api/clientsApi";
 import { useGetStandaloneSessionsByClientQuery } from "@nexia/shared/api/standaloneSessionsApi";
 import { useGetScheduledSessionsQuery } from "@nexia/shared/api/schedulingApi";
@@ -62,9 +62,7 @@ import {
     CLIENT_SESSIONS_LIST_TOGGLE,
     CLIENT_SESSIONS_TAB_STACK,
 } from "@/components/clients/session/clientSessionsTabPresentation";
-import { DashboardFixedFooter, PageTitle } from "@/components/dashboard/shared";
-import { Button } from "@/components/ui/buttons";
-import { PLATFORM_DASHBOARD_FOOTER_ROW } from "@/components/ui/forms/platformFormPresentation";
+import { PageTitle } from "@/components/dashboard/shared";
 import { PaginationBar } from "@/components/ui/pagination";
 import { LoadingSpinner } from "@/components/ui/feedback/LoadingSpinner";
 import { Alert } from "@/components/ui/feedback/Alert";
@@ -77,11 +75,13 @@ import {
     scrollToClientSessionsCalendar,
 } from "@/utils/clientSessionsUrl";
 import { useReplicateSessionFlow } from "@/components/sessions/useReplicateSessionFlow";
+import { ClientSessionsWriteBar } from "./ClientSessionsWriteBar";
 import { ReplicateSessionModal } from "@/components/sessions/ReplicateSessionModal";
 import { ReplicateSessionConflictModal } from "@/components/sessions/ReplicateSessionConflictModal";
 
 interface ClientSessionsTabProps {
     clientId: number;
+    readOnly?: boolean;
 }
 
 type ListFilter = "all" | "planned" | "completed" | "cancelled" | "appointment";
@@ -110,7 +110,10 @@ function monthToStartEnd(date: Date): { start_date: string; end_date: string } {
     };
 }
 
-export const ClientSessionsTab: React.FC<ClientSessionsTabProps> = ({ clientId }) => {
+export const ClientSessionsTab: React.FC<ClientSessionsTabProps> = ({
+    clientId,
+    readOnly = false,
+}) => {
     const navigate = useNavigate();
     const location = useLocation();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -569,13 +572,15 @@ export const ClientSessionsTab: React.FC<ClientSessionsTabProps> = ({ clientId }
                                 <p className={CLIENT_SESSIONS_EMPTY_FILTER}>
                                     No hay sesiones ni citas que coincidan con los filtros.
                                 </p>
-                                <button
-                                    type="button"
-                                    onClick={handleAddSession}
-                                    className="text-sm font-semibold text-primary hover:underline"
-                                >
-                                    + Crear sesión para este cliente
-                                </button>
+                                {readOnly ? null : (
+                                    <button
+                                        type="button"
+                                        onClick={handleAddSession}
+                                        className="text-sm font-semibold text-primary hover:underline"
+                                    >
+                                        + Crear sesión para este cliente
+                                    </button>
+                                )}
                             </div>
                         ) : (
                             <>
@@ -591,7 +596,7 @@ export const ClientSessionsTab: React.FC<ClientSessionsTabProps> = ({ clientId }
                                                     <SessionCard
                                                         session={s}
                                                         onViewDetail={handleViewSessionDetail}
-                                                        onReplicate={s.session_kind === "training" ? handleReplicate : undefined}
+                                                        onReplicate={!readOnly && s.session_kind === "training" ? handleReplicate : undefined}
                                                     />
                                                 </li>
                                             );
@@ -652,35 +657,17 @@ export const ClientSessionsTab: React.FC<ClientSessionsTabProps> = ({ clientId }
                 isLoading={replicateFlow.isReplicating}
             />
 
-            <DashboardFixedFooter>
-                <div className={PLATFORM_DASHBOARD_FOOTER_ROW}>
-                    <Button
-                        type="button"
-                        variant="ghost-primary"
-                        size="sm"
-                        onClick={handleScheduleAppointment}
-                    >
-                        <Calendar className="size-3.5 shrink-0" aria-hidden />
-                        Agendar cita
-                    </Button>
-                    {showFooterCreateSession ? (
-                        <Button
-                            type="button"
-                            variant="primary"
-                            size="sm"
-                            onClick={
-                                pickedSessionDate && !activePlanForClient
-                                    ? handleCreateSessionOnPickedDay
-                                    : handleAddSession
-                            }
-                            onMouseEnter={preloadCreateSessionPage}
-                            onFocus={preloadCreateSessionPage}
-                        >
-                            + Crear sesión
-                        </Button>
-                    ) : null}
-                </div>
-            </DashboardFixedFooter>
+            <ClientSessionsWriteBar
+                readOnly={readOnly}
+                showCreate={showFooterCreateSession}
+                onSchedule={handleScheduleAppointment}
+                onCreate={
+                    pickedSessionDate && !activePlanForClient
+                        ? handleCreateSessionOnPickedDay
+                        : handleAddSession
+                }
+                onCreateIntent={preloadCreateSessionPage}
+            />
         </section>
     );
 };

@@ -20,6 +20,7 @@ import { ClientEditForm } from "@/components/clients/forms/ClientEditForm";
 import { ClientEquipmentSection } from "@/components/clients/ClientEquipmentSection";
 import { Button } from "@/components/ui/buttons";
 import { ClientServiceZone } from "@/components/clients/ClientServiceZone";
+import { useClientServiceStatus } from "@/hooks/clients/useClientServiceStatus";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PageTitle } from "@/components/dashboard/shared/PageTitle";
 import { PLATFORM_ONBOARDING_PAGE_EYEBROW } from "@/components/ui/forms/platformFormPresentation";
@@ -27,6 +28,7 @@ export const ClientEdit: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const clientId = parseInt(id || "0", 10);
+    const clientIsLeft = useClientServiceStatus(clientId) === "left";
 
     const { data: client, isLoading, error } = useGetClientQuery(clientId, {
         skip: !id || isNaN(clientId),
@@ -97,9 +99,12 @@ export const ClientEdit: React.FC = () => {
                 />
             </div>
 
-            <ClientEditForm client={client} onSuccess={handleSuccess} />
-
-            <ClientEquipmentSection clientId={clientId} />
+            {clientIsLeft ? null : (
+                <>
+                    <ClientEditForm client={client} onSuccess={handleSuccess} />
+                    <ClientEquipmentSection clientId={clientId} />
+                </>
+            )}
 
             <ClientServiceZone client={client} onUnlink={handleUnlinkSuccess} />
         </div>

@@ -33,6 +33,8 @@ import {
 } from "@nexia/shared/types/training";
 import type { Milestone } from "@nexia/shared/types/training";
 import { Button } from "@/components/ui/buttons";
+import { useClientViewScope } from "@/components/clients/detail/clientViewScope";
+import { RecordWriteButton } from "@/components/clients/detail/recordWrite";
 import { Input, FormCombobox, FormField, Textarea, DatePickerButton } from "@/components/ui/forms";
 
 const FORM_VARIANT = "premium" as const;
@@ -136,6 +138,7 @@ const ImportanceDots: React.FC<{ importance: MilestoneImportance }> = ({
 };
 
 export const MilestonesTab: React.FC<MilestonesTabProps> = ({ planId }) => {
+    const { readOnly } = useClientViewScope();
     const [formOpen, setFormOpen] = useState(false);
     const [formData, setFormData] = useState(DEFAULT_FORM);
     const [formError, setFormError] = useState<string | null>(null);
@@ -229,7 +232,7 @@ export const MilestonesTab: React.FC<MilestonesTabProps> = ({ planId }) => {
             {/* Add button */}
             {sorted.length > 0 && (
                 <div className="flex justify-end">
-                    <Button
+                    <RecordWriteButton
                         variant="outline"
                         size="sm"
                         onClick={formOpen ? closeForm : openForm}
@@ -241,12 +244,12 @@ export const MilestonesTab: React.FC<MilestonesTabProps> = ({ planId }) => {
                             <Plus className="size-4" />
                         )}
                         {formOpen ? "Cancelar" : "Nuevo hito"}
-                    </Button>
+                    </RecordWriteButton>
                 </div>
             )}
 
             {/* Create form */}
-            {formOpen && (
+            {formOpen && !readOnly && (
                 <div className="rounded-lg border border-border bg-card p-5">
                     <p className="mb-4 text-sm font-semibold text-foreground">
                         Nuevo hito
@@ -369,14 +372,14 @@ export const MilestonesTab: React.FC<MilestonesTabProps> = ({ planId }) => {
                     description="Añade competiciones, pruebas de evaluación o fechas clave para guiar tu planificación."
                     action={
                         !formOpen ? (
-                            <Button
+                            <RecordWriteButton
                                 variant="outline"
                                 size="sm"
                                 onClick={openForm}
                             >
                                 <Plus className="size-4" />
                                 Añadir primer hito
-                            </Button>
+                            </RecordWriteButton>
                         ) : undefined
                     }
                 />
@@ -403,7 +406,10 @@ export const MilestonesTab: React.FC<MilestonesTabProps> = ({ planId }) => {
                                         type="button"
                                         role="checkbox"
                                         aria-checked={milestone.done}
-                                        onClick={() => handleToggle(milestone)}
+                                        disabled={readOnly}
+                                        onClick={() => {
+                                            if (!readOnly) handleToggle(milestone);
+                                        }}
                                         className={cn(
                                             "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition-all duration-150",
                                             milestone.done
@@ -467,7 +473,7 @@ export const MilestonesTab: React.FC<MilestonesTabProps> = ({ planId }) => {
                                     </div>
 
                                     {/* Delete button */}
-                                    <Button
+                                    <RecordWriteButton
                                         variant="ghost"
                                         size="icon"
                                         onClick={() =>
@@ -477,7 +483,7 @@ export const MilestonesTab: React.FC<MilestonesTabProps> = ({ planId }) => {
                                         aria-label={`Eliminar hito ${milestone.title}`}
                                     >
                                         <Trash2 className="size-3.5" />
-                                    </Button>
+                                    </RecordWriteButton>
                                 </div>
                             </div>
                         );
