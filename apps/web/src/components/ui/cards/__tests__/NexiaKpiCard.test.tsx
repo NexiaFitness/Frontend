@@ -25,6 +25,12 @@ describe("NexiaKpiCard", () => {
         const article = screen.getByText("76 %").closest("article");
         expect(article?.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
         expect(article?.querySelector("svg")).toHaveClass("h-5", "w-5");
+        expect(article?.querySelector("svg")?.parentElement).toHaveClass(
+            "max-sm:hidden",
+            "sm:absolute",
+            "sm:top-6",
+            "sm:right-4",
+        );
     });
 
     it("deja el número en primer plano con tono neutro", () => {
@@ -33,9 +39,11 @@ describe("NexiaKpiCard", () => {
         expect(screen.getByText("84")).toHaveClass("text-foreground");
     });
 
-    it("estira en rejilla y centra el bloque en vertical", () => {
-        render(<NexiaKpiCard label="Clientes activos" value="84" />);
+    it("estira en rejilla y arranca el texto arriba, con sitio para el icono", () => {
+        render(<NexiaKpiCard label="Clientes activos" value="84" icon={Users} />);
 
-        expect(screen.getByText("84").closest("article")).toHaveClass("h-full", "justify-center");
+        const article = screen.getByText("84").closest("article");
+        expect(article).toHaveClass("h-full", "justify-start");
+        expect(screen.getByText("Clientes activos").parentElement).toHaveClass("sm:pr-14");
     });
 });

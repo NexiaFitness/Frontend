@@ -1,6 +1,7 @@
 /**
  * kpiCardPresentation.ts — Tokens compartidos KPI (entrenador, portal empresa, etc.).
- * Una sola receta visual: etiqueta atleta, valor foreground, icono 20px arriba-dcha, línea 3 descripción.
+ * Una sola receta visual: etiqueta atleta, valor foreground, icono 20px fijo
+ * arriba a la derecha desde `sm` (en el móvil no cabe), línea 3 descripción.
  */
 
 import { cn } from "@/lib/utils";
@@ -19,11 +20,11 @@ export const KPI_CARD_GRID = cn(
 
 export const KPI_CARD_GRID_CELL = "h-full min-h-0";
 
-/** Contenido centrado en vertical; icono sigue arriba en la fila body (`items-start`). */
+/** El texto arranca arriba. El icono no viaja con la cifra: va fijo en la esquina. */
 export const KPI_CARD_SHELL = cn(
     NEXIA_GLASS_CARD,
     NEXIA_GLASS_CARD_DESKTOP,
-    "relative flex h-full min-h-0 flex-col justify-center px-4 py-6",
+    "relative flex h-full min-h-0 flex-col justify-start px-4 py-6",
 );
 
 export const KPI_CARD_SHELL_HOVER = cn(
@@ -34,7 +35,8 @@ export const KPI_CARD_SHELL_HOVER = cn(
 
 export const KPI_CARD_BODY = "flex items-start justify-between gap-3";
 
-export const KPI_CARD_TEXT_STACK = "flex min-w-0 flex-1 flex-col gap-2";
+/** `sm:pr-14` deja libre la esquina del icono. Sin eso la etiqueta se mete debajo. */
+export const KPI_CARD_TEXT_STACK = "flex min-w-0 flex-1 flex-col gap-2 sm:pr-14";
 
 /**
  * Por debajo de `xl` no todas las etiquetas caben en una línea.
@@ -42,7 +44,8 @@ export const KPI_CARD_TEXT_STACK = "flex min-w-0 flex-1 flex-col gap-2";
  */
 export const KPI_CARD_LABEL = cn(ATHLETE_SECTION_LABEL, "min-h-[2.125rem] xl:min-h-0");
 
-export const KPI_CARD_VALUE = "text-2xl font-bold tabular-nums text-foreground sm:text-3xl";
+/** `text-3xl` parte «Sin datos» cuando hay cuatro tarjetas en una fila mediana. */
+export const KPI_CARD_VALUE = "text-2xl font-bold tabular-nums text-foreground xl:text-3xl";
 
 /** Tinte opcional en mini-métricas (filas centro, tablas); la cifra del KPI usa siempre `KPI_CARD_VALUE`. */
 export const KPI_VALUE_TONE: Record<NexiaTone, string> = {
@@ -55,8 +58,12 @@ export const KPI_VALUE_TONE: Record<NexiaTone, string> = {
 
 export const KPI_CARD_DESCRIPTION = cn(NEXIA_PORTAL_CARD_DESCRIPTION, "min-w-0");
 
+/**
+ * Misma esquina en las cuatro tarjetas. En flujo, una cifra a dos líneas
+ * centraba el bloque y el icono bajaba. En el móvil no cabe.
+ */
 export const KPI_CARD_ICON_WRAP =
-    "shrink-0 rounded-lg border border-border/60 bg-background/40 p-2.5 backdrop-blur-sm";
+    "max-sm:hidden sm:absolute sm:right-4 sm:top-6 shrink-0 rounded-lg border border-border/60 bg-background/40 p-2.5 backdrop-blur-sm";
 
 export const KPI_CARD_ICON = "h-5 w-5";
 
