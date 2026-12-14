@@ -12,13 +12,10 @@ import { NexiaSkeletonCard } from "@/components/ui/skeleton";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHeader";
 import { orgCompanySettingsPath, orgCenterHomePath } from "./orgPortalPaths";
-import {
-    centerAttentionCell,
-    supervisionComplianceFigure,
-    supervisionSatisfactionFigure,
-} from "./orgSupervisionCopy";
+import { supervisionComplianceFigure, supervisionSatisfactionFigure } from "./orgSupervisionCopy";
 import { orgSupervisionMetricValueClass } from "./orgSupervisionMetricPresentation";
 import {
+    centerAttentionCell,
     ORG_CENTERS_EMPTY_BODY,
     ORG_CENTERS_EMPTY_SETTINGS,
     ORG_CENTERS_EMPTY_TITLE,

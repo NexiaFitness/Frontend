@@ -270,33 +270,6 @@ export function supervisionAttentionFigure(
     };
 }
 
-/**
- * La tabla de centros no tiene el motivo de cada persona. Dice el único
- * hecho que sí trae la fila: cuántos no tienen entrenador.
- */
-export function centerAttentionCell(
-    metrics: Pick<SupervisionCenterMetrics, "attention_count" | "without_trainer_count">,
-): SupervisionMetricFigure {
-    const attention = metrics.attention_count;
-    const withoutTrainer = metrics.without_trainer_count;
-    if (attention <= 0) {
-        return { value: "0", tone: "neutral" };
-    }
-    if (withoutTrainer > 0 && withoutTrainer >= attention) {
-        return {
-            value: countMeta(attention, "sin entrenador", "sin entrenador"),
-            tone: "destructive",
-        };
-    }
-    if (withoutTrainer > 0) {
-        return {
-            value: `${attention} · ${countMeta(withoutTrainer, "sin entrenador", "sin entrenador")}`,
-            tone: "destructive",
-        };
-    }
-    return { value: String(attention), tone: "warning" };
-}
-
 export function supervisionActiveClientsFigure(activeClients: number): SupervisionMetricFigure {
     return { value: String(activeClients), tone: "neutral" };
 }
