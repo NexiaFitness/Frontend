@@ -27,6 +27,8 @@ export interface NexiaKpiCardProps {
     tone?: NexiaTone;
     icon?: LucideIcon;
     className?: string;
+    /** Sustituye el primer plano de la cifra. La atención de empresa lo usa. */
+    valueClassName?: string;
 }
 
 export const NexiaKpiCard: React.FC<NexiaKpiCardProps> = ({
@@ -36,13 +38,14 @@ export const NexiaKpiCard: React.FC<NexiaKpiCardProps> = ({
     tone = "neutral",
     icon: Icon,
     className,
+    valueClassName,
 }) => (
     <article className={cn(NEXIA_KPI_CARD, className)}>
         <NexiaGlassAccentRim />
         <div className={NEXIA_KPI_BODY}>
             <div className={NEXIA_KPI_TEXT_STACK}>
                 <p className={NEXIA_KPI_LABEL}>{label}</p>
-                <p className={NEXIA_KPI_VALUE}>{value}</p>
+                <p className={cn(NEXIA_KPI_VALUE, valueClassName)}>{value}</p>
                 {meta ? <p className={NEXIA_KPI_META}>{meta}</p> : null}
             </div>
             {Icon ? (

@@ -64,6 +64,8 @@ export interface SupervisionHome {
     satisfaction_trend?: string;
     queue: SupervisionQueueItem[];
     queue_total: number;
+    /** People Equipo would list in this scope, including an empty book. */
+    scope_staff_count?: number;
 }
 
 export interface SupervisionRosterRow {
@@ -292,6 +294,8 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
         scopeActiveRaw === undefined
             ? undefined
             : readNullableInt(scopeActiveRaw);
+    const scopeStaffRaw = data.scope_staff_count;
+    const scopeStaff = scopeStaffRaw === undefined ? undefined : readCount(scopeStaffRaw);
     if (
         attention == null ||
         withoutTrainer == null ||
@@ -306,7 +310,8 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
         queue == null ||
         queueTotal == null ||
         // Ausente es válido. Presente y mal formado no: si no, Inicio entero desaparece.
-        (scopeActiveRaw !== undefined && scopeActive === undefined)
+        (scopeActiveRaw !== undefined && scopeActive === undefined) ||
+        (scopeStaffRaw !== undefined && scopeStaff == null)
     ) {
         return null;
     }
@@ -315,6 +320,7 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
         without_trainer_count: withoutTrainer,
         active_clients: active,
         ...(scopeActive !== undefined ? { scope_active_clients: scopeActive } : {}),
+        ...(scopeStaff != null ? { scope_staff_count: scopeStaff } : {}),
         compliance_status: status,
         compliance_ratio: ratio,
         compliance_completed: completed,

@@ -11,6 +11,7 @@ import {
     adherenceLabel,
     formatSatisfactionTrend,
     homeFigures,
+    homeTeamIdleCopy,
     relativeDayLabel,
 } from "../orgSupervisionCopy";
 
@@ -29,6 +30,22 @@ const emptyHome: SupervisionHome = {
 };
 
 describe("homeFigures", () => {
+    it("pinta la atención con su tono y deja las otras cifras en primer plano", () => {
+        const quiet = homeFigures(emptyHome, 1);
+        expect(quiet[0]).toMatchObject({ value: "0", tone: "success", paintValue: true });
+        expect(quiet[1]?.paintValue).toBeUndefined();
+        expect(quiet[3]).toMatchObject({ value: "Sin datos", tone: "neutral" });
+        expect(quiet[3]?.paintValue).toBeUndefined();
+
+        const urgent = homeFigures({ ...emptyHome, attention_count: 2, without_trainer_count: 1 }, 1);
+        expect(urgent[0]).toMatchObject({ value: "2", tone: "destructive", paintValue: true });
+    });
+
+    it("dice la verdad cuando hay equipo y nadie tiene clientes", () => {
+        expect(homeTeamIdleCopy(true)).toBe("Nadie de este centro tiene clientes.");
+        expect(homeTeamIdleCopy(false)).toBe("Nadie de la empresa tiene clientes.");
+    });
+
     it("no pinta 0 % cuando todavía no hay cuatro sesiones", () => {
         const figures = homeFigures(emptyHome, 1);
         expect(figures[2]?.value).toBe("Sin datos");

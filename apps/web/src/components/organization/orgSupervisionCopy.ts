@@ -21,6 +21,8 @@ import {
     ORG_HOME_ACTIVE,
     ORG_HOME_ATTENTION,
     ORG_HOME_COMPLIANCE,
+    ORG_HOME_IDLE_TEAM_CENTER,
+    ORG_HOME_IDLE_TEAM_COMPANY,
     ORG_HOME_SATISFACTION,
     ORG_NO_DATA,
     ORG_NO_NAME,
@@ -45,6 +47,13 @@ export interface OrgFigure {
     value: string;
     meta?: string;
     tone: OrgFigureTone;
+    /** The digit uses `tone`. Only «Requieren atención». The other three stay in the foreground. */
+    paintValue?: boolean;
+}
+
+/** Someone works here and nobody holds a client. The week block says so and points at Equipo. */
+export function homeTeamIdleCopy(isCenterScope: boolean): string {
+    return isCenterScope ? ORG_HOME_IDLE_TEAM_CENTER : ORG_HOME_IDLE_TEAM_COMPANY;
 }
 
 const REASON_LABEL: Record<SupervisionReasonCode, string> = {
@@ -338,6 +347,7 @@ export function homeFigures(home: SupervisionHome, gymCountMeta: number | null):
         {
             label: ORG_HOME_ATTENTION,
             value: attention.value,
+            paintValue: true,
             meta:
                 home.active_clients === 0
                     ? undefined

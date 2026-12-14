@@ -31,11 +31,13 @@ import { orgPortalPathForSection } from "./orgPortalPaths";
 import { OrgCenterAccessDeniedAlert } from "./OrgCenterAccessDeniedAlert";
 import { OrgCoachingOffer } from "./OrgCoachingOffer";
 import { OrgHomeCentersSection } from "./OrgHomeCentersSection";
+import { orgSupervisionMetricValueClass } from "./orgSupervisionMetricPresentation";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
     homeFigures,
     homeQueueColumnIds,
     homeQueueShowsCenter,
+    homeTeamIdleCopy,
     orgHomeKpiIconTone,
     personLabel,
     queueFactLabel,
@@ -161,6 +163,11 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                                           value={figure.value}
                                           meta={figure.meta}
                                           tone={orgHomeKpiIconTone(index, figure.tone)}
+                                          valueClassName={
+                                              figure.paintValue
+                                                  ? orgSupervisionMetricValueClass(figure.tone)
+                                                  : undefined
+                                          }
                                           icon={FIGURE_ICONS[index]}
                                       />
                                   );
@@ -259,7 +266,16 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                                 ))}
                             </div>
                         ) : trainers.length === 0 ? (
-                            <p className={ORG_PORTAL_META}>{ORG_HOME_EMPTY_TEAM_BODY}</p>
+                            (home?.scope_staff_count ?? 0) > 0 ? (
+                                <p className={ORG_PORTAL_META}>
+                                    {homeTeamIdleCopy(isCenterScope)}{" "}
+                                    <Link to={teamPath} className={ORG_PORTAL_HEADER_LINK}>
+                                        {ORG_HOME_SEE_TEAM}
+                                    </Link>
+                                </p>
+                            ) : (
+                                <p className={ORG_PORTAL_META}>{ORG_HOME_EMPTY_TEAM_BODY}</p>
+                            )
                         ) : (
                             <ul>
                                 {trainers.map((trainer) => (

@@ -36,7 +36,11 @@ export const KPI_CARD_BODY = "flex items-start justify-between gap-3";
 
 export const KPI_CARD_TEXT_STACK = "flex min-w-0 flex-1 flex-col gap-2";
 
-export const KPI_CARD_LABEL = ATHLETE_SECTION_LABEL;
+/**
+ * Por debajo de `xl` no todas las etiquetas caben en una línea.
+ * Reservar dos alinea las cifras. En `xl` la fila de cuatro ya es ancha.
+ */
+export const KPI_CARD_LABEL = cn(ATHLETE_SECTION_LABEL, "min-h-[2.125rem] xl:min-h-0");
 
 export const KPI_CARD_VALUE = "text-2xl font-bold tabular-nums text-foreground sm:text-3xl";
 

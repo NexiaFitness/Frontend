@@ -293,6 +293,10 @@ export const ORG_HOME_EMPTY_QUEUE_BODY = "Ningún cliente necesita atención aho
 
 export const ORG_HOME_EMPTY_TEAM_BODY = "Cuando un entrenador tenga clientes, aparecerá aquí.";
 
+export const ORG_HOME_IDLE_TEAM_CENTER = "Nadie de este centro tiene clientes.";
+
+export const ORG_HOME_IDLE_TEAM_COMPANY = "Nadie de la empresa tiene clientes.";
+
 export const ORG_NO_DATA = "Sin datos";
 
 export const ORG_NO_PREVIOUS_PERIOD = "Sin periodo anterior";

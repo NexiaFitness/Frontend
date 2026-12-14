@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 6.3.3 — 2026-12-14
+
+### Added (Inicio, equipo de la semana)
+
+- `SupervisionHome.scope_staff_count`: cuánta gente listaría Equipo en ese ámbito, cartera vacía incluida. Ausente sigue siendo un home válido.
+
 ## 6.3.2 — 2026-12-13
 
 ### Added (baja y reactivación)
