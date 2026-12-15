@@ -20,10 +20,8 @@ import type {
 import {
     ORG_HOME_ACTIVE,
     ORG_HOME_ATTENTION,
-    ORG_HOME_COMPLIANCE,
     ORG_HOME_IDLE_TEAM_CENTER,
     ORG_HOME_IDLE_TEAM_COMPANY,
-    ORG_HOME_SATISFACTION,
     ORG_NO_DATA,
     ORG_NO_NAME,
     ORG_NO_PREVIOUS_PERIOD,
@@ -360,22 +358,10 @@ export function orgHomeSentence(raw: string | undefined): OrgFigureTrend | undef
     return { arrow: null, label: ORG_NO_PREVIOUS_PERIOD };
 }
 
-function satisfactionMeta(home: SupervisionHome): string | undefined {
-    if (formatSatisfactionTrend(home.satisfaction_trend) === ORG_NO_PREVIOUS_PERIOD) {
-        return ORG_NO_PREVIOUS_PERIOD;
-    }
-    if (home.satisfaction_average == null) {
-        return home.satisfaction_count === 0 ? "Sin valoraciones del atleta" : undefined;
-    }
-    return countMeta(home.satisfaction_count, "valoración", "valoraciones");
-}
-
 /** Si `gymCountMeta` es null (p. ej. ámbito centro), no se muestra «N centros». */
 export function homeFigures(home: SupervisionHome, gymCountMeta: number | null): OrgFigure[] {
     const urgent = supervisionAttentionUrgentFromHome(home);
     const attention = supervisionAttentionFigure(home.attention_count, urgent);
-    const compliance = supervisionComplianceFigure(home, { emptyLabel: ORG_NO_DATA });
-    const satisfaction = supervisionSatisfactionFigure(home);
     return [
         {
             label: ORG_HOME_ATTENTION,
@@ -398,23 +384,6 @@ export function homeFigures(home: SupervisionHome, gymCountMeta: number | null):
                     : undefined,
             tone: "neutral",
             trend: orgHomeCountArrow(home.client_net),
-        },
-        {
-            label: ORG_HOME_COMPLIANCE,
-            value: compliance.value,
-            meta:
-                home.compliance_status === "insufficient" || home.compliance_ratio == null
-                    ? "Hacen falta 4 sesiones ya vencidas"
-                    : `${home.compliance_completed} de ${home.compliance_due}`,
-            tone: compliance.tone,
-            trend: orgHomeArrow(home.compliance_trend) ?? orgHomeSentence(home.compliance_trend),
-        },
-        {
-            label: ORG_HOME_SATISFACTION,
-            value: satisfaction.value,
-            meta: satisfactionMeta(home),
-            tone: satisfaction.tone,
-            trend: orgHomeArrow(home.satisfaction_trend),
         },
     ];
 }

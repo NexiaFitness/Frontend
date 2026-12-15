@@ -9,7 +9,7 @@
  * Notas de mantenimiento:
  * - Solo incluir rutas existentes en App.tsx.
  * - Admin: Dashboard, Usuarios, Ejercicios, Taxonomías, Tests físicos, Operaciones, Organización, Mi cuenta (G1).
- * - Empresa: Inicio, Clientes, Equipo y Ajustes. Solo dueño o gerente de una org que no es «Mi espacio».
+ * - Empresa: Inicio, Clientes, Equipo, Estadísticas y Ajustes. Solo dueño o gerente de una org que no es «Mi espacio».
  *
  * @author Frontend Team
  * @since v5.0.0 - Nexia Sparkle Flow (Fase 2a)
@@ -96,6 +96,7 @@ export const ORG_PORTAL_MENU: NavigationItem[] = [
     { label: "Inicio", path: "/dashboard/org", icon: LayoutDashboard },
     { label: "Clientes", path: "/dashboard/org/clients", icon: Users },
     { label: "Equipo", path: "/dashboard/org/team", icon: Contact },
+    { label: "Estadísticas", path: "/dashboard/org/estadisticas", icon: BarChart3 },
 ];
 
 export const ORG_PORTAL_SETTINGS: NavigationItem = {

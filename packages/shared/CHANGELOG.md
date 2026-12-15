@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 6.5.0 — 2026-12-15
+
+### Added (ventana de 28 días)
+
+- `OrgWindow` y `parseOrgWindow`. La ventana acaba ayer. Un día sin cierre llega en null, no como cero.
+
 ## 6.4.0 — 2026-12-15
 
 ### Changed (Equipo)

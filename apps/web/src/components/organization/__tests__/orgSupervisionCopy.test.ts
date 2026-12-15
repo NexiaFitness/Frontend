@@ -15,6 +15,7 @@ import {
     homeTeamIdleCopy,
     orgHomeArrow,
     orgHomeCountArrow,
+    orgHomeSentence,
     relativeDayLabel,
 } from "../orgSupervisionCopy";
 
@@ -58,8 +59,7 @@ describe("homeFigures", () => {
         const quiet = homeFigures(emptyHome, 1);
         expect(quiet[0]).toMatchObject({ value: "0", tone: "success", paintValue: true });
         expect(quiet[1]?.paintValue).toBeUndefined();
-        expect(quiet[3]).toMatchObject({ value: "Sin datos", tone: "neutral" });
-        expect(quiet[3]?.paintValue).toBeUndefined();
+        expect(quiet).toHaveLength(2);
 
         const urgent = homeFigures({ ...emptyHome, attention_count: 2, without_trainer_count: 1 }, 1);
         expect(urgent[0]).toMatchObject({ value: "2", tone: "destructive", paintValue: true });
@@ -70,29 +70,12 @@ describe("homeFigures", () => {
         expect(homeTeamIdleCopy(false)).toBe("Nadie de la empresa tiene clientes.");
     });
 
-    it("no pinta 0 % cuando todavía no hay cuatro sesiones", () => {
+    it("deja el cumplimiento y la satisfacción fuera de las tarjetas", () => {
         const figures = homeFigures(emptyHome, 1);
-        expect(figures[2]?.value).toBe("Sin datos");
         expect(figures.map((figure) => figure.label)).toEqual([
             "Requieren atención",
             "Clientes activos",
-            "Cumplimiento 28 días",
-            "Satisfacción 28 días",
         ]);
-    });
-
-    it("marca el cumplimiento por debajo de la mitad como urgente", () => {
-        const figures = homeFigures(
-            {
-                ...emptyHome,
-                compliance_status: "value",
-                compliance_ratio: 0.25,
-                compliance_completed: 1,
-                compliance_due: 4,
-            },
-            1,
-        );
-        expect(figures[2]).toMatchObject({ value: "25 %", tone: "destructive" });
     });
 
     it("no dice que todos tienen entrenador cuando no hay clientes", () => {
@@ -105,25 +88,12 @@ describe("homeFigures", () => {
         expect(figures[0]?.meta).toBe("Todos tienen entrenador");
     });
 
-    it("oculta la media de satisfacción con menos de cuatro valoraciones", () => {
+    it("deja la satisfacción fuera de las tarjetas de Inicio", () => {
         const figures = homeFigures(
             { ...emptyHome, satisfaction_count: 3, satisfaction_trend: "" },
             1,
         );
-        expect(figures[3]).toMatchObject({ value: "Sin datos", meta: undefined });
-    });
-
-    it("escribe Sin periodo anterior cuando el periodo actual ya vale y el anterior no", () => {
-        const figures = homeFigures(
-            {
-                ...emptyHome,
-                satisfaction_average: 4.2,
-                satisfaction_count: 4,
-                satisfaction_trend: "no_previous_period",
-            },
-            1,
-        );
-        expect(figures[3]).toMatchObject({ value: "4,2", meta: "Sin periodo anterior" });
+        expect(figures.map((figure) => figure.label)).not.toContain("Satisfacción 28 días");
     });
 
     it("escribe el cambio en puntos con coma", () => {
@@ -150,9 +120,7 @@ describe("homeFigures", () => {
         );
         expect(up[0]?.trend).toBeUndefined();
         expect(up[1]?.trend).toEqual({ arrow: "up", label: "+3" });
-        expect(up[2]?.trend).toEqual({ arrow: "up", label: "+10,0" });
-        expect(up[3]?.trend).toEqual({ arrow: "up", label: "+0,5" });
-        expect(up[3]?.meta).toBe("5 valoraciones");
+        expect(up).toHaveLength(2);
         expect(orgHomeArrow("+0.0")).toBeUndefined();
         expect(orgHomeArrow("no_previous_period")).toBeUndefined();
         expect(orgHomeCountArrow("0")).toBeUndefined();
@@ -160,22 +128,10 @@ describe("homeFigures", () => {
     });
 
     it("la frase del periodo anterior no lleva flecha", () => {
-        const figures = homeFigures(
-            {
-                ...emptyHome,
-                compliance_status: "value",
-                compliance_ratio: 0.8,
-                compliance_completed: 8,
-                compliance_due: 10,
-                compliance_trend: "no_previous_period",
-            },
-            1,
-        );
-        expect(figures[2]?.trend).toEqual({
+        expect(orgHomeSentence("no_previous_period")).toEqual({
             arrow: null,
             label: "Sin periodo anterior",
         });
-        expect(figures[2]?.meta).toBe("8 de 10");
     });
 });
 

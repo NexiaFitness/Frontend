@@ -11,9 +11,14 @@ import { OrgHomeView } from "@/components/organization/OrgHomeView";
 import { coachingOfferOnHome } from "@/components/organization/orgPortalAccess";
 import { useOrgCoaching } from "@/hooks/organization/useOrgCoaching";
 import { useOrgHome } from "@/hooks/organization/useOrgHome";
+import { useOrgWindow } from "@/hooks/organization/useOrgWindow";
+import { useOrgCenterRoute } from "@/hooks/organization/useOrgCenterRoute";
+import { orgPortalPathForSection } from "@/components/organization/orgPortalPaths";
 
 export default function OrgHomePage() {
     const home = useOrgHome();
+    const window = useOrgWindow();
+    const { gymId } = useOrgCenterRoute();
     const viewerUserId = useSelector(selectUser)?.id ?? null;
     const coaching = useOrgCoaching();
     const offer = coachingOfferOnHome({
@@ -45,6 +50,8 @@ export default function OrgHomePage() {
             centersError={home.centersError}
             onRetryCenters={home.retryCenters}
             viewerUserId={viewerUserId}
+            windowRow={window.status === "ready" ? window.row : undefined}
+            statisticsPath={orgPortalPathForSection("statistics", gymId)}
         />
     );
 }

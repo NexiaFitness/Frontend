@@ -16,6 +16,10 @@ export function orgCompanyTeamPath(): string {
     return `${ORG_ROOT}/team`;
 }
 
+export function orgCompanyStatisticsPath(): string {
+    return `${ORG_ROOT}/estadisticas`;
+}
+
 export function orgCompanyCentersPath(): string {
     return `${ORG_ROOT}/centros`;
 }
@@ -36,17 +40,23 @@ export function orgCenterTeamPath(gymId: number): string {
     return `${ORG_ROOT}/centros/${gymId}/team`;
 }
 
+export function orgCenterStatisticsPath(gymId: number): string {
+    return `${ORG_ROOT}/centros/${gymId}/estadisticas`;
+}
+
 export function orgPortalPathForSection(
-    section: "home" | "clients" | "team",
+    section: "home" | "clients" | "team" | "statistics",
     gymId: number | null,
 ): string {
     if (gymId == null) {
         if (section === "clients") return orgCompanyClientsPath();
         if (section === "team") return orgCompanyTeamPath();
+        if (section === "statistics") return orgCompanyStatisticsPath();
         return orgCompanyHomePath();
     }
     if (section === "clients") return orgCenterClientsPath(gymId);
     if (section === "team") return orgCenterTeamPath(gymId);
+    if (section === "statistics") return orgCenterStatisticsPath(gymId);
     return orgCenterHomePath(gymId);
 }
 
@@ -55,6 +65,7 @@ export function mapOrgNavPath(path: string, gymId: number | null): string {
     if (path === ORG_ROOT || path === `${ORG_ROOT}/`) return orgCenterHomePath(gymId);
     if (path === orgCompanyClientsPath()) return orgCenterClientsPath(gymId);
     if (path === orgCompanyTeamPath()) return orgCenterTeamPath(gymId);
+    if (path === orgCompanyStatisticsPath()) return orgCenterStatisticsPath(gymId);
     return path;
 }
 

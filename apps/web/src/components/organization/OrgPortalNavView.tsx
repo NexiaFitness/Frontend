@@ -68,7 +68,7 @@ export interface OrgPortalNavViewProps {
     onAfterNavigate?: () => void;
 }
 
-const SECTIONS: OrgPortalNavSection[] = ["home", "clients", "team"];
+const SECTIONS: OrgPortalNavSection[] = ["home", "clients", "team", "statistics"];
 
 export const OrgPortalNavView: React.FC<OrgPortalNavViewProps> = ({
     surface,

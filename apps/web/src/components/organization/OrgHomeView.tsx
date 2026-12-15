@@ -1,5 +1,5 @@
 /**
- * OrgHomeView.tsx — Inicio: cuatro cifras, cola y equipo de la semana.
+ * OrgHomeView.tsx — Inicio: atención, clientes activos, banda y equipo de la semana.
  * Contexto: F1-P5b. Las cifras son las de PD-DIR-01. No hay botón de asignar.
  * Notas de mantenimiento: la cola de esta página ya viene cortada a ocho.
  * La tabla entra plana: el cristal es el de la sección. La fila es el enlace.
@@ -9,8 +9,9 @@
 
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Activity, Star, UserRound, Users, type LucideIcon } from "lucide-react";
+import { UserRound, Users, type LucideIcon } from "lucide-react";
 import type {
+    OrgWindow,
     SupervisionCenterRow,
     SupervisionHome,
     SupervisionQueueItem,
@@ -31,6 +32,7 @@ import { orgPortalPathForSection } from "./orgPortalPaths";
 import { OrgCenterAccessDeniedAlert } from "./OrgCenterAccessDeniedAlert";
 import { OrgCoachingOffer } from "./OrgCoachingOffer";
 import { OrgHomeCentersSection } from "./OrgHomeCentersSection";
+import { OrgHomeWindowBand } from "./OrgHomeWindowBand";
 import { orgSupervisionMetricValueClass } from "./orgSupervisionMetricPresentation";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
@@ -77,7 +79,7 @@ import {
     orgCountLabel,
 } from "./organizationPortalPresentation";
 
-const FIGURE_ICONS: LucideIcon[] = [UserRound, Users, Activity, Star];
+const FIGURE_ICONS: LucideIcon[] = [UserRound, Users];
 
 export interface OrgHomeViewProps {
     orgName: string;
@@ -102,6 +104,8 @@ export interface OrgHomeViewProps {
     onRetryCenters: () => void;
     viewerUserId: number | null;
     today?: Date;
+    windowRow?: OrgWindow;
+    statisticsPath: string;
 }
 
 export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
@@ -127,6 +131,8 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
     onRetryCenters,
     viewerUserId,
     today = new Date(),
+    windowRow,
+    statisticsPath,
 }) => {
     const { gymId, isCenterScope } = useOrgCenterRoute();
     const clientsAttentionPath = `${orgPortalPathForSection("clients", gymId)}?vista=atencion`;
@@ -150,6 +156,7 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                     title={pageHeader.title}
                     subtitle={isCenterScope ? undefined : pageHeader.subtitle}
                 />
+                {windowRow != null ? <OrgHomeWindowBand row={windowRow} to={statisticsPath} /> : null}
                 {homeStatus === "error" ? (
                     <ResourceQueryState error={homeError} resource="generic" onRetry={onRetryHome} />
                 ) : (
@@ -360,7 +367,7 @@ function QueueReason({ item, today }: { item: SupervisionQueueItem; today: Date 
 }
 
 function figuresOrSkeleton() {
-    return Array.from({ length: 4 }, (_, index) => (
+    return Array.from({ length: 2 }, (_, index) => (
         <div key={index} className={ORG_PORTAL_KPI_GRID_CELL}>
             <NexiaSkeletonCard className="h-full min-h-[8.5rem]" />
         </div>

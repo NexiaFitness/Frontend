@@ -24,15 +24,17 @@ import {
     orgCompanyClientsPath,
     orgCompanyHomePath,
     orgCompanyTeamPath,
+    orgCompanyStatisticsPath,
     orgCenterClientsPath,
     orgCenterHomePath,
     orgCenterTeamPath,
+    orgCenterStatisticsPath,
     parseOrgCenterGymId,
 } from "@/components/organization/orgPortalPaths";
 import { useOrgCompany } from "./useOrgCompany";
 
 export type OrgNavShellMode = "company" | "center";
-export type OrgPortalNavSection = "home" | "clients" | "team";
+export type OrgPortalNavSection = "home" | "clients" | "team" | "statistics";
 
 export function navShellModeFromPathname(pathname: string): OrgNavShellMode {
     return parseOrgCenterGymId(pathname) != null ? "center" : "company";
@@ -69,18 +71,21 @@ export function isCenterOnlyAccount(input: {
 export function companyPathForSection(section: OrgPortalNavSection): string {
     if (section === "clients") return orgCompanyClientsPath();
     if (section === "team") return orgCompanyTeamPath();
+    if (section === "statistics") return orgCompanyStatisticsPath();
     return orgCompanyHomePath();
 }
 
 export function centerPathForSection(gymId: number, section: OrgPortalNavSection): string {
     if (section === "clients") return orgCenterClientsPath(gymId);
     if (section === "team") return orgCenterTeamPath(gymId);
+    if (section === "statistics") return orgCenterStatisticsPath(gymId);
     return orgCenterHomePath(gymId);
 }
 
 function pathSection(pathname: string): OrgPortalNavSection {
     if (pathname.includes("/clients")) return "clients";
     if (pathname.includes("/team")) return "team";
+    if (pathname.includes("/estadisticas")) return "statistics";
     return "home";
 }
 
@@ -127,6 +132,9 @@ export function isOrgCompanyLinkActive(pathname: string, path: string): boolean 
     if (path === orgCompanyTeamPath()) {
         return isOrgCompanyNavItemActive(pathname, "team");
     }
+    if (path === orgCompanyStatisticsPath()) {
+        return isOrgCompanyNavItemActive(pathname, "statistics");
+    }
     return pathname === path || (pathname.startsWith(`${path}/`) && !pathname.includes("/centros/"));
 }
 
@@ -149,6 +157,7 @@ export function isOrgCenterLinkActive(pathname: string, path: string): boolean {
     if (gymId == null) return false;
     if (path.includes("/clients")) return isOrgCenterNavItemActive(pathname, gymId, "clients");
     if (path.includes("/team")) return isOrgCenterNavItemActive(pathname, gymId, "team");
+    if (path.includes("/estadisticas")) return isOrgCenterNavItemActive(pathname, gymId, "statistics");
     return isOrgCenterNavItemActive(pathname, gymId, "home");
 }
 

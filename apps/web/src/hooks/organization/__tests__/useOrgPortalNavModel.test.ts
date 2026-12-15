@@ -102,7 +102,9 @@ describe("isOrgCenterNavItemActive — una sola activa", () => {
 describe("helpers de rutas", () => {
     it("expone paths empresa y centro", () => {
         expect(companyPathForSection("clients")).toBe("/dashboard/org/clients");
+        expect(companyPathForSection("statistics")).toBe("/dashboard/org/estadisticas");
         expect(centerPathForSection(47, "clients")).toBe("/dashboard/org/centros/47/clients");
+        expect(centerPathForSection(47, "statistics")).toBe("/dashboard/org/centros/47/estadisticas");
     });
 });
 
@@ -111,6 +113,9 @@ describe("resolveCenterOnlyRedirectPathname", () => {
         expect(
             resolveCenterOnlyRedirectPathname("/dashboard/org/clients", 45, RITA),
         ).toBe("/dashboard/org/centros/45/clients");
+        expect(
+            resolveCenterOnlyRedirectPathname("/dashboard/org/estadisticas", 45, RITA),
+        ).toBe("/dashboard/org/centros/45/estadisticas");
     });
 
     it("no redirige owner", () => {
