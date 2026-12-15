@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { OrgEvolution } from "@nexia/shared";
 import {
     clientsNote,
+    evenAxisLabels,
     evolutionFigures,
     evolutionTodayLine,
     madridYesterdayIso,
@@ -58,10 +59,30 @@ describe("evolution copy", () => {
         expect(clientsNote(row({ series_from: "2026-08-17" }), false)).toBe("1 alta");
         expect(seriesHasValue(row().service_weeks)).toBe(false);
         expect(seriesHasValue(row().clients)).toBe(true);
+        expect(seriesCanDraw(row().clients, ORG_CLIENTS_MIN_POINTS)).toBe(false);
+        expect(seriesEmptyCopy(row().clients, ORG_CLIENTS_MIN_POINTS)).toBe(
+            "Hace falta más historia para ver la evolución.",
+        );
+        expect(seriesEmptyCopy(row().service_weeks, 2)).toBe("Sin datos en este periodo.");
+        const week = {
+            start: "2026-12-01",
+            end: "2026-12-07",
+            value: 0.5,
+            completed: 4,
+            due: 8,
+            count: null,
+        };
+        expect(seriesCanDraw([week, { ...week, start: "2026-12-08", end: "2026-12-14" }], 2)).toBe(true);
     });
 
     it("labels today apart from the range, on the Madrid clock", () => {
         expect(evolutionTodayLine(30, 45)).toBe("Hoy · 30 en atención · 45 activos");
+        const days = Array.from({ length: 28 }, (_, index) => String(index));
+        const ticks = evenAxisLabels(days);
+        expect(ticks[0]).toBe("0");
+        expect(ticks[ticks.length - 1]).toBe("27");
+        const gaps = ticks.slice(1).map((label, index) => Number(label) - Number(ticks[index]));
+        expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(1);
         expect(madridYesterdayIso(new Date("2026-12-14T22:30:00Z"))).toBe("2026-12-13");
         expect(madridYesterdayIso(new Date("2026-12-14T23:30:00Z"))).toBe("2026-12-14");
     });

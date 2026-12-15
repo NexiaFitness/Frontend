@@ -42,7 +42,8 @@ export const ORG_EVOLUTION_SHORT = "Hace falta más historia para ver la evoluci
 export const ORG_CLIENTS_MIN_POINTS = 7;
 /** La misma regla que la actividad semanal del atleta: un solo tramo no se dibuja. */
 export const ORG_WEEKS_MIN_POINTS = 2;
-export const ORG_MONTHS_MIN_POINTS = 2;
+/** Dos meses dentro de 28 días son un tramo plano. Por semana no llega al suelo de 4 valoraciones. */
+export const ORG_MONTHS_MIN_POINTS = 3;
 export const ORG_EVOLUTION_FLAT = "Sin altas ni bajas en este periodo.";
 
 export interface EvolutionFigure {
@@ -76,6 +77,22 @@ export function evolutionFigures(row: OrgEvolution): EvolutionFigure[] {
 
 export function seriesHasValue(points: OrgSeriesPoint[]): boolean {
     return points.some((point) => point.value != null);
+}
+
+/** Recharts aprieta las últimas fechas. Estas quedan a la misma distancia, con los dos extremos. */
+export function evenAxisLabels(labels: string[], maximum = 8): string[] {
+    if (labels.length <= maximum) return labels;
+    const last = labels.length - 1;
+    const slots = maximum - 1;
+    const seen = new Set<number>();
+    const indexes: number[] = [];
+    for (let slot = 0; slot <= slots; slot += 1) {
+        const index = Math.round((slot * last) / slots);
+        if (seen.has(index)) continue;
+        seen.add(index);
+        indexes.push(index);
+    }
+    return indexes.map((index) => labels[index] ?? "");
 }
 
 export function seriesCanDraw(points: OrgSeriesPoint[], minimum: number): boolean {

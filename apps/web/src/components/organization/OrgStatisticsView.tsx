@@ -14,8 +14,8 @@ import { OrgEvolutionCharts } from "./OrgEvolutionCharts";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import { OrgRangeBar } from "./OrgRangeBar";
 import {
-    ORG_PORTAL_KPI_GRID,
     ORG_PORTAL_KPI_GRID_CELL,
+    ORG_STATISTICS_KPI_GRID,
     ORG_PORTAL_META,
     ORG_PORTAL_PAGE,
     ORG_PORTAL_STACK,
@@ -68,10 +68,8 @@ export function OrgStatisticsView({
                     eyebrow={pageHeader.eyebrow}
                     title={pageHeader.title}
                     subtitle={subtitle || undefined}
+                    note={today != null ? evolutionTodayLine(today.attention, today.active) : undefined}
                 />
-                {today != null ? (
-                    <p className={ORG_PORTAL_META}>{evolutionTodayLine(today.attention, today.active)}</p>
-                ) : null}
                 <OrgRangeBar
                     range={range}
                     start={start}
@@ -87,7 +85,7 @@ export function OrgStatisticsView({
                     <SkeletonGrid />
                 ) : (
                     <div className="flex flex-col gap-4">
-                        <div className={ORG_PORTAL_KPI_GRID}>
+                        <div className={ORG_STATISTICS_KPI_GRID}>
                             {figures.map((figure) => (
                                 <div key={figure.label} className={ORG_PORTAL_KPI_GRID_CELL}>
                                     <NexiaKpiCard
@@ -112,7 +110,7 @@ export function OrgStatisticsView({
 
 function SkeletonGrid() {
     return (
-        <div className={ORG_PORTAL_KPI_GRID}>
+        <div className={ORG_STATISTICS_KPI_GRID}>
             {Array.from({ length: 3 }, (_, index) => (
                 <div key={index} className={ORG_PORTAL_KPI_GRID_CELL}>
                     <NexiaSkeletonCard className="h-full min-h-[8.5rem]" />

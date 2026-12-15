@@ -8,6 +8,7 @@ import { useId } from "react";
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { OrgSeriesPoint } from "@nexia/shared";
 import { AthleteProgressChartTooltip } from "@/components/athlete/progress/AthleteProgressChartTooltip";
+import { evenAxisLabels } from "./orgEvolutionCopy";
 import { windowDayLabel, windowRangeShort } from "./orgWindowCopy";
 import {
     ATHLETE_CHART_AXIS,
@@ -27,7 +28,15 @@ const UNIT_CAPTION: Record<ChartUnit, string> = {
     ratio: "Por cliente activo",
 };
 
-export function OrgLineChart({ points, unit }: { points: OrgSeriesPoint[]; unit: ChartUnit }) {
+export function OrgLineChart({
+    points,
+    unit,
+    filled = true,
+}: {
+    points: OrgSeriesPoint[];
+    unit: ChartUnit;
+    filled?: boolean;
+}) {
     const gradientId = useId().replace(/:/g, "");
     const valued = points.filter((point) => point.value != null).length;
     const data = points.map((point) => ({
@@ -55,7 +64,8 @@ export function OrgLineChart({ points, unit }: { points: OrgSeriesPoint[]; unit:
                         tick={ATHLETE_CHART_AXIS.tick}
                         axisLine={false}
                         tickLine={false}
-                        minTickGap={28}
+                        interval={0}
+                        ticks={evenAxisLabels(data.map((row) => row.label))}
                         padding={{ left: 24, right: 16 }}
                         tickMargin={8}
                     />
@@ -82,15 +92,17 @@ export function OrgLineChart({ points, unit }: { points: OrgSeriesPoint[]; unit:
                             );
                         }}
                     />
-                    <Area
-                        type="linear"
-                        dataKey="value"
-                        stroke="none"
-                        fill={`url(#${gradientId})`}
-                        connectNulls={false}
-                        tooltipType="none"
-                        isAnimationActive={false}
-                    />
+                    {filled ? (
+                        <Area
+                            type="linear"
+                            dataKey="value"
+                            stroke="none"
+                            fill={`url(#${gradientId})`}
+                            connectNulls={false}
+                            tooltipType="none"
+                            isAnimationActive={false}
+                        />
+                    ) : null}
                     <Line
                         type="linear"
                         dataKey="value"

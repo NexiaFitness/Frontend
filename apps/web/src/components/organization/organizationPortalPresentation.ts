@@ -21,6 +21,9 @@ export const ORG_PORTAL_EYEBROW = NEXIA_PORTAL_PAGE_EYEBROW;
 
 export const ORG_PORTAL_KPI_GRID = NEXIA_KPI_GRID;
 
+/** Estadísticas tiene tres cifras. La rejilla de Inicio sigue en cuatro. */
+export const ORG_STATISTICS_KPI_GRID = "grid grid-cols-1 items-stretch gap-3 sm:grid-cols-3 sm:gap-4";
+
 export const ORG_PORTAL_KPI_GRID_CELL = NEXIA_KPI_GRID_CELL;
 
 export const ORG_HOME_SPLIT = "grid grid-cols-1 items-start gap-4 lg:grid-cols-3";

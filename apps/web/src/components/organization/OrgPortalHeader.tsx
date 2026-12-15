@@ -26,6 +26,8 @@ export interface OrgPortalHeaderProps {
     subtitle?: string;
     /** Enlace de la misma línea que el título. Solo Inicio lo usa. */
     action?: React.ReactNode;
+    /** Línea pegada al subtítulo. Estadísticas la usa para Hoy. */
+    note?: string;
 }
 
 export const OrgPortalHeader: React.FC<OrgPortalHeaderProps> = ({
@@ -33,6 +35,7 @@ export const OrgPortalHeader: React.FC<OrgPortalHeaderProps> = ({
     eyebrow = ORG_PORTAL_EYEBROW_LABEL,
     subtitle,
     action,
+    note,
 }) => (
     <header>
         <p className={ORG_PORTAL_EYEBROW}>{eyebrow}</p>
@@ -45,9 +48,17 @@ export const OrgPortalHeader: React.FC<OrgPortalHeaderProps> = ({
                 {subtitle != null && subtitle !== "" ? (
                     <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
                 ) : null}
+                {note != null && note !== "" ? (
+                    <p className="mt-1 text-sm text-muted-foreground">{note}</p>
+                ) : null}
             </div>
         ) : (
-            <PageTitle title={title} subtitle={subtitle} className={ORG_PORTAL_TITLE} />
+            <div className={ORG_PORTAL_TITLE}>
+                <PageTitle title={title} subtitle={subtitle} />
+                {note != null && note !== "" ? (
+                    <p className="mt-1 text-sm text-muted-foreground">{note}</p>
+                ) : null}
+            </div>
         )}
     </header>
 );

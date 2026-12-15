@@ -42,11 +42,14 @@ export function OrgEvolutionCharts({ row }: { row: OrgEvolution }) {
                 unit="count"
                 minimum={ORG_CLIENTS_MIN_POINTS}
                 showNote="always"
+                filled={false}
             />
             <section className={ORG_PORTAL_SECTION} aria-label={ORG_EVOLUTION_SERVICE}>
                 <h2 className={ORG_PORTAL_BLOCK_TITLE}>{ORG_EVOLUTION_SERVICE}</h2>
                 {weeks ? <ChartBlock title={ORG_EVOLUTION_WEEKS} points={row.service_weeks} unit="percent" /> : null}
-                {months ? <ChartBlock title={ORG_EVOLUTION_MONTHS} points={row.service_months} unit="score" /> : null}
+                {months ? (
+                    <ChartBlock title={ORG_EVOLUTION_MONTHS} points={row.service_months} unit="score" filled={false} />
+                ) : null}
                 {weeks || months ? (
                     <p className={ORG_PORTAL_META}>{ORG_EVOLUTION_SERVICE_NOTE}</p>
                 ) : (
@@ -71,6 +74,7 @@ function ChartSection({
     unit,
     minimum,
     showNote = "whenDrawn",
+    filled = true,
 }: {
     title: string;
     note: string | null;
@@ -78,12 +82,13 @@ function ChartSection({
     unit: ChartUnit;
     minimum: number;
     showNote?: "always" | "whenDrawn";
+    filled?: boolean;
 }) {
     const drawn = seriesCanDraw(points, minimum);
     return (
         <section className={ORG_PORTAL_SECTION} aria-label={title}>
             <h2 className={ORG_PORTAL_BLOCK_TITLE}>{title}</h2>
-            {drawn ? <OrgLineChart points={points} unit={unit} /> : <EmptySeries points={points} minimum={minimum} />}
+            {drawn ? <OrgLineChart points={points} unit={unit} filled={filled} /> : <EmptySeries points={points} minimum={minimum} />}
             {note != null && (drawn || showNote === "always") ? <p className={ORG_PORTAL_META}>{note}</p> : null}
         </section>
     );
@@ -93,15 +98,17 @@ function ChartBlock({
     title,
     points,
     unit,
+    filled = true,
 }: {
     title: string;
     points: OrgSeriesPoint[];
     unit: ChartUnit;
+    filled?: boolean;
 }) {
     return (
         <div className="flex flex-col gap-2">
             <h3 className={ORG_PORTAL_META}>{title}</h3>
-            <OrgLineChart points={points} unit={unit} />
+            <OrgLineChart points={points} unit={unit} filled={filled} />
         </div>
     );
 }
