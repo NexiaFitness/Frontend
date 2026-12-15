@@ -49,6 +49,8 @@ export interface OrgFigure {
     label: string;
     value: string;
     meta?: string;
+    /** Origen de la cifra: «En vivo» o el rango cerrado. No es un cambio. */
+    caption?: string;
     tone: OrgFigureTone;
     /** Flecha solo si el número no es cero. La frase va sin flecha. */
     trend?: OrgFigureTrend;
@@ -373,6 +375,7 @@ export function homeFigures(home: SupervisionHome, gymCountMeta: number | null):
                     : home.without_trainer_count === 0
                       ? "Todos tienen entrenador"
                       : countMeta(home.without_trainer_count, "sin entrenador", "sin entrenador"),
+            caption: "En vivo",
             tone: attention.tone,
         },
         {
@@ -382,8 +385,8 @@ export function homeFigures(home: SupervisionHome, gymCountMeta: number | null):
                 gymCountMeta != null && gymCountMeta > 1
                     ? countMeta(gymCountMeta, "centro", "centros")
                     : undefined,
+            caption: "En vivo",
             tone: "neutral",
-            trend: orgHomeCountArrow(home.client_net),
         },
     ];
 }

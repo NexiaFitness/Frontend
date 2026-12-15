@@ -1,11 +1,16 @@
 /**
  * orgWindowCopy.ts — Textos de la ventana que acaba ayer.
- * La banda y la pantalla leen lo mismo. No hay flecha.
+ * Inicio pone cumplimiento y satisfacción en sus tarjetas.
+ * Estadísticas lee las tres cifras. No hay flecha.
  */
 
 import type { OrgWindow } from "@nexia/shared";
 import { ORG_NO_DATA } from "./organizationPortalPresentation";
-import { formatRatioPercent, formatSatisfaction } from "./orgSupervisionCopy";
+import {
+    formatRatioPercent,
+    formatSatisfaction,
+    type OrgFigure,
+} from "./orgSupervisionCopy";
 
 const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
@@ -14,7 +19,9 @@ export const ORG_WINDOW_LINK = "Ver estadísticas";
 export const ORG_STATISTICS_TITLE = "Estadísticas";
 export const ORG_WINDOW_COMPLIANCE = "Cumplimiento";
 export const ORG_WINDOW_SATISFACTION = "Satisfacción";
-export const ORG_WINDOW_CENSUS = "Clientes activos";
+export const ORG_WINDOW_CENSUS = "Censo de días cerrados";
+export const ORG_WINDOW_EMPTY =
+    "Se calcula cada noche. Aún no hay días cerrados en este periodo.";
 
 export interface WindowFigure {
     label: string;
@@ -43,6 +50,53 @@ export function windowRangeLabel(start: string, end: string): string | null {
     const to = dayParts(end);
     if (from == null || to == null) return null;
     return `${dayLabel(from, from.year !== to.year)} – ${dayLabel(to, true)}`;
+}
+
+/** «17 nov – 14 dic». El año entra en los dos lados si la ventana lo cruza. */
+export function windowRangeShort(start: string, end: string): string | null {
+    const from = dayParts(start);
+    const to = dayParts(end);
+    if (from == null || to == null) return null;
+    const cross = from.year !== to.year;
+    return `${dayLabel(from, cross)} – ${dayLabel(to, cross)}`;
+}
+
+/** Línea bajo las tarjetas de 28 días en Inicio. */
+export function homeWindowCaption(start: string, end: string): string | null {
+    const short = windowRangeShort(start, end);
+    if (short == null) return null;
+    return `${ORG_WINDOW_TITLE} · ${short}`;
+}
+
+/** Las dos cifras cerradas de Inicio. Sin fila, «Sin datos» y sin fechas. */
+export function closedHomeFigures(row: OrgWindow | undefined): OrgFigure[] {
+    if (row == null) {
+        return [ORG_WINDOW_COMPLIANCE, ORG_WINDOW_SATISFACTION].map((label) => ({
+            label,
+            value: ORG_NO_DATA,
+            tone: "neutral" as const,
+        }));
+    }
+    const caption = homeWindowCaption(row.start, row.end) ?? undefined;
+    const [compliance, satisfaction] = windowFigures(row);
+    return [compliance, satisfaction].flatMap((figure) =>
+        figure == null
+            ? []
+            : [
+                  {
+                      label: figure.label,
+                      value: figure.value,
+                      meta: figure.meta,
+                      caption,
+                      tone: "neutral" as const,
+                  },
+              ],
+    );
+}
+
+/** Bajo las tarjetas de Estadísticas, solo cuando ayer no está cerrado. */
+export function windowEmptyNote(row: OrgWindow): string | null {
+    return row.closed ? null : ORG_WINDOW_EMPTY;
 }
 
 function complianceFigure(row: OrgWindow): WindowFigure {

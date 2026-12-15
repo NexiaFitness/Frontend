@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { OrgWindow } from "@nexia/shared";
-import { windowFigures, windowRangeLabel } from "../orgWindowCopy";
+import {
+    closedHomeFigures,
+    homeWindowCaption,
+    windowEmptyNote,
+    windowFigures,
+    windowRangeLabel,
+    windowRangeShort,
+} from "../orgWindowCopy";
 
 const empty: OrgWindow = {
     start: "2026-11-17",
@@ -22,6 +29,11 @@ describe("windowRangeLabel", () => {
     it("escribe las fechas y el año del final", () => {
         expect(windowRangeLabel("2026-11-17", "2026-12-14")).toBe("17 nov – 14 dic 2026");
         expect(windowRangeLabel("2026-12-20", "2027-01-16")).toBe("20 dic 2026 – 16 ene 2027");
+        expect(windowRangeShort("2026-11-17", "2026-12-14")).toBe("17 nov – 14 dic");
+        expect(homeWindowCaption("2026-11-17", "2026-12-14")).toBe(
+            "Últimos 28 días · 17 nov – 14 dic",
+        );
+        expect(windowRangeShort("2026-12-20", "2027-01-16")).toBe("20 dic 2026 – 16 ene 2027");
     });
 });
 
@@ -48,7 +60,7 @@ describe("windowFigures", () => {
         });
         expect(figures[0]?.value).toBe("Sin datos");
         expect(figures[1]?.value).toBe("Sin datos");
-        expect(figures[2]).toEqual({ label: "Clientes activos", value: "8" });
+        expect(figures[2]).toEqual({ label: "Censo de días cerrados", value: "8" });
     });
 
     it("pinta la fracción y el neto cuando la ventana está completa", () => {
@@ -70,5 +82,25 @@ describe("windowFigures", () => {
         expect(figures[1]).toMatchObject({ value: "4,6", meta: "12 valoraciones" });
         expect(figures[2]).toMatchObject({ value: "40", meta: "+4 netos" });
         expect(figures[1]).not.toHaveProperty("trend");
+    });
+
+    it("en Inicio las dos cifras cerradas llevan el rango y no una flecha", () => {
+        const figures = closedHomeFigures(empty);
+        expect(figures.map((figure) => figure.label)).toEqual(["Cumplimiento", "Satisfacción"]);
+        expect(figures.every((figure) => figure.value === "Sin datos")).toBe(true);
+        expect(figures.every((figure) => figure.caption === "Últimos 28 días · 17 nov – 14 dic")).toBe(
+            true,
+        );
+        expect(figures.every((figure) => figure.tone === "neutral" && figure.trend == null)).toBe(true);
+        expect(windowEmptyNote(empty)).toBe(
+            "Se calcula cada noche. Aún no hay días cerrados en este periodo.",
+        );
+    });
+
+    it("no avisa de días vacíos cuando ayer sí cerró", () => {
+        expect(windowEmptyNote({ ...empty, closed: true, compliance_status: "insufficient", active_clients: 1 })).toBe(
+            null,
+        );
+        expect(closedHomeFigures(undefined).every((figure) => figure.caption == null)).toBe(true);
     });
 });

@@ -51,6 +51,7 @@ export default function OrgHomePage() {
             onRetryCenters={home.retryCenters}
             viewerUserId={viewerUserId}
             windowRow={window.status === "ready" ? window.row : undefined}
+            windowStatus={window.status}
             statisticsPath={orgPortalPathForSection("statistics", gymId)}
         />
     );

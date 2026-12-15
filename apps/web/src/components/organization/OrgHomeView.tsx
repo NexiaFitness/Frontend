@@ -1,5 +1,5 @@
 /**
- * OrgHomeView.tsx — Inicio: atención, clientes activos, banda y equipo de la semana.
+ * OrgHomeView.tsx — Inicio: cuatro cifras, la cola y el equipo de la semana.
  * Contexto: F1-P5b. Las cifras son las de PD-DIR-01. No hay botón de asignar.
  * Notas de mantenimiento: la cola de esta página ya viene cortada a ocho.
  * La tabla entra plana: el cristal es el de la sección. La fila es el enlace.
@@ -9,7 +9,7 @@
 
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { UserRound, Users, type LucideIcon } from "lucide-react";
+import { Activity, Star, UserRound, Users, type LucideIcon } from "lucide-react";
 import type {
     OrgWindow,
     SupervisionCenterRow,
@@ -32,7 +32,6 @@ import { orgPortalPathForSection } from "./orgPortalPaths";
 import { OrgCenterAccessDeniedAlert } from "./OrgCenterAccessDeniedAlert";
 import { OrgCoachingOffer } from "./OrgCoachingOffer";
 import { OrgHomeCentersSection } from "./OrgHomeCentersSection";
-import { OrgHomeWindowBand } from "./OrgHomeWindowBand";
 import { orgSupervisionMetricValueClass } from "./orgSupervisionMetricPresentation";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
@@ -50,6 +49,7 @@ import {
     roleLabel,
     severityTone,
 } from "./orgSupervisionCopy";
+import { closedHomeFigures, ORG_WINDOW_LINK } from "./orgWindowCopy";
 import {
     ORG_HOME_COL_CENTER,
     ORG_HOME_COL_CLIENT,
@@ -79,7 +79,7 @@ import {
     orgCountLabel,
 } from "./organizationPortalPresentation";
 
-const FIGURE_ICONS: LucideIcon[] = [UserRound, Users];
+const FIGURE_ICONS: LucideIcon[] = [UserRound, Users, Activity, Star];
 
 export interface OrgHomeViewProps {
     orgName: string;
@@ -105,6 +105,7 @@ export interface OrgHomeViewProps {
     viewerUserId: number | null;
     today?: Date;
     windowRow?: OrgWindow;
+    windowStatus: OrgQueryStatus;
     statisticsPath: string;
 }
 
@@ -132,6 +133,7 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
     viewerUserId,
     today = new Date(),
     windowRow,
+    windowStatus,
     statisticsPath,
 }) => {
     const { gymId, isCenterScope } = useOrgCenterRoute();
@@ -139,7 +141,11 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
     const teamPath = orgPortalPathForSection("team", gymId);
     const pageHeader = useOrgPortalPageHeader(ORG_HOME_TITLE);
     const gymCountMeta = isCenterScope ? null : gymCount > 1 ? gymCount : null;
-    const figures = homeStatus === "ready" && home != null ? homeFigures(home, gymCountMeta) : [];
+    const windowSettled = windowStatus === "ready" || windowStatus === "error";
+    const figures =
+        homeStatus === "ready" && home != null && windowSettled
+            ? [...homeFigures(home, gymCountMeta), ...closedHomeFigures(windowRow)]
+            : [];
     const showQueueCenter = homeQueueShowsCenter(isCenterScope, gymCount);
     const viewerTrainerId = queueViewerTrainerId(trainers, viewerUserId);
     const queueColumns = useMemo(
@@ -155,8 +161,12 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                     eyebrow={pageHeader.eyebrow}
                     title={pageHeader.title}
                     subtitle={isCenterScope ? undefined : pageHeader.subtitle}
+                    action={
+                        <Link to={statisticsPath} className={ORG_PORTAL_HEADER_LINK}>
+                            {ORG_WINDOW_LINK}
+                        </Link>
+                    }
                 />
-                {windowRow != null ? <OrgHomeWindowBand row={windowRow} to={statisticsPath} /> : null}
                 {homeStatus === "error" ? (
                     <ResourceQueryState error={homeError} resource="generic" onRetry={onRetryHome} />
                 ) : (
@@ -169,6 +179,7 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                                           label={figure.label}
                                           value={figure.value}
                                           meta={figure.meta}
+                                          caption={figure.caption}
                                           tone={orgHomeKpiIconTone(index, figure.tone)}
                                           valueClassName={
                                               figure.paintValue
@@ -367,7 +378,7 @@ function QueueReason({ item, today }: { item: SupervisionQueueItem; today: Date 
 }
 
 function figuresOrSkeleton() {
-    return Array.from({ length: 2 }, (_, index) => (
+    return Array.from({ length: 4 }, (_, index) => (
         <div key={index} className={ORG_PORTAL_KPI_GRID_CELL}>
             <NexiaSkeletonCard className="h-full min-h-[8.5rem]" />
         </div>

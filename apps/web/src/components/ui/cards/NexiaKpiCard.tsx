@@ -34,6 +34,8 @@ export interface NexiaKpiCardProps {
     label: string;
     value: string;
     meta?: string;
+    /** Línea pequeña bajo la cifra. No es una flecha ni un cambio. */
+    caption?: string;
     tone?: NexiaTone;
     icon?: LucideIcon;
     className?: string;
@@ -66,6 +68,7 @@ export const NexiaKpiCard: React.FC<NexiaKpiCardProps> = ({
     label,
     value,
     meta,
+    caption,
     tone = "neutral",
     icon: Icon,
     className,
@@ -79,6 +82,7 @@ export const NexiaKpiCard: React.FC<NexiaKpiCardProps> = ({
                 <p className={NEXIA_KPI_LABEL}>{label}</p>
                 <p className={cn(NEXIA_KPI_VALUE, valueClassName)}>{value}</p>
                 {meta ? <p className={NEXIA_KPI_META}>{meta}</p> : null}
+                {caption ? <p className={NEXIA_KPI_META}>{caption}</p> : null}
                 {trend ? <KpiTrend trend={trend} /> : null}
             </div>
             {Icon ? (

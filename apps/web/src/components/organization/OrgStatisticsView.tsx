@@ -12,12 +12,13 @@ import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHea
 import { OrgCenterAccessDeniedAlert } from "./OrgCenterAccessDeniedAlert";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
+    ORG_PORTAL_META,
     ORG_PORTAL_KPI_GRID,
     ORG_PORTAL_KPI_GRID_CELL,
     ORG_PORTAL_PAGE,
     ORG_PORTAL_STACK,
 } from "./organizationPortalPresentation";
-import { ORG_STATISTICS_TITLE, windowFigures, windowRangeLabel } from "./orgWindowCopy";
+import { ORG_STATISTICS_TITLE, windowEmptyNote, windowFigures, windowRangeLabel } from "./orgWindowCopy";
 
 export function OrgStatisticsView({
     row,
@@ -57,12 +58,22 @@ export function OrgStatisticsView({
                         ))}
                     </div>
                 ) : (
-                    <div className={ORG_PORTAL_KPI_GRID}>
-                        {figures.map((figure) => (
-                            <div key={figure.label} className={ORG_PORTAL_KPI_GRID_CELL}>
-                                <NexiaKpiCard label={figure.label} value={figure.value} meta={figure.meta} tone="neutral" />
-                            </div>
-                        ))}
+                    <div className="flex flex-col gap-3">
+                        <div className={ORG_PORTAL_KPI_GRID}>
+                            {figures.map((figure) => (
+                                <div key={figure.label} className={ORG_PORTAL_KPI_GRID_CELL}>
+                                    <NexiaKpiCard
+                                        label={figure.label}
+                                        value={figure.value}
+                                        meta={figure.meta}
+                                        tone="neutral"
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                        {windowEmptyNote(row) != null ? (
+                            <p className={ORG_PORTAL_META}>{windowEmptyNote(row)}</p>
+                        ) : null}
                     </div>
                 )}
             </div>

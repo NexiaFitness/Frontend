@@ -60,6 +60,8 @@ describe("homeFigures", () => {
         expect(quiet[0]).toMatchObject({ value: "0", tone: "success", paintValue: true });
         expect(quiet[1]?.paintValue).toBeUndefined();
         expect(quiet).toHaveLength(2);
+        expect(quiet.every((figure) => figure.caption === "En vivo")).toBe(true);
+        expect(quiet.every((figure) => figure.trend == null)).toBe(true);
 
         const urgent = homeFigures({ ...emptyHome, attention_count: 2, without_trainer_count: 1 }, 1);
         expect(urgent[0]).toMatchObject({ value: "2", tone: "destructive", paintValue: true });
@@ -70,7 +72,7 @@ describe("homeFigures", () => {
         expect(homeTeamIdleCopy(false)).toBe("Nadie de la empresa tiene clientes.");
     });
 
-    it("deja el cumplimiento y la satisfacción fuera de las tarjetas", () => {
+    it("deja la ventana fuera de las cifras en vivo", () => {
         const figures = homeFigures(emptyHome, 1);
         expect(figures.map((figure) => figure.label)).toEqual([
             "Requieren atención",
@@ -119,7 +121,8 @@ describe("homeFigures", () => {
             1,
         );
         expect(up[0]?.trend).toBeUndefined();
-        expect(up[1]?.trend).toEqual({ arrow: "up", label: "+3" });
+        expect(up[1]?.trend).toBeUndefined();
+        expect(up[1]?.caption).toBe("En vivo");
         expect(up).toHaveLength(2);
         expect(orgHomeArrow("+0.0")).toBeUndefined();
         expect(orgHomeArrow("no_previous_period")).toBeUndefined();

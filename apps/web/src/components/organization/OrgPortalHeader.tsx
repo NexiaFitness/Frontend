@@ -9,7 +9,9 @@
  */
 
 import React from "react";
+import { cn } from "@/lib/utils";
 import { PageTitle } from "@/components/dashboard/shared/PageTitle";
+import { TYPOGRAPHY } from "@/utils/typography";
 import {
     ORG_PORTAL_EYEBROW,
     ORG_PORTAL_EYEBROW_LABEL,
@@ -22,15 +24,30 @@ export interface OrgPortalHeaderProps {
     /** Ceja superior; en centro = nombre del centro. */
     eyebrow?: string;
     subtitle?: string;
+    /** Enlace de la misma línea que el título. Solo Inicio lo usa. */
+    action?: React.ReactNode;
 }
 
 export const OrgPortalHeader: React.FC<OrgPortalHeaderProps> = ({
     title,
     eyebrow = ORG_PORTAL_EYEBROW_LABEL,
     subtitle,
+    action,
 }) => (
     <header>
         <p className={ORG_PORTAL_EYEBROW}>{eyebrow}</p>
-        <PageTitle title={title} subtitle={subtitle} className={ORG_PORTAL_TITLE} />
+        {action != null ? (
+            <div className={ORG_PORTAL_TITLE}>
+                <div className="flex items-baseline justify-between gap-3">
+                    <h1 className={cn(TYPOGRAPHY.pageTitle, "min-w-0 text-foreground")}>{title}</h1>
+                    {action}
+                </div>
+                {subtitle != null && subtitle !== "" ? (
+                    <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
+                ) : null}
+            </div>
+        ) : (
+            <PageTitle title={title} subtitle={subtitle} className={ORG_PORTAL_TITLE} />
+        )}
     </header>
 );
