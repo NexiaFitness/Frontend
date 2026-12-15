@@ -110,4 +110,17 @@ describe("OrgClientsView", () => {
         expect(screen.getByLabelText("Centro", { selector: "select" })).toBeInTheDocument();
         expect(screen.getAllByText("Sala única").length).toBeGreaterThan(0);
     });
+
+    it("dice cuántos clientes no se pudieron leer y sigue pintando el resto", () => {
+        render(<OrgClientsView {...props({ unreadableClients: 2 })} />);
+        expect(
+            screen.getByText("2 clientes no se pudieron leer y no aparecen en la lista. El resto es correcto."),
+        ).toBeInTheDocument();
+        expect(screen.getAllByText("Ana").length).toBeGreaterThan(0);
+    });
+
+    it("sin filas apartadas no hay aviso", () => {
+        render(<OrgClientsView {...props()} />);
+        expect(screen.queryByText(/no se pudo leer|no se pudieron leer/)).not.toBeInTheDocument();
+    });
 });

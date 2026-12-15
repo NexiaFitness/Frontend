@@ -2,6 +2,7 @@
  * useOrgClients.ts — Roster de supervisión, filtros y ficha abierta.
  * Contexto: F1-P5b. La cola aporta el estado. El roster aporta el resto.
  * Notas de mantenimiento: si la cola falla, no se pinta «Al día» por defecto.
+ * Las filas del roster que el lector aparta llegan como `unreadableClients`.
  * @author Frontend Team
  * @since 2026-12-02
  */
@@ -42,7 +43,7 @@ export function useOrgClients() {
     const rosterQuery = useGetOrgSupervisionRosterQuery(scope, { skip: !companyReady });
     const queueQuery = useGetOrgSupervisionQueueQuery(scope, { skip: !companyReady });
     const list = useOrgListParams();
-    const roster = useMemo(() => rosterQuery.data ?? [], [rosterQuery.data]);
+    const roster = useMemo(() => rosterQuery.data?.rows ?? [], [rosterQuery.data]);
     const { inService, left } = useMemo(() => splitServiceRoster(roster), [roster]);
     const attention = useMemo(() => queueByClient(queueQuery.data ?? []), [queueQuery.data]);
     const gyms = useMemo(() => gymsQuery.data ?? [], [gymsQuery.data]);
@@ -64,6 +65,7 @@ export function useOrgClients() {
     return {
         clients: page.rows,
         leftClients: left,
+        unreadableClients: rosterQuery.data?.unreadable ?? 0,
         activeOrgId,
         totalClients: inService.length,
         filteredCount: page.total,

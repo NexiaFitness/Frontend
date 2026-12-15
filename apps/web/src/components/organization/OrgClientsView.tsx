@@ -10,7 +10,7 @@ import React, { useMemo } from "react";
 import { responsibleAction, type SupervisionQueueItem, type SupervisionRosterRow } from "@nexia/shared";
 import { Button } from "@/components/ui/buttons/Button";
 import { Badge } from "@/components/ui/Badge";
-import { NexiaEmptyState, ResourceQueryState } from "@/components/ui/feedback";
+import { Alert, NexiaEmptyState, ResourceQueryState } from "@/components/ui/feedback";
 import { NexiaFilterBar } from "@/components/ui/filters/NexiaFilterBar";
 import { PaginationBar } from "@/components/ui/pagination/PaginationBar";
 import { NexiaDataTable, type NexiaDataTableColumn, type NexiaSortDirection } from "@/components/ui/table";
@@ -27,6 +27,7 @@ import {
     personLabel,
     reasonLabel,
     severityTone,
+    unreadableRosterLabel,
 } from "./orgSupervisionCopy";
 import type { OrgClientView } from "./orgSupervisionList";
 import {
@@ -70,6 +71,8 @@ export interface OrgClientsViewProps {
     clients: SupervisionRosterRow[];
     leftClients?: SupervisionRosterRow[];
     orgId?: number | null;
+    /** Roster rows the reader set aside. Above zero, the screen says so. */
+    unreadableClients?: number;
     totalClients: number;
     filteredCount: number;
     attention: Map<number, SupervisionQueueItem>;
@@ -109,6 +112,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     clients,
     leftClients = [],
     orgId = null,
+    unreadableClients = 0,
     totalClients,
     filteredCount,
     attention,
@@ -254,6 +258,9 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                     />
                 ) : (
                     <>
+                        {status === "ready" && unreadableClients > 0 ? (
+                            <Alert variant="warning">{unreadableRosterLabel(unreadableClients)}</Alert>
+                        ) : null}
                         {status === "ready" ? (
                             <NexiaFilterBar
                                 search={{

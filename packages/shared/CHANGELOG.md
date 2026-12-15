@@ -1,5 +1,13 @@
 # Changelog — @nexia/shared
 
+## 7.0.0 — 2026-12-15
+
+### Changed (roster de supervisión)
+
+- `parseSupervisionRoster` y `useGetOrgSupervisionRosterQuery` devuelven `SupervisionRoster` (`rows` y `unreadable`), no una lista. Una fila que no cuadra se aparta y se cuenta; ya no vacía la lista. Si no se lee ninguna fila, o la respuesta no es una lista, la respuesta sigue cayendo.
+- `parseSupervisionRosterRow` lee una fila suelta.
+- El roster envía las cuatro bandas de cumplimiento (`insufficient`, `ok`, `attention`, `urgent`), como la cola. Antes enviaba `value`, y el lector rechazaba cada fila con cumplimiento calculable.
+
 ## 6.7.0 — 2026-12-15
 
 ### Added (Estadísticas, comparación)

@@ -61,7 +61,7 @@ import {
     type SupervisionCenters,
     type SupervisionHome,
     type SupervisionQueueItem,
-    type SupervisionRosterRow,
+    type SupervisionRoster,
     type SupervisionTrainer,
 } from "../types/orgSupervision";
 
@@ -254,7 +254,7 @@ export const organizationsApi = baseApi.injectEndpoints({
                 { type: "Organization", id: readSupervisionOrgId(arg) },
             ],
         }),
-        getOrgSupervisionRoster: builder.query<SupervisionRosterRow[], OrgSupervisionQuery>({
+        getOrgSupervisionRoster: builder.query<SupervisionRoster, OrgSupervisionQuery>({
             query: (arg) => {
                 const orgId = readSupervisionOrgId(arg);
                 const params = supervisionQueryParams(arg);

@@ -6,7 +6,9 @@
  * invalida la respuesta. La pantalla no inventa un motivo. El hecho del
  * motivo (fracción o nota abierta) es opcional: si la clave no viene, es
  * null. Un par de cumplimiento a medias, o una nota que no es 1 o 2, rechaza
- * la fila. Shared 6.3.2. Por encima de 400 líneas: los cuatro parsers comparten
+ * la fila. En el roster, una fila rechazada no vacía la lista: se cuenta en
+ * `unreadable` y la pantalla lo dice. Si no se lee ninguna, la respuesta cae.
+ * Shared 6.3.2. Por encima de 400 líneas: los cuatro parsers comparten
  * los lectores. Partirlos copiaría las guardas.
  * @author Frontend
  * @since 2026-12-03
@@ -348,69 +350,85 @@ export function parseSupervisionQueue(data: unknown): SupervisionQueueItem[] | n
     return parseList(data, parseSupervisionQueueItem);
 }
 
-export function parseSupervisionRoster(data: unknown): SupervisionRosterRow[] | null {
-    return parseList(data, (item) => {
-        if (!isRecord(item)) return null;
-        const clientId = readId(item.client_id);
-        const nombre = readText(item.nombre);
-        const apellidos = readText(item.apellidos);
-        const trainerId = readNullableId(item.trainer_id);
-        const trainerNombre = readNullableText(item.trainer_nombre);
-        const trainerApellidos = readNullableText(item.trainer_apellidos);
-        const homeGymId = readNullableId(item.home_gym_id);
-        const homeGymName = readNullableText(item.home_gym_name);
-        const lastCompleted = readNullableText(item.last_completed_on);
-        const nextSession = readNullableText(item.next_session_on);
-        const adherence = oneOf(item.adherence_status, ["insufficient", "ok", "attention", "urgent"] as const);
-        const ratio = readNullableNumber(item.adherence_ratio);
-        const completed = readCount(item.adherence_completed);
-        const due = readCount(item.adherence_due);
-        const rating = readNullableInt(item.satisfaction_rating);
-        const satisfactionOn = readNullableText(item.satisfaction_on);
-        const serviceStatus = readServiceStatus(item.service_status);
-        if (
-            clientId == null ||
-            nombre == null ||
-            apellidos == null ||
-            typeof item.is_active !== "boolean" ||
-            trainerId === undefined ||
-            trainerNombre === undefined ||
-            trainerApellidos === undefined ||
-            homeGymId === undefined ||
-            homeGymName === undefined ||
-            lastCompleted === undefined ||
-            nextSession === undefined ||
-            adherence == null ||
-            ratio === undefined ||
-            completed == null ||
-            due == null ||
-            rating === undefined ||
-            satisfactionOn === undefined ||
-            serviceStatus == null
-        ) {
-            return null;
-        }
-        return {
-            client_id: clientId,
-            nombre,
-            apellidos,
-            is_active: item.is_active,
-            trainer_id: trainerId,
-            trainer_nombre: trainerNombre,
-            trainer_apellidos: trainerApellidos,
-            home_gym_id: homeGymId,
-            home_gym_name: homeGymName,
-            last_completed_on: lastCompleted,
-            next_session_on: nextSession,
-            adherence_status: adherence,
-            adherence_ratio: ratio,
-            adherence_completed: completed,
-            adherence_due: due,
-            satisfaction_rating: rating,
-            satisfaction_on: satisfactionOn,
-            service_status: serviceStatus,
-        };
-    });
+export interface SupervisionRoster {
+    rows: SupervisionRosterRow[];
+    /** Rows the reader set aside. The screen states the count; they are not dropped silently. */
+    unreadable: number;
+}
+
+export function parseSupervisionRoster(data: unknown): SupervisionRoster | null {
+    if (!Array.isArray(data)) return null;
+    const rows: SupervisionRosterRow[] = [];
+    for (const item of data) {
+        const row = parseSupervisionRosterRow(item);
+        if (row != null) rows.push(row);
+    }
+    const unreadable = data.length - rows.length;
+    if (data.length > 0 && rows.length === 0) return null;
+    return { rows, unreadable };
+}
+
+export function parseSupervisionRosterRow(item: unknown): SupervisionRosterRow | null {
+    if (!isRecord(item)) return null;
+    const clientId = readId(item.client_id);
+    const nombre = readText(item.nombre);
+    const apellidos = readText(item.apellidos);
+    const trainerId = readNullableId(item.trainer_id);
+    const trainerNombre = readNullableText(item.trainer_nombre);
+    const trainerApellidos = readNullableText(item.trainer_apellidos);
+    const homeGymId = readNullableId(item.home_gym_id);
+    const homeGymName = readNullableText(item.home_gym_name);
+    const lastCompleted = readNullableText(item.last_completed_on);
+    const nextSession = readNullableText(item.next_session_on);
+    const adherence = oneOf(item.adherence_status, ["insufficient", "ok", "attention", "urgent"] as const);
+    const ratio = readNullableNumber(item.adherence_ratio);
+    const completed = readCount(item.adherence_completed);
+    const due = readCount(item.adherence_due);
+    const rating = readNullableInt(item.satisfaction_rating);
+    const satisfactionOn = readNullableText(item.satisfaction_on);
+    const serviceStatus = readServiceStatus(item.service_status);
+    if (
+        clientId == null ||
+        nombre == null ||
+        apellidos == null ||
+        typeof item.is_active !== "boolean" ||
+        trainerId === undefined ||
+        trainerNombre === undefined ||
+        trainerApellidos === undefined ||
+        homeGymId === undefined ||
+        homeGymName === undefined ||
+        lastCompleted === undefined ||
+        nextSession === undefined ||
+        adherence == null ||
+        ratio === undefined ||
+        completed == null ||
+        due == null ||
+        rating === undefined ||
+        satisfactionOn === undefined ||
+        serviceStatus == null
+    ) {
+        return null;
+    }
+    return {
+        client_id: clientId,
+        nombre,
+        apellidos,
+        is_active: item.is_active,
+        trainer_id: trainerId,
+        trainer_nombre: trainerNombre,
+        trainer_apellidos: trainerApellidos,
+        home_gym_id: homeGymId,
+        home_gym_name: homeGymName,
+        last_completed_on: lastCompleted,
+        next_session_on: nextSession,
+        adherence_status: adherence,
+        adherence_ratio: ratio,
+        adherence_completed: completed,
+        adherence_due: due,
+        satisfaction_rating: rating,
+        satisfaction_on: satisfactionOn,
+        service_status: serviceStatus,
+    };
 }
 
 function readServiceStatus(value: unknown): "active" | "left" | null {

@@ -390,3 +390,9 @@ export function homeFigures(home: SupervisionHome, gymCountMeta: number | null):
         },
     ];
 }
+
+export function unreadableRosterLabel(count: number): string {
+    return count === 1
+        ? "1 cliente no se pudo leer y no aparece en la lista. El resto es correcto."
+        : `${count} clientes no se pudieron leer y no aparecen en la lista. El resto es correcto.`;
+}

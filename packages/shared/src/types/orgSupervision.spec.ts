@@ -142,81 +142,68 @@ describe("parseSupervisionHome", () => {
 });
 
 describe("parseSupervisionRoster", () => {
+    const rosterRow = {
+        client_id: 4,
+        nombre: "Ana",
+        apellidos: "García",
+        is_active: true,
+        trainer_id: null,
+        trainer_nombre: null,
+        trainer_apellidos: null,
+        home_gym_id: null,
+        home_gym_name: null,
+        last_completed_on: null,
+        next_session_on: null,
+        adherence_status: "insufficient",
+        adherence_ratio: null,
+        adherence_completed: 0,
+        adherence_due: 0,
+        satisfaction_rating: null,
+        satisfaction_on: null,
+    };
+
     it("conserva el cumplimiento sin datos y la valoración ausente", () => {
-        const rows = parseSupervisionRoster([
-            {
-                client_id: 4,
-                nombre: "Ana",
-                apellidos: "García",
-                is_active: true,
-                trainer_id: null,
-                trainer_nombre: null,
-                trainer_apellidos: null,
-                home_gym_id: null,
-                home_gym_name: null,
-                last_completed_on: null,
-                next_session_on: null,
-                adherence_status: "insufficient",
-                adherence_ratio: null,
-                adherence_completed: 0,
-                adherence_due: 0,
-                satisfaction_rating: null,
-                satisfaction_on: null,
-            },
+        const roster = parseSupervisionRoster([rosterRow]);
+        expect(roster?.unreadable).toBe(0);
+        expect(roster?.rows[0]?.adherence_status).toBe("insufficient");
+        expect(roster?.rows[0]?.satisfaction_rating).toBeNull();
+        expect(roster?.rows[0]?.service_status).toBe("active");
+    });
+
+    it("lee las cuatro bandas de cumplimiento", () => {
+        const roster = parseSupervisionRoster(
+            (["ok", "attention", "urgent"] as const).map((band, index) => ({
+                ...rosterRow,
+                client_id: index + 10,
+                adherence_status: band,
+                adherence_ratio: 0.5,
+                adherence_completed: 4,
+                adherence_due: 8,
+            })),
+        );
+        expect(roster?.rows.map((row) => row.adherence_status)).toEqual(["ok", "attention", "urgent"]);
+    });
+
+    it("aparta y cuenta la fila que no cuadra sin vaciar la lista", () => {
+        const roster = parseSupervisionRoster([
+            rosterRow,
+            { ...rosterRow, client_id: 5, adherence_status: "value" },
+            { ...rosterRow, client_id: 6 },
         ]);
-        expect(rows?.[0]?.adherence_status).toBe("insufficient");
-        expect(rows?.[0]?.satisfaction_rating).toBeNull();
-        expect(rows?.[0]?.service_status).toBe("active");
+        expect(roster?.rows.map((row) => row.client_id)).toEqual([4, 6]);
+        expect(roster?.unreadable).toBe(1);
+    });
+
+    it("cae si no se lee ninguna fila o la respuesta no es una lista", () => {
+        expect(parseSupervisionRoster([{ ...rosterRow, adherence_status: "value" }])).toBeNull();
+        expect(parseSupervisionRoster({ rows: [] })).toBeNull();
+        expect(parseSupervisionRoster([])).toEqual({ rows: [], unreadable: 0 });
     });
 
     it("rechaza un estado de servicio desconocido y conserva la baja", () => {
-        const left = parseSupervisionRoster([
-            {
-                client_id: 4,
-                nombre: "Ana",
-                apellidos: "García",
-                is_active: true,
-                service_status: "left",
-                trainer_id: null,
-                trainer_nombre: null,
-                trainer_apellidos: null,
-                home_gym_id: null,
-                home_gym_name: null,
-                last_completed_on: null,
-                next_session_on: null,
-                adherence_status: "insufficient",
-                adherence_ratio: null,
-                adherence_completed: 0,
-                adherence_due: 0,
-                satisfaction_rating: null,
-                satisfaction_on: null,
-            },
-        ]);
-        expect(left?.[0]?.service_status).toBe("left");
-        expect(
-            parseSupervisionRoster([
-                {
-                    client_id: 4,
-                    nombre: "Ana",
-                    apellidos: "García",
-                    is_active: true,
-                    service_status: "paused",
-                    trainer_id: null,
-                    trainer_nombre: null,
-                    trainer_apellidos: null,
-                    home_gym_id: null,
-                    home_gym_name: null,
-                    last_completed_on: null,
-                    next_session_on: null,
-                    adherence_status: "insufficient",
-                    adherence_ratio: null,
-                    adherence_completed: 0,
-                    adherence_due: 0,
-                    satisfaction_rating: null,
-                    satisfaction_on: null,
-                },
-            ]),
-        ).toBeNull();
+        const left = parseSupervisionRoster([{ ...rosterRow, service_status: "left" }]);
+        expect(left?.rows[0]?.service_status).toBe("left");
+        expect(parseSupervisionRoster([{ ...rosterRow, service_status: "paused" }])).toBeNull();
     });
 });
 

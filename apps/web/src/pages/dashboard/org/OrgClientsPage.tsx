@@ -51,6 +51,7 @@ export default function OrgClientsPage() {
                 });
             }}
             clients={clients.clients}
+            unreadableClients={clients.unreadableClients}
             totalClients={clients.totalClients}
             filteredCount={clients.filteredCount}
             attention={clients.attention}
