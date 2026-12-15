@@ -44,6 +44,13 @@ function dayLabel(parts: { year: number; month: number; day: number }, withYear:
     return withYear ? `${body} ${parts.year}` : body;
 }
 
+/** «17 ago 2026», o sin año cuando la línea es corta. */
+export function windowDayLabel(iso: string, withYear = true): string | null {
+    const parts = dayParts(iso);
+    if (parts == null) return null;
+    return dayLabel(parts, withYear);
+}
+
 /** «17 nov – 14 dic 2026». El año se repite si la ventana lo cruza. */
 export function windowRangeLabel(start: string, end: string): string | null {
     const from = dayParts(start);

@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 6.6.0 — 2026-12-15
+
+### Added (Estadísticas, rangos)
+
+- `OrgEvolution` y `parseOrgEvolution`. Un punto sin valor es null y corta la línea. La comparación ausente llega como `no_previous_period`. «Todo» no compara.
+
 ## 6.5.0 — 2026-12-15
 
 ### Added (ventana de 28 días)

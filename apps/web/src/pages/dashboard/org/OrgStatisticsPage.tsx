@@ -2,18 +2,28 @@
  * OrgStatisticsPage.tsx — Página de Estadísticas del portal.
  */
 
+import { madridYesterdayIso } from "@/components/organization/orgEvolutionCopy";
 import { OrgStatisticsView } from "@/components/organization/OrgStatisticsView";
-import { useOrgWindow } from "@/hooks/organization/useOrgWindow";
+import { useOrgStatistics } from "@/hooks/organization/useOrgStatistics";
 
 export default function OrgStatisticsPage() {
-    const window = useOrgWindow();
+    const statistics = useOrgStatistics();
     return (
         <OrgStatisticsView
-            row={window.row}
-            status={window.status}
-            error={window.error}
-            onRetry={window.retry}
-            companyWide={window.companyWide}
+            row={statistics.row}
+            status={statistics.status}
+            datesReady={statistics.datesReady}
+            error={statistics.error}
+            onRetry={statistics.retry}
+            companyWide={statistics.companyWide}
+            range={statistics.range}
+            start={statistics.start}
+            end={statistics.end}
+            max={madridYesterdayIso()}
+            onRange={statistics.selectRange}
+            onStart={statistics.selectStart}
+            onEnd={statistics.selectEnd}
+            today={statistics.today}
         />
     );
 }

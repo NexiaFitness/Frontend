@@ -1,43 +1,65 @@
 /**
- * OrgStatisticsView.tsx — Estadísticas abierta en la ventana que acaba ayer.
- * Sin gráficos y sin otros rangos.
+ * OrgStatisticsView.tsx — Estadísticas de un ámbito, en el rango elegido.
+ * Las tres tarjetas se quedan. Debajo entran las tres líneas. Sin tabla de comparación.
  */
 
-import type { OrgWindow } from "@nexia/shared";
+import type { OrgEvolution, OrgEvolutionRange } from "@nexia/shared";
 import { NexiaKpiCard } from "@/components/ui/cards/NexiaKpiCard";
 import { ResourceQueryState } from "@/components/ui/feedback";
 import { NexiaSkeletonCard } from "@/components/ui/skeleton";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHeader";
 import { OrgCenterAccessDeniedAlert } from "./OrgCenterAccessDeniedAlert";
+import { OrgEvolutionCharts } from "./OrgEvolutionCharts";
 import { OrgPortalHeader } from "./OrgPortalHeader";
+import { OrgRangeBar } from "./OrgRangeBar";
 import {
-    ORG_PORTAL_META,
     ORG_PORTAL_KPI_GRID,
     ORG_PORTAL_KPI_GRID_CELL,
+    ORG_PORTAL_META,
     ORG_PORTAL_PAGE,
     ORG_PORTAL_STACK,
 } from "./organizationPortalPresentation";
-import { ORG_STATISTICS_TITLE, windowEmptyNote, windowFigures, windowRangeLabel } from "./orgWindowCopy";
+import { ORG_EVOLUTION_LIVE, evolutionEmptyNote, evolutionFigures, evolutionTodayLine } from "./orgEvolutionCopy";
+import { ORG_STATISTICS_TITLE, windowRangeLabel } from "./orgWindowCopy";
 
 export function OrgStatisticsView({
     row,
     status,
+    datesReady,
     error,
     onRetry,
     companyWide,
+    range,
+    start,
+    end,
+    max,
+    onRange,
+    onStart,
+    onEnd,
+    today,
 }: {
-    row?: OrgWindow;
+    row?: OrgEvolution;
     status: OrgQueryStatus;
+    datesReady: boolean;
     error: unknown;
     onRetry: () => void;
     companyWide: boolean;
+    range: OrgEvolutionRange;
+    start: string;
+    end: string;
+    max: string;
+    onRange: (range: OrgEvolutionRange) => void;
+    onStart: (value: string) => void;
+    onEnd: (value: string) => void;
+    today: { attention: number; active: number } | null;
 }) {
     const pageHeader = useOrgPortalPageHeader(ORG_STATISTICS_TITLE);
-    const range = row != null ? windowRangeLabel(row.start, row.end) : null;
+    const rangeLabel = row != null ? windowRangeLabel(row.start, row.end) : null;
     const scope = companyWide ? "Toda la empresa" : null;
-    const subtitle = [scope, range].filter((part) => part != null && part !== "").join(" · ");
-    const figures = row != null ? windowFigures(row) : [];
+    const subtitle = [scope, rangeLabel].filter((part) => part != null && part !== "").join(" · ");
+    const figures = row != null ? evolutionFigures(row) : [];
+    const empty = row != null ? evolutionEmptyNote(row) : null;
     return (
         <div className={ORG_PORTAL_PAGE}>
             <div className={ORG_PORTAL_STACK}>
@@ -47,18 +69,24 @@ export function OrgStatisticsView({
                     title={pageHeader.title}
                     subtitle={subtitle || undefined}
                 />
-                {status === "error" ? (
+                {today != null ? (
+                    <p className={ORG_PORTAL_META}>{evolutionTodayLine(today.attention, today.active)}</p>
+                ) : null}
+                <OrgRangeBar
+                    range={range}
+                    start={start}
+                    end={end}
+                    max={max}
+                    onRange={onRange}
+                    onStart={onStart}
+                    onEnd={onEnd}
+                />
+                {!datesReady ? null : status === "error" ? (
                     <ResourceQueryState error={error} resource="generic" onRetry={onRetry} />
                 ) : status !== "ready" || row == null ? (
-                    <div className={ORG_PORTAL_KPI_GRID}>
-                        {Array.from({ length: 3 }, (_, index) => (
-                            <div key={index} className={ORG_PORTAL_KPI_GRID_CELL}>
-                                <NexiaSkeletonCard className="h-full min-h-[8.5rem]" />
-                            </div>
-                        ))}
-                    </div>
+                    <SkeletonGrid />
                 ) : (
-                    <div className="flex flex-col gap-3">
+                    <div className="flex flex-col gap-4">
                         <div className={ORG_PORTAL_KPI_GRID}>
                             {figures.map((figure) => (
                                 <div key={figure.label} className={ORG_PORTAL_KPI_GRID_CELL}>
@@ -66,17 +94,30 @@ export function OrgStatisticsView({
                                         label={figure.label}
                                         value={figure.value}
                                         meta={figure.meta}
+                                        caption={figure.caption}
                                         tone="neutral"
                                     />
                                 </div>
                             ))}
                         </div>
-                        {windowEmptyNote(row) != null ? (
-                            <p className={ORG_PORTAL_META}>{windowEmptyNote(row)}</p>
-                        ) : null}
+                        {row.live ? <p className={ORG_PORTAL_META}>{ORG_EVOLUTION_LIVE}</p> : null}
+                        {empty != null ? <p className={ORG_PORTAL_META}>{empty}</p> : null}
+                        <OrgEvolutionCharts row={row} />
                     </div>
                 )}
             </div>
+        </div>
+    );
+}
+
+function SkeletonGrid() {
+    return (
+        <div className={ORG_PORTAL_KPI_GRID}>
+            {Array.from({ length: 3 }, (_, index) => (
+                <div key={index} className={ORG_PORTAL_KPI_GRID_CELL}>
+                    <NexiaSkeletonCard className="h-full min-h-[8.5rem]" />
+                </div>
+            ))}
         </div>
     );
 }
