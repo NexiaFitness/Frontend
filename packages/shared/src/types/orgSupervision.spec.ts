@@ -200,10 +200,12 @@ describe("parseSupervisionRoster", () => {
         expect(parseSupervisionRoster([])).toEqual({ rows: [], unreadable: 0 });
     });
 
-    it("rechaza un estado de servicio desconocido y conserva la baja", () => {
+    it("rechaza un estado de servicio desconocido y conserva la baja y la pausa", () => {
         const left = parseSupervisionRoster([{ ...rosterRow, service_status: "left" }]);
         expect(left?.rows[0]?.service_status).toBe("left");
-        expect(parseSupervisionRoster([{ ...rosterRow, service_status: "paused" }])).toBeNull();
+        const paused = parseSupervisionRoster([{ ...rosterRow, service_status: "paused" }]);
+        expect(paused?.rows[0]?.service_status).toBe("paused");
+        expect(parseSupervisionRoster([{ ...rosterRow, service_status: "frozen" }])).toBeNull();
     });
 });
 

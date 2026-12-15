@@ -35,6 +35,8 @@ export interface NexiaPremiumConfirmModalProps {
     confirmLabel: string;
     cancelLabel?: string;
     confirmVariant?: NexiaPremiumConfirmVariant;
+    /** Confirm stays visible but inactive until the form above it is complete. */
+    confirmDisabled?: boolean;
     isLoading?: boolean;
     loadingConfirmLabel?: string;
     closeOnBackdrop?: boolean;
@@ -53,6 +55,7 @@ export const NexiaPremiumConfirmModal: React.FC<NexiaPremiumConfirmModalProps> =
     confirmLabel,
     cancelLabel = "Cancelar",
     confirmVariant = "destructive",
+    confirmDisabled = false,
     isLoading = false,
     loadingConfirmLabel,
     closeOnBackdrop = true,
@@ -91,7 +94,7 @@ export const NexiaPremiumConfirmModal: React.FC<NexiaPremiumConfirmModalProps> =
                             type="button"
                             variant={confirmButtonVariant}
                             onClick={onConfirm}
-                            disabled={isLoading}
+                            disabled={isLoading || confirmDisabled}
                             isLoading={isLoading}
                             className={cn(
                                 confirmVariant === "primary" &&

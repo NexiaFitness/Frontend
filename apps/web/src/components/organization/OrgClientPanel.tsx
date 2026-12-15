@@ -2,6 +2,7 @@
  * OrgClientPanel.tsx — Resumen de un cliente sobre la lista.
  * Contexto: F1-P5b. La ficha es de lectura. F1-P4 añade Asignar o Reasignar.
  * Notas de mantenimiento: los datos son la fila del roster y, si existe, su motivo.
+ * Pausar y Reanudar van junto a Dar de baja. El error de servicio se pinta aquí.
  * @author Frontend Team
  * @since 2026-12-03
  */
@@ -11,7 +12,19 @@ import { Link } from "react-router-dom";
 import type { SupervisionQueueItem, SupervisionRosterRow } from "@nexia/shared";
 import { Button } from "@/components/ui/buttons/Button";
 import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
-import { LEAVE_TITLE, REACTIVATE_BODY, REACTIVATE_TITLE } from "@/components/clients/clientLeavePresentation";
+import {
+    LEAVE_TITLE,
+    PAUSE_ACTION,
+    PAUSE_LOADING,
+    PAUSED_BODY,
+    REACTIVATE_BODY,
+    REACTIVATE_TITLE,
+    RESUME_ACTION,
+    RESUME_LOADING,
+    SERVICE_LABEL,
+    SERVICE_PAUSED_LABEL,
+} from "@/components/clients/clientLeavePresentation";
+import type { ServiceAction } from "@/hooks/clients/useClientServiceChange";
 import { Badge } from "@/components/ui/Badge";
 import { SidePanel } from "@/components/ui/layout/SidePanel";
 import { NEXIA_TONE_BADGE_VARIANT } from "@/components/ui/tone/tonePresentation";
@@ -45,8 +58,18 @@ export interface OrgClientPanelProps {
     onAssign: () => void;
     onLeave?: () => void;
     onReactivate?: () => void;
+    onPause?: () => void;
+    onResume?: () => void;
+    servicePending?: ServiceAction | null;
+    serviceError?: string | null;
     onClose: () => void;
     today?: Date;
+}
+
+function pauseToggleLabel(paused: boolean, pending: ServiceAction | null): string {
+    if (pending === "pause") return PAUSE_LOADING;
+    if (pending === "resume") return RESUME_LOADING;
+    return paused ? RESUME_ACTION : PAUSE_ACTION;
 }
 
 export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
@@ -59,11 +82,18 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
     onAssign,
     onLeave,
     onReactivate,
+    onPause,
+    onResume,
+    servicePending = null,
+    serviceError = null,
     onClose,
     today = new Date(),
 }) => {
     const [confirmBack, setConfirmBack] = useState(false);
     const left = client?.service_status === "left";
+    const paused = client?.service_status === "paused";
+    const busy = servicePending != null;
+    const pauseToggle = paused ? onResume : onPause;
     return (
     <SidePanel
         isOpen={open}
@@ -94,6 +124,13 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
                         </Badge>
                     ) : null}
                     <dl className="space-y-3 text-sm">
+                        {paused ? (
+                            <div>
+                                <dt className={ORG_PORTAL_META}>{SERVICE_LABEL}</dt>
+                                <dd className="font-medium">{SERVICE_PAUSED_LABEL}</dd>
+                                <dd className={ORG_PORTAL_META}>{PAUSED_BODY}</dd>
+                            </div>
+                        ) : null}
                         {reason?.code === "NO_PRIMARY" ? null : (
                         <div>
                             <dt className={ORG_PORTAL_META}>{ORG_COLUMN_TRAINER}</dt>
@@ -132,22 +169,43 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
                     </dl>
                 </>
             )}
-            <div className="mt-auto flex items-center justify-between gap-3">
+            {serviceError ? (
+                <p role="alert" className="text-sm text-destructive">
+                    {serviceError}
+                </p>
+            ) : null}
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
                 <Button type="button" variant="ghost" onClick={onClose}>
                     {ORG_PANEL_CLOSE}
                 </Button>
                 {client == null ? null : left ? (
-                    <Button type="button" onClick={() => setConfirmBack(true)}>
+                    <Button
+                        type="button"
+                        onClick={() => setConfirmBack(true)}
+                        disabled={busy}
+                        isLoading={servicePending === "reactivate"}
+                    >
                         {REACTIVATE_TITLE}
                     </Button>
                 ) : (
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap justify-end gap-2">
+                        {pauseToggle ? (
+                            <Button
+                                type="button"
+                                variant="ghost-primary"
+                                onClick={pauseToggle}
+                                disabled={busy}
+                                isLoading={servicePending === "pause" || servicePending === "resume"}
+                            >
+                                {pauseToggleLabel(paused, servicePending)}
+                            </Button>
+                        ) : null}
                         {onLeave ? (
-                            <Button type="button" variant="danger" onClick={onLeave}>
+                            <Button type="button" variant="danger" onClick={onLeave} disabled={busy}>
                                 {LEAVE_TITLE}
                             </Button>
                         ) : null}
-                        <Button type="button" onClick={onAssign}>
+                        <Button type="button" onClick={onAssign} disabled={busy}>
                             {assignLabel}
                         </Button>
                     </div>

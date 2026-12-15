@@ -60,6 +60,7 @@ export {
     parseClientService,
     parseLeftClients,
     parseServiceChange,
+    readServiceStatus,
     splitServiceRoster,
     LEAVE_REASONS,
 } from "./types/clientRelationship";

@@ -1,6 +1,7 @@
 /**
- * useLeaveNotice.ts — La baja se confirma y, ocho segundos, se puede deshacer.
+ * useLeaveNotice.ts — La baja se confirma con motivo y, ocho segundos, se puede deshacer.
  * El servidor acepta el deshacer dos minutos. La pantalla solo ofrece ocho.
+ * Si el deshacer falla, el aviso se queda con el error hasta que se cierra.
  */
 
 import { useEffect, useState } from "react";
@@ -23,14 +24,15 @@ export function useLeaveNotice(orgId: number | null) {
     const [target, setTarget] = useState<LeaveTarget | null>(null);
     const [undo, setUndo] = useState<LeaveUndo | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [undoError, setUndoError] = useState<string | null>(null);
     const [leaveClient, leaveState] = useLeaveClientMutation();
     const [undoLeave, undoState] = useUndoLeaveMutation();
 
     useEffect(() => {
-        if (undo == null) return;
+        if (undo == null || undoError != null) return;
         const timer = window.setTimeout(() => setUndo(null), LEAVE_UNDO_MS);
         return () => window.clearTimeout(timer);
-    }, [undo]);
+    }, [undo, undoError]);
 
     function open(next: LeaveTarget) {
         setError(null);
@@ -43,15 +45,16 @@ export function useLeaveNotice(orgId: number | null) {
         setError(null);
     }
 
-    async function confirm(reason: LeaveReason | "", note: string) {
+    async function confirm(reason: LeaveReason, note: string) {
         if (orgId == null || target == null) return;
         setError(null);
+        setUndoError(null);
         try {
             const result = await leaveClient({
                 orgId,
                 clientId: target.clientId,
                 requestId: crypto.randomUUID(),
-                ...(reason === "" ? {} : { leftReason: reason }),
+                leftReason: reason,
                 ...(reason === "other" && note.trim().length > 0
                     ? { leftReasonNote: note.trim() }
                     : {}),
@@ -65,6 +68,7 @@ export function useLeaveNotice(orgId: number | null) {
 
     async function undoNow() {
         if (orgId == null || undo == null) return;
+        setUndoError(null);
         try {
             await undoLeave({
                 orgId,
@@ -74,8 +78,13 @@ export function useLeaveNotice(orgId: number | null) {
             }).unwrap();
             setUndo(null);
         } catch (caught) {
-            setError(getMutationErrorMessage(caught));
+            setUndoError(getMutationErrorMessage(caught));
         }
+    }
+
+    function dismissUndo() {
+        setUndo(null);
+        setUndoError(null);
     }
 
     return {
@@ -87,6 +96,8 @@ export function useLeaveNotice(orgId: number | null) {
         error,
         undo,
         undoNow,
+        undoError,
+        dismissUndo,
         undoing: undoState.isLoading,
     };
 }

@@ -1,16 +1,17 @@
 /**
  * OrgClientsPage.tsx — Página de clientes del portal de empresa.
  * Contexto: F1-P5b. El filtro, la página y la ficha viven en el hook.
+ * Pausar, reanudar y volver a dar de alta pasan por useClientServiceChange, que pinta su error.
  * @author Frontend Team
  * @since 2026-12-02
  */
 
 import { useEffect } from "react";
-import { useReactivateClientMutation } from "@nexia/shared";
 import { ClientLeaveHost } from "@/components/clients/ClientLeaveHost";
 import { OrgClientsView } from "@/components/organization/OrgClientsView";
 import { OrgInviteAthleteModal } from "@/components/organization/OrgInviteAthleteModal";
 import { OrgResponsibleModal } from "@/components/organization/OrgResponsibleModal";
+import { useClientServiceChange, type ServiceAction } from "@/hooks/clients/useClientServiceChange";
 import { useLeaveNotice } from "@/hooks/clients/useLeaveNotice";
 import { useOrgAthleteInvite } from "@/hooks/organization/useOrgAthleteInvite";
 import { useOrgClientResponsible } from "@/hooks/organization/useOrgClientResponsible";
@@ -22,12 +23,21 @@ export default function OrgClientsPage() {
     const invite = useOrgAthleteInvite();
     const responsible = useOrgClientResponsible(openClient);
     const notice = useLeaveNotice(clients.activeOrgId);
-    const [reactivate] = useReactivateClientMutation();
+    const service = useClientServiceChange(clients.activeOrgId);
+    const { clearError } = service;
+    const openId = openClient?.client_id ?? null;
     useEffect(() => {
         if (notice.undo == null || openClient == null) return;
         closeClient();
     }, [notice.undo, openClient, closeClient]);
+    useEffect(() => {
+        clearError();
+    }, [openId, clearError]);
     const open = openClient;
+    const runService = (action: ServiceAction) => {
+        if (open == null) return;
+        void service.run(action, open.client_id);
+    };
     return (
         <>
         <ClientLeaveHost notice={notice} />
@@ -42,14 +52,11 @@ export default function OrgClientsPage() {
                     personal: false,
                 });
             }}
-            onReactivate={() => {
-                if (open == null || clients.activeOrgId == null) return;
-                void reactivate({
-                    orgId: clients.activeOrgId,
-                    clientId: open.client_id,
-                    requestId: crypto.randomUUID(),
-                });
-            }}
+            onReactivate={() => runService("reactivate")}
+            onPause={() => runService("pause")}
+            onResume={() => runService("resume")}
+            servicePending={service.pending}
+            serviceError={service.error}
             clients={clients.clients}
             unreadableClients={clients.unreadableClients}
             totalClients={clients.totalClients}

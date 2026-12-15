@@ -29,7 +29,9 @@ import {
     severityTone,
     unreadableRosterLabel,
 } from "./orgSupervisionCopy";
-import type { OrgClientView } from "./orgSupervisionList";
+import { readClientView, type OrgClientView } from "./orgSupervisionList";
+import { SERVICE_PAUSED_LABEL } from "@/components/clients/clientLeavePresentation";
+import type { ServiceAction } from "@/hooks/clients/useClientServiceChange";
 import {
     ORG_CLIENT_VIEW_ALL,
     ORG_CLIENT_VIEW_ATTENTION,
@@ -102,6 +104,10 @@ export interface OrgClientsViewProps {
     onAssignResponsible: () => void;
     onLeave?: () => void;
     onReactivate?: () => void;
+    onPause?: () => void;
+    onResume?: () => void;
+    servicePending?: ServiceAction | null;
+    serviceError?: string | null;
     onRetry: () => void;
     onInvite: () => void;
     clientHref: (clientId: number) => string;
@@ -142,6 +148,10 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     onAssignResponsible,
     onLeave,
     onReactivate,
+    onPause,
+    onResume,
+    servicePending = null,
+    serviceError = null,
     onRetry,
     onInvite,
     clientHref,
@@ -272,11 +282,12 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                                 segments={{
                                     ariaLabel: ORG_CLIENT_VIEW_LABEL,
                                     value: view,
-                                    onChange: (id) => onViewChange(id === "atencion" || id === "sin-entrenador" ? id : "todos"),
+                                    onChange: (id) => onViewChange(readClientView(id)),
                                     items: [
                                         { id: "todos", label: ORG_CLIENT_VIEW_ALL },
                                         { id: "atencion", label: ORG_CLIENT_VIEW_ATTENTION },
                                         { id: "sin-entrenador", label: ORG_CLIENT_VIEW_NO_TRAINER },
+                                        { id: "en-pausa", label: SERVICE_PAUSED_LABEL },
                                     ],
                                 }}
                                 selects={[
@@ -358,6 +369,10 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                 onAssign={onAssignResponsible}
                 onLeave={onLeave}
                 onReactivate={onReactivate}
+                onPause={onPause}
+                onResume={onResume}
+                servicePending={servicePending}
+                serviceError={serviceError}
                 onClose={onCloseClient}
                 today={today}
             />
@@ -371,5 +386,6 @@ function statusCell(client: SupervisionRosterRow, attention: Map<number, Supervi
         return <Badge variant={NEXIA_TONE_BADGE_VARIANT[severityTone(item.severity)]}>{reasonLabel(item.code)}</Badge>;
     }
     if (!client.is_active) return ORG_STATUS_INACTIVE;
+    if (client.service_status === "paused") return <Badge variant={NEXIA_TONE_BADGE_VARIANT.neutral}>{SERVICE_PAUSED_LABEL}</Badge>;
     return ORG_STATUS_OK;
 }

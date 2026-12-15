@@ -1,6 +1,7 @@
 /**
- * clientLeavePresentation.ts — Textos de baja, desvincular y deshacer.
- * organizationPortalPresentation.ts está en 386 líneas y no puede pasar de 400.
+ * clientLeavePresentation.ts — Textos del servicio: baja, pausa, desvincular y deshacer.
+ * organizationPortalPresentation.ts ya pasa de 400 líneas y no puede crecer.
+ * La nota libre de la baja nunca se pinta en la empresa: solo el motivo.
  */
 
 import type { LeaveReason } from "@nexia/shared";
@@ -27,8 +28,11 @@ export const LEFT_RECORD_TITLE = "Cliente de baja";
 export const REACTIVATE_TITLE = "Volver a dar de alta";
 export const REACTIVATE_BODY = "Vuelve a entrenar con este cliente.";
 export const REASON_LABEL = "Motivo";
-export const REASON_NONE = "Sin motivo";
-export const NOTE_LABEL = "Nota";
+export const REASON_PLACEHOLDER = "Elige un motivo";
+export const REASON_HINT = "Obligatorio. Si no lo sabes, elige «Prefiere no decirlo».";
+export const NOTE_LABEL = "Nota (opcional)";
+export const LEAVE_LOADING = "Dando de baja…";
+export const LEAVE_UNDO_FAILED = "No se pudo deshacer la baja.";
 export const SERVICE_ZONE_TITLE = "Zona de peligro";
 
 export const LEAVE_REASON_OPTIONS: { value: LeaveReason; label: string }[] = [
@@ -38,4 +42,17 @@ export const LEAVE_REASON_OPTIONS: { value: LeaveReason; label: string }[] = [
     { value: "moved", label: "Se muda" },
     { value: "health", label: "Salud" },
     { value: "other", label: "Otro" },
+    { value: "prefer_not", label: "Prefiere no decirlo" },
 ];
+
+export const SERVICE_LABEL = "Servicio";
+export const SERVICE_ACTIVE_LABEL = "En servicio";
+export const SERVICE_PAUSED_LABEL = "En pausa";
+export const PAUSE_ACTION = "Pausar";
+export const RESUME_ACTION = "Reanudar";
+export const PAUSE_LOADING = "Pausando…";
+export const RESUME_LOADING = "Reanudando…";
+export const PAUSED_BODY =
+    "Sigue con su entrenador y su acceso. No cuenta como activo y no se le piden sesiones mientras dure.";
+export const PAUSED_ZONE_BODY =
+    "Este cliente está en pausa. Sigue contigo y con su acceso; no se le piden sesiones hasta que reanudes.";

@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { SupervisionRosterRow } from "@nexia/shared";
 import { render } from "@/test-utils/render";
 import { OrgClientsView, type OrgClientsViewProps } from "../OrgClientsView";
+import { filterRoster, readClientView } from "../orgSupervisionList";
 
 const ana: SupervisionRosterRow = {
     client_id: 1,
@@ -122,5 +123,38 @@ describe("OrgClientsView", () => {
     it("sin filas apartadas no hay aviso", () => {
         render(<OrgClientsView {...props()} />);
         expect(screen.queryByText(/no se pudo leer|no se pudieron leer/)).not.toBeInTheDocument();
+    });
+
+    it("quien está en pausa lo dice en Estado y su ficha ofrece Reanudar", () => {
+        const paused = { ...ana, service_status: "paused" as const };
+        const onResume = vi.fn();
+        render(
+            <OrgClientsView
+                {...props({ clients: [paused], openClient: paused, onPause: vi.fn(), onResume })}
+            />,
+        );
+        expect(screen.getAllByText("En pausa").length).toBeGreaterThan(1);
+        expect(screen.queryByRole("button", { name: "Pausar" })).not.toBeInTheDocument();
+        screen.getByRole("button", { name: "Reanudar" }).click();
+        expect(onResume).toHaveBeenCalledOnce();
+    });
+
+    it("pinta el error de servicio en la ficha", () => {
+        render(
+            <OrgClientsView
+                {...props({ openClient: ana, onPause: vi.fn(), serviceError: "Este cliente no está en pausa." })}
+            />,
+        );
+        expect(screen.getByRole("alert")).toHaveTextContent("Este cliente no está en pausa.");
+        expect(screen.getByRole("button", { name: "Pausar" })).toBeInTheDocument();
+    });
+});
+
+describe("filterRoster", () => {
+    it("la vista En pausa deja solo a quien está en pausa", () => {
+        const rows = [ana, { ...ana, client_id: 2, service_status: "paused" as const }];
+        expect(filterRoster(rows, new Map(), "", "en-pausa", "").map((row) => row.client_id)).toEqual([2]);
+        expect(readClientView("en-pausa")).toBe("en-pausa");
+        expect(readClientView("pausa")).toBe("todos");
     });
 });

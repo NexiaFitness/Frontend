@@ -1,18 +1,29 @@
 /**
- * clientRelationship.ts — Baja, deshacer y vuelta a alta.
- * Un motivo ausente es válido. «left» solo cuenta si la cuenta sigue viva.
+ * clientRelationship.ts — Baja, deshacer, vuelta a alta, pausa y reanudación.
+ * La baja exige motivo; «prefer_not» es un motivo. «left» solo cuenta si la cuenta sigue viva.
+ * En pausa sigue en servicio: entra en la lista, no en las bajas.
  */
 
-export const LEAVE_REASONS = ["price", "time", "result", "moved", "health", "other"] as const;
+export const LEAVE_REASONS = [
+    "price",
+    "time",
+    "result",
+    "moved",
+    "health",
+    "other",
+    "prefer_not",
+] as const;
 
 export type LeaveReason = (typeof LEAVE_REASONS)[number];
 
-export type ServiceStatus = "active" | "left";
+export type ServiceStatus = "active" | "paused" | "left";
 
 export interface ClientService {
     service_status: ServiceStatus;
     can_leave: boolean;
     can_reactivate: boolean;
+    can_pause: boolean;
+    can_resume: boolean;
     is_personal: boolean;
 }
 
@@ -37,18 +48,20 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null;
 }
 
-function readStatus(value: unknown): ServiceStatus | null {
-    if (value === "active" || value === "left") return value;
+export function readServiceStatus(value: unknown): ServiceStatus | null {
+    if (value === "active" || value === "paused" || value === "left") return value;
     return null;
 }
 
 export function parseClientService(data: unknown): ClientService | null {
     if (!isRecord(data)) return null;
-    const serviceStatus = readStatus(data.service_status);
+    const serviceStatus = readServiceStatus(data.service_status);
     if (
         serviceStatus == null ||
         typeof data.can_leave !== "boolean" ||
         typeof data.can_reactivate !== "boolean" ||
+        typeof data.can_pause !== "boolean" ||
+        typeof data.can_resume !== "boolean" ||
         typeof data.is_personal !== "boolean"
     ) {
         return null;
@@ -57,6 +70,8 @@ export function parseClientService(data: unknown): ClientService | null {
         service_status: serviceStatus,
         can_leave: data.can_leave,
         can_reactivate: data.can_reactivate,
+        can_pause: data.can_pause,
+        can_resume: data.can_resume,
         is_personal: data.is_personal,
     };
 }
@@ -88,12 +103,12 @@ export function parseLeftClients(data: unknown): LeftClient[] | null {
 
 export function parseServiceChange(data: unknown): ServiceChange | null {
     if (!isRecord(data)) return null;
-    const serviceStatus = readStatus(data.service_status);
+    const serviceStatus = readServiceStatus(data.service_status);
     if (typeof data.event_id !== "number" || serviceStatus == null) return null;
     return { event_id: data.event_id, service_status: serviceStatus };
 }
 
-/** In service counts. A left client is listed apart and does not enter the total. */
+/** In service counts, paused included. A left client is listed apart and does not enter the total. */
 export function splitServiceRoster<T extends ServiceRosterRow>(rows: T[]): {
     inService: T[];
     left: T[];

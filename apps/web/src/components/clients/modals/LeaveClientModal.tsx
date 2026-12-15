@@ -1,9 +1,10 @@
 /**
- * LeaveClientModal.tsx — Motivo opcional y confirmación de la baja.
+ * LeaveClientModal.tsx — Motivo obligatorio y confirmación de la baja.
+ * Sin motivo no se confirma. «Prefiere no decirlo» es un motivo.
  */
 
 import React, { useEffect, useState } from "react";
-import type { LeaveReason } from "@nexia/shared";
+import { LEAVE_REASONS, type LeaveReason } from "@nexia/shared";
 import { FormSelect, Input } from "@/components/ui/forms";
 import {
     NexiaPremiumConfirmModal,
@@ -12,12 +13,14 @@ import {
 import {
     LEAVE_COMPANY_BODY,
     LEAVE_CONFIRM,
+    LEAVE_LOADING,
     LEAVE_PERSONAL_BODY,
     LEAVE_REASON_OPTIONS,
     LEAVE_TITLE,
     NOTE_LABEL,
+    REASON_HINT,
     REASON_LABEL,
-    REASON_NONE,
+    REASON_PLACEHOLDER,
 } from "../clientLeavePresentation";
 
 interface LeaveClientModalProps {
@@ -27,7 +30,11 @@ interface LeaveClientModalProps {
     isLoading: boolean;
     error: string | null;
     onClose: () => void;
-    onConfirm: (reason: LeaveReason | "", note: string) => void;
+    onConfirm: (reason: LeaveReason, note: string) => void;
+}
+
+function readReason(value: string): LeaveReason | null {
+    return (LEAVE_REASONS as readonly string[]).includes(value) ? (value as LeaveReason) : null;
 }
 
 export const LeaveClientModal: React.FC<LeaveClientModalProps> = ({
@@ -39,12 +46,12 @@ export const LeaveClientModal: React.FC<LeaveClientModalProps> = ({
     onClose,
     onConfirm,
 }) => {
-    const [reason, setReason] = useState<LeaveReason | "">("");
+    const [reason, setReason] = useState<LeaveReason | null>(null);
     const [note, setNote] = useState("");
 
     useEffect(() => {
         if (!isOpen) return;
-        setReason("");
+        setReason(null);
         setNote("");
     }, [isOpen]);
 
@@ -52,12 +59,15 @@ export const LeaveClientModal: React.FC<LeaveClientModalProps> = ({
         <NexiaPremiumConfirmModal
             isOpen={isOpen}
             onClose={onClose}
-            onConfirm={() => onConfirm(reason, note)}
+            onConfirm={() => {
+                if (reason != null) onConfirm(reason, note);
+            }}
             isLoading={isLoading}
-            loadingConfirmLabel="Dando de baja…"
+            loadingConfirmLabel={LEAVE_LOADING}
             title={LEAVE_TITLE}
             confirmLabel={LEAVE_CONFIRM}
             confirmVariant="destructive"
+            confirmDisabled={reason == null}
             description={
                 <>
                     <span className={NEXIA_PREMIUM_MODAL_ENTITY_EMPHASIS_CLASS}>{name}</span>
@@ -69,9 +79,12 @@ export const LeaveClientModal: React.FC<LeaveClientModalProps> = ({
                 <div className="space-y-3">
                     <FormSelect
                         label={REASON_LABEL}
-                        value={reason}
-                        options={[{ value: "", label: REASON_NONE }, ...LEAVE_REASON_OPTIONS]}
-                        onChange={(event) => setReason(event.target.value as LeaveReason | "")}
+                        required
+                        value={reason ?? ""}
+                        placeholder={REASON_PLACEHOLDER}
+                        options={LEAVE_REASON_OPTIONS}
+                        helperText={REASON_HINT}
+                        onChange={(event) => setReason(readReason(event.target.value))}
                     />
                     {reason === "other" ? (
                         <Input

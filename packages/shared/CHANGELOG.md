@@ -1,5 +1,19 @@
 # Changelog — @nexia/shared
 
+## 8.0.0 — 2026-12-15
+
+### Changed (baja con motivo)
+
+- `LeaveClientArg.leftReason` es obligatorio. El servidor responde 422 a una baja sin motivo.
+- `LEAVE_REASONS` añade `prefer_not` («Prefiere no decirlo»).
+
+### Added (pausa)
+
+- `ServiceStatus` acepta `paused`. `readServiceStatus` lo lee para la ficha y para el roster.
+- `ClientService` exige `can_pause` y `can_resume`; sin ellos la respuesta no se lee.
+- `usePauseClientMutation` y `useResumeClientMutation`, con `X-Request-ID`.
+- `splitServiceRoster` deja a quien está en pausa en servicio, no en las bajas.
+
 ## 7.0.0 — 2026-12-15
 
 ### Changed (roster de supervisión)

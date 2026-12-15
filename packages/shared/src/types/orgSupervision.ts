@@ -14,6 +14,8 @@
  * @since 2026-12-03
  */
 
+import { readServiceStatus, type ServiceStatus } from "./clientRelationship";
+
 export const SUPERVISION_REASON_CODES = [
     "NO_PRIMARY",
     "NO_UPCOMING_SESSIONS",
@@ -93,7 +95,7 @@ export interface SupervisionRosterRow {
     satisfaction_rating: number | null;
     satisfaction_on: string | null;
     /** Absent on older payloads. Missing means still in service. */
-    service_status?: "active" | "left";
+    service_status?: ServiceStatus;
 }
 
 export interface SupervisionTrainer {
@@ -386,7 +388,7 @@ export function parseSupervisionRosterRow(item: unknown): SupervisionRosterRow |
     const due = readCount(item.adherence_due);
     const rating = readNullableInt(item.satisfaction_rating);
     const satisfactionOn = readNullableText(item.satisfaction_on);
-    const serviceStatus = readServiceStatus(item.service_status);
+    const serviceStatus = readRosterServiceStatus(item.service_status);
     if (
         clientId == null ||
         nombre == null ||
@@ -431,10 +433,9 @@ export function parseSupervisionRosterRow(item: unknown): SupervisionRosterRow |
     };
 }
 
-function readServiceStatus(value: unknown): "active" | "left" | null {
+function readRosterServiceStatus(value: unknown): ServiceStatus | null {
     if (value === undefined) return "active";
-    if (value === "active" || value === "left") return value;
-    return null;
+    return readServiceStatus(value);
 }
 
 export function parseSupervisionTrainers(data: unknown): SupervisionTrainer[] | null {

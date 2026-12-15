@@ -1,6 +1,7 @@
 /**
- * relationshipApi.ts — Baja, deshacer y vuelta a alta.
+ * relationshipApi.ts — Baja, deshacer, vuelta a alta, pausa y reanudación.
  * organizationsApi.ts no puede crecer. Estas rutas viven aquí.
+ * Cada cambio lleva su X-Request-ID: repetirlo no escribe dos veces.
  */
 
 import { baseApi } from "./baseApi";
@@ -34,8 +35,14 @@ export interface LeaveClientArg {
     orgId: number;
     clientId: number;
     requestId: string;
-    leftReason?: LeaveReason;
+    leftReason: LeaveReason;
     leftReasonNote?: string;
+}
+
+export interface ServiceChangeArg {
+    orgId: number;
+    clientId: number;
+    requestId: string;
 }
 
 export const relationshipApi = baseApi.injectEndpoints({
@@ -63,7 +70,7 @@ export const relationshipApi = baseApi.injectEndpoints({
                 url: `/organizations/${orgId}/clients/${clientId}/leave`,
                 method: "POST",
                 body: {
-                    ...(leftReason ? { left_reason: leftReason } : {}),
+                    left_reason: leftReason,
                     ...(leftReasonNote ? { left_reason_note: leftReasonNote } : {}),
                 },
                 headers: { "X-Request-ID": requestId },
@@ -86,10 +93,7 @@ export const relationshipApi = baseApi.injectEndpoints({
                 readPayload(data, parseServiceChange, "Respuesta de baja incompleta"),
             invalidatesTags: (_result, _error, arg) => serviceTags(arg.orgId, arg.clientId),
         }),
-        reactivateClient: builder.mutation<
-            ServiceChange,
-            { orgId: number; clientId: number; requestId: string }
-        >({
+        reactivateClient: builder.mutation<ServiceChange, ServiceChangeArg>({
             query: ({ orgId, clientId, requestId }) => ({
                 url: `/organizations/${orgId}/clients/${clientId}/reactivate`,
                 method: "POST",
@@ -98,6 +102,26 @@ export const relationshipApi = baseApi.injectEndpoints({
             }),
             transformResponse: (data: unknown) =>
                 readPayload(data, parseServiceChange, "Respuesta de baja incompleta"),
+            invalidatesTags: (_result, _error, arg) => serviceTags(arg.orgId, arg.clientId),
+        }),
+        pauseClient: builder.mutation<ServiceChange, ServiceChangeArg>({
+            query: ({ orgId, clientId, requestId }) => ({
+                url: `/organizations/${orgId}/clients/${clientId}/pause`,
+                method: "POST",
+                headers: { "X-Request-ID": requestId },
+            }),
+            transformResponse: (data: unknown) =>
+                readPayload(data, parseServiceChange, "Respuesta de pausa incompleta"),
+            invalidatesTags: (_result, _error, arg) => serviceTags(arg.orgId, arg.clientId),
+        }),
+        resumeClient: builder.mutation<ServiceChange, ServiceChangeArg>({
+            query: ({ orgId, clientId, requestId }) => ({
+                url: `/organizations/${orgId}/clients/${clientId}/resume`,
+                method: "POST",
+                headers: { "X-Request-ID": requestId },
+            }),
+            transformResponse: (data: unknown) =>
+                readPayload(data, parseServiceChange, "Respuesta de pausa incompleta"),
             invalidatesTags: (_result, _error, arg) => serviceTags(arg.orgId, arg.clientId),
         }),
     }),
@@ -110,4 +134,6 @@ export const {
     useLeaveClientMutation,
     useUndoLeaveMutation,
     useReactivateClientMutation,
+    usePauseClientMutation,
+    useResumeClientMutation,
 } = relationshipApi;
