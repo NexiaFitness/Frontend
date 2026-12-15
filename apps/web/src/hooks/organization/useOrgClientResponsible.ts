@@ -16,12 +16,13 @@ import {
     type SupervisionRosterRow,
     type SupervisionTrainer,
 } from "@nexia/shared";
+import { assignableTrainers } from "@/components/organization/orgSupervisionList";
 import { ORG_RESPONSIBLE_FAILED } from "@/components/organization/organizationPortalPresentation";
 import { personLabel } from "@/components/organization/orgSupervisionCopy";
 import { readInvitationError } from "./useOrgAthleteInvite";
 import { useOrgCompany } from "./useOrgCompany";
 
-function seatOf(trainer: SupervisionTrainer) {
+function seatOf(trainer: SupervisionTrainer & { trainer_id: number }) {
     return {
         trainerId: trainer.trainer_id,
         label: personLabel(trainer.nombre, trainer.apellidos),
@@ -44,7 +45,7 @@ export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
     const choice = useMemo(
         () =>
             responsibleChoices(
-                (trainersQuery.data ?? []).map(seatOf),
+                assignableTrainers(trainersQuery.data ?? []).map(seatOf),
                 client?.home_gym_id ?? null,
                 client?.trainer_id ?? null,
                 soleGymId,

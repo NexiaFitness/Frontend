@@ -45,6 +45,8 @@ import {
     ORG_COLUMN_NEXT_SESSION,
     ORG_COLUMN_SITE,
     ORG_COLUMN_STATUS,
+    ORG_CELL_EMPTY,
+    ORG_CENTER_FILTER_ALL,
     ORG_COLUMN_TRAINER,
     ORG_EMPTY_CLIENTS_ACTION,
     ORG_INVITE_ATHLETE,
@@ -54,7 +56,6 @@ import {
     ORG_EMPTY_FILTER_TITLE,
     ORG_FILTER_CLEAR,
     ORG_NO_SITE,
-    ORG_NO_TRAINER,
     ORG_PORTAL_PAGE,
     ORG_PORTAL_STACK,
     ORG_STATUS_INACTIVE,
@@ -77,6 +78,7 @@ export interface OrgClientsViewProps {
     showSite: boolean;
     query: string;
     trainerId: string;
+    centerId: string;
     view: OrgClientView;
     sort: OrgSort | null;
     page: number;
@@ -88,6 +90,7 @@ export interface OrgClientsViewProps {
     error: unknown;
     onQueryChange: (value: string) => void;
     onTrainerChange: (value: string) => void;
+    onCenterChange: (value: string) => void;
     onViewChange: (value: OrgClientView) => void;
     onSortChange: (columnId: string, direction: NexiaSortDirection) => void;
     onPageChange: (page: number) => void;
@@ -114,6 +117,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     showSite,
     query,
     trainerId,
+    centerId,
     view,
     sort,
     page,
@@ -125,6 +129,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     error,
     onQueryChange,
     onTrainerChange,
+    onCenterChange,
     onViewChange,
     onSortChange,
     onPageChange,
@@ -160,7 +165,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                 priority: 1,
                 cell: (client) =>
                     client.trainer_id == null ? (
-                        <Badge variant="subtle-destructive">{ORG_NO_TRAINER}</Badge>
+                        <span className="text-muted-foreground">{ORG_CELL_EMPTY}</span>
                     ) : (
                         personLabel(client.trainer_nombre ?? "", client.trainer_apellidos ?? "")
                     ),
@@ -213,7 +218,8 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
 
     const rosterEmpty = status === "ready" && totalClients === 0 && leftClients.length === 0;
     const filterEmpty = status === "ready" && totalClients > 0 && filteredCount === 0;
-    const filtersActive = query.trim().length > 0 || view !== "todos" || trainerId !== "";
+    const filtersActive =
+        query.trim().length > 0 || view !== "todos" || trainerId !== "" || centerId !== "";
     const panelOpen = openClient != null || openMissing;
     const countSubtitle =
         status === "ready" ? orgCountLabel(totalClients, "cliente", "clientes") : undefined;
@@ -267,6 +273,20 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                                     ],
                                 }}
                                 selects={[
+                                    ...(showSite
+                                        ? [
+                                              {
+                                                  id: "org-client-center",
+                                                  label: ORG_COLUMN_SITE,
+                                                  value: centerId,
+                                                  onChange: onCenterChange,
+                                                  options: [
+                                                      { value: "", label: ORG_CENTER_FILTER_ALL },
+                                                      ...gyms.map((gym) => ({ value: String(gym.id), label: gym.name })),
+                                                  ],
+                                              },
+                                          ]
+                                        : []),
                                     {
                                         id: "org-client-trainer",
                                         label: ORG_TRAINER_FILTER_LABEL,

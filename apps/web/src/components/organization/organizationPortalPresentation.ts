@@ -323,6 +323,15 @@ export const ORG_TRAINER_FILTER_LABEL = "Entrenador";
 
 export const ORG_TRAINER_FILTER_ALL = "Todos los entrenadores";
 
+export const ORG_ROLE_FILTER_LABEL = "Puesto";
+
+export const ORG_ROLE_FILTER_ALL = "Todos los puestos";
+
+export const ORG_CENTER_FILTER_ALL = "Todos los centros";
+
+/** A cell with no person. Not the same absence as a figure under the floor. */
+export const ORG_CELL_EMPTY = "—";
+
 export const ORG_PANEL_CLOSE = "Cerrar";
 export const ORG_RESPONSIBLE_PICK = "Elegir entrenador";
 export const ORG_RESPONSIBLE_SEARCH = "Nombre del entrenador";

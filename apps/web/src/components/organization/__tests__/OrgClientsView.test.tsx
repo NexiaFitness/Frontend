@@ -46,6 +46,7 @@ function props(overrides: Partial<OrgClientsViewProps> = {}): OrgClientsViewProp
         showSite: false,
         query: "",
         trainerId: "",
+        centerId: "",
         view: "todos",
         sort: null,
         page: 1,
@@ -57,6 +58,7 @@ function props(overrides: Partial<OrgClientsViewProps> = {}): OrgClientsViewProp
         error: undefined,
         onQueryChange: vi.fn(),
         onTrainerChange: vi.fn(),
+        onCenterChange: vi.fn(),
         onViewChange: vi.fn(),
         onSortChange: vi.fn(),
         onPageChange: vi.fn(),
@@ -94,7 +96,7 @@ describe("OrgClientsView", () => {
         expect(screen.getByRole("button", { name: "Asignar" })).toBeInTheDocument();
     });
 
-    it("con dos centros muestra la columna Centro sin filtro en la barra", () => {
+    it("con dos centros muestra la columna Centro y el filtro en la barra", () => {
         render(
             <OrgClientsView
                 {...props({
@@ -105,7 +107,7 @@ describe("OrgClientsView", () => {
             />,
         );
         expect(screen.getByRole("columnheader", { name: "Centro" })).toBeInTheDocument();
-        expect(screen.queryByLabelText("Centro", { selector: "select" })).not.toBeInTheDocument();
+        expect(screen.getByLabelText("Centro", { selector: "select" })).toBeInTheDocument();
         expect(screen.getAllByText("Sala única").length).toBeGreaterThan(0);
     });
 });

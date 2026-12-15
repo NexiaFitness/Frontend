@@ -18,12 +18,13 @@ import {
     type SupervisionTrainer,
 } from "@nexia/shared";
 import type { RootState } from "@nexia/shared/store";
+import { assignableTrainers } from "@/components/organization/orgSupervisionList";
 import { ORG_COACHING_STOP_FAILED } from "@/components/organization/organizationPortalPresentation";
 import { personLabel } from "@/components/organization/orgSupervisionCopy";
 import { readOrgApiError } from "./useOrgGymForm";
 import { useOrgCompany } from "./useOrgCompany";
 
-function seatOf(trainer: SupervisionTrainer) {
+function seatOf(trainer: SupervisionTrainer & { trainer_id: number }) {
     return {
         trainerId: trainer.trainer_id,
         label: personLabel(trainer.nombre, trainer.apellidos),
@@ -49,7 +50,7 @@ export function useOrgStopCoaching() {
     const destinations = useMemo(() => {
         const homeGymIds = preview.data?.homeGymIds ?? [];
         const unavailable = new Map<number, string>();
-        const options = (trainersQuery.data ?? []).map((trainer) => {
+        const options = assignableTrainers(trainersQuery.data ?? []).map((trainer) => {
             const seat = seatOf(trainer);
             const reason = removalDestinationReason(
                 seat,

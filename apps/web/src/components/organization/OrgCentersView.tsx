@@ -25,7 +25,7 @@ import {
     orgCenterRowLabel,
 } from "./orgCentersPresentation";
 import { OrgPortalHeader } from "./OrgPortalHeader";
-import { ORG_PORTAL_PAGE, ORG_PORTAL_SECTION, ORG_PORTAL_STACK } from "./organizationPortalPresentation";
+import { ORG_NO_DATA, ORG_PORTAL_PAGE, ORG_PORTAL_SECTION, ORG_PORTAL_STACK } from "./organizationPortalPresentation";
 
 export interface OrgCentersViewProps {
     rows: SupervisionCenterRow[];
@@ -87,7 +87,7 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
                 priority: 2,
                 cell: (row) => {
                     const figure = supervisionComplianceFigure(row, {
-                        emptyLabel: "—",
+                        emptyLabel: ORG_NO_DATA,
                         tableInsufficient: true,
                     });
                     return <span className={orgSupervisionMetricValueClass(figure.tone)}>{figure.value}</span>;
@@ -98,7 +98,7 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
                 header: "Satisfacción 28 días",
                 priority: 3,
                 cell: (row) => {
-                    const figure = supervisionSatisfactionFigure(row, "—");
+                    const figure = supervisionSatisfactionFigure(row, ORG_NO_DATA);
                     return <span className={orgSupervisionMetricValueClass(figure.tone)}>{figure.value}</span>;
                 },
             },
@@ -161,6 +161,7 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
                 ) : (
                     <section className={ORG_PORTAL_SECTION}>
                         <NexiaDataTable
+                            surface="plain"
                             caption={ORG_CENTERS_TITLE}
                             columns={columns}
                             rows={tableRows}

@@ -255,6 +255,46 @@ describe("parseSupervisionTrainers", () => {
         ]);
     });
 
+    it("acepta un puesto sin ficha cuando hay user_id", () => {
+        const parsed = parseSupervisionTrainers([
+            {
+                trainer_id: null,
+                user_id: 15,
+                nombre: "Marta",
+                apellidos: "Sol",
+                role: "org_manager",
+                access_all_gyms: false,
+                gym_ids: [3],
+                active_clients: 0,
+                upcoming_sessions_7d: 0,
+                clients_without_next_session: 0,
+                last_trainer_response_at: null,
+            },
+        ]);
+        expect(parsed?.[0]?.trainer_id).toBeNull();
+        expect(parsed?.[0]?.user_id).toBe(15);
+    });
+
+    it("rechaza un puesto sin ficha y sin user_id", () => {
+        expect(
+            parseSupervisionTrainers([
+                {
+                    trainer_id: null,
+                    user_id: null,
+                    nombre: "Marta",
+                    apellidos: "Sol",
+                    role: "org_manager",
+                    access_all_gyms: false,
+                    gym_ids: [],
+                    active_clients: 0,
+                    upcoming_sessions_7d: 0,
+                    clients_without_next_session: 0,
+                    last_trainer_response_at: null,
+                },
+            ]),
+        ).toBeNull();
+    });
+
     it("rechaza el equipo si falta el acceso a los centros", () => {
         expect(
             parseSupervisionTrainers([

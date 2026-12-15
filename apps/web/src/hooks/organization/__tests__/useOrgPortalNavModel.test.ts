@@ -12,6 +12,7 @@ import {
     companyPathForSection,
     isCenterOnlyAccount,
     isOrgCenterNavItemActive,
+    isOrgCentersGroupActive,
     isOrgCompanyNavItemActive,
     isOrgCenterLinkActive,
     isOrgCompanyLinkActive,
@@ -72,6 +73,14 @@ describe("isOrgCompanyNavItemActive — una sola activa", () => {
 
     it.each(cases)("%s → %s = %s", (pathname, section, expected) => {
         expect(isOrgCompanyNavItemActive(pathname, section)).toBe(expected);
+    });
+});
+
+describe("isOrgCentersGroupActive", () => {
+    it("marca la tabla de centros y no un centro abierto", () => {
+        expect(isOrgCentersGroupActive("/dashboard/org/centros")).toBe(true);
+        expect(isOrgCentersGroupActive("/dashboard/org/centros/47")).toBe(false);
+        expect(isOrgCentersGroupActive("/dashboard/org/clients")).toBe(false);
     });
 });
 

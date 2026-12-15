@@ -54,6 +54,7 @@ import {
     centerPathForSection,
     companyPathForSection,
     isOrgCenterNavItemActive,
+    isOrgCentersGroupActive,
     isOrgCompanyNavItemActive,
     type OrgPortalNavSection,
     useOrgPortalNavModel,
@@ -237,6 +238,7 @@ export const OrgPortalNavView: React.FC<OrgPortalNavViewProps> = ({
 
     const renderCentersGroup = () => {
         if (!model.showCentersGroup || model.shellMode !== "company") return null;
+        const centersCurrent = isOrgCentersGroupActive(model.pathname);
 
         if (railCollapsed) {
             return (
@@ -244,9 +246,14 @@ export const OrgPortalNavView: React.FC<OrgPortalNavViewProps> = ({
                     <button
                         ref={flyoutTriggerRef}
                         type="button"
-                        className={cn(ORG_SIDEBAR_DISCLOSURE_BUTTON, "justify-center pl-[14px] pr-[14px]")}
+                        className={cn(
+                            ORG_SIDEBAR_DISCLOSURE_BUTTON,
+                            "justify-center pl-[14px] pr-[14px]",
+                            centersCurrent && "bg-primary/10 text-primary",
+                        )}
                         aria-expanded={model.centersFlyoutOpen}
                         aria-controls={centersPanelId}
+                        aria-current={centersCurrent ? "page" : undefined}
                         aria-label={ORG_SIDEBAR_CENTERS_GROUP}
                         onClick={() => model.setCentersFlyoutOpen((prev) => !prev)}
                     >
@@ -260,9 +267,13 @@ export const OrgPortalNavView: React.FC<OrgPortalNavViewProps> = ({
             <li>
                 <button
                     type="button"
-                    className={ORG_SIDEBAR_DISCLOSURE_BUTTON}
                     aria-expanded={model.centersGroupOpen}
                     aria-controls={centersPanelId}
+                    aria-current={centersCurrent ? "page" : undefined}
+                    className={cn(
+                        ORG_SIDEBAR_DISCLOSURE_BUTTON,
+                        centersCurrent && "bg-primary/10 text-primary",
+                    )}
                     onClick={() => model.setCentersGroupOpen((prev) => !prev)}
                 >
                     <MapPin className="h-5 w-5 shrink-0" aria-hidden />

@@ -59,6 +59,8 @@ export default function OrgClientsPage() {
             showSite={clients.showSite}
             query={clients.query}
             trainerId={clients.trainerId}
+            centerId={clients.centerId}
+            onCenterChange={clients.setCenterId}
             view={clients.view}
             sort={clients.sort}
             page={clients.page}

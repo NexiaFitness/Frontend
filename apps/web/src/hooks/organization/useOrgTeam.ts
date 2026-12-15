@@ -9,7 +9,8 @@
 import { useMemo } from "react";
 import { useGetOrgSupervisionTrainersQuery, type SupervisionTrainer } from "@nexia/shared";
 import { slicePage, sortByColumn } from "@/components/organization/orgPortalRoster";
-import { filterTrainers } from "@/components/organization/orgSupervisionList";
+import { filterTeam } from "@/components/organization/orgSupervisionList";
+import { roleLabel } from "@/components/organization/orgSupervisionCopy";
 import { orgQueryStatus, useOrgCompany } from "./useOrgCompany";
 import { useOrgCenterRoute } from "./useOrgCenterRoute";
 import { orgSupervisionQuery } from "./orgSupervisionScope";
@@ -25,8 +26,8 @@ function readTrainer(trainer: SupervisionTrainer, columnId: string): string | nu
 }
 
 export function useOrgTeam() {
-    const { activeOrgId, org } = useOrgCompany();
-    const { gymId } = useOrgCenterRoute();
+    const { activeOrgId, org, gymsQuery, showSite } = useOrgCompany();
+    const { gymId, isCenterScope } = useOrgCenterRoute();
     const companyReady = activeOrgId != null && org != null && org.is_personal === false;
     const scope = orgSupervisionQuery(activeOrgId ?? 0, gymId);
     const orgId = typeof scope === "number" ? scope : scope.orgId;
@@ -40,15 +41,31 @@ export function useOrgTeam() {
     );
     const list = useOrgListParams();
     const trainers = useMemo(() => teamQuery.data ?? [], [teamQuery.data]);
+    const gyms = useMemo(() => gymsQuery.data ?? [], [gymsQuery.data]);
+    const roleOptions = useMemo(() => {
+        const seen = new Map<string, string>();
+        for (const trainer of trainers) {
+            if (!seen.has(trainer.role)) seen.set(trainer.role, roleLabel(trainer.role));
+        }
+        return [...seen.entries()].map(([value, label]) => ({ value, label }));
+    }, [trainers]);
     const filtered = useMemo(
-        () => sortByColumn(filterTrainers(trainers, list.query), list.sort, readTrainer),
-        [list.query, list.sort, trainers],
+        () => sortByColumn(filterTeam(trainers, list.query, list.role, list.gymId), list.sort, readTrainer),
+        [list.gymId, list.query, list.role, list.sort, trainers],
     );
     const page = slicePage(filtered, list.page);
 
     return {
         trainers: page.rows,
         totalTrainers: trainers.length,
+        trainerFigure: trainers.filter((trainer) => trainer.trainer_id != null).length,
+        gyms,
+        showCenterFilter: showSite && !isCenterScope,
+        roleOptions,
+        role: list.role,
+        centerId: list.gymId,
+        setRole: list.setRole,
+        setCenterId: list.setGymId,
         filteredCount: page.total,
         query: list.query,
         sort: list.sort,

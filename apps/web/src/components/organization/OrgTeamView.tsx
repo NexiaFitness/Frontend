@@ -5,6 +5,7 @@
  * «Invitar al equipo» abre el alta de un puesto. No crea un cliente.
  * La oferta de entrenar va bajo el título, no en la fila de ese botón.
  * Dejar de entrenar ocupa ese mismo sitio cuando ya entrena.
+ * Por encima de 400: la tabla, las invitaciones y la oferta de entrenar son una sola pantalla.
  * @author Frontend Team
  * @since 2026-12-02
  */
@@ -19,6 +20,7 @@ import { NexiaDataTable, type NexiaDataTableColumn, type NexiaSortDirection } fr
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHeader";
 import { personLabel, roleLabel } from "./orgSupervisionCopy";
+import { teamRowKey } from "./orgSupervisionList";
 import { OrgCoachingOffer } from "./OrgCoachingOffer";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
@@ -30,7 +32,12 @@ import {
     ORG_COLUMN_CLIENTS,
     ORG_COLUMN_LAST_NAME,
     ORG_COLUMN_NAME,
+    ORG_CELL_EMPTY,
+    ORG_CENTER_FILTER_ALL,
     ORG_COLUMN_ROLE,
+    ORG_COLUMN_SITE,
+    ORG_ROLE_FILTER_ALL,
+    ORG_ROLE_FILTER_LABEL,
     ORG_COLUMN_UPCOMING,
     ORG_COLUMN_WITHOUT_NEXT,
     ORG_EMPTY_FILTER_BODY,
@@ -57,6 +64,12 @@ import { ORG_PORTAL_PAGE_SIZE, type OrgSort } from "./orgPortalRoster";
 export interface OrgTeamViewProps {
     trainers: SupervisionTrainer[];
     totalTrainers: number;
+    trainerFigure: number;
+    gyms: { id: number; name: string }[];
+    showCenterFilter: boolean;
+    roleOptions: { value: string; label: string }[];
+    role: string;
+    centerId: string;
     filteredCount: number;
     query: string;
     sort: OrgSort | null;
@@ -65,6 +78,8 @@ export interface OrgTeamViewProps {
     status: OrgQueryStatus;
     error: unknown;
     onQueryChange: (value: string) => void;
+    onRoleChange: (value: string) => void;
+    onCenterChange: (value: string) => void;
     onSortChange: (columnId: string, direction: NexiaSortDirection) => void;
     onPageChange: (page: number) => void;
     onClear: () => void;
@@ -92,6 +107,12 @@ export interface OrgTeamViewProps {
 export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
     trainers,
     totalTrainers,
+    trainerFigure,
+    gyms,
+    showCenterFilter,
+    roleOptions,
+    role,
+    centerId,
     filteredCount,
     query,
     sort,
@@ -100,6 +121,8 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
     status,
     error,
     onQueryChange,
+    onRoleChange,
+    onCenterChange,
     onSortChange,
     onPageChange,
     onClear,
@@ -145,6 +168,21 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                 priority: 1,
                 sortable: true,
                 cell: (trainer) => roleLabel(trainer.role),
+            },
+            {
+                id: "centers",
+                header: ORG_COLUMN_SITE,
+                priority: 2,
+                cell: (trainer) => {
+                    if (trainer.access_all_gyms) return ORG_CENTER_FILTER_ALL;
+                    const names = trainer.gym_ids
+                        .map((id) => gyms.find((gym) => gym.id === id)?.name)
+                        .filter((name): name is string => name != null);
+                    if (names.length === 0) {
+                        return <span className="text-muted-foreground">{ORG_CELL_EMPTY}</span>;
+                    }
+                    return names.join(", ");
+                },
             },
             {
                 id: "active_clients",
@@ -208,13 +246,16 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                   ]
                 : []),
         ],
-        [canEditAccess, canRemove, canRemoveRow, onEditAccess, onRemove],
+        [canEditAccess, canRemove, canRemoveRow, gyms, onEditAccess, onRemove],
     );
 
     const rosterEmpty = status === "ready" && totalTrainers === 0;
     const filterEmpty = status === "ready" && totalTrainers > 0 && filteredCount === 0;
+    const filtersActive = query.trim().length > 0 || role !== "" || centerId !== "";
     const countSubtitle =
-        status === "ready" ? orgCountLabel(totalTrainers, "entrenador", "entrenadores") : undefined;
+        status === "ready" && trainerFigure > 0
+            ? orgCountLabel(trainerFigure, "entrenador", "entrenadores")
+            : undefined;
     const pageHeader = useOrgPortalPageHeader(ORG_TEAM_TITLE, countSubtitle);
 
     return (
@@ -325,11 +366,37 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                                     label: ORG_TEAM_SEARCH_LABEL,
                                     placeholder: ORG_TEAM_SEARCH_PLACEHOLDER,
                                 }}
-                                onClear={query.trim().length > 0 ? onClear : undefined}
+                                selects={[
+                                    {
+                                        id: "org-team-role",
+                                        label: ORG_ROLE_FILTER_LABEL,
+                                        value: role,
+                                        onChange: onRoleChange,
+                                        options: [{ value: "", label: ORG_ROLE_FILTER_ALL }, ...roleOptions],
+                                    },
+                                    ...(showCenterFilter
+                                        ? [
+                                              {
+                                                  id: "org-team-center",
+                                                  label: ORG_COLUMN_SITE,
+                                                  value: centerId,
+                                                  onChange: onCenterChange,
+                                                  options: [
+                                                      { value: "", label: ORG_CENTER_FILTER_ALL },
+                                                      ...gyms.map((gym) => ({
+                                                          value: String(gym.id),
+                                                          label: gym.name,
+                                                      })),
+                                                  ],
+                                              },
+                                          ]
+                                        : []),
+                                ]}
+                                onClear={filtersActive ? onClear : undefined}
                                 clearLabel={ORG_FILTER_CLEAR}
                                 resultLabel={
-                                    query.trim().length > 0
-                                        ? orgCountLabel(filteredCount, "entrenador", "entrenadores")
+                                    filtersActive
+                                        ? orgCountLabel(filteredCount, "persona", "personas")
                                         : undefined
                                 }
                             />
@@ -341,7 +408,7 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                                 caption={ORG_TEAM_CAPTION}
                                 columns={columns}
                                 rows={status === "ready" ? trainers : []}
-                                getRowKey={(trainer) => String(trainer.trainer_id)}
+                                getRowKey={(trainer) => teamRowKey(trainer)}
                                 getRowLabel={(trainer) => personLabel(trainer.nombre, trainer.apellidos)}
                                 sort={sort}
                                 onSortChange={onSortChange}

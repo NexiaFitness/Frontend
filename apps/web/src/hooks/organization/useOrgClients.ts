@@ -50,12 +50,12 @@ export function useOrgClients() {
     const filtered = useMemo(
         () =>
             orderRoster(
-                filterRoster(inService, attention, list.query, list.view, list.trainerId),
+                filterRoster(inService, attention, list.query, list.view, list.trainerId, list.gymId),
                 attention,
                 list.sort,
                 readRoster,
             ),
-        [attention, inService, list.query, list.sort, list.trainerId, list.view],
+        [attention, inService, list.gymId, list.query, list.sort, list.trainerId, list.view],
     );
     const page = slicePage(filtered, list.page);
     const openId = Number(list.clientId);
@@ -73,6 +73,7 @@ export function useOrgClients() {
         showSite: showSite && !isCenterScope,
         query: list.query,
         trainerId: list.trainerId,
+        centerId: list.gymId,
         view: list.view,
         sort: list.sort,
         page: page.page,
@@ -82,12 +83,14 @@ export function useOrgClients() {
         openReason: openClient == null ? null : attention.get(openClient.client_id) ?? null,
         setQuery: list.setQuery,
         setTrainerId: list.setTrainerId,
+        setCenterId: list.setGymId,
         setView: list.setView,
         closeClient: () => list.setClientId(""),
         clientHref: (clientId: number) => {
             const next = new URLSearchParams();
             if (list.query.length > 0) next.set("q", list.query);
             if (list.trainerId.length > 0) next.set("entrenador", list.trainerId);
+            if (list.gymId.length > 0) next.set("centro", list.gymId);
             if (list.view !== "todos") next.set("vista", list.view);
             next.set("cliente", String(clientId));
             const base = orgPortalPathForSection("clients", gymId);

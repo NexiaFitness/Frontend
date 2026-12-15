@@ -6,7 +6,7 @@
  * @since 2026-12-02
  */
 
-export const NEXIA_FILTER_BAR = "flex w-full min-w-0 flex-col gap-3";
+export const NEXIA_FILTER_BAR = "flex w-full min-w-0 flex-col gap-3 md:flex-row md:flex-wrap md:items-end";
 
 export const NEXIA_FILTER_SEARCH = "w-full min-w-0 md:max-w-sm";
 

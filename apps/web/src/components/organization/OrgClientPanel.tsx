@@ -7,6 +7,7 @@
  */
 
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import type { SupervisionQueueItem, SupervisionRosterRow } from "@nexia/shared";
 import { Button } from "@/components/ui/buttons/Button";
 import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
@@ -75,7 +76,14 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
             ) : (
                 <>
                     <div>
-                        <h2 className="text-lg font-medium">{personLabel(client.nombre, client.apellidos)}</h2>
+                        <h2 className="text-lg font-medium">
+                            <Link
+                                to={`/dashboard/clients/${client.client_id}`}
+                                className="underline-offset-2 hover:underline"
+                            >
+                                {personLabel(client.nombre, client.apellidos)}
+                            </Link>
+                        </h2>
                         {showSite && client.home_gym_name ? (
                             <p className={ORG_PORTAL_META}>{client.home_gym_name}</p>
                         ) : null}
@@ -86,6 +94,7 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
                         </Badge>
                     ) : null}
                     <dl className="space-y-3 text-sm">
+                        {reason?.code === "NO_PRIMARY" ? null : (
                         <div>
                             <dt className={ORG_PORTAL_META}>{ORG_COLUMN_TRAINER}</dt>
                             <dd>
@@ -94,6 +103,7 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
                                     : personLabel(client.trainer_nombre ?? "", client.trainer_apellidos ?? "")}
                             </dd>
                         </div>
+                        )}
                         <div>
                             <dt className={ORG_PORTAL_META}>{ORG_COLUMN_ADHERENCE}</dt>
                             <dd>

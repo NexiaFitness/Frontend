@@ -30,12 +30,14 @@ export function filterRoster(
     query: string,
     view: OrgClientView,
     trainerId: string,
+    gymId = "",
 ): SupervisionRosterRow[] {
     const needle = query.trim().toLowerCase();
     return rows.filter((row) => {
         if (view === "atencion" && !queue.has(row.client_id)) return false;
         if (view === "sin-entrenador" && row.trainer_id != null) return false;
         if (trainerId.length > 0 && String(row.trainer_id ?? "") !== trainerId) return false;
+        if (gymId.length > 0 && String(row.home_gym_id ?? "") !== gymId) return false;
         if (needle.length === 0) return true;
         return `${row.nombre} ${row.apellidos}`.toLowerCase().includes(needle);
     });
@@ -69,7 +71,10 @@ export function orderRoster(
     });
 }
 
-export function filterTrainers(trainers: SupervisionTrainer[], query: string): SupervisionTrainer[] {
+export function filterTrainers(
+    trainers: readonly SupervisionTrainer[],
+    query: string,
+): readonly SupervisionTrainer[] {
     const needle = query.trim().toLowerCase();
     if (needle.length === 0) return trainers;
     return trainers.filter((trainer) => `${trainer.nombre} ${trainer.apellidos}`.toLowerCase().includes(needle));
@@ -82,6 +87,35 @@ export function orderTrainersForHome(trainers: SupervisionTrainer[]): Supervisio
         }
         return `${left.apellidos} ${left.nombre}`.localeCompare(`${right.apellidos} ${right.nombre}`, "es");
     });
+}
+
+export function filterTeam(
+    trainers: readonly SupervisionTrainer[],
+    query: string,
+    role: string,
+    gymId: string,
+): SupervisionTrainer[] {
+    return filterTrainers(trainers, query).filter((trainer) => {
+        if (role.length > 0 && trainer.role !== role) return false;
+        if (gymId.length === 0) return true;
+        const id = Number(gymId);
+        return trainer.access_all_gyms || trainer.gym_ids.includes(id);
+    });
+}
+
+/** Who does not coach arrives with no trainer id, so no screen can pick them. */
+export function assignableTrainers(
+    trainers: readonly SupervisionTrainer[],
+): Array<SupervisionTrainer & { trainer_id: number }> {
+    return trainers.filter(
+        (trainer): trainer is SupervisionTrainer & { trainer_id: number } => trainer.trainer_id != null,
+    );
+}
+
+export function teamRowKey(trainer: Pick<SupervisionTrainer, "user_id" | "trainer_id">): string {
+    if (trainer.user_id != null) return `user-${trainer.user_id}`;
+    if (trainer.trainer_id != null) return `trainer-${trainer.trainer_id}`;
+    return "sin-id";
 }
 
 export function trainerOptions(rows: SupervisionRosterRow[]): { value: string; label: string }[] {

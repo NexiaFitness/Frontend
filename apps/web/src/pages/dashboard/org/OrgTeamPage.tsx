@@ -38,6 +38,12 @@ export default function OrgTeamPage() {
         <OrgTeamView
             trainers={team.trainers}
             totalTrainers={team.totalTrainers}
+            trainerFigure={team.trainerFigure}
+            gyms={team.gyms}
+            showCenterFilter={team.showCenterFilter}
+            roleOptions={team.roleOptions}
+            role={team.role}
+            centerId={team.centerId}
             filteredCount={team.filteredCount}
             query={team.query}
             sort={team.sort}
@@ -46,6 +52,8 @@ export default function OrgTeamPage() {
             status={team.status}
             error={team.error}
             onQueryChange={team.setQuery}
+            onRoleChange={team.setRole}
+            onCenterChange={team.setCenterId}
             onSortChange={(columnId, direction) => team.setSort({ columnId, direction })}
             onPageChange={team.setPage}
             onClear={team.clear}

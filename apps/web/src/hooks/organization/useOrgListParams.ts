@@ -18,6 +18,8 @@ export function useOrgListParams() {
     const [sort, setSort] = useState<OrgSort | null>(null);
     const query = params.get("q") ?? "";
     const trainerId = params.get("entrenador") ?? "";
+    const gymId = params.get("centro") ?? "";
+    const role = params.get("puesto") ?? "";
     const clientId = params.get("cliente") ?? "";
     const view = readClientView(params.get("vista"));
 
@@ -31,6 +33,8 @@ export function useOrgListParams() {
     return {
         query,
         trainerId,
+        gymId,
+        role,
         clientId,
         view,
         page,
@@ -47,6 +51,16 @@ export function useOrgListParams() {
                 if (value.length > 0) next.set("entrenador", value);
                 else next.delete("entrenador");
             }),
+        setGymId: (value: string) =>
+            write((next) => {
+                if (value.length > 0) next.set("centro", value);
+                else next.delete("centro");
+            }),
+        setRole: (value: string) =>
+            write((next) => {
+                if (value.length > 0) next.set("puesto", value);
+                else next.delete("puesto");
+            }),
         setView: (value: OrgClientView) =>
             write((next) => {
                 if (value === "todos") next.delete("vista");
@@ -62,6 +76,8 @@ export function useOrgListParams() {
             write((next) => {
                 next.delete("q");
                 next.delete("entrenador");
+                next.delete("centro");
+                next.delete("puesto");
                 next.delete("vista");
             }),
     };

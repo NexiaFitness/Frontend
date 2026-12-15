@@ -20,6 +20,7 @@ import {
     type NavigationItem,
 } from "@/config/navigationByRole";
 import {
+    orgCompanyCentersPath,
     orgCompanyClientsPath,
     orgCompanyHomePath,
     orgCompanyTeamPath,
@@ -107,6 +108,12 @@ export function isOrgCompanyNavItemActive(
         return pathname === path || pathname === `${path}/`;
     }
     return pathname === path || pathname.startsWith(`${path}/`);
+}
+
+export function isOrgCentersGroupActive(pathname: string): boolean {
+    if (navShellModeFromPathname(pathname) !== "company") return false;
+    const path = orgCompanyCentersPath();
+    return pathname === path || pathname === `${path}/`;
 }
 
 /** @deprecated Use isOrgCompanyNavItemActive */

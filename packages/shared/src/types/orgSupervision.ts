@@ -95,7 +95,8 @@ export interface SupervisionRosterRow {
 }
 
 export interface SupervisionTrainer {
-    trainer_id: number;
+    /** Null when this post is not in the coaching directory, even if a profile exists. */
+    trainer_id: number | null;
     /** Cuenta del puesto. Sin ella no se puede guardar el acceso. */
     user_id: number | null;
     nombre: string;
@@ -421,7 +422,8 @@ function readServiceStatus(value: unknown): "active" | "left" | null {
 export function parseSupervisionTrainers(data: unknown): SupervisionTrainer[] | null {
     return parseList(data, (item) => {
         if (!isRecord(item)) return null;
-        const trainerId = readId(item.trainer_id);
+        const trainerId =
+            item.trainer_id == null ? null : readId(item.trainer_id);
         const userId = readNullableId(item.user_id);
         const nombre = readText(item.nombre);
         const apellidos = readText(item.apellidos);
@@ -432,7 +434,8 @@ export function parseSupervisionTrainers(data: unknown): SupervisionTrainer[] | 
         const withoutNext = readCount(item.clients_without_next_session);
         const lastResponse = readNullableText(item.last_trainer_response_at);
         if (
-            trainerId == null ||
+            (item.trainer_id != null && trainerId == null) ||
+            (trainerId == null && userId == null) ||
             userId === undefined ||
             nombre == null ||
             apellidos == null ||

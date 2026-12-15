@@ -280,7 +280,7 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                         ) : (
                             <ul>
                                 {trainers.map((trainer) => (
-                                    <li key={trainer.trainer_id} className={ORG_PORTAL_ROW}>
+                                    <li key={trainer.user_id ?? trainer.trainer_id ?? "sin-id"} className={ORG_PORTAL_ROW}>
                                         <p className="font-medium">{personLabel(trainer.nombre, trainer.apellidos)}</p>
                                         <p className={ORG_PORTAL_META}>
                                             {roleLabel(trainer.role)}

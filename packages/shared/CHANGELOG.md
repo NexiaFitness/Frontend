@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 6.4.0 — 2026-12-15
+
+### Changed (Equipo)
+
+- `SupervisionTrainer.trainer_id` puede ser null. En Equipo, quien no entrena sale con id nulo aunque tenga ficha. La fila exige `user_id`. Sin id no se puede elegir como entrenador.
+
 ## 6.3.4 — 2026-12-14
 
 ### Added (Inicio, serie oficial)
