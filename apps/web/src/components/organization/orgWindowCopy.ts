@@ -88,6 +88,7 @@ export function closedHomeFigures(row: OrgWindow | undefined): OrgFigure[] {
                       value: figure.value,
                       meta: figure.meta,
                       caption,
+                      captionCompact: caption != null ? ORG_WINDOW_TITLE : undefined,
                       tone: "neutral" as const,
                   },
               ],

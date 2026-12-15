@@ -46,4 +46,49 @@ describe("NexiaKpiCard", () => {
         expect(article).toHaveClass("h-full", "justify-start");
         expect(screen.getByText("Clientes activos").parentElement).toHaveClass("sm:pr-14");
     });
+
+    it("centra el texto y deja el icono en la esquina", () => {
+        render(<NexiaKpiCard label="Clientes activos" value="84" icon={Users} center />);
+
+        const article = screen.getByText("84").closest("article");
+        expect(article).toHaveClass("justify-center");
+        expect(article).not.toHaveClass("justify-start");
+        expect(article?.querySelector("svg")?.parentElement).toHaveClass("sm:absolute", "sm:top-6", "sm:right-4");
+    });
+
+    it("deja solo el título cuando la fecha no cabe en una línea", () => {
+        render(
+            <NexiaKpiCard
+                label="Cumplimiento"
+                value="Sin datos"
+                caption="Últimos 28 días · 17 nov – 14 dic"
+                captionCompact="Últimos 28 días"
+            />,
+        );
+
+        const title = screen.getByText("Últimos 28 días");
+        expect(title.parentElement).toHaveClass("[container-type:inline-size]");
+        expect(title).toHaveClass("[@container(min-width:13rem)]:hidden");
+        expect(screen.getByText("Últimos 28 días · 17 nov – 14 dic")).toHaveClass(
+            "hidden",
+            "[@container(min-width:13rem)]:inline",
+        );
+    });
+
+    it("pide más ancho si la fecha lleva el año en los dos lados", () => {
+        render(
+            <NexiaKpiCard
+                label="Cumplimiento"
+                value="Sin datos"
+                caption="Últimos 28 días · 20 dic 2026 – 16 ene 2027"
+                captionCompact="Últimos 28 días"
+            />,
+        );
+
+        expect(screen.getByText("Últimos 28 días")).toHaveClass("[@container(min-width:17rem)]:hidden");
+        expect(screen.getByText("Últimos 28 días · 20 dic 2026 – 16 ene 2027")).toHaveClass(
+            "hidden",
+            "[@container(min-width:17rem)]:inline",
+        );
+    });
 });

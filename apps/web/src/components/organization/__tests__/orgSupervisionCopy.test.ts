@@ -60,7 +60,7 @@ describe("homeFigures", () => {
         expect(quiet[0]).toMatchObject({ value: "0", tone: "success", paintValue: true });
         expect(quiet[1]?.paintValue).toBeUndefined();
         expect(quiet).toHaveLength(2);
-        expect(quiet.every((figure) => figure.caption === "En vivo")).toBe(true);
+        expect(quiet.every((figure) => figure.caption == null)).toBe(true);
         expect(quiet.every((figure) => figure.trend == null)).toBe(true);
 
         const urgent = homeFigures({ ...emptyHome, attention_count: 2, without_trainer_count: 1 }, 1);
@@ -122,7 +122,7 @@ describe("homeFigures", () => {
         );
         expect(up[0]?.trend).toBeUndefined();
         expect(up[1]?.trend).toBeUndefined();
-        expect(up[1]?.caption).toBe("En vivo");
+        expect(up[1]?.caption).toBeUndefined();
         expect(up).toHaveLength(2);
         expect(orgHomeArrow("+0.0")).toBeUndefined();
         expect(orgHomeArrow("no_previous_period")).toBeUndefined();

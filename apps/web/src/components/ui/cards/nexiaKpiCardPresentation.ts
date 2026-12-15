@@ -17,6 +17,20 @@ export {
     KPI_VALUE_TONE as NEXIA_KPI_VALUE_TONE,
 } from "./kpiCardPresentation";
 
+/**
+ * La fecha va en la propia línea, no según el ancho de la ventana.
+ * Con `text-sm`, «Últimos 28 días · 17 nov – 14 dic» mide 199px y
+ * «Últimos 28 días · 20 dic 2026 – 16 ene 2027» mide 267px.
+ * 13rem (208px) y 17rem (272px) dejan margen: por debajo solo el título.
+ * A 768 (dos columnas, 262px) y a 1440 (cuatro, 227px) la fecha corta cabe.
+ * A 1280 (cuatro, 187px) no.
+ */
+export const NEXIA_KPI_CAPTION = "[container-type:inline-size]";
+export const NEXIA_KPI_CAPTION_SHORT = "[@container(min-width:13rem)]:hidden";
+export const NEXIA_KPI_CAPTION_FULL = "hidden [@container(min-width:13rem)]:inline";
+export const NEXIA_KPI_CAPTION_SHORT_YEAR = "[@container(min-width:17rem)]:hidden";
+export const NEXIA_KPI_CAPTION_FULL_YEAR = "hidden [@container(min-width:17rem)]:inline";
+
 /** Misma flecha que la tarjeta del entrenador. El cero no se pinta. */
 export const NEXIA_KPI_TREND =
     "inline-flex min-w-0 shrink-0 items-center gap-1 text-xs font-semibold tabular-nums";

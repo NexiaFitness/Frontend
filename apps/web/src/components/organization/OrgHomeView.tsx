@@ -180,6 +180,7 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                                           value={figure.value}
                                           meta={figure.meta}
                                           caption={figure.caption}
+                                          captionCompact={figure.captionCompact}
                                           tone={orgHomeKpiIconTone(index, figure.tone)}
                                           valueClassName={
                                               figure.paintValue
@@ -187,6 +188,7 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                                                   : undefined
                                           }
                                           trend={figure.trend}
+                                          center
                                           icon={FIGURE_ICONS[index]}
                                       />
                                   );

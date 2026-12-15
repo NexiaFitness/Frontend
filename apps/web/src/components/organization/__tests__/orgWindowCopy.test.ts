@@ -91,6 +91,7 @@ describe("windowFigures", () => {
         expect(figures.every((figure) => figure.caption === "Últimos 28 días · 17 nov – 14 dic")).toBe(
             true,
         );
+        expect(figures.every((figure) => figure.captionCompact === "Últimos 28 días")).toBe(true);
         expect(figures.every((figure) => figure.tone === "neutral" && figure.trend == null)).toBe(true);
         expect(windowEmptyNote(empty)).toBe(
             "Se calcula cada noche. Aún no hay días cerrados en este periodo.",
