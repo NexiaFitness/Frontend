@@ -1,0 +1,130 @@
+/**
+ * OrgCompareTable.tsx — Centros en la empresa, entrenadores en un centro.
+ * Mismo orden alfabético, mismas palabras que el resto del portal.
+ * El cambio no se colorea.
+ */
+
+import { Link, useLocation } from "react-router-dom";
+import type { OrgCompare, OrgCompareRow } from "@nexia/shared";
+import { ResourceQueryState } from "@/components/ui/feedback";
+import { NexiaDataTable, type NexiaDataTableColumn } from "@/components/ui/table";
+import { NexiaSkeletonCard } from "@/components/ui/skeleton";
+import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
+import {
+    compareActiveCell,
+    compareComplianceCell,
+    compareEmpty,
+    compareLiveNote,
+    compareNameHeader,
+    comparePeriodNote,
+    compareSatisfactionCell,
+    compareTitle,
+    ORG_COMPARE_ACTIVE,
+    ORG_COMPARE_COMPLIANCE,
+    ORG_COMPARE_SATISFACTION,
+} from "./orgCompareCopy";
+import { orgCenterStatisticsPath } from "./orgPortalPaths";
+import { ORG_PORTAL_BLOCK_TITLE, ORG_PORTAL_META, ORG_PORTAL_SECTION } from "./organizationPortalPresentation";
+
+export function OrgCompareTable({
+    row,
+    status,
+    error,
+    onRetry,
+}: {
+    row?: OrgCompare;
+    status: OrgQueryStatus;
+    error: unknown;
+    onRetry: () => void;
+}) {
+    if (status === "error") {
+        return <ResourceQueryState error={error} resource="generic" onRetry={onRetry} />;
+    }
+    if (status !== "ready" || row == null) {
+        return <NexiaSkeletonCard className="min-h-[8.5rem]" />;
+    }
+    const note = compareLiveNote(row);
+    const period = comparePeriodNote(row);
+    return (
+        <section className={ORG_PORTAL_SECTION}>
+            <h2 className={ORG_PORTAL_BLOCK_TITLE}>{compareTitle(row)}</h2>
+            {note != null ? <p className={ORG_PORTAL_META}>{note}</p> : null}
+            {period != null ? <p className={ORG_PORTAL_META}>{period}</p> : null}
+            {row.rows.length === 0 ? (
+                <p className={ORG_PORTAL_META}>{compareEmpty(row)}</p>
+            ) : (
+                <CompareGrid row={row} />
+            )}
+        </section>
+    );
+}
+
+function CompareGrid({ row }: { row: OrgCompare }) {
+    const { search } = useLocation();
+    const columns = compareColumns(row, search, comparePeriodNote(row) != null);
+    return (
+        <NexiaDataTable
+            surface="plain"
+            caption={compareTitle(row)}
+            columns={columns}
+            rows={row.rows}
+            getRowKey={(item) => String(item.id ?? item.name)}
+            getRowLabel={(item) => item.name}
+            status="ready"
+        />
+    );
+}
+
+function compareColumns(
+    table: OrgCompare,
+    search: string,
+    omitMissing: boolean,
+): NexiaDataTableColumn<OrgCompareRow>[] {
+    return [
+        {
+            id: "name",
+            header: compareNameHeader(table),
+            priority: 1,
+            cell: (item) => <NameCell table={table} item={item} search={search} />,
+        },
+        {
+            id: "active",
+            header: ORG_COMPARE_ACTIVE,
+            priority: 2,
+            cell: (item) => <FigureCell figure={compareActiveCell(item, omitMissing)} />,
+        },
+        {
+            id: "compliance",
+            header: ORG_COMPARE_COMPLIANCE,
+            priority: 2,
+            cell: (item) => <FigureCell figure={compareComplianceCell(item, omitMissing)} />,
+        },
+        {
+            id: "satisfaction",
+            header: ORG_COMPARE_SATISFACTION,
+            priority: 2,
+            cell: (item) => <FigureCell figure={compareSatisfactionCell(item, omitMissing)} />,
+        },
+    ];
+}
+
+function NameCell({ table, item, search }: { table: OrgCompare; item: OrgCompareRow; search: string }) {
+    if (table.subject !== "centers" || item.id == null) {
+        return <span className="font-medium text-foreground">{item.name}</span>;
+    }
+    const href = `${orgCenterStatisticsPath(item.id)}${search}`;
+    return (
+        <Link to={href} className="font-medium text-primary hover:underline">
+            {item.name}
+        </Link>
+    );
+}
+
+function FigureCell({ figure }: { figure: { value: string; detail: string | null } }) {
+    return (
+        <span className="tabular-nums">
+            <span className="text-foreground">{figure.value}</span>
+            {figure.detail != null ? <span className="text-muted-foreground">{` · ${figure.detail}`}</span> : null}
+        </span>
+    );
+}

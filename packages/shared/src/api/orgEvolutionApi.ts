@@ -4,6 +4,7 @@
  */
 
 import { baseApi } from "./baseApi";
+import { parseOrgCompare, type OrgCompare } from "../types/orgCompare";
 import { parseOrgEvolution, type OrgEvolution, type OrgEvolutionRange } from "../types/orgEvolution";
 
 export interface OrgEvolutionQuery {
@@ -36,8 +37,22 @@ export const orgEvolutionApi = baseApi.injectEndpoints({
                 readPayload(data, parseOrgEvolution, "Respuesta de la evolución incompleta"),
             providesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
         }),
+        getOrgSupervisionCompare: builder.query<OrgCompare, OrgEvolutionQuery>({
+            query: ({ orgId, gymId, range, start, end }) => ({
+                url: `/organizations/${orgId}/supervision/compare`,
+                method: "GET",
+                params: {
+                    range,
+                    ...(gymId != null ? { gym_id: gymId } : {}),
+                    ...(start != null && end != null ? { start, end } : {}),
+                },
+            }),
+            transformResponse: (data: unknown) =>
+                readPayload(data, parseOrgCompare, "Respuesta de la comparación incompleta"),
+            providesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
+        }),
     }),
     overrideExisting: false,
 });
 
-export const { useGetOrgSupervisionEvolutionQuery } = orgEvolutionApi;
+export const { useGetOrgSupervisionCompareQuery, useGetOrgSupervisionEvolutionQuery } = orgEvolutionApi;

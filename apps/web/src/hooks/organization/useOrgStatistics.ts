@@ -4,6 +4,7 @@
 
 import { useSearchParams } from "react-router-dom";
 import {
+    useGetOrgSupervisionCompareQuery,
     useGetOrgSupervisionEvolutionQuery,
     useGetOrgSupervisionHomeQuery,
     type OrgEvolutionRange,
@@ -26,6 +27,15 @@ export function useOrgStatistics() {
     const end = params.get("hasta") ?? "";
     const datesReady = range !== "custom" || (start !== "" && end !== "" && start <= end);
     const evolution = useGetOrgSupervisionEvolutionQuery(
+        {
+            orgId: activeOrgId ?? 0,
+            range,
+            ...(gymId != null ? { gymId } : {}),
+            ...(range === "custom" ? { start, end } : {}),
+        },
+        { skip: !companyReady || !datesReady },
+    );
+    const compare = useGetOrgSupervisionCompareQuery(
         {
             orgId: activeOrgId ?? 0,
             range,
@@ -67,7 +77,14 @@ export function useOrgStatistics() {
         status: !companyReady ? "loading" : datesReady ? orgQueryStatus(evolution) : "ready",
         datesReady,
         error: evolution.error,
-        retry: () => evolution.refetch(),
+        retry: () => {
+            void evolution.refetch();
+            void compare.refetch();
+        },
+        compare: datesReady ? compare.data : undefined,
+        compareStatus: !companyReady ? "loading" : datesReady ? orgQueryStatus(compare) : "ready",
+        compareError: compare.error,
+        retryCompare: () => compare.refetch(),
         companyWide: !isCenterScope,
         range,
         start,

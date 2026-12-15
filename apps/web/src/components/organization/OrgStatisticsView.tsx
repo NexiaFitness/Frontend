@@ -1,15 +1,16 @@
 /**
  * OrgStatisticsView.tsx — Estadísticas de un ámbito, en el rango elegido.
- * Las tres tarjetas se quedan. Debajo entran las tres líneas. Sin tabla de comparación.
+ * Las tres tarjetas se quedan. Debajo, las tres líneas y la comparación.
  */
 
-import type { OrgEvolution, OrgEvolutionRange } from "@nexia/shared";
+import type { OrgCompare, OrgEvolution, OrgEvolutionRange } from "@nexia/shared";
 import { NexiaKpiCard } from "@/components/ui/cards/NexiaKpiCard";
 import { ResourceQueryState } from "@/components/ui/feedback";
 import { NexiaSkeletonCard } from "@/components/ui/skeleton";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHeader";
 import { OrgCenterAccessDeniedAlert } from "./OrgCenterAccessDeniedAlert";
+import { OrgCompareTable } from "./OrgCompareTable";
 import { OrgEvolutionCharts } from "./OrgEvolutionCharts";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import { OrgRangeBar } from "./OrgRangeBar";
@@ -38,8 +39,16 @@ export function OrgStatisticsView({
     onStart,
     onEnd,
     today,
+    compare,
+    compareStatus,
+    compareError,
+    onCompareRetry,
 }: {
     row?: OrgEvolution;
+    compare?: OrgCompare;
+    compareStatus: OrgQueryStatus;
+    compareError: unknown;
+    onCompareRetry: () => void;
     status: OrgQueryStatus;
     datesReady: boolean;
     error: unknown;
@@ -101,6 +110,12 @@ export function OrgStatisticsView({
                         {row.live ? <p className={ORG_PORTAL_META}>{ORG_EVOLUTION_LIVE}</p> : null}
                         {empty != null ? <p className={ORG_PORTAL_META}>{empty}</p> : null}
                         <OrgEvolutionCharts row={row} />
+                        <OrgCompareTable
+                            row={compare}
+                            status={compareStatus}
+                            error={compareError}
+                            onRetry={onCompareRetry}
+                        />
                     </div>
                 )}
             </div>

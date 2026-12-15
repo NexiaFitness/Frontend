@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 6.7.0 — 2026-12-15
+
+### Added (Estadísticas, comparación)
+
+- `OrgCompare` y `parseOrgCompare`. En empresa, una fila por centro. En un centro, una fila por entrenador. Bajo el suelo la cifra es null. La comparación ausente llega como `no_previous_period`.
+
 ## 6.6.0 — 2026-12-15
 
 ### Added (Estadísticas, rangos)

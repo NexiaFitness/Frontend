@@ -27,6 +27,7 @@ export * from "./types/orgPortal";
 export * from "./types/orgSupervision";
 export * from "./types/orgWindow";
 export * from "./types/orgEvolution";
+export * from "./types/orgCompare";
 export * from "./types/orgAthleteInvite";
 export * from "./types/orgProfessionalInvite";
 export * from "./types/orgBusiness";

@@ -24,6 +24,10 @@ export default function OrgStatisticsPage() {
             onStart={statistics.selectStart}
             onEnd={statistics.selectEnd}
             today={statistics.today}
+            compare={statistics.compare}
+            compareStatus={statistics.compareStatus}
+            compareError={statistics.compareError}
+            onCompareRetry={statistics.retryCompare}
         />
     );
 }
