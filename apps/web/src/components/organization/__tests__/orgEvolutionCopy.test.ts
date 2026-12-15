@@ -5,6 +5,9 @@ import {
     evolutionFigures,
     evolutionTodayLine,
     madridYesterdayIso,
+    ORG_CLIENTS_MIN_POINTS,
+    seriesCanDraw,
+    seriesEmptyCopy,
     seriesHasValue,
 } from "../orgEvolutionCopy";
 
@@ -52,6 +55,7 @@ describe("evolution copy", () => {
     it("names the movement and does not draw a week under the floor", () => {
         expect(clientsNote(row())).toBe("1 alta");
         expect(clientsNote(row({ series_from: "2026-08-17" }))).toContain("Serie desde el 17 ago 2026");
+        expect(clientsNote(row({ series_from: "2026-08-17" }), false)).toBe("1 alta");
         expect(seriesHasValue(row().service_weeks)).toBe(false);
         expect(seriesHasValue(row().clients)).toBe(true);
     });

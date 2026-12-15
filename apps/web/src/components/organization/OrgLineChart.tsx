@@ -1,10 +1,13 @@
 /**
- * OrgLineChart.tsx — Una línea. Un valor null la corta.
- * El color es el primario. No marca si el tramo sube o baja.
+ * OrgLineChart.tsx — Una línea con área, el mismo primario del progreso.
+ * Dos días no llegan aquí: quien llama pide antes seriesCanDraw.
+ * Un null corta la línea. El eje no se acerca para exagerar un cambio pequeño.
  */
 
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useId } from "react";
+import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { OrgSeriesPoint } from "@nexia/shared";
+import { AthleteProgressChartTooltip } from "@/components/athlete/progress/AthleteProgressChartTooltip";
 import { windowDayLabel, windowRangeShort } from "./orgWindowCopy";
 import {
     ATHLETE_CHART_AXIS,
@@ -15,64 +18,125 @@ import {
     ORG_EVOLUTION_STROKE,
 } from "./orgEvolutionPresentation";
 
-export function OrgLineChart({
-    points,
-    unit,
-}: {
-    points: OrgSeriesPoint[];
-    unit: "count" | "percent" | "score" | "ratio";
-}) {
+type ChartUnit = "count" | "percent" | "score" | "ratio";
+
+const UNIT_CAPTION: Record<ChartUnit, string> = {
+    count: "Clientes activos",
+    percent: "Cumplimiento",
+    score: "Satisfacción",
+    ratio: "Por cliente activo",
+};
+
+export function OrgLineChart({ points, unit }: { points: OrgSeriesPoint[]; unit: ChartUnit }) {
+    const gradientId = useId().replace(/:/g, "");
+    const valued = points.filter((point) => point.value != null).length;
     const data = points.map((point) => ({
-        label: pointLabel(point),
+        label: axisLabel(point),
+        tip: tipLabel(point),
         value: point.value == null ? null : scaled(point.value, unit),
     }));
+    const domain = yDomain(
+        data.flatMap((row) => (row.value == null ? [] : [row.value])),
+        unit,
+    );
     return (
-        <div className={ORG_EVOLUTION_CHART} style={{ height: ATHLETE_PROGRESS_CHART_HEIGHT }}>
-            <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={data} margin={ATHLETE_CHART_MARGIN}>
+        <div className={ORG_EVOLUTION_CHART}>
+            <ResponsiveContainer width="100%" height={ATHLETE_PROGRESS_CHART_HEIGHT}>
+                <ComposedChart data={data} margin={ATHLETE_CHART_MARGIN}>
+                    <defs>
+                        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor={ORG_EVOLUTION_STROKE} stopOpacity={0.32} />
+                            <stop offset="100%" stopColor={ORG_EVOLUTION_STROKE} stopOpacity={0} />
+                        </linearGradient>
+                    </defs>
                     <CartesianGrid stroke={ATHLETE_CHART_GRID_STROKE} vertical={false} strokeDasharray="4 6" />
-                    <XAxis dataKey="label" tick={ATHLETE_CHART_AXIS.tick} axisLine={false} tickLine={false} minTickGap={24} />
+                    <XAxis
+                        dataKey="label"
+                        tick={ATHLETE_CHART_AXIS.tick}
+                        axisLine={false}
+                        tickLine={false}
+                        minTickGap={28}
+                        padding={{ left: 24, right: 16 }}
+                        tickMargin={8}
+                    />
                     <YAxis
                         tick={ATHLETE_CHART_AXIS.tick}
                         axisLine={false}
                         tickLine={false}
-                        width={32}
-                        domain={unit === "percent" ? [0, 100] : ["auto", "auto"]}
+                        width={36}
+                        domain={domain}
+                        allowDecimals={unit === "ratio"}
+                        ticks={unit === "score" ? [1, 2, 3, 4, 5] : unit === "percent" ? [0, 25, 50, 75, 100] : undefined}
                     />
                     <Tooltip
-                        contentStyle={{
-                            background: "hsl(var(--card))",
-                            border: "1px solid hsl(var(--border))",
-                            borderRadius: 8,
-                            fontSize: 12,
+                        cursor={{ stroke: "hsl(var(--border))", strokeWidth: 1 }}
+                        content={({ active, payload }) => {
+                            const row = payload?.[0]?.payload as { tip?: string; value?: number | null } | undefined;
+                            return (
+                                <AthleteProgressChartTooltip
+                                    active={active}
+                                    label={row?.tip ?? ""}
+                                    value={formatUnit(row?.value, unit)}
+                                    valueLabel={UNIT_CAPTION[unit]}
+                                />
+                            );
                         }}
-                        formatter={(value) => [formatUnit(value, unit), ""]}
+                    />
+                    <Area
+                        type="linear"
+                        dataKey="value"
+                        stroke="none"
+                        fill={`url(#${gradientId})`}
+                        connectNulls={false}
+                        tooltipType="none"
+                        isAnimationActive={false}
                     />
                     <Line
-                        type="monotone"
+                        type="linear"
                         dataKey="value"
                         stroke={ORG_EVOLUTION_STROKE}
-                        strokeWidth={2}
-                        dot={false}
+                        strokeWidth={2.5}
+                        dot={valued <= 12 ? { r: 3.5, fill: ORG_EVOLUTION_STROKE, stroke: "hsl(var(--background))", strokeWidth: 2 } : false}
+                        activeDot={{ r: 5, fill: ORG_EVOLUTION_STROKE, stroke: "hsl(var(--background))", strokeWidth: 2 }}
                         connectNulls={false}
                         isAnimationActive={false}
                     />
-                </LineChart>
+                </ComposedChart>
             </ResponsiveContainer>
         </div>
     );
 }
 
-function pointLabel(point: OrgSeriesPoint): string {
+function axisLabel(point: OrgSeriesPoint): string {
+    return windowDayLabel(point.end, false) ?? point.end;
+}
+
+function tipLabel(point: OrgSeriesPoint): string {
     if (point.start === point.end) return windowDayLabel(point.start, false) ?? point.start;
     return windowRangeShort(point.start, point.end) ?? point.start;
 }
 
-function scaled(value: number, unit: "count" | "percent" | "score" | "ratio"): number {
+function scaled(value: number, unit: ChartUnit): number {
     return unit === "percent" ? Math.round(value * 100) : value;
 }
 
-function formatUnit(value: unknown, unit: "count" | "percent" | "score" | "ratio"): string {
+function countCeiling(max: number): number {
+    const padded = Math.max(max * 1.15, max + 1, 4);
+    const step = padded <= 8 ? 2 : padded <= 20 ? 5 : 10;
+    return Math.ceil(padded / step) * step;
+}
+
+function yDomain(values: number[], unit: ChartUnit): [number, number] {
+    if (unit === "percent") return [0, 100];
+    if (unit === "score") return [1, 5];
+    const max = values.length > 0 ? Math.max(...values) : 0;
+    if (unit === "count") return [0, countCeiling(max)];
+    if (max <= 0) return [0, 1];
+    const padded = max * 1.25;
+    return [0, padded <= 1 ? 1 : Math.ceil(padded * 2) / 2];
+}
+
+function formatUnit(value: unknown, unit: ChartUnit): string {
     const number = typeof value === "number" ? value : Number(value);
     if (!Number.isFinite(number)) return "";
     if (unit === "percent") return `${Math.round(number)} %`;

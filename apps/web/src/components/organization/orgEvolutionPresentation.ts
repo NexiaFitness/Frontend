@@ -8,6 +8,7 @@ export {
     ATHLETE_CHART_GRID_STROKE,
     ATHLETE_CHART_MARGIN,
     ATHLETE_PROGRESS_CHART_HEIGHT,
+    ATHLETE_PROGRESS_EMPTY as ORG_EVOLUTION_EMPTY,
 } from "@/components/athlete/progress/athleteProgressViewPresentation";
 
 export const ORG_EVOLUTION_STROKE = "hsl(var(--primary))";
