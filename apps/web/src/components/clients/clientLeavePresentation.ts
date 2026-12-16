@@ -52,7 +52,8 @@ export const PAUSE_ACTION = "Pausar";
 export const RESUME_ACTION = "Reanudar";
 export const PAUSE_LOADING = "Pausando…";
 export const RESUME_LOADING = "Reanudando…";
-export const PAUSED_BODY =
-    "Sigue con su entrenador y su acceso. No cuenta como activo y no se le piden sesiones mientras dure.";
-export const PAUSED_ZONE_BODY =
-    "Este cliente está en pausa. Sigue contigo y con su acceso; no se le piden sesiones hasta que reanudes.";
+export function pausedBody(hasTrainer: boolean): string {
+    const keeps = hasTrainer ? "Sigue con su entrenador y su acceso." : "Conserva su acceso.";
+    return `${keeps} No cuenta como activo y no se le piden sesiones mientras dure.`;
+}
+export const PAUSED_ZONE_BODY = `Este cliente está en pausa. ${pausedBody(false)}`;

@@ -16,7 +16,7 @@ import {
     LEAVE_TITLE,
     PAUSE_ACTION,
     PAUSE_LOADING,
-    PAUSED_BODY,
+    pausedBody,
     REACTIVATE_BODY,
     REACTIVATE_TITLE,
     RESUME_ACTION,
@@ -128,7 +128,7 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
                             <div>
                                 <dt className={ORG_PORTAL_META}>{SERVICE_LABEL}</dt>
                                 <dd className="font-medium">{SERVICE_PAUSED_LABEL}</dd>
-                                <dd className={ORG_PORTAL_META}>{PAUSED_BODY}</dd>
+                                <dd className={ORG_PORTAL_META}>{pausedBody(client.trainer_id != null)}</dd>
                             </div>
                         ) : null}
                         {reason?.code === "NO_PRIMARY" ? null : (
