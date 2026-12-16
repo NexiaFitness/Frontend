@@ -36,6 +36,8 @@ export interface DatePickerButtonProps {
     controlVariant?: PlatformFormControlVariant;
     /** Último día seleccionable, YYYY-MM-DD. Ese día queda incluido. */
     max?: string;
+    /** Primer día seleccionable, YYYY-MM-DD. Ese día queda incluido. */
+    min?: string;
 }
 
 type PopoverCoords = { top: number; left: number; width: number };
@@ -72,6 +74,7 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
     variant = "default",
     controlVariant = "default",
     max,
+    min,
 }) => {
     const [open, setOpen] = useState(false);
     const [month, setMonth] = useState<Date>(toDate(value) ?? new Date());
@@ -81,6 +84,7 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
 
     const selectedDate = toDate(value);
     const maxDate = toDate(max ?? "");
+    const minDate = toDate(min ?? "");
     const displayText = value ? formatDisplayDate(value) : label;
 
     const updatePopoverPosition = useCallback(() => {
@@ -143,6 +147,7 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
     const isFormVariant = variant === "form";
 
     const handlePreviousMonth = () => {
+        if (previousMonthBlocked) return;
         setMonth((prev) => {
             const newMonth = new Date(prev);
             newMonth.setMonth(newMonth.getMonth() - 1);
@@ -156,6 +161,16 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
                 (month.getFullYear() === maxDate.getFullYear() &&
                     month.getMonth() >= maxDate.getMonth())),
     );
+    const previousMonthBlocked = Boolean(
+        minDate &&
+            (month.getFullYear() < minDate.getFullYear() ||
+                (month.getFullYear() === minDate.getFullYear() &&
+                    month.getMonth() <= minDate.getMonth())),
+    );
+    const disabledDays = [
+        minDate != null ? { before: minDate } : null,
+        maxDate != null ? { after: maxDate } : null,
+    ].filter((matcher) => matcher != null);
 
     const handleNextMonth = () => {
         if (nextMonthBlocked) return;
@@ -223,8 +238,9 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
                             <button
                                 type="button"
                                 onClick={handlePreviousMonth}
+                                disabled={previousMonthBlocked}
                                 aria-label="Mes anterior"
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-primary/30 bg-transparent text-primary opacity-80 transition-all hover:border-primary/50 hover:bg-primary/10 hover:opacity-100"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-primary/30 bg-transparent text-primary opacity-80 transition-all hover:border-primary/50 hover:bg-primary/10 hover:opacity-100 disabled:pointer-events-none disabled:opacity-30"
                             >
                                 <ChevronLeft className="h-4 w-4" />
                             </button>
@@ -248,7 +264,8 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
                             onSelect={handleSelect}
                             month={month}
                             onMonthChange={setMonth}
-                            disabled={maxDate ? { after: maxDate } : undefined}
+                            disabled={disabledDays.length > 0 ? disabledDays : undefined}
+                            startMonth={minDate}
                             endMonth={maxDate}
                             locale={es}
                             showOutsideDays={false}

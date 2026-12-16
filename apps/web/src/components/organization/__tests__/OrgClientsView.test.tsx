@@ -108,7 +108,7 @@ describe("OrgClientsView", () => {
             />,
         );
         expect(screen.getByRole("columnheader", { name: "Centro" })).toBeInTheDocument();
-        expect(screen.getByLabelText("Centro", { selector: "select" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Centro" })).toBeInTheDocument();
         expect(screen.getAllByText("Sala única").length).toBeGreaterThan(0);
     });
 

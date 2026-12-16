@@ -11,7 +11,7 @@
 import React, { useState } from "react";
 import type { OrgProfessionalRole } from "@nexia/shared";
 import { Button } from "@/components/ui/buttons/Button";
-import { Checkbox, FormSelect } from "@/components/ui/forms";
+import { Checkbox, FormCombobox, FormField } from "@/components/ui/forms";
 import { NexiaSwitch } from "@/components/ui/forms/NexiaSwitch";
 import { Alert } from "@/components/ui/feedback";
 import { NexiaPremiumModal } from "@/components/ui/modals";
@@ -105,13 +105,16 @@ export const OrgAccessModal: React.FC<OrgAccessModalProps> = ({
         >
             <form id="org-access-form" className="flex flex-col gap-4" onSubmit={submit}>
                 {error != null ? <Alert variant="error" title={error} /> : null}
-                <FormSelect
-                    label={ORG_INVITE_ROLE}
-                    value={role}
-                    options={roles.map((item) => ({ value: item.value, label: item.label }))}
-                    onChange={(event) => setRole(event.target.value as OrgProfessionalRole)}
-                    isRequired
-                />
+                <FormField label={ORG_INVITE_ROLE} htmlFor="org-access-role" variant="premium" required>
+                    <FormCombobox
+                        id="org-access-role"
+                        ariaLabel={ORG_INVITE_ROLE}
+                        value={role}
+                        options={roles.map((item) => ({ value: item.value, label: item.label }))}
+                        onChange={(value) => setRole(value as OrgProfessionalRole)}
+                        variant="premium"
+                    />
+                </FormField>
                 {asksGyms ? (
                     <div className="flex flex-col gap-3">
                         <NexiaSwitch

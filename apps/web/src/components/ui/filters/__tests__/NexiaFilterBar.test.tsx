@@ -72,7 +72,8 @@ describe("NexiaFilterBar", () => {
         await user.click(screen.getByRole("tab", { name: "Sin entrenador" }));
         expect(onSegment).toHaveBeenCalledWith("sin");
 
-        await user.selectOptions(screen.getByLabelText("Entrenador"), "ana");
+        await user.click(screen.getByRole("button", { name: "Entrenador" }));
+        await user.click(screen.getByRole("option", { name: "Ana" }));
         expect(onTrainer).toHaveBeenCalledWith("ana");
 
         await user.click(screen.getByRole("button", { name: "Limpiar filtros" }));

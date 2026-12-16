@@ -3,8 +3,7 @@
  */
 
 import { TabsBar } from "@/components/ui/tabs/TabsBar";
-import { Input } from "@/components/ui/forms/Input";
-import { platformFormLabelClass } from "@/components/ui/forms/platformFormPresentation";
+import { DatePickerButton } from "@/components/ui/forms/DatePickerButton";
 import { ORG_EVOLUTION_FROM, ORG_EVOLUTION_RANGES, ORG_EVOLUTION_TO } from "./orgEvolutionCopy";
 import { ORG_EVOLUTION_DATE, ORG_EVOLUTION_DATES } from "./orgEvolutionPresentation";
 import type { OrgEvolutionRange } from "@nexia/shared";
@@ -37,12 +36,27 @@ export function OrgRangeBar({
             {range === "custom" ? (
                 <div className={ORG_EVOLUTION_DATES}>
                     <label className={ORG_EVOLUTION_DATE}>
-                        <span className={platformFormLabelClass("premium")}>{ORG_EVOLUTION_FROM}</span>
-                        <Input type="date" variant="premium" value={start} max={end || max} onChange={(event) => onStart(event.target.value)} />
+                        <DatePickerButton
+                            variant="form"
+                            controlVariant="premium"
+                            label={ORG_EVOLUTION_FROM}
+                            aria-label={ORG_EVOLUTION_FROM}
+                            value={start}
+                            max={end || max}
+                            onChange={onStart}
+                        />
                     </label>
                     <label className={ORG_EVOLUTION_DATE}>
-                        <span className={platformFormLabelClass("premium")}>{ORG_EVOLUTION_TO}</span>
-                        <Input type="date" variant="premium" value={end} min={start || undefined} max={max} onChange={(event) => onEnd(event.target.value)} />
+                        <DatePickerButton
+                            variant="form"
+                            controlVariant="premium"
+                            label={ORG_EVOLUTION_TO}
+                            aria-label={ORG_EVOLUTION_TO}
+                            value={end}
+                            min={start || undefined}
+                            max={max}
+                            onChange={onEnd}
+                        />
                     </label>
                 </div>
             ) : null}

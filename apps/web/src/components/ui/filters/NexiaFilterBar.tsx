@@ -1,6 +1,7 @@
 /**
  * NexiaFilterBar.tsx — Barra de filtros: buscador, segmento, selectores y limpiar.
- * Contexto: F1-UI0. Compone SearchBar, TabsBar, FormSelect y Button, que ya viven en components/ui.
+ * Contexto: F1-UI0. Compone SearchBar, TabsBar, FormCombobox y Button.
+ * El selector es el de la app: el select nativo abre el menú del sistema.
  * Notas de mantenimiento: es controlada. «Limpiar» es ghost y solo se pinta si hay
  * `onClear`: sin filtro activo no hay nada que limpiar. Si la barra solo tiene
  * buscador, «Limpiar» va en su misma fila. El recuento se anuncia en aria-live polite.
@@ -11,7 +12,9 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/buttons/Button";
-import { FormSelect, type SelectOption } from "@/components/ui/forms/FormSelect";
+import { FormCombobox } from "@/components/ui/forms/FormCombobox";
+import { FormField } from "@/components/ui/forms/FormField";
+import type { ComboboxOption } from "@/components/ui/forms/FormCombobox";
 import { SearchBar } from "@/components/ui/forms/SearchBar";
 import { TabsBar } from "@/components/ui/tabs/TabsBar";
 import {
@@ -43,7 +46,7 @@ export interface NexiaFilterSelect {
     label: string;
     value: string;
     onChange: (value: string) => void;
-    options: SelectOption[];
+    options: ComboboxOption[];
     placeholder?: string;
 }
 
@@ -114,15 +117,18 @@ export const NexiaFilterBar: React.FC<NexiaFilterBarProps> = ({
                 <div className={NEXIA_FILTER_FIELDS}>
                     {selects?.map((select) => (
                         <div key={select.id} className={NEXIA_FILTER_SELECT}>
-                            <FormSelect
-                                id={select.id}
-                                label={select.label}
-                                value={select.value}
-                                options={select.options}
-                                placeholder={select.placeholder}
-                                size="sm"
-                                onChange={(event) => select.onChange(event.target.value)}
-                            />
+                            <FormField label={select.label} htmlFor={select.id} variant="premium">
+                                <FormCombobox
+                                    id={select.id}
+                                    ariaLabel={select.label}
+                                    value={select.value}
+                                    options={select.options}
+                                    placeholder={select.placeholder}
+                                    size="sm"
+                                    variant="premium"
+                                    onChange={select.onChange}
+                                />
+                            </FormField>
                         </div>
                     ))}
                     {clearButton}

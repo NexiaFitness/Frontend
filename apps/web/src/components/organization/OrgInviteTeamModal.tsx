@@ -10,7 +10,7 @@
 import React, { useState } from "react";
 import type { OrgProfessionalRole } from "@nexia/shared";
 import { Button } from "@/components/ui/buttons/Button";
-import { Checkbox, FormSelect, Input } from "@/components/ui/forms";
+import { Checkbox, FormCombobox, FormField, Input } from "@/components/ui/forms";
 import { Alert } from "@/components/ui/feedback";
 import { NexiaPremiumModal } from "@/components/ui/modals";
 import { NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS } from "@/components/ui/modals/nexiaPremiumConfirmPresentation";
@@ -135,13 +135,16 @@ export const OrgInviteTeamModal: React.FC<OrgInviteTeamModalProps> = ({
                         autoComplete="email"
                     />
                     {roles.length > 1 ? (
-                        <FormSelect
-                            label={ORG_INVITE_ROLE}
-                            value={role}
-                            options={roles.map((item) => ({ value: item.value, label: item.label }))}
-                            onChange={(event) => setRole(event.target.value as OrgProfessionalRole)}
-                            isRequired
-                        />
+                        <FormField label={ORG_INVITE_ROLE} htmlFor="org-invite-role" variant="premium" required>
+                            <FormCombobox
+                                id="org-invite-role"
+                                ariaLabel={ORG_INVITE_ROLE}
+                                value={role}
+                                options={roles.map((item) => ({ value: item.value, label: item.label }))}
+                                onChange={(value) => setRole(value as OrgProfessionalRole)}
+                                variant="premium"
+                            />
+                        </FormField>
                     ) : null}
                     {asksGyms ? (
                         <fieldset className="flex flex-col gap-2">
