@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { OrgCompareRow } from "@nexia/shared";
 import {
-    ORG_COMPARE_TRAINER_LIVE,
+    ORG_COMPARE_LIVE,
     compareActiveCell,
     compareComplianceCell,
     compareLiveNote,
@@ -88,7 +88,7 @@ describe("compare cells", () => {
         expect(comparePeriodNote({ ...table, rows: [valued] })).toBeNull();
     });
 
-    it("warns that a trainer row moves even on the closed range", () => {
+    it("shows live note when compare is live (centers and entrenadores)", () => {
         expect(
             compareLiveNote({
                 range: "28d",
@@ -99,7 +99,7 @@ describe("compare cells", () => {
                 compares: true,
                 rows: [],
             }),
-        ).toBe(ORG_COMPARE_TRAINER_LIVE);
+        ).toBe(ORG_COMPARE_LIVE);
         expect(
             compareLiveNote({
                 range: "28d",

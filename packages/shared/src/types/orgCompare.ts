@@ -37,6 +37,10 @@ export interface OrgCompareRow {
     low_ratings_open_count: number;
     clients_without_next_session: number | null;
     compliance_weeks: OrgCompareWeek[];
+    sessions_per_client_status: "insufficient" | "value" | null;
+    sessions_per_client: number | null;
+    sessions_per_client_completed: number | null;
+    sessions_per_client_base: number | null;
 }
 
 export interface OrgCompare {
@@ -124,6 +128,24 @@ function readRow(value: unknown): OrgCompareRow | null {
     const sameTrainer = readCount(value.retained_same_trainer);
     const lowRatings = readCount(value.low_ratings_open_count);
     const withoutNext = readCount(value.clients_without_next_session);
+    const sessionsStatus = value.sessions_per_client_status;
+    let sessionsPerClient: number | null = null;
+    if (value.sessions_per_client != null) {
+        if (typeof value.sessions_per_client !== "number") return null;
+        sessionsPerClient = value.sessions_per_client;
+    }
+    let sessionsCompleted: number | null = null;
+    if (value.sessions_per_client_completed != null) {
+        const parsed = readCount(value.sessions_per_client_completed);
+        if (parsed === undefined) return null;
+        sessionsCompleted = parsed;
+    }
+    let sessionsBase: number | null = null;
+    if (value.sessions_per_client_base != null) {
+        const parsed = readCount(value.sessions_per_client_base);
+        if (parsed === undefined) return null;
+        sessionsBase = parsed;
+    }
     if (name == null || name.trim() === "") return null;
     if (active === undefined || completed === undefined || due === undefined) return null;
     if (average === undefined || ratings === undefined) return null;
@@ -141,6 +163,13 @@ function readRow(value: unknown): OrgCompareRow | null {
     if (retained === undefined || base === undefined) return null;
     if (lowRatings == null) return null;
     if (withoutNext === undefined) return null;
+    if (
+        sessionsStatus != null &&
+        sessionsStatus !== "insufficient" &&
+        sessionsStatus !== "value"
+    ) {
+        return null;
+    }
     if (!Array.isArray(value.compliance_weeks)) return null;
     const compliance_weeks: OrgCompareWeek[] = [];
     for (const week of value.compliance_weeks) {
@@ -169,6 +198,10 @@ function readRow(value: unknown): OrgCompareRow | null {
         low_ratings_open_count: lowRatings,
         clients_without_next_session: withoutNext,
         compliance_weeks,
+        sessions_per_client_status: (sessionsStatus as "insufficient" | "value") ?? null,
+        sessions_per_client: sessionsPerClient,
+        sessions_per_client_completed: sessionsCompleted,
+        sessions_per_client_base: sessionsBase,
     };
 }
 

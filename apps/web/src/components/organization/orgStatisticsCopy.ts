@@ -2,6 +2,7 @@
  * orgStatisticsCopy.ts — KPIs y textos de Estadísticas (spec 19 §3.1–3.3).
  */
 
+import { portfolioMonthMovementCaption } from "@nexia/shared";
 import type { OrgEvolution, OrgPortfolio } from "@nexia/shared";
 import { LEAVE_REASON_OPTIONS } from "@/components/clients/clientLeavePresentation";
 import { ORG_NO_DATA, ORG_NO_PREVIOUS_PERIOD } from "./organizationPortalPresentation";
@@ -175,13 +176,5 @@ export function formatMedianHours(median: OrgPortfolio["feedback_response_median
 }
 
 export function monthMovementTotal(portfolio: OrgPortfolio): string {
-    const joined = portfolio.months.reduce((sum, row) => sum + row.joined, 0);
-    const left = portfolio.months.reduce((sum, row) => sum + row.left, 0);
-    const reactivated = portfolio.months.reduce((sum, row) => sum + row.reactivated, 0);
-    const parts = [
-        joined > 0 ? `${joined} altas` : null,
-        left > 0 ? `${left} bajas` : null,
-        reactivated > 0 ? `${reactivated} reactivados` : null,
-    ].filter((part) => part != null);
-    return parts.length > 0 ? parts.join(" · ") : "Sin altas ni bajas en este periodo";
+    return portfolioMonthMovementCaption(portfolio.months);
 }

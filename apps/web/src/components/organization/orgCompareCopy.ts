@@ -3,6 +3,7 @@
  * El cambio es texto. No tiene color. Bajo el suelo, una sola palabra.
  */
 
+import { formatSessionsPerClientValue } from "@nexia/shared";
 import type { OrgCompare, OrgCompareRow } from "@nexia/shared";
 import { ORG_NO_DATA, ORG_NO_PREVIOUS_PERIOD } from "./organizationPortalPresentation";
 import { formatRatioPercent, formatSatisfaction, formatSatisfactionTrend } from "./orgSupervisionCopy";
@@ -120,19 +121,7 @@ export function compareRetentionCell(
 }
 
 export function compareSessionsPerClientCell(row: OrgCompareRow): { value: string; detail: string | null } {
-    if (
-        row.active_clients == null ||
-        row.active_clients === 0 ||
-        row.compliance_status !== "value" ||
-        row.compliance_completed == null
-    ) {
-        return { value: ORG_NO_DATA, detail: null };
-    }
-    const ratio = row.compliance_completed / row.active_clients;
-    return {
-        value: ratio.toLocaleString("es-ES", { maximumFractionDigits: 1 }),
-        detail: `${row.compliance_completed} sesiones`,
-    };
+  return formatSessionsPerClientValue(row);
 }
 
 export function compareWithoutNextCell(row: OrgCompareRow): { value: string; detail: string | null } {
