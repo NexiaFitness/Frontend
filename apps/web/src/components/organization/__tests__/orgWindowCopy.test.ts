@@ -5,6 +5,7 @@ import {
     homeWindowCaption,
     windowEmptyNote,
     windowFigures,
+    portfolioMonthLabel,
     windowRangeLabel,
     windowRangeShort,
 } from "../orgWindowCopy";
@@ -24,6 +25,14 @@ const empty: OrgWindow = {
     left_count: null,
     census_complete: false,
 };
+
+describe("portfolioMonthLabel", () => {
+    it("formatea YYYY-MM en español corto", () => {
+        expect(portfolioMonthLabel("2026-11")).toBe("nov 2026");
+        expect(portfolioMonthLabel("2026-12")).toBe("dic 2026");
+        expect(portfolioMonthLabel("bad")).toBe("bad");
+    });
+});
 
 describe("windowRangeLabel", () => {
     it("escribe las fechas y el año del final", () => {

@@ -51,6 +51,16 @@ export function windowDayLabel(iso: string, withYear = true): string | null {
     return dayLabel(parts, withYear);
 }
 
+/** «nov 2026» desde clave de portfolio `YYYY-MM`. */
+export function portfolioMonthLabel(monthKey: string): string {
+    const match = /^(\d{4})-(\d{2})$/.exec(monthKey);
+    if (match == null) return monthKey;
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    if (month < 1 || month > 12) return monthKey;
+    return `${MONTHS[month - 1]} ${year}`;
+}
+
 /** «17 nov – 14 dic 2026». El año se repite si la ventana lo cruza. */
 export function windowRangeLabel(start: string, end: string): string | null {
     const from = dayParts(start);

@@ -17,6 +17,11 @@ import { OrgHorizontalBarList } from "./OrgHorizontalBarList";
 import { OrgLineChart } from "./OrgLineChart";
 import { OrgMultiComplianceChart } from "./OrgMultiComplianceChart";
 import {
+    monthCensusBarMax,
+    monthCensusBarWidthPercent,
+    sumLeaveReasonCounts,
+} from "@nexia/shared";
+import {
     formatMedianCount,
     formatMedianDays,
     formatMedianHours,
@@ -25,6 +30,7 @@ import {
 } from "./orgStatisticsCopy";
 import { orgCompanyClientsPath, orgCenterClientsPath } from "./orgPortalPaths";
 import { ORG_EVOLUTION_CLIENTS, seriesCanDraw, ORG_CLIENTS_MIN_POINTS, clientsNote } from "./orgEvolutionCopy";
+import { portfolioMonthLabel } from "./orgWindowCopy";
 
 export function OrgStatisticsCompanySections({
     portfolio,
@@ -120,7 +126,7 @@ export function OrgStatisticsCenterSections({
 
 function LeaveReasonCard({ portfolio }: { portfolio: OrgPortfolio }) {
     return (
-        <SectionCard title="Por qué se van" note={`${portfolio.leave_reasons.reduce((n, r) => n + r.count, 0)} bajas`}>
+        <SectionCard title="Por qué se van" note={`${sumLeaveReasonCounts(portfolio.leave_reasons)} bajas`}>
             <OrgHorizontalBarList
                 rows={portfolio.leave_reasons.map((row) => ({
                     label: leaveReasonLabel(row.reason),
@@ -246,12 +252,12 @@ function SectionCard({
 
 function MonthBars({ months }: { months: OrgPortfolio["months"] }) {
     if (months.length === 0) return null;
-    const max = Math.max(...months.flatMap((m) => [m.joined + m.reactivated, m.left]), 1);
+    const max = monthCensusBarMax(months);
     return (
         <div className="flex flex-col gap-2 border-t border-border/60 pt-3">
             {months.map((month) => (
                 <div key={month.month} className="grid grid-cols-[8rem_1fr_1fr] items-center gap-2 text-xs sm:text-sm">
-                    <span className="text-muted-foreground">{month.month}</span>
+                    <span className="text-muted-foreground">{portfolioMonthLabel(month.month)}</span>
                     <BarSide count={month.left} max={max} tone="negative" align="end" />
                     <BarSide count={month.joined + month.reactivated} max={max} tone="positive" align="start" />
                 </div>
@@ -272,7 +278,7 @@ function BarSide({
     align: "start" | "end";
 }) {
     if (count === 0) return <span />;
-    const width = `${Math.max(8, (count / max) * 100)}%`;
+    const width = monthCensusBarWidthPercent(count, max);
     const color = tone === "positive" ? "bg-emerald-400" : "bg-rose-400";
     return (
         <div className={`flex items-center gap-2 ${align === "end" ? "justify-end" : ""}`}>
