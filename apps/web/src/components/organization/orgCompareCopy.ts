@@ -121,7 +121,7 @@ export function compareRetentionCell(
 }
 
 export function compareSessionsPerClientCell(row: OrgCompareRow): { value: string; detail: string | null } {
-  return formatSessionsPerClientValue(row);
+    return formatSessionsPerClientValue(row);
 }
 
 export function compareWithoutNextCell(row: OrgCompareRow): { value: string; detail: string | null } {
