@@ -6,18 +6,15 @@
  * @since v9.2.3
  */
 
-import { useLayoutEffect, useState, type RefObject } from "react";
+import { useLayoutEffect, useState } from "react";
 import { segmentedScrollEdges, type SegmentedScrollEdges } from "./segmentedScrollEdges";
 
 const REST: SegmentedScrollEdges = { start: false, end: false };
 
-export function useSegmentedScrollEdges(
-    ref: RefObject<HTMLElement | null>,
-): SegmentedScrollEdges {
+export function useSegmentedScrollEdges(el: HTMLElement | null): SegmentedScrollEdges {
     const [edges, setEdges] = useState<SegmentedScrollEdges>(REST);
 
     useLayoutEffect(() => {
-        const el = ref.current;
         if (!el) return;
 
         const update = () => {
@@ -38,7 +35,7 @@ export function useSegmentedScrollEdges(
             el.removeEventListener("scroll", update);
             observer?.disconnect();
         };
-    }, [ref]);
+    }, [el]);
 
     return edges;
 }

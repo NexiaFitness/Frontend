@@ -12,6 +12,19 @@ export function orgCompanyClientsPath(): string {
     return `${ORG_ROOT}/clients`;
 }
 
+export function orgCompanyClientPath(clientId: number): string {
+    return `${ORG_ROOT}/clients/${clientId}`;
+}
+
+export function orgCenterClientPath(gymId: number, clientId: number): string {
+    return `${ORG_ROOT}/centros/${gymId}/clients/${clientId}`;
+}
+
+export function orgClientDetailPath(gymId: number | null, clientId: number): string {
+    if (gymId == null) return orgCompanyClientPath(clientId);
+    return orgCenterClientPath(gymId, clientId);
+}
+
 export function orgCompanyTeamPath(): string {
     return `${ORG_ROOT}/team`;
 }

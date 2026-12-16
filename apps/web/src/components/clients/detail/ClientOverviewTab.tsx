@@ -6,8 +6,7 @@
  */
 
 import React, { useEffect, useRef } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
-import { Alert } from "@/components/ui/feedback/Alert";
+import { useSearchParams } from "react-router-dom";
 import type { Client } from "@nexia/shared/types/client";
 import type { TrainingPlan } from "@nexia/shared/types/training";
 import { LoadingSpinner } from "@/components/ui/feedback/LoadingSpinner";
@@ -20,7 +19,7 @@ import { ClientOverviewWeeklyLoadCard } from "./ClientOverviewWeeklyLoadCard";
 import { ClientOverviewRelationCollapsible } from "./ClientOverviewRelationCollapsible";
 import { ClientOverviewTopSection } from "./ClientOverviewTopSection";
 import { RecommendationsCards } from "./RecommendationsCards";
-import { ORG_SUPERVISION_METRIC_NOTE, OVERVIEW_ZONE_TITLES } from "./clientOverviewPresentation";
+import { OVERVIEW_ZONE_TITLES } from "./clientOverviewPresentation";
 import { TYPOGRAPHY } from "@/utils/typography";
 
 interface ClientOverviewTabProps {
@@ -41,10 +40,6 @@ export const ClientOverviewTab: React.FC<ClientOverviewTabProps> = ({
     onViewPlan,
 }) => {
     const [searchParams] = useSearchParams();
-    const location = useLocation();
-    const fromOrgSupervision =
-        (location.state as { orgSupervisionSource?: boolean } | null)?.orgSupervisionSource ===
-        true;
     const alertsSectionRef = useRef<HTMLDivElement>(null);
     const commsSectionRef = useRef<HTMLDivElement>(null);
     const isValidClientId = clientId > 0;
@@ -105,10 +100,6 @@ export const ClientOverviewTab: React.FC<ClientOverviewTabProps> = ({
     return (
         <section className="space-y-8">
             <h2 className="sr-only">{OVERVIEW_ZONE_TITLES.pageTitle}</h2>
-
-            {fromOrgSupervision ? (
-                <Alert variant="info">{ORG_SUPERVISION_METRIC_NOTE}</Alert>
-            ) : null}
 
             <ClientOverviewKpiRow chips={vm.statChips} loadingFlags={vm.loadingFlags} />
 

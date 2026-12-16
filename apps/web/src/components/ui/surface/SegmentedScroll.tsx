@@ -6,7 +6,7 @@
  * @since v9.2.3
  */
 
-import React, { useCallback, useRef } from "react";
+import React, { useCallback, useState } from "react";
 import { cn } from "@/lib/utils";
 import {
     NEXIA_SEGMENTED_SCROLL,
@@ -21,18 +21,20 @@ type SegmentedScrollProps = {
 
 function assignRef<T>(ref: React.Ref<T> | undefined, node: T | null) {
     if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
+    else if (ref) {
+        (ref as React.MutableRefObject<T | null>).current = node;
+    }
 }
 
 export const SegmentedScroll = React.forwardRef<HTMLDivElement, SegmentedScrollProps>(
     function SegmentedScroll({ className, children }, forwardedRef) {
-        const localRef = useRef<HTMLDivElement>(null);
-        const edges = useSegmentedScrollEdges(localRef);
+        const [node, setNodeState] = useState<HTMLDivElement | null>(null);
+        const edges = useSegmentedScrollEdges(node);
 
         const setNode = useCallback(
-            (node: HTMLDivElement | null) => {
-                localRef.current = node;
-                assignRef(forwardedRef, node);
+            (next: HTMLDivElement | null) => {
+                setNodeState(next);
+                assignRef(forwardedRef, next);
             },
             [forwardedRef],
         );

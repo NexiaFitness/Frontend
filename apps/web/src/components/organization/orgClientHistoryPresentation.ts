@@ -1,0 +1,27 @@
+/**
+ * orgClientHistoryPresentation.ts — Textos de la ficha cliente empresa (F5).
+ */
+
+import { ORG_PORTAL_BLOCK_TITLE, ORG_PORTAL_META } from "./organizationPortalPresentation";
+
+export const ORG_CLIENT_HISTORY_BACK = "Volver a Clientes";
+export const ORG_CLIENT_HISTORY_WITH_COMPANY = "Con la empresa";
+export const ORG_CLIENT_HISTORY_SINCE = "Desde";
+export const ORG_CLIENT_HISTORY_FIRST_SESSION = "Primera sesión";
+export const ORG_CLIENT_HISTORY_TIMELINE = "Historial";
+export const ORG_CLIENT_HISTORY_WEEKS = "Constancia";
+export const ORG_CLIENT_HISTORY_WEEKS_HINT =
+    "Cumplimiento por semana. Una semana sin sesiones debidas queda en hueco.";
+export const ORG_CLIENT_HISTORY_RATINGS = "Valoraciones";
+export const ORG_CLIENT_HISTORY_UPCOMING = "Por delante";
+export const ORG_CLIENT_HISTORY_UPCOMING_HINT = "Sesiones programadas en los próximos 14 días.";
+export const ORG_CLIENT_HISTORY_NO_UPCOMING = "No hay sesiones programadas en los próximos 14 días.";
+export const ORG_CLIENT_HISTORY_FOLLOWED = "Con seguimiento";
+export const ORG_CLIENT_HISTORY_NOT_FOLLOWED = "Sin seguimiento aún";
+export const ORG_CLIENT_HISTORY_LOADING = "Cargando ficha…";
+export const ORG_CLIENT_HISTORY_ERROR = "No se pudo cargar la ficha de este cliente.";
+export const ORG_CLIENT_HISTORY_MISSING = "Cliente no encontrado en esta empresa.";
+export const ORG_CLIENT_HISTORY_PANEL_LINK = "Ver ficha";
+
+export const ORG_CLIENT_HISTORY_SECTION_TITLE = ORG_PORTAL_BLOCK_TITLE;
+export const ORG_CLIENT_HISTORY_META = ORG_PORTAL_META;

@@ -9,6 +9,7 @@
 
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { ORG_CLIENT_HISTORY_PANEL_LINK } from "./orgClientHistoryPresentation";
 import type { SupervisionQueueItem, SupervisionRosterRow } from "@nexia/shared";
 import { Button } from "@/components/ui/buttons/Button";
 import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
@@ -63,6 +64,7 @@ export interface OrgClientPanelProps {
     servicePending?: ServiceAction | null;
     serviceError?: string | null;
     onClose: () => void;
+    clientDetailHref: (clientId: number) => string;
     today?: Date;
 }
 
@@ -87,6 +89,7 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
     servicePending = null,
     serviceError = null,
     onClose,
+    clientDetailHref,
     today = new Date(),
 }) => {
     const [confirmBack, setConfirmBack] = useState(false);
@@ -107,14 +110,14 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
                 <>
                     <div>
                         <h2 className="text-lg font-medium">
-                            <Link
-                                to={`/dashboard/clients/${client.client_id}`}
-                                state={{ orgSupervisionSource: true }}
-                                className="underline-offset-2 hover:underline"
-                            >
-                                {personLabel(client.nombre, client.apellidos)}
-                            </Link>
+                            {personLabel(client.nombre, client.apellidos)}
                         </h2>
+                        <Link
+                            to={clientDetailHref(client.client_id)}
+                            className={`${ORG_PORTAL_META} underline-offset-2 hover:underline`}
+                        >
+                            {ORG_CLIENT_HISTORY_PANEL_LINK}
+                        </Link>
                         {showSite && client.home_gym_name ? (
                             <p className={ORG_PORTAL_META}>{client.home_gym_name}</p>
                         ) : null}

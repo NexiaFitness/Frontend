@@ -67,5 +67,5 @@ export function OrgMultiComplianceChart({ compare }: { compare: OrgCompare }) {
 
 function labelAt(week: OrgCompare["rows"][number]["compliance_weeks"][number] | undefined): string {
     if (week == null) return "";
-    return windowRangeShort(week.start, week.end);
+    return windowRangeShort(week.start, week.end) ?? "";
 }

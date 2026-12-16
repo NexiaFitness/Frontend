@@ -64,6 +64,7 @@ import {
     type SupervisionRoster,
     type SupervisionTrainer,
 } from "../types/orgSupervision";
+import { parseOrgClientHistory, type OrgClientHistory } from "../types/orgClientHistory";
 
 /** Caché que cambia de empresa a empresa. Un tag sin id invalida todas sus entradas. */
 const ORG_SCOPED_CACHE = [
@@ -268,6 +269,20 @@ export const organizationsApi = baseApi.injectEndpoints({
                 readPortalPayload(data, parseSupervisionRoster, "Respuesta de clientes incompleta"),
             providesTags: (_result, _error, arg) => [
                 { type: "Organization", id: readSupervisionOrgId(arg) },
+            ],
+        }),
+        getOrgClientHistory: builder.query<
+            OrgClientHistory,
+            { orgId: number; clientId: number }
+        >({
+            query: ({ orgId, clientId }) => ({
+                url: `/organizations/${orgId}/supervision/clients/${clientId}/history`,
+                method: "GET",
+            }),
+            transformResponse: (data: unknown) =>
+                readPortalPayload(data, parseOrgClientHistory, "Respuesta de historial incompleta"),
+            providesTags: (_result, _error, arg) => [
+                { type: "Organization", id: arg.orgId },
             ],
         }),
         getOrgSupervisionCenters: builder.query<SupervisionCenters, number>({
@@ -590,6 +605,7 @@ export const {
     useGetOrgSupervisionCentersQuery,
     useGetOrgSupervisionQueueQuery,
     useGetOrgSupervisionRosterQuery,
+    useGetOrgClientHistoryQuery,
     useGetOrgSupervisionTrainersQuery,
     useGetOrgGymsQuery,
     useCreateOrgGymMutation,

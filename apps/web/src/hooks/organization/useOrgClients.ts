@@ -11,7 +11,7 @@ import { useMemo } from "react";
 import { splitServiceRoster, useGetOrgSupervisionQueueQuery, useGetOrgSupervisionRosterQuery } from "@nexia/shared";
 import { slicePage } from "@/components/organization/orgPortalRoster";
 import { filterRoster, orderRoster, queueByClient, trainerOptions } from "@/components/organization/orgSupervisionList";
-import { orgPortalPathForSection } from "@/components/organization/orgPortalPaths";
+import { orgClientDetailPath } from "@/components/organization/orgPortalPaths";
 import { useOrgCompany, type OrgQueryStatus } from "./useOrgCompany";
 import { useOrgCenterRoute } from "./useOrgCenterRoute";
 import { orgSupervisionQuery } from "./orgSupervisionScope";
@@ -88,16 +88,7 @@ export function useOrgClients() {
         setCenterId: list.setGymId,
         setView: list.setView,
         closeClient: () => list.setClientId(""),
-        clientHref: (clientId: number) => {
-            const next = new URLSearchParams();
-            if (list.query.length > 0) next.set("q", list.query);
-            if (list.trainerId.length > 0) next.set("entrenador", list.trainerId);
-            if (list.gymId.length > 0) next.set("centro", list.gymId);
-            if (list.view !== "todos") next.set("vista", list.view);
-            next.set("cliente", String(clientId));
-            const base = orgPortalPathForSection("clients", gymId);
-            return `${base}?${next.toString()}`;
-        },
+        clientHref: (clientId: number) => orgClientDetailPath(gymId, clientId),
         setSort: list.setSort,
         setPage: list.setPage,
         clear: list.clear,

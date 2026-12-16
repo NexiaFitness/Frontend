@@ -376,6 +376,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                 servicePending={servicePending}
                 serviceError={serviceError}
                 onClose={onCloseClient}
+                clientDetailHref={clientHref}
                 today={today}
             />
         </div>

@@ -1,0 +1,98 @@
+/**
+ * OrgClientHistoryPage.tsx — Ficha cliente portal empresa (F5).
+ */
+
+import { useEffect, useMemo } from "react";
+import type { SupervisionRosterRow } from "@nexia/shared";
+import { responsibleAction } from "@nexia/shared";
+import { ClientLeaveHost } from "@/components/clients/ClientLeaveHost";
+import { OrgClientHistoryView } from "@/components/organization/OrgClientHistoryView";
+import { OrgResponsibleModal } from "@/components/organization/OrgResponsibleModal";
+import { useClientServiceChange, type ServiceAction } from "@/hooks/clients/useClientServiceChange";
+import { useLeaveNotice } from "@/hooks/clients/useLeaveNotice";
+import { useOrgClientHistory } from "@/hooks/organization/useOrgClientHistory";
+import { useOrgClientResponsible } from "@/hooks/organization/useOrgClientResponsible";
+
+function rosterFromHistory(
+    history: NonNullable<ReturnType<typeof useOrgClientHistory>["history"]>,
+): SupervisionRosterRow {
+    return {
+        client_id: history.client_id,
+        nombre: history.nombre,
+        apellidos: history.apellidos,
+        is_active: history.is_active,
+        service_status: history.service_status,
+        trainer_id: history.trainer_id,
+        trainer_nombre: history.trainer_nombre,
+        trainer_apellidos: history.trainer_apellidos,
+        home_gym_id: history.home_gym_id,
+        home_gym_name: history.home_gym_name,
+        last_completed_on: history.last_completed_on,
+        next_session_on: history.next_session_on,
+        adherence_status: history.adherence_status,
+        adherence_ratio: history.adherence_ratio,
+        adherence_completed: history.adherence_completed,
+        adherence_due: history.adherence_due,
+        satisfaction_rating: history.satisfaction_rating,
+        satisfaction_on: history.satisfaction_on,
+        inactive_14d: history.inactive_14d,
+    };
+}
+
+export default function OrgClientHistoryPage() {
+    const detail = useOrgClientHistory();
+    const rosterClient = useMemo(
+        () => (detail.history == null ? null : rosterFromHistory(detail.history)),
+        [detail.history],
+    );
+    const responsible = useOrgClientResponsible(rosterClient);
+    const notice = useLeaveNotice(detail.activeOrgId);
+    const service = useClientServiceChange(detail.activeOrgId);
+    const clientId = detail.clientId;
+    useEffect(() => {
+        service.clearError();
+    }, [clientId, service]);
+    const runService = (action: ServiceAction) => {
+        if (!detail.validId) return;
+        void service.run(action, clientId);
+    };
+    return (
+        <>
+            <ClientLeaveHost notice={notice} />
+            <OrgClientHistoryView
+                history={detail.history}
+                status={detail.status}
+                error={detail.error}
+                backHref={detail.backHref}
+                showSite={detail.showSite}
+                onRetry={detail.onRetry}
+                assignLabel={responsibleAction(rosterClient?.trainer_id != null)}
+                onAssign={responsible.openModal}
+                onLeave={() => {
+                    if (detail.history == null) return;
+                    notice.open({
+                        clientId: detail.history.client_id,
+                        name: `${detail.history.nombre} ${detail.history.apellidos}`.trim(),
+                        personal: false,
+                    });
+                }}
+                onReactivate={() => runService("reactivate")}
+                onPause={() => runService("pause")}
+                onResume={() => runService("resume")}
+                servicePending={service.pending}
+                serviceError={service.error}
+            />
+            <OrgResponsibleModal
+                open={responsible.open}
+                mode={responsible.mode}
+                clientName={responsible.clientName}
+                options={responsible.options}
+                unavailable={responsible.unavailable}
+                sending={responsible.sending}
+                error={responsible.error}
+                onClose={responsible.close}
+                onSubmit={(trainerId) => void responsible.submit(trainerId)}
+            />
+        </>
+    );
+}

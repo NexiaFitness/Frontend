@@ -21,6 +21,19 @@ const valued: OrgCompareRow = {
     satisfaction_average: 4.2,
     satisfaction_count: 6,
     satisfaction_delta: "-0.2",
+    client_net: "+2",
+    retention_status: "value",
+    retention_retained: 10,
+    retention_base: 12,
+    retention_delta: "",
+    retained_same_trainer: null,
+    low_ratings_open_count: 0,
+    clients_without_next_session: null,
+    compliance_weeks: [],
+    sessions_per_client_status: null,
+    sessions_per_client: null,
+    sessions_per_client_completed: null,
+    sessions_per_client_base: null,
 };
 
 describe("compare cells", () => {
@@ -79,6 +92,7 @@ describe("compare cells", () => {
             subject: "centers" as const,
             live: true,
             compares: true,
+            history_since: null,
             rows: [
                 { ...valued, active_delta: "no_previous_period", compliance_delta: "no_previous_period", satisfaction_delta: "no_previous_period" },
             ],
