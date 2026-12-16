@@ -7,6 +7,7 @@ import { NexiaPremiumModal } from "@/components/ui/modals";
 import { LoadingSpinner } from "@/components/ui/feedback/LoadingSpinner";
 import { useGetTrainingPlanTemplatesQuery } from "@nexia/shared/api/trainingPlansApi";
 import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
+import { useSkipCurrentTrainerProfile } from "@/hooks/useSkipCurrentTrainerProfile";
 import { isTemplateAssignable, labelTrainingGoal } from "@nexia/shared";
 import { TYPOGRAPHY } from "@/utils/typography";
 
@@ -21,7 +22,10 @@ export const SelectTemplateModal: React.FC<SelectTemplateModalProps> = ({
     onClose,
     onSelect,
 }) => {
-    const { data: trainerProfile } = useGetCurrentTrainerProfileQuery(undefined);
+    const skipTrainerProfile = useSkipCurrentTrainerProfile();
+    const { data: trainerProfile } = useGetCurrentTrainerProfileQuery(undefined, {
+        skip: skipTrainerProfile,
+    });
     const trainerId = trainerProfile?.id ?? 0;
 
     const { data: templates = [], isLoading } = useGetTrainingPlanTemplatesQuery(

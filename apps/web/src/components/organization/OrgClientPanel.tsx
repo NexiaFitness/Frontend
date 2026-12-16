@@ -109,6 +109,7 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
                         <h2 className="text-lg font-medium">
                             <Link
                                 to={`/dashboard/clients/${client.client_id}`}
+                                state={{ orgSupervisionSource: true }}
                                 className="underline-offset-2 hover:underline"
                             >
                                 {personLabel(client.nombre, client.apellidos)}

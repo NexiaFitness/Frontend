@@ -22,6 +22,7 @@ import React, { Suspense, lazy, useState, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useTabNavigation } from "@/hooks/useTabNavigation";
 import { useClientQuickNote } from "@/hooks/clients/useClientQuickNote";
+import { useSkipCurrentTrainerProfile } from "@/hooks/useSkipCurrentTrainerProfile";
 import { useClientServiceStatus } from "@/hooks/clients/useClientServiceStatus";
 import { Alert } from "@/components/ui/feedback/Alert";
 import { LoadingSpinner } from "@/components/ui/feedback/LoadingSpinner";
@@ -124,6 +125,7 @@ export const ClientDetail: React.FC = () => {
     }, [setSearchParams]);
 
     const clientId = parseInt(id || "0", 10);
+    const skipTrainerProfile = useSkipCurrentTrainerProfile();
     const clientIsLeft = useClientServiceStatus(clientId) === "left";
     const recordScope = React.useMemo(
         () => ({ readOnly: clientIsLeft }),
@@ -246,7 +248,9 @@ export const ClientDetail: React.FC = () => {
                         clientId={clientId}
                         trainingPlans={trainingPlans ?? []}
                         isLoadingPlans={isLoadingPlans}
-                        onPlanificar={clientIsLeft ? undefined : handlePlanificar}
+                        onPlanificar={
+                            clientIsLeft || skipTrainerProfile ? undefined : handlePlanificar
+                        }
                         onViewPlan={handleViewPlan}
                     />
                 );
@@ -272,7 +276,9 @@ export const ClientDetail: React.FC = () => {
                         trainingPlans={trainingPlans ?? []}
                         isLoadingPlans={isLoadingPlans}
                         focusPlanId={planningFocusPlanId}
-                        onPlanificar={clientIsLeft ? undefined : handlePlanificar}
+                        onPlanificar={
+                            clientIsLeft || skipTrainerProfile ? undefined : handlePlanificar
+                        }
                     />
                 );
             case "injuries":
@@ -322,32 +328,36 @@ export const ClientDetail: React.FC = () => {
                 {renderTabContent()}
             </div>
 
-            <PlanificarClientChoiceModal
-                open={planificarChoiceOpen}
-                onClose={() => setPlanificarChoiceOpen(false)}
-                clientName={clientName}
-                onUseTemplate={handleOpenUseTemplate}
-                onCreateCustomPlan={handleCreateCustomPlan}
-            />
+            {!skipTrainerProfile ? (
+                <>
+                    <PlanificarClientChoiceModal
+                        open={planificarChoiceOpen}
+                        onClose={() => setPlanificarChoiceOpen(false)}
+                        clientName={clientName}
+                        onUseTemplate={handleOpenUseTemplate}
+                        onCreateCustomPlan={handleCreateCustomPlan}
+                    />
 
-            <SelectTemplateModal
-                open={selectTemplateModalOpen}
-                onClose={() => setSelectTemplateModalOpen(false)}
-                onSelect={handleTemplateSelected}
-            />
-            <AssignTemplateModal
-                open={assignTemplateModalOpen}
-                onClose={() => {
-                    setAssignTemplateModalOpen(false);
-                    setSelectedTemplateId(null);
-                    setSelectedTemplateName("");
-                }}
-                templateId={selectedTemplateId}
-                templateName={selectedTemplateName}
-                clientId={clientId}
-                clientName={clientName}
-                onSuccess={handleAssignTemplateSuccess}
-            />
+                    <SelectTemplateModal
+                        open={selectTemplateModalOpen}
+                        onClose={() => setSelectTemplateModalOpen(false)}
+                        onSelect={handleTemplateSelected}
+                    />
+                    <AssignTemplateModal
+                        open={assignTemplateModalOpen}
+                        onClose={() => {
+                            setAssignTemplateModalOpen(false);
+                            setSelectedTemplateId(null);
+                            setSelectedTemplateName("");
+                        }}
+                        templateId={selectedTemplateId}
+                        templateName={selectedTemplateName}
+                        clientId={clientId}
+                        clientName={clientName}
+                        onSuccess={handleAssignTemplateSuccess}
+                    />
+                </>
+            ) : null}
 
         </div>
         </ClientViewScopeContext.Provider>
