@@ -10,7 +10,6 @@ import { cn } from "@/lib/utils";
 import { ATHLETE_SESSION_LIST_ITEM } from "@/components/athlete/sessions/athleteSessionsPresentation";
 import { PLATFORM_DASHBOARD_FOOTER_ROW } from "@/components/ui/forms/platformFormPresentation";
 import {
-    NEXIA_SEGMENTED_SCROLL,
     NEXIA_SEGMENTED_SHELL,
     PLATFORM_ALERT_SPACING,
     PLATFORM_BODY_MUTED,
@@ -34,8 +33,6 @@ export const ADMIN_CATALOG_REVIEW_ALERT = PLATFORM_ALERT_SPACING;
 export const ADMIN_CATALOG_REVIEW_FILTERS = "min-w-0 space-y-3";
 
 export const ADMIN_CATALOG_REVIEW_SEGMENTED_SHELL = cn(NEXIA_SEGMENTED_SHELL, "min-w-0 max-w-full");
-
-export const ADMIN_CATALOG_REVIEW_SEGMENTED_SCROLL = NEXIA_SEGMENTED_SCROLL;
 
 export const ADMIN_CATALOG_REVIEW_SEGMENTED_TRACK = nexiaSegmentedTrackClass("content");
 

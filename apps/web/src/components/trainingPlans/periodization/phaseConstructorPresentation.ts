@@ -18,7 +18,6 @@ import {
 import {
     PLATFORM_SECTION_LABEL,
     NEXIA_SEGMENTED_SHELL,
-    NEXIA_SEGMENTED_SCROLL,
     NEXIA_SEGMENTED_TRACK_CONTENT,
     nexiaSegmentedItemClass,
 } from "@/components/ui/surface/platformPremiumPresentation";
@@ -49,8 +48,6 @@ export const PHASE_SECTION_NAV_CLASS = cn(
     NEXIA_SEGMENTED_SHELL,
     "border-b-0 pb-0",
 );
-
-export const PHASE_SECTION_NAV_SCROLL_CLASS = NEXIA_SEGMENTED_SCROLL;
 
 export const PHASE_SECTION_NAV_TRACK_CLASS = NEXIA_SEGMENTED_TRACK_CONTENT;
 

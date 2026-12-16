@@ -10,6 +10,7 @@
  */
 
 import { cn } from "@/lib/utils";
+import type { SegmentedScrollEdges } from "./segmentedScrollEdges";
 
 export { NEXIA_GLASS_CARD, NEXIA_GLASS_CARD_DESKTOP } from "./glassSurfacePresentation";
 
@@ -146,7 +147,7 @@ export const PLATFORM_CHIP_ROW = "mt-2 flex flex-wrap gap-2";
  * Barra segmentada premium — tabs, filtros in-page y conmutadores (TabsBar).
  * Origen visual: V02 Mis sesiones atleta; reutilizado en ficha cliente trainer y admin.
  *
- * Estructura: shell (borde/glass) → scroll (overflow + gutter scrollbar) → track (flex).
+ * Estructura: shell (borde/glass) → SegmentedScroll → track (flex).
  */
 export const NEXIA_SEGMENTED_SHELL = cn(
     "rounded-lg border border-border/60 bg-background/30 p-1 backdrop-blur-sm"
@@ -155,14 +156,31 @@ export const NEXIA_SEGMENTED_SHELL = cn(
 /**
  * Área scroll horizontal. Scrollbar oculto: el pill activo es el único indicador
  * (el thumb Nexia bajo la pestaña se leía como doble subrayado).
- * Máscara suave en bordes: evita lectura de media palabra al hacer scroll.
+ *
+ * Sin máscara aquí. Una máscara fija transparenta los primeros 12px aunque el
+ * scroll esté en cero y el primer ítem quepa entero. SegmentedScroll la pone
+ * solo en el borde que recorta contenido.
  */
 export const NEXIA_SEGMENTED_SCROLL = cn(
     "overflow-x-auto",
     "[scrollbar-width:none] [-ms-overflow-style:none]",
     "[&::-webkit-scrollbar]:hidden",
-    "[mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-12px),transparent)]",
 );
+
+/** Degradados completos: Tailwind no genera la clase si se arma por concatenación. */
+const NEXIA_SEGMENTED_MASK_BOTH =
+    "[mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-12px),transparent)]";
+const NEXIA_SEGMENTED_MASK_START =
+    "[mask-image:linear-gradient(to_right,transparent,black_12px,black)]";
+const NEXIA_SEGMENTED_MASK_END =
+    "[mask-image:linear-gradient(to_right,black,black_calc(100%-12px),transparent)]";
+
+export function nexiaSegmentedScrollMaskClass(edges: SegmentedScrollEdges): string {
+    if (edges.start && edges.end) return NEXIA_SEGMENTED_MASK_BOTH;
+    if (edges.start) return NEXIA_SEGMENTED_MASK_START;
+    if (edges.end) return NEXIA_SEGMENTED_MASK_END;
+    return "";
+}
 
 /** Ítems repartidos a ancho completo (filtros 4 col, conmutador 2 col). */
 export const NEXIA_SEGMENTED_TRACK_EQUAL = "flex w-full min-w-0 gap-1";

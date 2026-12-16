@@ -4,6 +4,7 @@
  * Patrón canónico: shell glass → scroll → track flex (NEXIA_SEGMENTED_*).
  * Indicador activo: solo pill (NEXIA_SEGMENTED_ITEM_SELECTED). Scrollbar oculto
  * para no leerse como segunda barra bajo la pestaña.
+ * El fade de borde lo decide SegmentedScroll: solo si ese lado recorta.
  * Al cambiar `value`, centra el ítem activo en el scroll (móvil).
  *
  * Doc: design/platform/04_REGISTRY_CODIGO_FUENTE.md · platformPremiumPresentation.ts
@@ -15,8 +16,8 @@
 
 import React, { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { SegmentedScroll } from "@/components/ui/surface/SegmentedScroll";
 import {
-    NEXIA_SEGMENTED_SCROLL,
     NEXIA_SEGMENTED_SHELL,
     nexiaSegmentedItemClass,
     nexiaSegmentedTrackClass,
@@ -79,11 +80,7 @@ export const TabsBar: React.FC<TabsBarProps> = ({
 
     return (
         <nav className={cn(NEXIA_SEGMENTED_SHELL, className)} aria-label={ariaLabel}>
-            <div
-                ref={scrollRef}
-                className={NEXIA_SEGMENTED_SCROLL}
-                style={{ WebkitOverflowScrolling: "touch" }}
-            >
+            <SegmentedScroll ref={scrollRef}>
                 <div
                     className={nexiaSegmentedTrackClass(distribute)}
                     role="tablist"
@@ -124,7 +121,7 @@ export const TabsBar: React.FC<TabsBarProps> = ({
                         );
                     })}
                 </div>
-            </div>
+            </SegmentedScroll>
         </nav>
     );
 };

@@ -10,6 +10,7 @@ import { Alert, EmptyState } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/buttons";
 import { FormCombobox, Input, SearchBar } from "@/components/ui/forms";
 import { PaginationBar } from "@/components/ui/pagination";
+import { SegmentedScroll } from "@/components/ui/surface/SegmentedScroll";
 import { DashboardFixedFooter, PageTitle } from "@/components/dashboard/shared";
 import { NexiaPremiumConfirmModal } from "@/components/ui/modals/NexiaPremiumConfirmModal";
 import { AdminCatalogReviewRow } from "@/components/admin/catalog/AdminCatalogReviewRow";
@@ -28,7 +29,6 @@ import {
     ADMIN_CATALOG_REVIEW_LIST,
     ADMIN_CATALOG_REVIEW_NARROW,
     ADMIN_CATALOG_REVIEW_PAGE,
-    ADMIN_CATALOG_REVIEW_SEGMENTED_SCROLL,
     ADMIN_CATALOG_REVIEW_SEGMENTED_SHELL,
     ADMIN_CATALOG_REVIEW_SEGMENTED_TRACK,
     ADMIN_CATALOG_REVIEW_SKELETON,
@@ -96,7 +96,7 @@ export const AdminCatalogReviewPage: React.FC = () => {
 
                 <div className={ADMIN_CATALOG_REVIEW_FILTERS}>
                     <div className={ADMIN_CATALOG_REVIEW_SEGMENTED_SHELL}>
-                        <div className={ADMIN_CATALOG_REVIEW_SEGMENTED_SCROLL}>
+                        <SegmentedScroll>
                             <div className={ADMIN_CATALOG_REVIEW_SEGMENTED_TRACK} role="group">
                                 {ADMIN_CATALOG_REVIEW_FILTERS_DEF.map((filter) => (
                                     <button
@@ -110,7 +110,7 @@ export const AdminCatalogReviewPage: React.FC = () => {
                                     </button>
                                 ))}
                             </div>
-                        </div>
+                        </SegmentedScroll>
                     </div>
                     <SearchBar
                         value={search}

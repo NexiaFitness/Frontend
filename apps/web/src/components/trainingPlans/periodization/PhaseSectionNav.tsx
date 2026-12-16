@@ -14,10 +14,10 @@
 import React from "react";
 
 import { cn } from "@/lib/utils";
+import { SegmentedScroll } from "@/components/ui/surface/SegmentedScroll";
 
 import {
     PHASE_SECTION_NAV_CLASS,
-    PHASE_SECTION_NAV_SCROLL_CLASS,
     PHASE_SECTION_NAV_TRACK_CLASS,
     phaseSectionNavItemClass,
 } from "./phaseConstructorPresentation";
@@ -42,7 +42,7 @@ export const PhaseSectionNav: React.FC<Props> = ({
         className={cn(PHASE_SECTION_NAV_CLASS, className)}
         aria-label="Secciones de la fase"
     >
-        <div className={PHASE_SECTION_NAV_SCROLL_CLASS}>
+        <SegmentedScroll>
             <div className={PHASE_SECTION_NAV_TRACK_CLASS}>
                 {PHASE_SECTION_ORDER.map((section) => (
                     <button
@@ -55,6 +55,6 @@ export const PhaseSectionNav: React.FC<Props> = ({
                     </button>
                 ))}
             </div>
-        </div>
+        </SegmentedScroll>
     </nav>
 );
