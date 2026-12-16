@@ -12,6 +12,9 @@ export const ATHLETE_ONBOARDING_FOOTER = cn(
     "lg:static lg:mt-8 lg:bg-transparent lg:p-0 lg:shadow-none lg:ring-0 lg:backdrop-blur-none",
 );
 
+export const ATHLETE_ONBOARDING_STEP_ROW =
+    "flex items-start justify-between gap-3 text-xs font-medium uppercase tracking-wider text-muted-foreground";
+
 export const ATHLETE_ONBOARDING_PROGRESS_TRACK = "h-1.5 w-full overflow-hidden rounded-full bg-muted";
 
 export function athleteOnboardingProgressWidth(step: number, total: number): string {

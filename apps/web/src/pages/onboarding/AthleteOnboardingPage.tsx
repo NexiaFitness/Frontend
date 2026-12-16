@@ -6,7 +6,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useAthleteOnboarding } from "@nexia/shared";
 import { ATHLETE_ONBOARDING_STEP_LABELS } from "@nexia/shared/types/athleteOnboarding";
-import { Button } from "@/components/ui/buttons";
+import { Button, LogoutButton } from "@/components/ui/buttons";
 import { Alert, LoadingSpinner } from "@/components/ui/feedback";
 import { TrainingGoals } from "@/components/clients/shared/TrainingGoals";
 import { Experience } from "@/components/clients/shared/Experience";
@@ -16,8 +16,17 @@ import {
     ATHLETE_ONBOARDING_FOOTER,
     ATHLETE_ONBOARDING_PAGE,
     ATHLETE_ONBOARDING_PROGRESS_TRACK,
+    ATHLETE_ONBOARDING_STEP_ROW,
     athleteOnboardingProgressWidth,
 } from "@/components/athlete/onboarding/athleteOnboardingPresentation";
+
+function AthleteOnboardingExitControl() {
+    return (
+        <LogoutButton variant="ghost" size="sm" showUserName={false} className="min-h-touch shrink-0 normal-case tracking-normal">
+            Salir
+        </LogoutButton>
+    );
+}
 
 export const AthleteOnboardingPage: React.FC = () => {
     const navigate = useNavigate();
@@ -59,6 +68,10 @@ export const AthleteOnboardingPage: React.FC = () => {
     if (isProfileError) {
         return (
             <div className={ATHLETE_ONBOARDING_PAGE}>
+                <div className={ATHLETE_ONBOARDING_STEP_ROW}>
+                    <span className="min-w-0 flex-1">Alta de atleta</span>
+                    <AthleteOnboardingExitControl />
+                </div>
                 <Alert variant="error">
                     No se pudo cargar tu perfil. Recarga la página o vuelve a iniciar sesión.
                 </Alert>
@@ -85,9 +98,12 @@ export const AthleteOnboardingPage: React.FC = () => {
         <div className="min-h-screen bg-background">
             <div className={ATHLETE_ONBOARDING_PAGE}>
                 <header className="mb-6 space-y-3">
-                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                        Paso {currentStep + 1} de {totalSteps}
-                    </p>
+                    <div className={ATHLETE_ONBOARDING_STEP_ROW}>
+                        <p className="min-w-0 flex-1">
+                            Paso {currentStep + 1} de {totalSteps}
+                        </p>
+                        <AthleteOnboardingExitControl />
+                    </div>
                     <h1 className="text-xl font-bold text-foreground sm:text-2xl">
                         Completa tu perfil
                     </h1>
