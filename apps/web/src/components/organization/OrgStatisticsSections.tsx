@@ -13,12 +13,12 @@ import {
     ORG_PORTAL_SECTION,
 } from "./organizationPortalPresentation";
 import { OrgCompareTable } from "./OrgCompareTable";
-import { OrgHorizontalBarList } from "./OrgHorizontalBarList";
+import { OrgHorizontalBarList, orgBarSharePercent } from "./OrgHorizontalBarList";
+import { NexiaProgressBar } from "@/components/ui/progress";
 import { OrgLineChart } from "./OrgLineChart";
 import { OrgMultiComplianceChart } from "./OrgMultiComplianceChart";
 import {
     monthCensusBarMax,
-    monthCensusBarWidthPercent,
     sumLeaveReasonCounts,
 } from "@nexia/shared";
 import {
@@ -278,19 +278,35 @@ function BarSide({
     align: "start" | "end";
 }) {
     if (count === 0) return <span />;
-    const width = monthCensusBarWidthPercent(count, max);
-    const color = tone === "positive" ? "bg-emerald-400" : "bg-rose-400";
+    const label =
+        tone === "positive"
+            ? count === 1
+                ? "1 alta"
+                : `${count} altas`
+            : count === 1
+              ? "1 baja"
+              : `${count} bajas`;
+    const bar = (
+        <NexiaProgressBar
+            className="min-w-0 flex-1"
+            value={orgBarSharePercent(count, max)}
+            tone={tone === "positive" ? "success" : "destructive"}
+            origin={align === "end" ? "end" : "start"}
+            aria-label={label}
+        />
+    );
+    const caption = <span className="shrink-0 tabular-nums text-muted-foreground">{label}</span>;
     return (
-        <div className={`flex items-center gap-2 ${align === "end" ? "justify-end" : ""}`}>
+        <div className="flex min-w-0 items-center gap-2">
             {align === "end" ? (
                 <>
-                    <span className="text-rose-300">{count === 1 ? "1 baja" : `${count} bajas`}</span>
-                    <span className={`h-2 rounded-sm ${color}`} style={{ width }} />
+                    {caption}
+                    {bar}
                 </>
             ) : (
                 <>
-                    <span className={`h-2 rounded-sm ${color}`} style={{ width }} />
-                    <span className="text-emerald-300">{count === 1 ? "1 alta" : `${count} altas`}</span>
+                    {bar}
+                    {caption}
                 </>
             )}
         </div>

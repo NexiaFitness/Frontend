@@ -15,6 +15,8 @@ import {
 export interface NexiaProgressBarProps {
     value: number;
     tone?: NexiaProgressTone;
+    /** start: el relleno nace a la izquierda. end: nace a la derecha (bajas del censo). */
+    origin?: "start" | "end";
     className?: string;
     "aria-label"?: string;
     /** Ocultar de árbol de accesibilidad cuando hay un control superpuesto (p. ej. range). */
@@ -24,6 +26,7 @@ export interface NexiaProgressBarProps {
 export const NexiaProgressBar: React.FC<NexiaProgressBarProps> = ({
     value,
     tone = "primary",
+    origin = "start",
     className,
     "aria-label": ariaLabel,
     "aria-hidden": ariaHidden,
@@ -41,7 +44,7 @@ export const NexiaProgressBar: React.FC<NexiaProgressBarProps> = ({
             aria-label={ariaHidden ? undefined : ariaLabel}
         >
             <div
-                className={ATHLETE_PROGRESS_FILL[tone]}
+                className={cn(ATHLETE_PROGRESS_FILL[tone], origin === "end" && "ml-auto")}
                 style={{ width: `${clamped}%` }}
             />
         </div>
