@@ -12,29 +12,47 @@ describe("getNavigationForRole", () => {
 });
 
 describe("resolveDashboardNavigation", () => {
-    it("el dueño de una empresa ve Inicio, Clientes, Equipo y Ajustes", () => {
+    it("el dueño de una empresa ve Inicio, Clientes, Equipo, Estadísticas y Ajustes", () => {
         const nav = resolveDashboardNavigation({
             userRole: "trainer",
             orgRole: "org_owner",
             activeOrgIsCompany: true,
         });
-        expect(nav.menuItems.map((item) => item.label)).toEqual(["Inicio", "Clientes", "Equipo", "Ajustes"]);
+        expect(nav.menuItems.map((item) => item.label)).toEqual([
+            "Inicio",
+            "Clientes",
+            "Equipo",
+            "Estadísticas",
+            "Ajustes",
+        ]);
         expect(nav.menuItems.map((item) => item.path)).toEqual([
             "/dashboard/org",
             "/dashboard/org/clients",
             "/dashboard/org/team",
+            "/dashboard/org/estadisticas",
             "/dashboard/org/settings",
         ]);
         expect(nav.footerSubtitle).toBe("Administrador");
     });
 
-    it("el gerente no ve Ajustes", () => {
+    it("el gerente ve portal sin Ajustes (sí Estadísticas)", () => {
         const nav = resolveDashboardNavigation({
             userRole: "trainer",
             orgRole: "org_manager",
             activeOrgIsCompany: true,
         });
-        expect(nav.menuItems.map((item) => item.label)).toEqual(["Inicio", "Clientes", "Equipo"]);
+        expect(nav.menuItems.map((item) => item.label)).toEqual([
+            "Inicio",
+            "Clientes",
+            "Equipo",
+            "Estadísticas",
+        ]);
+        expect(nav.menuItems.map((item) => item.path)).toEqual([
+            "/dashboard/org",
+            "/dashboard/org/clients",
+            "/dashboard/org/team",
+            "/dashboard/org/estadisticas",
+        ]);
         expect(nav.footerSubtitle).toBe("Responsable de centro");
     });
 
@@ -60,6 +78,7 @@ describe("resolveDashboardNavigation", () => {
             "Inicio",
             "Clientes",
             "Equipo",
+            "Estadísticas",
             "Ajustes",
             "Mis clientes",
             "Planificación",

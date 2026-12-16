@@ -88,28 +88,20 @@ describe("compare cells", () => {
         expect(comparePeriodNote({ ...table, rows: [valued] })).toBeNull();
     });
 
-    it("shows live note when compare is live (centers and entrenadores)", () => {
-        expect(
-            compareLiveNote({
-                range: "28d",
-                start: "2026-11-17",
-                end: "2026-12-14",
-                subject: "trainers",
-                live: true,
-                compares: true,
-                rows: [],
-            }),
-        ).toBe(ORG_COMPARE_LIVE);
-        expect(
-            compareLiveNote({
-                range: "28d",
-                start: "2026-11-17",
-                end: "2026-12-14",
-                subject: "centers",
-                live: false,
-                compares: true,
-                rows: [],
-            }),
-        ).toBeNull();
+    it("muestra nota de cálculo vivo cuando live es true (F2b: compare siempre vivo en API)", () => {
+        const trainers = {
+            range: "28d" as const,
+            start: "2026-11-17",
+            end: "2026-12-14",
+            subject: "trainers" as const,
+            live: true,
+            compares: true,
+            history_since: null,
+            rows: [],
+        };
+        expect(compareLiveNote(trainers)).toBe(ORG_COMPARE_LIVE);
+
+        expect(compareLiveNote({ ...trainers, live: false })).toBeNull();
+        expect(compareLiveNote({ ...trainers, subject: "centers" })).toBe(ORG_COMPARE_LIVE);
     });
 });
