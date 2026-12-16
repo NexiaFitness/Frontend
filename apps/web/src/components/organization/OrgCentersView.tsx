@@ -2,12 +2,18 @@
  * OrgCentersView.tsx — Directorio operativo de centros (spec 19 §3.6).
  */
 
-import React, { useMemo } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import type { SupervisionCenterMetrics, SupervisionCenterRow } from "@nexia/shared";
 import { buttonClass } from "@/components/ui/buttons/buttonPresentation";
 import { NexiaEmptyState, ResourceQueryState } from "@/components/ui/feedback";
-import { NexiaDataTable, type NexiaDataTableColumn } from "@/components/ui/table";
+import {
+    NexiaDataTable,
+    type NexiaDataTableColumn,
+    type NexiaDataTableSort,
+    type NexiaSortDirection,
+} from "@/components/ui/table";
+import { sortNexiaDataTableRows } from "@/components/ui/table/nexiaDataTableParts";
 import { NexiaSkeletonCard } from "@/components/ui/skeleton";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHeader";
@@ -70,6 +76,10 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
     showSettingsLink,
 }) => {
     const header = useOrgPortalPageHeader(ORG_CENTERS_TITLE);
+    const [sort, setSort] = useState<NexiaDataTableSort | null>(null);
+    const onSortChange = useCallback((columnId: string, direction: NexiaSortDirection) => {
+        setSort({ columnId, direction });
+    }, []);
 
     const columns = useMemo<NexiaDataTableColumn<SupervisionCenterRow>[]>(
         () => [
@@ -167,18 +177,24 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
         [],
     );
 
-    const tableRows: SupervisionCenterRow[] =
-        totals != null
-            ? [
-                  ...rows,
-                  {
-                      ...totals,
-                      gym_id: null,
-                      gym_name: ORG_CENTERS_TOTAL_LABEL,
-                      managers: [],
-                  },
-              ]
-            : rows;
+    const sortedCenterRows = useMemo(
+        () => sortNexiaDataTableRows(rows, columns, sort),
+        [rows, columns, sort],
+    );
+
+    const tableRows: SupervisionCenterRow[] = useMemo(() => {
+        const dataRows = sortedCenterRows;
+        if (totals == null) return dataRows;
+        return [
+            ...dataRows,
+            {
+                ...totals,
+                gym_id: null,
+                gym_name: ORG_CENTERS_TOTAL_LABEL,
+                managers: [],
+            },
+        ];
+    }, [sortedCenterRows, totals]);
 
     return (
         <div className={ORG_PORTAL_PAGE}>
@@ -213,6 +229,8 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
                                     : String(row.gym_id ?? "unassigned")
                             }
                             getRowLabel={(row) => orgCenterRowLabel(row)}
+                            sort={sort}
+                            onSortChange={onSortChange}
                             status="ready"
                         />
                     </section>

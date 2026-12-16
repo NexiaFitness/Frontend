@@ -17,6 +17,7 @@ export interface NexiaDataTableColumn<T> {
     header: string;
     priority: NexiaColumnPriority;
     sortable?: boolean;
+    sortValue?: (row: T) => string | number;
     cell: (row: T) => React.ReactNode;
 }
 
