@@ -78,7 +78,7 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
                 header: "Centro",
                 priority: 1,
                 sortable: true,
-                sortValue: (row) => orgCenterRowLabel(row),
+                sortValue: (row: SupervisionCenterRow) => orgCenterRowLabel(row),
                 cell: (row) => {
                     const label = orgCenterRowLabel(row);
                     if (row.gym_name === ORG_CENTERS_TOTAL_LABEL || row.gym_id == null) {
@@ -115,7 +115,7 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
                 header: ORG_CENTERS_COL_CLIENTS,
                 priority: 2,
                 sortable: true,
-                sortValue: (row) => row.active_clients,
+                sortValue: (row: SupervisionCenterRow) => row.active_clients,
                 cell: (row) => String(row.active_clients),
             },
             {
@@ -123,7 +123,7 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
                 header: ORG_CENTERS_COL_ATTENTION,
                 priority: 2,
                 sortable: true,
-                sortValue: (row) => row.attention_count,
+                sortValue: (row: SupervisionCenterRow) => row.attention_count,
                 cell: (row) => {
                     const figure = centerAttentionCountCell(row);
                     const toneClass = orgSupervisionMetricValueClass(figure.tone);
@@ -138,7 +138,7 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
                 header: ORG_CENTERS_COL_WITHOUT_TRAINER,
                 priority: 2,
                 sortable: true,
-                sortValue: (row) => row.without_trainer_count,
+                sortValue: (row: SupervisionCenterRow) => row.without_trainer_count,
                 cell: (row) => {
                     const figure = centerWithoutTrainerCell(row);
                     const toneClass = orgSupervisionMetricValueClass(figure.tone);
@@ -153,7 +153,7 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
                 header: ORG_CENTERS_COL_INACTIVE_14D,
                 priority: 2,
                 sortable: true,
-                sortValue: (row) => row.inactive_14d_count,
+                sortValue: (row: SupervisionCenterRow) => row.inactive_14d_count,
                 cell: (row) => {
                     const figure = centerInactive14dCell(row);
                     const toneClass = orgSupervisionMetricValueClass(figure.tone);

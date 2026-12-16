@@ -55,7 +55,7 @@ describe("centros directorio §3.6", () => {
         });
         expect(centerInactive14dCell({ inactive_14d_count: 4 })).toEqual({
             value: "4",
-            tone: "attention",
+            tone: "warning",
         });
     });
 });

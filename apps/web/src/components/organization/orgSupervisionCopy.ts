@@ -325,7 +325,7 @@ export function centerRowMetricFigures(row: SupervisionCenterRow) {
         },
         inactive14d: {
             value: String(inactive),
-            tone: inactive > 0 ? ("attention" as const) : ("neutral" as const),
+            tone: inactive > 0 ? ("warning" as const) : ("neutral" as const),
         },
     };
 }

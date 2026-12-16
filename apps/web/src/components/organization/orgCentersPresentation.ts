@@ -101,7 +101,7 @@ export function centerInactive14dCell(
     metrics: Pick<SupervisionCenterMetrics, "inactive_14d_count">,
 ): SupervisionMetricFigure {
     const count = metrics.inactive_14d_count;
-    return { value: String(count), tone: count > 0 ? "attention" : "neutral" };
+    return { value: String(count), tone: count > 0 ? "warning" : "neutral" };
 }
 
 export function orgCenterAttentionAriaLabel(count: number): string {
