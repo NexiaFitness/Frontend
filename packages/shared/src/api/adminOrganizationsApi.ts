@@ -4,6 +4,8 @@
 
 import { baseApi } from "./baseApi";
 import type {
+    AdminAssignAdministratorIn,
+    AdminAssignAdministratorOut,
     AdminOrgDetailOut,
     AdminOrgsListParams,
     AdminOrgsPageOut,
@@ -43,6 +45,20 @@ export const adminOrganizationsApi = baseApi.injectEndpoints({
          * servidor exige el motivo en X-Admin-Reason. Suspender la cuenta
          * es otra operación y no toca este puesto.
          */
+        assignOrganizationAdministrator: builder.mutation<
+            AdminAssignAdministratorOut,
+            { orgId: number; body: AdminAssignAdministratorIn }
+        >({
+            query: ({ orgId, body }) => ({
+                url: `/admin/organizations/${orgId}/assign-administrator`,
+                method: "POST",
+                body,
+            }),
+            invalidatesTags: (_r, _e, { orgId }) => [
+                { type: "AdminOrganizations", id: orgId },
+                { type: "AdminOrganizations", id: "LIST" },
+            ],
+        }),
         removeOrganizationMember: builder.mutation<
             void,
             { orgId: number; userId: number; reason: string }
@@ -66,5 +82,6 @@ export const adminOrganizationsApi = baseApi.injectEndpoints({
 export const {
     useListAdminOrganizationsQuery,
     useGetAdminOrganizationQuery,
+    useAssignOrganizationAdministratorMutation,
     useRemoveOrganizationMemberMutation,
 } = adminOrganizationsApi;

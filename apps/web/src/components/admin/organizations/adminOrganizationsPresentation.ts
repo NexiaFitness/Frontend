@@ -96,6 +96,13 @@ export const ADMIN_ORGS_COPY = {
     detailBilling: "Plan y facturación",
     detailLimits: "Límites",
     noMembers: "Sin miembros.",
+    assignAdminTitle: "Asignar administrador",
+    assignAdminBody:
+        "Solo cuando la empresa no tiene ningún administrador activo. El usuario pasa a ser administrador y queda registrado en la auditoría de empresa.",
+    assignAdminLabel: "Usuario",
+    assignAdminPlaceholder: "Elige un miembro activo",
+    assignAdminAction: "Asignar administrador",
+    assignAdminError: "No se pudo asignar. Comprueba que la empresa sigue sin administrador.",
     removeMember: "Quitar de la empresa",
     removeMemberBody: "Se quita el puesto de",
     removeMemberHint:

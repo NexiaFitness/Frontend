@@ -1,7 +1,6 @@
 /**
  * AdminOrganizationsDetailPage.tsx — Ficha de organización.
- * La consulta sigue siendo de lectura. El único cambio de datos es quitar
- * un puesto activo de una empresa (no del espacio personal).
+ * Lectura salvo: quitar un puesto activo o asignar administrador si no hay ninguno (C2).
  */
 
 import React from "react";
@@ -13,6 +12,7 @@ import { PageTitle } from "@/components/dashboard/shared";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { PLATFORM_PAGE_SHELL } from "@/components/ui/surface/platformPremiumPresentation";
 import { canRemoveCompanyMembership } from "@nexia/shared/utils/adminOrganizations/companyMembership";
+import { AdminAssignAdministratorSection } from "@/components/admin/organizations/AdminAssignAdministratorSection";
 import { AdminRemoveMemberModal } from "@/components/admin/organizations/AdminRemoveMemberModal";
 import { useAdminOrganizationDetail } from "@/components/admin/organizations/useAdminOrganizationDetail";
 import { useAdminRemoveCompanyMember } from "@/components/admin/organizations/useAdminRemoveCompanyMember";
@@ -107,6 +107,16 @@ export const AdminOrganizationsDetailPage: React.FC = () => {
                                 {billingLabel(org.billing_status)}
                             </Badge>
                         </div>
+
+                        {!org.is_personal && !org.has_active_owner ? (
+                            <AdminAssignAdministratorSection
+                                orgId={org.id}
+                                members={org.members}
+                                onAssigned={() => {
+                                    void detail.refetch();
+                                }}
+                            />
+                        ) : null}
 
                         <div className={ADMIN_ORGS_SECTION_GRID}>
                             <section className={ADMIN_ORGS_DETAIL_CARD}>

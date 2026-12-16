@@ -61,6 +61,17 @@ export interface AdminOrgGymOut {
     inventory_preview: AdminOrgInventoryItemOut[];
 }
 
+export interface AdminAssignAdministratorIn {
+    user_id: number;
+}
+
+export interface AdminAssignAdministratorOut {
+    organization_id: number;
+    user_id: number;
+    membership_id: number;
+    role: string;
+}
+
 export interface AdminOrgDetailOut {
     id: number;
     name: string;
@@ -78,6 +89,7 @@ export interface AdminOrgDetailOut {
     trainers_count: number;
     clients_count: number;
     gyms_count: number;
+    has_active_owner: boolean;
     members: AdminOrgMemberOut[];
     gyms: AdminOrgGymOut[];
     created_at: string | null;
