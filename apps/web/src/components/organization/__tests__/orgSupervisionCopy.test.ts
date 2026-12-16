@@ -7,7 +7,11 @@
 
 import { describe, expect, it } from "vitest";
 import type { SupervisionHome } from "@nexia/shared";
-import { centerAttentionCell } from "../orgCentersPresentation";
+import {
+    centerAttentionCountCell,
+    centerInactive14dCell,
+    centerWithoutTrainerCell,
+} from "../orgCentersPresentation";
 import {
     adherenceLabel,
     formatSatisfactionTrend,
@@ -22,6 +26,7 @@ import {
 const emptyHome: SupervisionHome = {
     attention_count: 0,
     without_trainer_count: 0,
+    inactive_14d_count: 0,
     active_clients: 2,
     paused_clients: 0,
     compliance_status: "insufficient",
@@ -34,23 +39,23 @@ const emptyHome: SupervisionHome = {
     queue_total: 0,
 };
 
-describe("centerAttentionCell", () => {
-    it("dice el hecho que la fila sí conoce y el cero va en verde", () => {
-        expect(centerAttentionCell({ attention_count: 0, without_trainer_count: 0 })).toEqual({
+describe("centros directorio §3.6", () => {
+    it("columnas operativas separadas", () => {
+        expect(centerAttentionCountCell({ attention_count: 0, without_trainer_count: 0 })).toEqual({
             value: "0",
             tone: "success",
         });
-        expect(centerAttentionCell({ attention_count: 1, without_trainer_count: 1 })).toEqual({
-            value: "1 sin entrenador",
+        expect(centerAttentionCountCell({ attention_count: 3, without_trainer_count: 1 })).toEqual({
+            value: "3",
             tone: "destructive",
         });
-        expect(centerAttentionCell({ attention_count: 5, without_trainer_count: 1 })).toEqual({
-            value: "5 · 1 sin entrenador",
-            tone: "destructive",
-        });
-        expect(centerAttentionCell({ attention_count: 1, without_trainer_count: 0 })).toEqual({
-            value: "1",
+        expect(centerWithoutTrainerCell({ without_trainer_count: 2, attention_count: 0 })).toEqual({
+            value: "2",
             tone: "warning",
+        });
+        expect(centerInactive14dCell({ inactive_14d_count: 4 })).toEqual({
+            value: "4",
+            tone: "attention",
         });
     });
 });

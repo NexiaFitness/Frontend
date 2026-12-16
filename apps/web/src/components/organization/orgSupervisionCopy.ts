@@ -314,11 +314,19 @@ export function supervisionSatisfactionFigure(
 
 export function centerRowMetricFigures(row: SupervisionCenterRow) {
     const urgent = supervisionAttentionUrgentFromCenter(row);
+    const without = row.without_trainer_count;
+    const inactive = row.inactive_14d_count;
     return {
         clients: supervisionActiveClientsFigure(row.active_clients),
         attention: supervisionAttentionFigure(row.attention_count, urgent),
-        compliance: supervisionComplianceFigure(row),
-        satisfaction: supervisionSatisfactionFigure(row),
+        withoutTrainer: {
+            value: String(without),
+            tone: without > 0 ? ("warning" as const) : ("neutral" as const),
+        },
+        inactive14d: {
+            value: String(inactive),
+            tone: inactive > 0 ? ("attention" as const) : ("neutral" as const),
+        },
     };
 }
 

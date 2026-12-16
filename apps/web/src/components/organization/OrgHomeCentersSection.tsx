@@ -40,8 +40,8 @@ import { orgCountLabel } from "./organizationPortalPresentation";
 
 const METRIC_CLIENTS = "Clientes";
 const METRIC_ATTENTION = "Atención";
-const METRIC_COMPLIANCE = "Cumplimiento";
-const METRIC_SATISFACTION = "Satisfacción";
+const METRIC_WITHOUT_TRAINER = "Sin entrenador";
+const METRIC_INACTIVE_14D = "Sin entrenar 14 días";
 
 export interface OrgHomeCentersSectionProps {
     rows: SupervisionCenterRow[];
@@ -105,23 +105,23 @@ const OrgHomeCenterCard: React.FC<OrgHomeCenterCardProps> = ({ row, trainers }) 
                     <p
                         className={cn(
                             ORG_HOME_CENTER_METRIC_VALUE,
-                            orgSupervisionMetricValueClass(metrics.compliance.tone),
+                            orgSupervisionMetricValueClass(metrics.withoutTrainer.tone),
                         )}
                     >
-                        {metrics.compliance.value}
+                        {metrics.withoutTrainer.value}
                     </p>
-                    <p className={ORG_HOME_CENTER_METRIC_LABEL}>{METRIC_COMPLIANCE}</p>
+                    <p className={ORG_HOME_CENTER_METRIC_LABEL}>{METRIC_WITHOUT_TRAINER}</p>
                 </div>
                 <div>
                     <p
                         className={cn(
                             ORG_HOME_CENTER_METRIC_VALUE,
-                            orgSupervisionMetricValueClass(metrics.satisfaction.tone),
+                            orgSupervisionMetricValueClass(metrics.inactive14d.tone),
                         )}
                     >
-                        {metrics.satisfaction.value}
+                        {metrics.inactive14d.value}
                     </p>
-                    <p className={ORG_HOME_CENTER_METRIC_LABEL}>{METRIC_SATISFACTION}</p>
+                    <p className={ORG_HOME_CENTER_METRIC_LABEL}>{METRIC_INACTIVE_14D}</p>
                 </div>
             </div>
         </Link>

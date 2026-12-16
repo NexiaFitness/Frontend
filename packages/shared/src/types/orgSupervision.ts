@@ -55,6 +55,8 @@ export interface SupervisionQueueItem {
 export interface SupervisionHome {
     attention_count: number;
     without_trainer_count: number;
+    /** Server D8 — active clients without completed session in 14d (today). */
+    inactive_14d_count: number;
     active_clients: number;
     /** In service but paused; not included in active_clients (spec 19 D3). */
     paused_clients: number;
@@ -129,6 +131,8 @@ export interface SupervisionCenterMetrics {
     active_clients: number;
     attention_count: number;
     without_trainer_count: number;
+    /** Server D8 — active clients without completed session in 14d (today). */
+    inactive_14d_count: number;
     compliance_status: SupervisionComplianceStatus;
     compliance_ratio: number | null;
     compliance_completed: number;
@@ -292,6 +296,8 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
     if (!isRecord(data)) return null;
     const attention = readCount(data.attention_count);
     const withoutTrainer = readCount(data.without_trainer_count);
+    const inactiveRaw = data.inactive_14d_count;
+    const inactive14d = inactiveRaw === undefined ? 0 : readCount(inactiveRaw);
     const active = readCount(data.active_clients);
     const pausedRaw = data.paused_clients;
     const paused =
@@ -317,6 +323,7 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
     if (
         attention == null ||
         withoutTrainer == null ||
+        inactive14d == null ||
         active == null ||
         paused == null ||
         status == null ||
@@ -339,6 +346,7 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
     return {
         attention_count: attention,
         without_trainer_count: withoutTrainer,
+        inactive_14d_count: inactive14d,
         active_clients: active,
         paused_clients: paused,
         ...(scopeActive !== undefined ? { scope_active_clients: scopeActive } : {}),
@@ -500,6 +508,7 @@ function parseSupervisionCenterMetrics(data: unknown): SupervisionCenterMetrics 
     const active = readCount(data.active_clients);
     const attention = readCount(data.attention_count);
     const withoutTrainer = readCount(data.without_trainer_count);
+    const inactive14d = readCount(data.inactive_14d_count);
     const compliance = oneOf(data.compliance_status, ["insufficient", "value"] as const);
     const ratio = readNullableNumber(data.compliance_ratio);
     const completed = readCount(data.compliance_completed);
@@ -511,6 +520,7 @@ function parseSupervisionCenterMetrics(data: unknown): SupervisionCenterMetrics 
         active == null ||
         attention == null ||
         withoutTrainer == null ||
+        inactive14d == null ||
         compliance == null ||
         ratio === undefined ||
         completed == null ||
@@ -525,6 +535,7 @@ function parseSupervisionCenterMetrics(data: unknown): SupervisionCenterMetrics 
         active_clients: active,
         attention_count: attention,
         without_trainer_count: withoutTrainer,
+        inactive_14d_count: inactive14d,
         compliance_status: compliance,
         compliance_ratio: ratio,
         compliance_completed: completed,

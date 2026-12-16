@@ -1,5 +1,5 @@
 /**
- * OrgCentersView.tsx — Comparativa por centro (bloque 4).
+ * OrgCentersView.tsx — Directorio operativo de centros (spec 19 §3.6).
  */
 
 import React, { useMemo } from "react";
@@ -12,10 +12,15 @@ import { NexiaSkeletonCard } from "@/components/ui/skeleton";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHeader";
 import { orgCompanySettingsPath, orgCenterHomePath } from "./orgPortalPaths";
-import { supervisionComplianceFigure, supervisionSatisfactionFigure } from "./orgSupervisionCopy";
 import { orgSupervisionMetricValueClass } from "./orgSupervisionMetricPresentation";
 import {
-    centerAttentionCell,
+    centerAttentionCountCell,
+    centerInactive14dCell,
+    centerWithoutTrainerCell,
+    ORG_CENTERS_COL_ATTENTION,
+    ORG_CENTERS_COL_CLIENTS,
+    ORG_CENTERS_COL_INACTIVE_14D,
+    ORG_CENTERS_COL_WITHOUT_TRAINER,
     ORG_CENTERS_EMPTY_BODY,
     ORG_CENTERS_EMPTY_SETTINGS,
     ORG_CENTERS_EMPTY_TITLE,
@@ -23,9 +28,10 @@ import {
     ORG_CENTERS_TOTAL_LABEL,
     orgCenterManagerDisplay,
     orgCenterRowLabel,
+    orgCompanyClientsFilteredPath,
 } from "./orgCentersPresentation";
 import { OrgPortalHeader } from "./OrgPortalHeader";
-import { ORG_NO_DATA, ORG_PORTAL_PAGE, ORG_PORTAL_SECTION, ORG_PORTAL_STACK } from "./organizationPortalPresentation";
+import { ORG_PORTAL_PAGE, ORG_PORTAL_SECTION, ORG_PORTAL_STACK } from "./organizationPortalPresentation";
 
 export interface OrgCentersViewProps {
     rows: SupervisionCenterRow[];
@@ -34,6 +40,25 @@ export interface OrgCentersViewProps {
     error: unknown;
     onRetry: () => void;
     showSettingsLink: boolean;
+}
+
+function centerFilterLink(
+    row: SupervisionCenterRow,
+    vista: "atencion" | "sin-entrenador" | "sin-entrenar-14d",
+    label: string,
+    toneClass: string,
+): React.ReactNode {
+    if (row.gym_name === ORG_CENTERS_TOTAL_LABEL || row.gym_id == null) {
+        return <span className={toneClass}>{label}</span>;
+    }
+    return (
+        <Link
+            to={orgCompanyClientsFilteredPath({ vista, centro: row.gym_id })}
+            className={`font-medium text-primary hover:underline ${toneClass}`}
+        >
+            {label}
+        </Link>
+    );
 }
 
 export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
@@ -52,54 +77,18 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
                 id: "center",
                 header: "Centro",
                 priority: 1,
+                sortable: true,
+                sortValue: (row) => orgCenterRowLabel(row),
                 cell: (row) => {
                     const label = orgCenterRowLabel(row);
                     if (row.gym_name === ORG_CENTERS_TOTAL_LABEL || row.gym_id == null) {
-                        return <span className="text-foreground">{label}</span>;
+                        return <span className="text-foreground font-medium">{label}</span>;
                     }
                     return (
                         <Link to={orgCenterHomePath(row.gym_id)} className="font-medium text-primary hover:underline">
                             {label}
                         </Link>
                     );
-                },
-            },
-            {
-                id: "active",
-                header: "Activos",
-                priority: 2,
-                cell: (row) => String(row.active_clients),
-            },
-            {
-                id: "attention",
-                header: "Requieren atención",
-                priority: 2,
-                cell: (row) => {
-                    const figure = centerAttentionCell(row);
-                    return (
-                        <span className={orgSupervisionMetricValueClass(figure.tone)}>{figure.value}</span>
-                    );
-                },
-            },
-            {
-                id: "compliance",
-                header: "Cumplimiento 28 días",
-                priority: 2,
-                cell: (row) => {
-                    const figure = supervisionComplianceFigure(row, {
-                        emptyLabel: ORG_NO_DATA,
-                        tableInsufficient: true,
-                    });
-                    return <span className={orgSupervisionMetricValueClass(figure.tone)}>{figure.value}</span>;
-                },
-            },
-            {
-                id: "satisfaction",
-                header: "Satisfacción 28 días",
-                priority: 3,
-                cell: (row) => {
-                    const figure = supervisionSatisfactionFigure(row, ORG_NO_DATA);
-                    return <span className={orgSupervisionMetricValueClass(figure.tone)}>{figure.value}</span>;
                 },
             },
             {
@@ -119,6 +108,59 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
                             {label}
                         </span>
                     );
+                },
+            },
+            {
+                id: "active",
+                header: ORG_CENTERS_COL_CLIENTS,
+                priority: 2,
+                sortable: true,
+                sortValue: (row) => row.active_clients,
+                cell: (row) => String(row.active_clients),
+            },
+            {
+                id: "attention",
+                header: ORG_CENTERS_COL_ATTENTION,
+                priority: 2,
+                sortable: true,
+                sortValue: (row) => row.attention_count,
+                cell: (row) => {
+                    const figure = centerAttentionCountCell(row);
+                    const toneClass = orgSupervisionMetricValueClass(figure.tone);
+                    if (row.attention_count <= 0) {
+                        return <span className={toneClass}>{figure.value}</span>;
+                    }
+                    return centerFilterLink(row, "atencion", figure.value, toneClass);
+                },
+            },
+            {
+                id: "without_trainer",
+                header: ORG_CENTERS_COL_WITHOUT_TRAINER,
+                priority: 2,
+                sortable: true,
+                sortValue: (row) => row.without_trainer_count,
+                cell: (row) => {
+                    const figure = centerWithoutTrainerCell(row);
+                    const toneClass = orgSupervisionMetricValueClass(figure.tone);
+                    if (row.without_trainer_count <= 0) {
+                        return <span className={toneClass}>{figure.value}</span>;
+                    }
+                    return centerFilterLink(row, "sin-entrenador", figure.value, toneClass);
+                },
+            },
+            {
+                id: "inactive_14d",
+                header: ORG_CENTERS_COL_INACTIVE_14D,
+                priority: 2,
+                sortable: true,
+                sortValue: (row) => row.inactive_14d_count,
+                cell: (row) => {
+                    const figure = centerInactive14dCell(row);
+                    const toneClass = orgSupervisionMetricValueClass(figure.tone);
+                    if (row.inactive_14d_count <= 0) {
+                        return <span className={toneClass}>{figure.value}</span>;
+                    }
+                    return centerFilterLink(row, "sin-entrenar-14d", figure.value, toneClass);
                 },
             },
         ],
