@@ -51,6 +51,7 @@ import {
 } from "./orgSupervisionCopy";
 import { closedHomeFigures, ORG_WINDOW_LINK } from "./orgWindowCopy";
 import {
+    ORG_HOME_ACTIVE,
     ORG_HOME_COL_CENTER,
     ORG_HOME_COL_CLIENT,
     ORG_HOME_COL_REASON,
@@ -138,6 +139,7 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
 }) => {
     const { gymId, isCenterScope } = useOrgCenterRoute();
     const clientsAttentionPath = `${orgPortalPathForSection("clients", gymId)}?vista=atencion`;
+    const clientsPausedPath = `${orgPortalPathForSection("clients", gymId)}?vista=en-pausa`;
     const teamPath = orgPortalPathForSection("team", gymId);
     const pageHeader = useOrgPortalPageHeader(ORG_HOME_TITLE);
     const gymCountMeta = isCenterScope ? null : gymCount > 1 ? gymCount : null;
@@ -192,21 +194,35 @@ export const OrgHomeView: React.FC<OrgHomeViewProps> = ({
                                           icon={FIGURE_ICONS[index]}
                                       />
                                   );
-                                  if (index !== 0) {
+                                  if (index === 0) {
                                       return (
-                                          <div key={figure.label} className={ORG_PORTAL_KPI_GRID_CELL}>
+                                          <a
+                                              key={figure.label}
+                                              href="#requiere-atencion"
+                                              className={`${ORG_PORTAL_KPI_GRID_CELL} block rounded-xl`}
+                                          >
                                               {card}
-                                          </div>
+                                          </a>
+                                      );
+                                  }
+                                  if (
+                                      figure.label === ORG_HOME_ACTIVE &&
+                                      (home?.paused_clients ?? 0) > 0
+                                  ) {
+                                      return (
+                                          <Link
+                                              key={figure.label}
+                                              to={clientsPausedPath}
+                                              className={`${ORG_PORTAL_KPI_GRID_CELL} block rounded-xl`}
+                                          >
+                                              {card}
+                                          </Link>
                                       );
                                   }
                                   return (
-                                      <a
-                                          key={figure.label}
-                                          href="#requiere-atencion"
-                                          className={`${ORG_PORTAL_KPI_GRID_CELL} block rounded-xl`}
-                                      >
+                                      <div key={figure.label} className={ORG_PORTAL_KPI_GRID_CELL}>
                                           {card}
-                                      </a>
+                                      </div>
                                   );
                               })}
                     </div>

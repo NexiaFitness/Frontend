@@ -116,3 +116,11 @@ export const NEXIA_DATA_TABLE_LIST_MAIN = "min-w-0 flex-1";
 
 export const NEXIA_DATA_TABLE_LIST_EXPANDED =
     "border-t border-border/60 px-3 py-3 motion-reduce:transition-none motion-safe:transition-[height,opacity] motion-safe:duration-200 motion-safe:ease-out md:px-4";
+
+export const NEXIA_DATA_TABLE_MOBILE_SORT =
+    "flex w-full flex-col gap-1.5 px-3 pb-2 md:hidden";
+
+export const NEXIA_DATA_TABLE_MOBILE_SORT_LABEL = "text-xs font-medium text-muted-foreground";
+
+export const NEXIA_DATA_TABLE_MOBILE_SORT_SELECT =
+    "min-h-touch w-full rounded-md border border-border/70 bg-background px-3 text-sm text-foreground";

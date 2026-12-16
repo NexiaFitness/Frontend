@@ -382,10 +382,16 @@ export function homeFigures(home: SupervisionHome, gymCountMeta: number | null):
         {
             label: ORG_HOME_ACTIVE,
             value: String(home.active_clients),
-            meta:
+            meta: [
                 gymCountMeta != null && gymCountMeta > 1
                     ? countMeta(gymCountMeta, "centro", "centros")
-                    : undefined,
+                    : null,
+                home.paused_clients > 0
+                    ? countMeta(home.paused_clients, "en pausa", "en pausa")
+                    : null,
+            ]
+                .filter((part): part is string => part != null)
+                .join(" · ") || undefined,
             tone: "neutral",
         },
     ];

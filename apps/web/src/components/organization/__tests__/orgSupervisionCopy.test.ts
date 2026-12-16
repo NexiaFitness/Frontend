@@ -23,6 +23,7 @@ const emptyHome: SupervisionHome = {
     attention_count: 0,
     without_trainer_count: 0,
     active_clients: 2,
+    paused_clients: 0,
     compliance_status: "insufficient",
     compliance_ratio: null,
     compliance_completed: 1,
@@ -70,6 +71,11 @@ describe("homeFigures", () => {
     it("dice la verdad cuando hay equipo y nadie tiene clientes", () => {
         expect(homeTeamIdleCopy(true)).toBe("Nadie de este centro tiene clientes.");
         expect(homeTeamIdleCopy(false)).toBe("Nadie de la empresa tiene clientes.");
+    });
+
+    it("muestra en pausa en la meta de activos sin mezclar el conteo", () => {
+        const figures = homeFigures({ ...emptyHome, active_clients: 6, paused_clients: 2 }, 3);
+        expect(figures[1]).toMatchObject({ value: "6", meta: "3 centros · 2 en pausa" });
     });
 
     it("deja la ventana fuera de las cifras en vivo", () => {

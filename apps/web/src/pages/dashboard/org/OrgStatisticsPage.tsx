@@ -3,13 +3,16 @@
  */
 
 import { madridYesterdayIso } from "@/components/organization/orgEvolutionCopy";
+import { orgPortalPathForSection } from "@/components/organization/orgPortalPaths";
 import { OrgStatisticsView } from "@/components/organization/OrgStatisticsView";
 import { useOrgStatistics } from "@/hooks/organization/useOrgStatistics";
 
 export default function OrgStatisticsPage() {
     const statistics = useOrgStatistics();
+    const clientsPausedHref = `${orgPortalPathForSection("clients", statistics.gymId ?? null)}?vista=en-pausa`;
     return (
         <OrgStatisticsView
+            clientsPausedHref={clientsPausedHref}
             row={statistics.row}
             portfolio={statistics.portfolio}
             status={statistics.status}

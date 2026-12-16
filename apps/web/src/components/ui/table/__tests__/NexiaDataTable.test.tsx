@@ -21,7 +21,7 @@ interface ClientRow {
 
 const columns: NexiaDataTableColumn<ClientRow>[] = [
     { id: "cliente", header: "Cliente", priority: 1, sortable: true, cell: (row) => row.name },
-    { id: "estado", header: "Estado", priority: 2, cell: (row) => row.status },
+    { id: "estado", header: "Estado", priority: 2, sortable: true, cell: (row) => row.status },
     { id: "plan", header: "Plan", priority: 3, cell: (row) => row.plan },
 ];
 
@@ -135,6 +135,17 @@ describe("NexiaDataTable", () => {
         );
         expect(screen.queryByRole("link", { name: "Ver a Ana García" })).not.toBeInTheDocument();
         expect(document.querySelectorAll('[data-nexia-skeleton="row"]')).toHaveLength(2);
+    });
+
+    it("ofrece Ordenar por en móvil con las columnas ordenables", async () => {
+        const onSortChange = vi.fn();
+        const user = userEvent.setup();
+        renderTable({ onSortChange });
+
+        const select = screen.getByLabelText("Ordenar por");
+        expect(select).toBeInTheDocument();
+        await user.selectOptions(select, "estado");
+        expect(onSortChange).toHaveBeenCalledWith("estado", "asc");
     });
 
     it("despliega columnas de prioridad 3 con Más datos fuera del enlace de la fila", async () => {

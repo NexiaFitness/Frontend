@@ -2,6 +2,7 @@
  * OrgStatisticsView.tsx — Estadísticas de empresa o de centro (spec 19 §3).
  */
 
+import { Link } from "react-router-dom";
 import type { OrgCompare, OrgEvolution, OrgEvolutionRange, OrgPortfolio } from "@nexia/shared";
 import { NexiaKpiCard } from "@/components/ui/cards/NexiaKpiCard";
 import { ResourceQueryState } from "@/components/ui/feedback";
@@ -19,7 +20,7 @@ import {
     ORG_PORTAL_STACK,
 } from "./organizationPortalPresentation";
 import { ORG_EVOLUTION_LIVE, evolutionTodayLine } from "./orgEvolutionCopy";
-import { historySinceNote, portfolioKpiFigures } from "./orgStatisticsCopy";
+import { historySinceNote, ORG_STAT_ACTIVE, portfolioKpiFigures } from "./orgStatisticsCopy";
 import {
     OrgStatisticsCenterSections,
     OrgStatisticsCompanySections,
@@ -48,6 +49,7 @@ export function OrgStatisticsView({
     compareError,
     onCompareRetry,
     gymId,
+    clientsPausedHref,
 }: {
     row?: OrgEvolution;
     portfolio?: OrgPortfolio;
@@ -71,6 +73,7 @@ export function OrgStatisticsView({
     compareError: unknown;
     onCompareRetry: () => void;
     gymId?: number;
+    clientsPausedHref?: string;
 }) {
     const pageHeader = useOrgPortalPageHeader(ORG_STATISTICS_TITLE);
     const rangeLabel = row != null ? windowRangeLabel(row.start, row.end) : null;
@@ -113,7 +116,11 @@ export function OrgStatisticsView({
                 ) : (
                     <div className="flex flex-col gap-4">
                         {historyNote != null ? <p className={ORG_PORTAL_META}>{historyNote}</p> : null}
-                        <KpiGrid row={row} portfolio={portfolio} />
+                        <KpiGrid
+                            row={row}
+                            portfolio={portfolio}
+                            clientsPausedHref={clientsPausedHref}
+                        />
                         {portfolio.live ? <p className={ORG_PORTAL_META}>{ORG_EVOLUTION_LIVE}</p> : null}
                         {companyWide ? (
                             <OrgStatisticsCompanySections
@@ -140,12 +147,20 @@ export function OrgStatisticsView({
     );
 }
 
-function KpiGrid({ row, portfolio }: { row: OrgEvolution; portfolio: OrgPortfolio }) {
+function KpiGrid({
+    row,
+    portfolio,
+    clientsPausedHref,
+}: {
+    row: OrgEvolution;
+    portfolio: OrgPortfolio;
+    clientsPausedHref?: string;
+}) {
     const figures = portfolioKpiFigures(portfolio, row);
     return (
         <div className={ORG_STATISTICS_KPI_GRID}>
-            {figures.map((figure) => (
-                <div key={figure.label} className={ORG_PORTAL_KPI_GRID_CELL}>
+            {figures.map((figure) => {
+                const card = (
                     <NexiaKpiCard
                         label={figure.label}
                         value={figure.value}
@@ -153,8 +168,23 @@ function KpiGrid({ row, portfolio }: { row: OrgEvolution; portfolio: OrgPortfoli
                         caption={figure.caption}
                         tone="neutral"
                     />
-                </div>
-            ))}
+                );
+                const linkPaused =
+                    figure.label === ORG_STAT_ACTIVE &&
+                    portfolio.paused_at_end > 0 &&
+                    clientsPausedHref != null;
+                return (
+                    <div key={figure.label} className={ORG_PORTAL_KPI_GRID_CELL}>
+                        {linkPaused ? (
+                            <Link to={clientsPausedHref} className="block rounded-xl">
+                                {card}
+                            </Link>
+                        ) : (
+                            card
+                        )}
+                    </div>
+                );
+            })}
         </div>
     );
 }

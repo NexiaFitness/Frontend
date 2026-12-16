@@ -22,6 +22,24 @@ const queueItem = {
 };
 
 describe("parseSupervisionHome", () => {
+    it("lee paused_clients cuando viene en la respuesta", () => {
+        const home = parseSupervisionHome({
+            attention_count: 0,
+            without_trainer_count: 0,
+            active_clients: 4,
+            paused_clients: 2,
+            compliance_status: "insufficient",
+            compliance_ratio: null,
+            compliance_completed: 0,
+            compliance_due: 0,
+            satisfaction_average: null,
+            satisfaction_count: 0,
+            queue: [],
+            queue_total: 0,
+        });
+        expect(home?.paused_clients).toBe(2);
+    });
+
     it("acepta las cuatro cifras y una cola corta", () => {
         const home = parseSupervisionHome({
             attention_count: 1,
@@ -37,6 +55,7 @@ describe("parseSupervisionHome", () => {
             queue_total: 1,
         });
         expect(home?.attention_count).toBe(1);
+        expect(home?.paused_clients).toBe(0);
         expect(home?.compliance_ratio).toBeNull();
         expect(home?.queue[0]?.code).toBe("NO_PRIMARY");
         expect(home?.queue[0]?.adherence_completed).toBeNull();

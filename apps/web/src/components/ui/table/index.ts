@@ -13,5 +13,5 @@ export type {
     NexiaDataTableSort,
     NexiaDataTableStatus,
     NexiaSortDirection,
-} from "./NexiaDataTable";
+} from "./nexiaDataTableTypes";
 export type { NexiaColumnPriority } from "./dataTablePresentation";

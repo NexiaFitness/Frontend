@@ -3,9 +3,7 @@
  */
 
 import React from "react";
-import { ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
-import { cn } from "@/lib/utils";
 import type { OrgClientHistory } from "@nexia/shared";
 import { Button } from "@/components/ui/buttons/Button";
 import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
@@ -69,8 +67,9 @@ import {
     orgClientHistoryEventLabel,
 } from "./orgClientHistoryCopy";
 import { OrgClientComplianceWeeks } from "./OrgClientComplianceWeeks";
+import { OrgClientHistorySection } from "./OrgClientHistorySection";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
-import { useIsMdViewport } from "@/hooks/useIsMdViewport";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 export type OrgClientHistoryViewProps = {
     history: OrgClientHistory | null;
@@ -89,67 +88,6 @@ export type OrgClientHistoryViewProps = {
     serviceError?: string | null;
     today?: Date;
 };
-
-function OrgClientHistorySection({
-    id,
-    title,
-    open,
-    onOpenChange,
-    summary,
-    children,
-    collapsible,
-}: {
-    id: string;
-    title: string;
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-    summary?: string;
-    children: React.ReactNode;
-    collapsible: boolean;
-}) {
-    const titleId = `${id}-title`;
-    const bodyId = `${id}-body`;
-    const expanded = !collapsible || open;
-
-    return (
-        <section className={ORG_PORTAL_SECTION} aria-labelledby={titleId}>
-            {collapsible ? (
-                <button
-                    type="button"
-                    className="flex min-h-touch w-full items-center gap-2 text-left"
-                    aria-expanded={open}
-                    aria-controls={bodyId}
-                    onClick={() => onOpenChange(!open)}
-                >
-                    <h2 id={titleId} className={ORG_CLIENT_HISTORY_SECTION_TITLE}>
-                        {title}
-                    </h2>
-                    {summary && !open ? (
-                        <span className={cn(ORG_CLIENT_HISTORY_META, "min-w-0 flex-1 truncate")}>
-                            {summary}
-                        </span>
-                    ) : null}
-                    <ChevronDown
-                        aria-hidden="true"
-                        className={cn(
-                            "ml-auto size-4 shrink-0 text-muted-foreground motion-reduce:transition-none motion-safe:transition-transform motion-safe:duration-200",
-                            open && "rotate-180",
-                        )}
-                    />
-                </button>
-            ) : (
-                <h2 id={titleId} className={ORG_CLIENT_HISTORY_SECTION_TITLE}>
-                    {title}
-                </h2>
-            )}
-            {expanded ? (
-                <div id={bodyId} className={collapsible ? "mt-3" : undefined}>
-                    {children}
-                </div>
-            ) : null}
-        </section>
-    );
-}
 
 function pauseToggleLabel(paused: boolean, pending: ServiceAction | null): string {
     if (pending === "pause") return PAUSE_LOADING;
@@ -178,7 +116,7 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
         history == null ? "Cliente" : personLabel(history.nombre, history.apellidos),
     );
     const [confirmBack, setConfirmBack] = React.useState(false);
-    const isMd = useIsMdViewport();
+    const isMd = useMediaQuery("(min-width: 768px)");
     const collapsible = !isMd;
     const [sectionOpen, setSectionOpen] = React.useState({
         company: true,

@@ -56,6 +56,8 @@ export interface SupervisionHome {
     attention_count: number;
     without_trainer_count: number;
     active_clients: number;
+    /** In service but paused; not included in active_clients (spec 19 D3). */
+    paused_clients: number;
     /** Present when the request used gym_id: active clients across the caller's visible centers. */
     scope_active_clients?: number | null;
     compliance_status: SupervisionComplianceStatus;
@@ -291,6 +293,9 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
     const attention = readCount(data.attention_count);
     const withoutTrainer = readCount(data.without_trainer_count);
     const active = readCount(data.active_clients);
+    const pausedRaw = data.paused_clients;
+    const paused =
+        pausedRaw === undefined ? 0 : readCount(pausedRaw);
     const status = oneOf(data.compliance_status, ["insufficient", "value"] as const);
     const ratio = readNullableNumber(data.compliance_ratio);
     const completed = readCount(data.compliance_completed);
@@ -313,6 +318,7 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
         attention == null ||
         withoutTrainer == null ||
         active == null ||
+        paused == null ||
         status == null ||
         ratio === undefined ||
         completed == null ||
@@ -334,6 +340,7 @@ export function parseSupervisionHome(data: unknown): SupervisionHome | null {
         attention_count: attention,
         without_trainer_count: withoutTrainer,
         active_clients: active,
+        paused_clients: paused,
         ...(scopeActive !== undefined ? { scope_active_clients: scopeActive } : {}),
         ...(scopeStaff != null ? { scope_staff_count: scopeStaff } : {}),
         compliance_status: status,

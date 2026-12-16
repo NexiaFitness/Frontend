@@ -1,14 +1,8 @@
 /**
  * NexiaDataTable.tsx — Tabla con prioridad de columnas, lista en móvil y ordenación.
- * Contexto: F1-UI0. P5b la usa en Clientes y Equipo. La paginación y el estado de error entran por props: el error de consulta sigue siendo ResourceQueryState, en la pantalla.
- * Notas de mantenimiento: por debajo de md se pinta una lista; desde md, una tabla real. Las dos están en el DOM y el CSS oculta una. Si hay href, la fila es un Link; si hay onRowActivate, un botón. El href gana cuando llegan los dos. La columna ancla del enlace es la primera de prioridad 1. `surface="plain"` no añade cristal: la tarjeta la pone quien envuelve la tabla. Prioridad 3: desplegable «Más datos» en tablet y móvil (guía 07 §4.1).
- * @author Frontend Team
- * @since 2026-12-02
  */
 
 import React from "react";
-import { ArrowDown, ArrowUp, ChevronDown, ChevronsUpDown } from "lucide-react";
-import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/buttons/Button";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
@@ -16,96 +10,87 @@ import { NexiaSkeletonLine, NexiaSkeletonRow } from "@/components/ui/skeleton";
 import {
     NEXIA_DATA_TABLE,
     NEXIA_DATA_TABLE_BODY,
-    NEXIA_DATA_TABLE_DETAIL_GRID,
-    NEXIA_DATA_TABLE_DETAIL_LABEL,
     NEXIA_DATA_TABLE_DETAIL_ROW,
-    NEXIA_DATA_TABLE_DETAIL_VALUE,
     NEXIA_DATA_TABLE_LIST_DIVIDER,
-    NEXIA_DATA_TABLE_LIST_EXPANDED,
-    NEXIA_DATA_TABLE_LIST_LINK,
-    NEXIA_DATA_TABLE_LIST_LINK_PLAIN,
-    NEXIA_DATA_TABLE_LIST_MAIN,
-    NEXIA_DATA_TABLE_LIST_META,
-    NEXIA_DATA_TABLE_LIST_PRIMARY,
-    NEXIA_DATA_TABLE_LIST_ROW,
+    NEXIA_DATA_TABLE_MOBILE_SORT,
+    NEXIA_DATA_TABLE_MOBILE_SORT_LABEL,
+    NEXIA_DATA_TABLE_MOBILE_SORT_SELECT,
     NEXIA_DATA_TABLE_MORE_LABEL,
-    NEXIA_DATA_TABLE_MORE_TOGGLE,
     NEXIA_DATA_TABLE_PLAIN_BLEED,
     NEXIA_DATA_TABLE_ROOT,
+    NEXIA_DATA_TABLE_ROW,
+    NEXIA_DATA_TABLE_SORT_BUTTON,
     nexiaDataTableCellClass,
     nexiaDataTableHeadCellClass,
     nexiaDataTableListClass,
     nexiaDataTablePanelClass,
-    type NexiaDataTableSurface,
-    NEXIA_DATA_TABLE_ROW,
-    NEXIA_DATA_TABLE_ROW_BUTTON,
-    NEXIA_DATA_TABLE_ROW_LINK,
-    NEXIA_DATA_TABLE_SORT_BUTTON,
     nexiaDataTablePriorityClass,
-    type NexiaColumnPriority,
 } from "./dataTablePresentation";
+import {
+    anchorColumnId,
+    ariaSort,
+    ListRow,
+    MoreDataGrid,
+    MoreDataToggle,
+    nextDirection,
+    RowAnchor,
+    SortIcon,
+    tertiaryColumns,
+} from "./nexiaDataTableParts";
+import type {
+    NexiaDataTableColumn,
+    NexiaDataTableProps,
+    NexiaDataTableSort,
+    NexiaDataTableStatus,
+    NexiaSortDirection,
+} from "./nexiaDataTableTypes";
 
-export type NexiaSortDirection = "asc" | "desc";
+export type {
+    NexiaDataTableColumn,
+    NexiaDataTableProps,
+    NexiaDataTableSort,
+    NexiaDataTableStatus,
+    NexiaSortDirection,
+};
 
-export interface NexiaDataTableSort {
-    columnId: string;
-    direction: NexiaSortDirection;
-}
-
-export interface NexiaDataTableColumn<T> {
-    id: string;
-    header: string;
-    priority: NexiaColumnPriority;
-    sortable?: boolean;
-    cell: (row: T) => React.ReactNode;
-}
-
-export type NexiaDataTableStatus = "ready" | "loading" | "empty" | "error";
-
-export interface NexiaDataTableProps<T> {
-    caption: string;
+function MobileSortBar<T>({
+    columns,
+    sort,
+    onSortChange,
+}: {
     columns: NexiaDataTableColumn<T>[];
-    rows: T[];
-    getRowKey: (row: T) => string;
-    getRowLabel: (row: T) => string;
-    getRowHref?: (row: T) => string;
-    onRowActivate?: (row: T) => void;
-    sort?: NexiaDataTableSort | null;
-    onSortChange?: (columnId: string, direction: NexiaSortDirection) => void;
-    status?: NexiaDataTableStatus;
-    empty?: React.ReactNode;
-    error?: React.ReactNode;
-    loadingRowCount?: number;
-    pagination?: React.ReactNode;
-    className?: string;
-    surface?: NexiaDataTableSurface;
-}
-
-function nextDirection(
-    sort: NexiaDataTableSort | null | undefined,
-    columnId: string,
-): NexiaSortDirection {
-    if (sort?.columnId === columnId && sort.direction === "asc") return "desc";
-    return "asc";
-}
-
-function anchorColumnId<T>(columns: NexiaDataTableColumn<T>[]): string | undefined {
-    const primary = columns.find((column) => column.priority === 1);
-    return (primary ?? columns[0])?.id;
-}
-
-function tertiaryColumns<T>(columns: NexiaDataTableColumn<T>[]): NexiaDataTableColumn<T>[] {
-    return columns.filter((column) => column.priority === 3);
-}
-
-function ariaSort(
-    sort: NexiaDataTableSort | null | undefined,
-    columnId: string,
-    sortable: boolean,
-): "ascending" | "descending" | "none" | undefined {
-    if (!sortable) return undefined;
-    if (sort?.columnId !== columnId) return "none";
-    return sort.direction === "asc" ? "ascending" : "descending";
+    sort: NexiaDataTableSort | null | undefined;
+    onSortChange: (columnId: string, direction: NexiaSortDirection) => void;
+}) {
+    const sortable = columns.filter((column) => column.sortable === true);
+    if (sortable.length === 0) return null;
+    const value = sort?.columnId ?? sortable[0].id;
+    return (
+        <div className={NEXIA_DATA_TABLE_MOBILE_SORT}>
+            <label htmlFor="nexia-table-sort" className={NEXIA_DATA_TABLE_MOBILE_SORT_LABEL}>
+                Ordenar por
+            </label>
+            <select
+                id="nexia-table-sort"
+                className={NEXIA_DATA_TABLE_MOBILE_SORT_SELECT}
+                value={value}
+                onChange={(event) => {
+                    const columnId = event.target.value;
+                    const direction =
+                        sort?.columnId === columnId
+                            ? nextDirection(sort, columnId)
+                            : "asc";
+                    onSortChange(columnId, direction);
+                }}
+            >
+                {sortable.map((column) => (
+                    <option key={column.id} value={column.id}>
+                        {column.header}
+                    </option>
+                ))}
+            </select>
+        </div>
+    );
 }
 
 export function NexiaDataTable<T>({
@@ -150,6 +135,9 @@ export function NexiaDataTable<T>({
 
     return (
         <div className={cn(NEXIA_DATA_TABLE_ROOT, className)}>
+            {onSortChange != null ? (
+                <MobileSortBar columns={columns} sort={sort} onSortChange={onSortChange} />
+            ) : null}
             <ul
                 aria-label={caption}
                 className={cn(nexiaDataTableListClass(surface), surface === "plain" && NEXIA_DATA_TABLE_PLAIN_BLEED)}
@@ -316,177 +304,5 @@ export function NexiaDataTable<T>({
 
             {showRows && pagination ? pagination : null}
         </div>
-    );
-}
-
-function MoreDataToggle({
-    expanded,
-    onClick,
-}: {
-    expanded: boolean;
-    onClick: () => void;
-}) {
-    return (
-        <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className={NEXIA_DATA_TABLE_MORE_TOGGLE}
-            aria-expanded={expanded}
-            aria-label={NEXIA_DATA_TABLE_MORE_LABEL}
-            onClick={(event) => {
-                event.stopPropagation();
-                onClick();
-            }}
-        >
-            <ChevronDown
-                aria-hidden="true"
-                className={cn(
-                    "size-4 motion-reduce:transition-none motion-safe:transition-transform motion-safe:duration-200",
-                    expanded && "rotate-180",
-                )}
-            />
-        </Button>
-    );
-}
-
-function MoreDataGrid<T>({
-    row,
-    columns,
-}: {
-    row: T;
-    columns: NexiaDataTableColumn<T>[];
-}) {
-    return (
-        <dl className={NEXIA_DATA_TABLE_DETAIL_GRID}>
-            {columns.map((column) => (
-                <React.Fragment key={column.id}>
-                    <dt className={NEXIA_DATA_TABLE_DETAIL_LABEL}>{column.header}</dt>
-                    <dd className={NEXIA_DATA_TABLE_DETAIL_VALUE}>{column.cell(row)}</dd>
-                </React.Fragment>
-            ))}
-        </dl>
-    );
-}
-
-function SortIcon({ active, direction }: { active: boolean; direction?: NexiaSortDirection }) {
-    if (!active || direction == null) return <ChevronsUpDown aria-hidden="true" />;
-    if (direction === "asc") return <ArrowUp aria-hidden="true" />;
-    return <ArrowDown aria-hidden="true" />;
-}
-
-function RowAnchor({
-    label,
-    href,
-    onActivate,
-    children,
-}: {
-    label: string;
-    href?: string;
-    onActivate?: () => void;
-    children: React.ReactNode;
-}) {
-    if (href) {
-        return (
-            <Link to={href} aria-label={label} className={NEXIA_DATA_TABLE_ROW_LINK}>
-                {children}
-            </Link>
-        );
-    }
-    if (onActivate) {
-        return (
-            <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                aria-label={label}
-                className={NEXIA_DATA_TABLE_ROW_BUTTON}
-                onClick={onActivate}
-            >
-                {children}
-            </Button>
-        );
-    }
-    return <>{children}</>;
-}
-
-function ListRow<T>({
-    row,
-    columns,
-    detailColumns,
-    label,
-    href,
-    onActivate,
-    plain,
-    expanded,
-    showMoreData,
-    onToggleMore,
-}: {
-    row: T;
-    columns: NexiaDataTableColumn<T>[];
-    detailColumns: NexiaDataTableColumn<T>[];
-    label: string;
-    href?: string;
-    onActivate?: (row: T) => void;
-    plain: boolean;
-    expanded: boolean;
-    showMoreData: boolean;
-    onToggleMore: () => void;
-}) {
-    const primary = columns.filter((column) => column.priority === 1);
-    const secondary = columns.filter((column) => column.priority === 2);
-    const body = (
-        <>
-            {primary.map((column) => (
-                <span key={column.id} className={NEXIA_DATA_TABLE_LIST_PRIMARY}>
-                    {column.cell(row)}
-                </span>
-            ))}
-            {secondary.map((column) => (
-                <span key={column.id} className={NEXIA_DATA_TABLE_LIST_META}>
-                    {column.cell(row)}
-                </span>
-            ))}
-        </>
-    );
-
-    const linkClass = plain ? NEXIA_DATA_TABLE_LIST_LINK_PLAIN : NEXIA_DATA_TABLE_LIST_LINK;
-
-    const main =
-        href != null ? (
-            <Link to={href} aria-label={label} className={cn(linkClass, NEXIA_DATA_TABLE_LIST_MAIN)}>
-                {body}
-            </Link>
-        ) : onActivate != null ? (
-            <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                aria-label={label}
-                className={cn(
-                    linkClass,
-                    NEXIA_DATA_TABLE_LIST_MAIN,
-                    "h-auto hover:bg-primary/10",
-                )}
-                onClick={() => onActivate(row)}
-            >
-                {body}
-            </Button>
-        ) : (
-            <div className={cn(plain ? "px-4 py-3" : "px-3 py-3", NEXIA_DATA_TABLE_LIST_MAIN)}>{body}</div>
-        );
-
-    return (
-        <>
-            <div className={NEXIA_DATA_TABLE_LIST_ROW}>
-                {main}
-                {showMoreData ? <MoreDataToggle expanded={expanded} onClick={onToggleMore} /> : null}
-            </div>
-            {showMoreData && expanded ? (
-                <div className={NEXIA_DATA_TABLE_LIST_EXPANDED}>
-                    <MoreDataGrid row={row} columns={detailColumns} />
-                </div>
-            ) : null}
-        </>
     );
 }
