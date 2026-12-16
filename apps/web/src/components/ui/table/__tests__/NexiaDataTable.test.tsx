@@ -137,6 +137,26 @@ describe("NexiaDataTable", () => {
         expect(document.querySelectorAll('[data-nexia-skeleton="row"]')).toHaveLength(2);
     });
 
+    it("despliega columnas de prioridad 3 con Más datos fuera del enlace de la fila", async () => {
+        const user = userEvent.setup();
+        renderTable();
+
+        expect(screen.getByText("Fuerza")).toBeInTheDocument();
+        const toggles = screen.getAllByRole("button", { name: "Más datos" });
+        expect(toggles.length).toBeGreaterThanOrEqual(1);
+        toggles.forEach((toggle) => expect(toggle).toHaveAttribute("aria-expanded", "false"));
+
+        await user.click(toggles[0]);
+        expect(toggles[0]).toHaveAttribute("aria-expanded", "true");
+        expect(screen.getAllByText("Plan").length).toBeGreaterThanOrEqual(1);
+        expect(screen.getAllByText("Fuerza").length).toBeGreaterThanOrEqual(2);
+
+        const rowLinks = screen.getAllByRole("link", { name: "Ver a Ana García" });
+        rowLinks.forEach((link) => {
+            expect(link.querySelector('button[aria-label="Más datos"]')).toBeNull();
+        });
+    });
+
     it("plain no añade el cristal: la tarjeta la pone quien envuelve la tabla", () => {
         const view = renderTable({ surface: "plain" });
         const plainList = screen.getByRole("list", { name: "Clientes de la empresa" });

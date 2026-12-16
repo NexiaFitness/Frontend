@@ -3,7 +3,9 @@
  */
 
 import React from "react";
+import { ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
+import { cn } from "@/lib/utils";
 import type { OrgClientHistory } from "@nexia/shared";
 import { Button } from "@/components/ui/buttons/Button";
 import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
@@ -68,6 +70,7 @@ import {
 } from "./orgClientHistoryCopy";
 import { OrgClientComplianceWeeks } from "./OrgClientComplianceWeeks";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
+import { useIsMdViewport } from "@/hooks/useIsMdViewport";
 
 export type OrgClientHistoryViewProps = {
     history: OrgClientHistory | null;
@@ -86,6 +89,67 @@ export type OrgClientHistoryViewProps = {
     serviceError?: string | null;
     today?: Date;
 };
+
+function OrgClientHistorySection({
+    id,
+    title,
+    open,
+    onOpenChange,
+    summary,
+    children,
+    collapsible,
+}: {
+    id: string;
+    title: string;
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    summary?: string;
+    children: React.ReactNode;
+    collapsible: boolean;
+}) {
+    const titleId = `${id}-title`;
+    const bodyId = `${id}-body`;
+    const expanded = !collapsible || open;
+
+    return (
+        <section className={ORG_PORTAL_SECTION} aria-labelledby={titleId}>
+            {collapsible ? (
+                <button
+                    type="button"
+                    className="flex min-h-touch w-full items-center gap-2 text-left"
+                    aria-expanded={open}
+                    aria-controls={bodyId}
+                    onClick={() => onOpenChange(!open)}
+                >
+                    <h2 id={titleId} className={ORG_CLIENT_HISTORY_SECTION_TITLE}>
+                        {title}
+                    </h2>
+                    {summary && !open ? (
+                        <span className={cn(ORG_CLIENT_HISTORY_META, "min-w-0 flex-1 truncate")}>
+                            {summary}
+                        </span>
+                    ) : null}
+                    <ChevronDown
+                        aria-hidden="true"
+                        className={cn(
+                            "ml-auto size-4 shrink-0 text-muted-foreground motion-reduce:transition-none motion-safe:transition-transform motion-safe:duration-200",
+                            open && "rotate-180",
+                        )}
+                    />
+                </button>
+            ) : (
+                <h2 id={titleId} className={ORG_CLIENT_HISTORY_SECTION_TITLE}>
+                    {title}
+                </h2>
+            )}
+            {expanded ? (
+                <div id={bodyId} className={collapsible ? "mt-3" : undefined}>
+                    {children}
+                </div>
+            ) : null}
+        </section>
+    );
+}
 
 function pauseToggleLabel(paused: boolean, pending: ServiceAction | null): string {
     if (pending === "pause") return PAUSE_LOADING;
@@ -114,6 +178,14 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
         history == null ? "Cliente" : personLabel(history.nombre, history.apellidos),
     );
     const [confirmBack, setConfirmBack] = React.useState(false);
+    const isMd = useIsMdViewport();
+    const collapsible = !isMd;
+    const [sectionOpen, setSectionOpen] = React.useState({
+        company: true,
+        weeks: false,
+        ratings: false,
+        upcoming: false,
+    });
     const left = history?.service_status === "left";
     const paused = history?.service_status === "paused";
     const busy = servicePending != null;
@@ -150,6 +222,17 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
                     <NexiaEmptyState title={ORG_CLIENT_HISTORY_MISSING} />
                 ) : (
                     <>
+                        {!isMd && paused ? (
+                            <Alert
+                                variant="warning"
+                                className="md:hidden"
+                                title={SERVICE_PAUSED_LABEL}
+                                description={pausedBody(history.trainer_id != null)}
+                            />
+                        ) : null}
+                        {!isMd && serviceError ? (
+                            <Alert variant="error" className="md:hidden" description={serviceError} />
+                        ) : null}
                         <section className={ORG_PORTAL_SECTION}>
                             <h2 className={ORG_CLIENT_HISTORY_SECTION_TITLE}>{ORG_COLUMN_ADHERENCE}</h2>
                             <p className="mt-2 text-lg font-medium">
@@ -186,7 +269,7 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
                                     <dt className={ORG_CLIENT_HISTORY_META}>{ORG_COLUMN_NEXT_SESSION}</dt>
                                     <dd>{nextSessionLabel(history.next_session_on, today)}</dd>
                                 </div>
-                                {paused ? (
+                                {paused && isMd ? (
                                     <div className="sm:col-span-2">
                                         <dt className={ORG_CLIENT_HISTORY_META}>{SERVICE_LABEL}</dt>
                                         <dd className="font-medium">{SERVICE_PAUSED_LABEL}</dd>
@@ -198,11 +281,21 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
                             </dl>
                         </section>
 
-                        <section className={ORG_PORTAL_SECTION}>
-                            <h2 className={ORG_CLIENT_HISTORY_SECTION_TITLE}>
-                                {ORG_CLIENT_HISTORY_WITH_COMPANY}
-                            </h2>
-                            <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+                        <OrgClientHistorySection
+                            id="org-client-company"
+                            title={ORG_CLIENT_HISTORY_WITH_COMPANY}
+                            collapsible={collapsible}
+                            open={sectionOpen.company}
+                            onOpenChange={(open) =>
+                                setSectionOpen((prev) => ({ ...prev, company: open }))
+                            }
+                            summary={
+                                history.with_company_since
+                                    ? orgClientHistoryEventDate(history.with_company_since)
+                                    : undefined
+                            }
+                        >
+                            <dl className="grid gap-3 text-sm sm:grid-cols-2">
                                 <div>
                                     <dt className={ORG_CLIENT_HISTORY_META}>{ORG_CLIENT_HISTORY_SINCE}</dt>
                                     <dd>
@@ -247,24 +340,34 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
                                     {ORG_CLIENT_HISTORY_TIMELINE}: sin hechos registrados.
                                 </p>
                             )}
-                        </section>
+                        </OrgClientHistorySection>
 
-                        <section className={ORG_PORTAL_SECTION}>
-                            <h2 className={ORG_CLIENT_HISTORY_SECTION_TITLE}>
-                                {ORG_CLIENT_HISTORY_WEEKS}
-                            </h2>
-                            <p className={`mt-1 ${ORG_CLIENT_HISTORY_META}`}>
-                                {ORG_CLIENT_HISTORY_WEEKS_HINT}
-                            </p>
+                        <OrgClientHistorySection
+                            id="org-client-weeks"
+                            title={ORG_CLIENT_HISTORY_WEEKS}
+                            collapsible={collapsible}
+                            open={sectionOpen.weeks}
+                            onOpenChange={(open) =>
+                                setSectionOpen((prev) => ({ ...prev, weeks: open }))
+                            }
+                            summary={`${history.compliance_weeks.length} semanas`}
+                        >
+                            <p className={ORG_CLIENT_HISTORY_META}>{ORG_CLIENT_HISTORY_WEEKS_HINT}</p>
                             <div className="mt-4">
                                 <OrgClientComplianceWeeks weeks={history.compliance_weeks} />
                             </div>
-                        </section>
+                        </OrgClientHistorySection>
 
-                        <section className={ORG_PORTAL_SECTION}>
-                            <h2 className={ORG_CLIENT_HISTORY_SECTION_TITLE}>
-                                {ORG_CLIENT_HISTORY_RATINGS}
-                            </h2>
+                        <OrgClientHistorySection
+                            id="org-client-ratings"
+                            title={ORG_CLIENT_HISTORY_RATINGS}
+                            collapsible={collapsible}
+                            open={sectionOpen.ratings}
+                            onOpenChange={(open) =>
+                                setSectionOpen((prev) => ({ ...prev, ratings: open }))
+                            }
+                            summary={`${history.ratings.length} valoraciones`}
+                        >
                             {history.ratings.length === 0 ? (
                                 <p className={`mt-2 ${ORG_CLIENT_HISTORY_META}`}>Sin valoraciones.</p>
                             ) : (
@@ -287,15 +390,19 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
                                     ))}
                                 </ul>
                             )}
-                        </section>
+                        </OrgClientHistorySection>
 
-                        <section className={ORG_PORTAL_SECTION}>
-                            <h2 className={ORG_CLIENT_HISTORY_SECTION_TITLE}>
-                                {ORG_CLIENT_HISTORY_UPCOMING}
-                            </h2>
-                            <p className={`mt-1 ${ORG_CLIENT_HISTORY_META}`}>
-                                {ORG_CLIENT_HISTORY_UPCOMING_HINT}
-                            </p>
+                        <OrgClientHistorySection
+                            id="org-client-upcoming"
+                            title={ORG_CLIENT_HISTORY_UPCOMING}
+                            collapsible={collapsible}
+                            open={sectionOpen.upcoming}
+                            onOpenChange={(open) =>
+                                setSectionOpen((prev) => ({ ...prev, upcoming: open }))
+                            }
+                            summary={`${history.upcoming_sessions.length} sesiones`}
+                        >
+                            <p className={ORG_CLIENT_HISTORY_META}>{ORG_CLIENT_HISTORY_UPCOMING_HINT}</p>
                             {history.upcoming_sessions.length === 0 ? (
                                 <p className={`mt-3 ${ORG_CLIENT_HISTORY_META}`}>
                                     {ORG_CLIENT_HISTORY_NO_UPCOMING}
@@ -318,11 +425,11 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
                                     ))}
                                 </ul>
                             )}
-                        </section>
+                        </OrgClientHistorySection>
 
                         <section className={ORG_PORTAL_SECTION}>
                             <h2 className={ORG_CLIENT_HISTORY_SECTION_TITLE}>{SERVICE_ZONE_TITLE}</h2>
-                            {serviceError ? (
+                            {serviceError && isMd ? (
                                 <p role="alert" className="mt-2 text-sm text-destructive">
                                     {serviceError}
                                 </p>

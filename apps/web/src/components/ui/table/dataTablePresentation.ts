@@ -95,3 +95,24 @@ export const NEXIA_DATA_TABLE_LIST_PRIMARY = "w-full min-w-0 truncate text-sm fo
 export const NEXIA_DATA_TABLE_LIST_META = "w-full min-w-0 truncate text-sm text-muted-foreground";
 
 export const NEXIA_DATA_TABLE_BODY = "[&>tr:last-child>td]:border-b-0";
+
+export const NEXIA_DATA_TABLE_MORE_TOGGLE =
+    "relative z-10 min-h-touch min-w-touch shrink-0 justify-center px-2 text-xs font-medium text-muted-foreground hover:bg-primary/10 hover:text-foreground motion-reduce:transition-none motion-safe:transition-colors";
+
+export const NEXIA_DATA_TABLE_MORE_LABEL = "Más datos";
+
+export const NEXIA_DATA_TABLE_DETAIL_ROW = "bg-muted/30 xl:hidden";
+
+export const NEXIA_DATA_TABLE_DETAIL_GRID =
+    "grid grid-cols-2 gap-x-4 gap-y-2 px-3 py-3 text-sm md:px-4";
+
+export const NEXIA_DATA_TABLE_DETAIL_LABEL = "text-xs text-muted-foreground";
+
+export const NEXIA_DATA_TABLE_DETAIL_VALUE = "text-right font-medium text-foreground";
+
+export const NEXIA_DATA_TABLE_LIST_ROW = "flex w-full items-stretch";
+
+export const NEXIA_DATA_TABLE_LIST_MAIN = "min-w-0 flex-1";
+
+export const NEXIA_DATA_TABLE_LIST_EXPANDED =
+    "border-t border-border/60 px-3 py-3 motion-reduce:transition-none motion-safe:transition-[height,opacity] motion-safe:duration-200 motion-safe:ease-out md:px-4";
