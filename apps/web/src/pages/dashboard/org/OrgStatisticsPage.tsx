@@ -11,11 +11,15 @@ export default function OrgStatisticsPage() {
     return (
         <OrgStatisticsView
             row={statistics.row}
+            portfolio={statistics.portfolio}
             status={statistics.status}
+            portfolioStatus={statistics.portfolioStatus}
             datesReady={statistics.datesReady}
             error={statistics.error}
+            portfolioError={statistics.portfolioError}
             onRetry={statistics.retry}
             companyWide={statistics.companyWide}
+            gymId={statistics.gymId}
             range={statistics.range}
             start={statistics.start}
             end={statistics.end}

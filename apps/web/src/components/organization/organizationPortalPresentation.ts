@@ -21,8 +21,9 @@ export const ORG_PORTAL_EYEBROW = NEXIA_PORTAL_PAGE_EYEBROW;
 
 export const ORG_PORTAL_KPI_GRID = NEXIA_KPI_GRID;
 
-/** Estadísticas tiene tres cifras. La rejilla de Inicio sigue en cuatro. */
-export const ORG_STATISTICS_KPI_GRID = "grid grid-cols-1 items-stretch gap-3 sm:grid-cols-3 sm:gap-4";
+/** Estadísticas: cuatro tarjetas según spec 19 §3.1. */
+export const ORG_STATISTICS_KPI_GRID =
+    "grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4";
 
 export const ORG_PORTAL_KPI_GRID_CELL = NEXIA_KPI_GRID_CELL;
 
@@ -319,6 +320,8 @@ export const ORG_CLIENT_VIEW_ALL = "Todos";
 export const ORG_CLIENT_VIEW_ATTENTION = "Requieren atención";
 
 export const ORG_CLIENT_VIEW_NO_TRAINER = "Sin entrenador";
+
+export const ORG_CLIENT_VIEW_INACTIVE_14D = "Sin entrenar 14 días";
 
 export const ORG_CLIENT_VIEW_LABEL = "Vista de clientes";
 

@@ -96,6 +96,8 @@ export interface SupervisionRosterRow {
     satisfaction_on: string | null;
     /** Absent on older payloads. Missing means still in service. */
     service_status?: ServiceStatus;
+    /** Server-side D8. Absent on older payloads means not inactive. */
+    inactive_14d?: boolean;
 }
 
 export interface SupervisionTrainer {
@@ -389,6 +391,7 @@ export function parseSupervisionRosterRow(item: unknown): SupervisionRosterRow |
     const rating = readNullableInt(item.satisfaction_rating);
     const satisfactionOn = readNullableText(item.satisfaction_on);
     const serviceStatus = readRosterServiceStatus(item.service_status);
+    const inactive14d = typeof item.inactive_14d === "boolean" ? item.inactive_14d : false;
     if (
         clientId == null ||
         nombre == null ||
@@ -430,6 +433,7 @@ export function parseSupervisionRosterRow(item: unknown): SupervisionRosterRow |
         satisfaction_rating: rating,
         satisfaction_on: satisfactionOn,
         service_status: serviceStatus,
+        inactive_14d: inactive14d,
     };
 }
 

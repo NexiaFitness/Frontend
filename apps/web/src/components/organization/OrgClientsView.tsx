@@ -37,6 +37,7 @@ import {
     ORG_CLIENT_VIEW_ATTENTION,
     ORG_CLIENT_VIEW_LABEL,
     ORG_CLIENT_VIEW_NO_TRAINER,
+    ORG_CLIENT_VIEW_INACTIVE_14D,
     ORG_CLIENTS_CAPTION,
     ORG_CLIENTS_SEARCH_LABEL,
     ORG_CLIENTS_SEARCH_PLACEHOLDER,
@@ -288,6 +289,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                                         { id: "atencion", label: ORG_CLIENT_VIEW_ATTENTION },
                                         { id: "sin-entrenador", label: ORG_CLIENT_VIEW_NO_TRAINER },
                                         { id: "en-pausa", label: SERVICE_PAUSED_LABEL },
+                                        { id: "sin-entrenar-14d", label: ORG_CLIENT_VIEW_INACTIVE_14D },
                                     ],
                                 }}
                                 selects={[

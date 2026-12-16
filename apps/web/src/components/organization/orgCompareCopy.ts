@@ -6,18 +6,27 @@
 import type { OrgCompare, OrgCompareRow } from "@nexia/shared";
 import { ORG_NO_DATA, ORG_NO_PREVIOUS_PERIOD } from "./organizationPortalPresentation";
 import { formatRatioPercent, formatSatisfaction, formatSatisfactionTrend } from "./orgSupervisionCopy";
+import { windowDayLabel } from "./orgWindowCopy";
+
+const RETENTION_FOLLOW_COMPANY = "Siguen en la empresa";
+const RETENTION_FOLLOW_TRAINER = "Siguen con el mismo entrenador";
 
 export const ORG_COMPARE_CENTERS = "Centros";
 export const ORG_COMPARE_TRAINERS = "Entrenadores";
 export const ORG_COMPARE_NAME_CENTER = "Centro";
 export const ORG_COMPARE_NAME_TRAINER = "Entrenador";
-export const ORG_COMPARE_ACTIVE = "Activos";
+export const ORG_COMPARE_ACTIVE = "Clientes";
+export const ORG_COMPARE_NET = "Netos";
+export const ORG_COMPARE_RETENTION = "Retención";
 export const ORG_COMPARE_COMPLIANCE = "Cumplimiento";
 export const ORG_COMPARE_SATISFACTION = "Satisfacción";
+export const ORG_COMPARE_SESSIONS = "Sesiones por cliente";
+export const ORG_COMPARE_WITHOUT_NEXT = "Sin próxima (hoy)";
+export const ORG_COMPARE_LOW_RATINGS = "Valor. bajas sin seguimiento";
 export const ORG_COMPARE_EMPTY_CENTERS = "No hay centros en este alcance.";
 export const ORG_COMPARE_EMPTY_TRAINERS = "Ningún entrenador tiene clientes en este periodo.";
-export const ORG_COMPARE_TRAINER_LIVE =
-    "Cálculo vivo. Una sesión editada mueve la fila del entrenador. La del centro, no.";
+export const ORG_COMPARE_LIVE =
+    "Cálculo vivo. Una sesión editada mueve estas filas. La ventana de 28 días cerrada, no.";
 
 const NO_PREVIOUS = "no_previous_period";
 
@@ -33,10 +42,13 @@ export function compareEmpty(row: OrgCompare): string {
     return row.subject === "trainers" ? ORG_COMPARE_EMPTY_TRAINERS : ORG_COMPARE_EMPTY_CENTERS;
 }
 
-/** Only the trainer rows are a fresh count when the cards still belong to the night. */
 export function compareLiveNote(row: OrgCompare): string | null {
-    if (row.subject !== "trainers" || !row.live) return null;
-    return ORG_COMPARE_TRAINER_LIVE;
+    return row.live ? ORG_COMPARE_LIVE : null;
+}
+
+export function compareHistoryNote(row: OrgCompare): string | null {
+    if (row.history_since == null || row.start >= row.history_since) return null;
+    return `Datos desde ${windowDayLabel(row.history_since)}`;
 }
 
 /**
@@ -75,6 +87,61 @@ export function compareComplianceCell(
         value: formatRatioPercent(ratio),
         detail: joinDetail(sample, pointCaption(row.compliance_delta, omitMissing)),
     };
+}
+
+export function compareNetCell(row: OrgCompareRow): { value: string; detail: string | null } {
+    if (row.client_net === "") return { value: "—", detail: null };
+    return { value: row.client_net, detail: null };
+}
+
+export function compareRetentionCell(
+    row: OrgCompareRow,
+    omitMissing = false,
+): { value: string; detail: string | null } {
+    if (row.retention_status === "no_history") {
+        return { value: ORG_NO_DATA, detail: "Historia incompleta" };
+    }
+    if (row.retention_status !== "value" || row.retention_base == null || row.retention_retained == null) {
+        return { value: ORG_NO_DATA, detail: null };
+    }
+    const ratio = row.retention_base === 0 ? 0 : row.retention_retained / row.retention_base;
+    const company = `${RETENTION_FOLLOW_COMPANY}: ${row.retention_retained} de ${row.retention_base}`;
+    const same =
+        row.retained_same_trainer != null
+            ? `${RETENTION_FOLLOW_TRAINER}: ${row.retained_same_trainer}`
+            : null;
+    const detailParts = [company, same, pointCaption(row.retention_delta, omitMissing)].filter(
+        (part) => part != null && part !== "",
+    );
+    return {
+        value: formatRatioPercent(ratio),
+        detail: detailParts.join(" · "),
+    };
+}
+
+export function compareSessionsPerClientCell(row: OrgCompareRow): { value: string; detail: string | null } {
+    if (
+        row.active_clients == null ||
+        row.active_clients === 0 ||
+        row.compliance_status !== "value" ||
+        row.compliance_completed == null
+    ) {
+        return { value: ORG_NO_DATA, detail: null };
+    }
+    const ratio = row.compliance_completed / row.active_clients;
+    return {
+        value: ratio.toLocaleString("es-ES", { maximumFractionDigits: 1 }),
+        detail: `${row.compliance_completed} sesiones`,
+    };
+}
+
+export function compareWithoutNextCell(row: OrgCompareRow): { value: string; detail: string | null } {
+    if (row.clients_without_next_session == null) return { value: "—", detail: null };
+    return { value: String(row.clients_without_next_session), detail: null };
+}
+
+export function compareLowRatingsCell(row: OrgCompareRow): { value: string; detail: string | null } {
+    return { value: String(row.low_ratings_open_count), detail: null };
 }
 
 export function compareSatisfactionCell(

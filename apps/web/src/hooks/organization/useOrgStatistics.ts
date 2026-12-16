@@ -7,6 +7,7 @@ import {
     useGetOrgSupervisionCompareQuery,
     useGetOrgSupervisionEvolutionQuery,
     useGetOrgSupervisionHomeQuery,
+    useGetOrgSupervisionPortfolioQuery,
     type OrgEvolutionRange,
 } from "@nexia/shared";
 import { orgQueryStatus, useOrgCompany } from "./useOrgCompany";
@@ -36,6 +37,15 @@ export function useOrgStatistics() {
         { skip: !companyReady || !datesReady },
     );
     const compare = useGetOrgSupervisionCompareQuery(
+        {
+            orgId: activeOrgId ?? 0,
+            range,
+            ...(gymId != null ? { gymId } : {}),
+            ...(range === "custom" ? { start, end } : {}),
+        },
+        { skip: !companyReady || !datesReady },
+    );
+    const portfolio = useGetOrgSupervisionPortfolioQuery(
         {
             orgId: activeOrgId ?? 0,
             range,
@@ -80,12 +90,17 @@ export function useOrgStatistics() {
         retry: () => {
             void evolution.refetch();
             void compare.refetch();
+            void portfolio.refetch();
         },
+        portfolio: datesReady ? portfolio.data : undefined,
+        portfolioStatus: !companyReady ? "loading" : datesReady ? orgQueryStatus(portfolio) : "ready",
+        portfolioError: portfolio.error,
         compare: datesReady ? compare.data : undefined,
         compareStatus: !companyReady ? "loading" : datesReady ? orgQueryStatus(compare) : "ready",
         compareError: compare.error,
         retryCompare: () => compare.refetch(),
         companyWide: !isCenterScope,
+        gymId: gymId ?? undefined,
         range,
         start,
         end,

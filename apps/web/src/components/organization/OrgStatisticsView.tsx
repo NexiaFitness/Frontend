@@ -1,17 +1,14 @@
 /**
- * OrgStatisticsView.tsx — Estadísticas de un ámbito, en el rango elegido.
- * Las tres tarjetas se quedan. Debajo, las tres líneas y la comparación.
+ * OrgStatisticsView.tsx — Estadísticas de empresa o de centro (spec 19 §3).
  */
 
-import type { OrgCompare, OrgEvolution, OrgEvolutionRange } from "@nexia/shared";
+import type { OrgCompare, OrgEvolution, OrgEvolutionRange, OrgPortfolio } from "@nexia/shared";
 import { NexiaKpiCard } from "@/components/ui/cards/NexiaKpiCard";
 import { ResourceQueryState } from "@/components/ui/feedback";
 import { NexiaSkeletonCard } from "@/components/ui/skeleton";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHeader";
 import { OrgCenterAccessDeniedAlert } from "./OrgCenterAccessDeniedAlert";
-import { OrgCompareTable } from "./OrgCompareTable";
-import { OrgEvolutionCharts } from "./OrgEvolutionCharts";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import { OrgRangeBar } from "./OrgRangeBar";
 import {
@@ -21,14 +18,21 @@ import {
     ORG_PORTAL_PAGE,
     ORG_PORTAL_STACK,
 } from "./organizationPortalPresentation";
-import { ORG_EVOLUTION_LIVE, evolutionEmptyNote, evolutionFigures, evolutionTodayLine } from "./orgEvolutionCopy";
+import { ORG_EVOLUTION_LIVE, evolutionTodayLine } from "./orgEvolutionCopy";
+import { historySinceNote, portfolioKpiFigures } from "./orgStatisticsCopy";
+import {
+    OrgStatisticsCenterSections,
+    OrgStatisticsCompanySections,
+} from "./OrgStatisticsSections";
 import { ORG_STATISTICS_TITLE, windowRangeLabel } from "./orgWindowCopy";
-
 export function OrgStatisticsView({
     row,
+    portfolio,
     status,
+    portfolioStatus,
     datesReady,
     error,
+    portfolioError,
     onRetry,
     companyWide,
     range,
@@ -43,15 +47,15 @@ export function OrgStatisticsView({
     compareStatus,
     compareError,
     onCompareRetry,
+    gymId,
 }: {
     row?: OrgEvolution;
-    compare?: OrgCompare;
-    compareStatus: OrgQueryStatus;
-    compareError: unknown;
-    onCompareRetry: () => void;
+    portfolio?: OrgPortfolio;
     status: OrgQueryStatus;
+    portfolioStatus: OrgQueryStatus;
     datesReady: boolean;
     error: unknown;
+    portfolioError: unknown;
     onRetry: () => void;
     companyWide: boolean;
     range: OrgEvolutionRange;
@@ -62,13 +66,23 @@ export function OrgStatisticsView({
     onStart: (value: string) => void;
     onEnd: (value: string) => void;
     today: { attention: number; active: number } | null;
+    compare?: OrgCompare;
+    compareStatus: OrgQueryStatus;
+    compareError: unknown;
+    onCompareRetry: () => void;
+    gymId?: number;
 }) {
     const pageHeader = useOrgPortalPageHeader(ORG_STATISTICS_TITLE);
     const rangeLabel = row != null ? windowRangeLabel(row.start, row.end) : null;
     const scope = companyWide ? "Toda la empresa" : null;
     const subtitle = [scope, rangeLabel].filter((part) => part != null && part !== "").join(" · ");
-    const figures = row != null ? evolutionFigures(row) : [];
-    const empty = row != null ? evolutionEmptyNote(row) : null;
+    const historyNote = historySinceNote(portfolio, compare?.history_since ?? undefined);
+    const ready =
+        datesReady &&
+        status === "ready" &&
+        portfolioStatus === "ready" &&
+        row != null &&
+        portfolio != null;
     return (
         <div className={ORG_PORTAL_PAGE}>
             <div className={ORG_PORTAL_STACK}>
@@ -88,34 +102,37 @@ export function OrgStatisticsView({
                     onStart={onStart}
                     onEnd={onEnd}
                 />
-                {!datesReady ? null : status === "error" ? (
-                    <ResourceQueryState error={error} resource="generic" onRetry={onRetry} />
-                ) : status !== "ready" || row == null ? (
+                {!datesReady ? null : status === "error" || portfolioStatus === "error" ? (
+                    <ResourceQueryState
+                        error={error ?? portfolioError}
+                        resource="generic"
+                        onRetry={onRetry}
+                    />
+                ) : !ready ? (
                     <SkeletonGrid />
                 ) : (
                     <div className="flex flex-col gap-4">
-                        <div className={ORG_STATISTICS_KPI_GRID}>
-                            {figures.map((figure) => (
-                                <div key={figure.label} className={ORG_PORTAL_KPI_GRID_CELL}>
-                                    <NexiaKpiCard
-                                        label={figure.label}
-                                        value={figure.value}
-                                        meta={figure.meta}
-                                        caption={figure.caption}
-                                        tone="neutral"
-                                    />
-                                </div>
-                            ))}
-                        </div>
-                        {row.live ? <p className={ORG_PORTAL_META}>{ORG_EVOLUTION_LIVE}</p> : null}
-                        {empty != null ? <p className={ORG_PORTAL_META}>{empty}</p> : null}
-                        <OrgEvolutionCharts row={row} />
-                        <OrgCompareTable
-                            row={compare}
-                            status={compareStatus}
-                            error={compareError}
-                            onRetry={onCompareRetry}
-                        />
+                        {historyNote != null ? <p className={ORG_PORTAL_META}>{historyNote}</p> : null}
+                        <KpiGrid row={row} portfolio={portfolio} />
+                        {portfolio.live ? <p className={ORG_PORTAL_META}>{ORG_EVOLUTION_LIVE}</p> : null}
+                        {companyWide ? (
+                            <OrgStatisticsCompanySections
+                                portfolio={portfolio}
+                                evolution={row}
+                                compare={compare}
+                                gymId={gymId}
+                            />
+                        ) : gymId != null ? (
+                            <OrgStatisticsCenterSections
+                                portfolio={portfolio}
+                                evolution={row}
+                                compare={compare}
+                                gymId={gymId}
+                            />
+                        ) : null}
+                        {compareStatus === "error" ? (
+                            <ResourceQueryState error={compareError} resource="generic" onRetry={onCompareRetry} />
+                        ) : null}
                     </div>
                 )}
             </div>
@@ -123,13 +140,30 @@ export function OrgStatisticsView({
     );
 }
 
+function KpiGrid({ row, portfolio }: { row: OrgEvolution; portfolio: OrgPortfolio }) {
+    const figures = portfolioKpiFigures(portfolio, row);
+    return (
+        <div className={ORG_STATISTICS_KPI_GRID}>
+            {figures.map((figure) => (
+                <div key={figure.label} className={ORG_PORTAL_KPI_GRID_CELL}>
+                    <NexiaKpiCard
+                        label={figure.label}
+                        value={figure.value}
+                        meta={figure.meta}
+                        caption={figure.caption}
+                        tone="neutral"
+                    />
+                </div>
+            ))}
+        </div>
+    );
+}
+
 function SkeletonGrid() {
     return (
         <div className={ORG_STATISTICS_KPI_GRID}>
-            {Array.from({ length: 3 }, (_, index) => (
-                <div key={index} className={ORG_PORTAL_KPI_GRID_CELL}>
-                    <NexiaSkeletonCard className="h-full min-h-[8.5rem]" />
-                </div>
+            {Array.from({ length: 4 }, (_, index) => (
+                <NexiaSkeletonCard key={index} className="min-h-[6.5rem]" />
             ))}
         </div>
     );

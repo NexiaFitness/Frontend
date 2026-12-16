@@ -11,7 +11,7 @@
 import type { SupervisionQueueItem, SupervisionRosterRow, SupervisionTrainer } from "@nexia/shared";
 import type { OrgSort } from "./orgPortalRoster";
 
-export type OrgClientView = "todos" | "atencion" | "sin-entrenador" | "en-pausa";
+export type OrgClientView = "todos" | "atencion" | "sin-entrenador" | "en-pausa" | "sin-entrenar-14d";
 
 const REASON_RANK: Record<string, number> = {
     NO_PRIMARY: 5,
@@ -38,6 +38,7 @@ export function filterRoster(
         if (view === "atencion" && !queue.has(row.client_id)) return false;
         if (view === "sin-entrenador" && row.trainer_id != null) return false;
         if (view === "en-pausa" && row.service_status !== "paused") return false;
+        if (view === "sin-entrenar-14d" && !row.inactive_14d) return false;
         if (trainerId.length > 0 && String(row.trainer_id ?? "") !== trainerId) return false;
         if (gymId.length > 0 && String(row.home_gym_id ?? "") !== gymId) return false;
         if (needle.length === 0) return true;
@@ -132,6 +133,13 @@ export function trainerOptions(rows: SupervisionRosterRow[]): { value: string; l
 }
 
 export function readClientView(value: string | null): OrgClientView {
-    if (value === "atencion" || value === "sin-entrenador" || value === "en-pausa") return value;
+    if (
+        value === "atencion" ||
+        value === "sin-entrenador" ||
+        value === "en-pausa" ||
+        value === "sin-entrenar-14d"
+    ) {
+        return value;
+    }
     return "todos";
 }
