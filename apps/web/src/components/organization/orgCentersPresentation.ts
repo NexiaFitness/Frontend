@@ -5,11 +5,7 @@
 import type { SupervisionCenterManager, SupervisionCenterMetrics, SupervisionCenterRow } from "@nexia/shared";
 import type { OrgClientView } from "./orgSupervisionList";
 import { orgCompanyClientsPath } from "./orgPortalPaths";
-import {
-    countMeta,
-    supervisionAttentionTone,
-    type SupervisionMetricFigure,
-} from "./orgSupervisionCopy";
+import { supervisionAttentionTone, type SupervisionMetricFigure } from "./orgSupervisionCopy";
 
 export const ORG_CENTERS_TITLE = "Centros";
 
