@@ -114,6 +114,20 @@ export const ORG_GYM_SAVE = "Guardar";
 
 export const ORG_GYM_FAILED = "No se pudo guardar el centro.";
 
+export const ORG_GYM_ARCHIVE = "Archivar";
+
+export const ORG_GYM_ARCHIVE_TITLE = "Archivar centro";
+
+export const ORG_GYM_ARCHIVE_BODY =
+    "El centro dejará de aparecer en listados operativos. El histórico se conserva. Solo puedes archivarlo si no quedan clientes activos en esa sede.";
+
+export const ORG_GYM_ARCHIVE_CONFIRM = "Archivar centro";
+
+export const ORG_GYM_ARCHIVE_FAILED = "No se pudo archivar el centro.";
+
+export const ORG_GYM_ARCHIVE_BLOCKED_CLIENTS =
+    "Aún hay clientes en este centro. Muévelos a otra sede antes de archivar.";
+
 export const ORG_GYM_ONE_SITE =
     "Si abres otro centro, añádelo aquí: los clientes y el equipo se podrán filtrar por centro.";
 

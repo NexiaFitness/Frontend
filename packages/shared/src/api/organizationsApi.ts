@@ -515,6 +515,13 @@ export const organizationsApi = baseApi.injectEndpoints({
                 readPortalPayload(data, parseOrgGym, "Respuesta de centro incompleta"),
             invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
         }),
+        archiveOrgGym: builder.mutation<void, { orgId: number; gymId: number }>({
+            query: ({ orgId, gymId }) => ({
+                url: `/organizations/${orgId}/gyms/${gymId}/archive`,
+                method: "POST",
+            }),
+            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
+        }),
         startOrgCoaching: builder.mutation<CoachingContext, number>({
             query: (orgId) => ({
                 url: `/organizations/${orgId}/coaching`,
@@ -610,6 +617,7 @@ export const {
     useGetOrgGymsQuery,
     useCreateOrgGymMutation,
     useUpdateOrgGymMutation,
+    useArchiveOrgGymMutation,
     useAssignOrgClientMutation,
     useReassignOrgClientMutation,
     useGetMemberRemovalQuery,

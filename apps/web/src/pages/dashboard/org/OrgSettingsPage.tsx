@@ -1,13 +1,14 @@
 /**
  * OrgSettingsPage.tsx — Página de ajustes del portal de empresa.
  * Contexto: F1-P5b. La guardia ya impide entrar si el rol no es el de dueño.
- * Notas de mantenimiento: archivar un centro no se monta aquí.
+ * Notas de mantenimiento: archivar un centro en la pestaña Centros (C4).
  * @author Frontend Team
  * @since 2026-12-02
  */
 
 import { OrgSettingsView } from "@/components/organization/OrgSettingsView";
 import { useOrgCompanyForm } from "@/hooks/organization/useOrgCompanyForm";
+import { useOrgGymArchive } from "@/hooks/organization/useOrgGymArchive";
 import { useOrgGymForm } from "@/hooks/organization/useOrgGymForm";
 import { useOrgSettings } from "@/hooks/organization/useOrgSettings";
 
@@ -15,6 +16,7 @@ export default function OrgSettingsPage() {
     const settings = useOrgSettings();
     const company = useOrgCompanyForm();
     const gym = useOrgGymForm();
+    const archive = useOrgGymArchive();
     return (
         <OrgSettingsView
             orgId={settings.orgId}
@@ -44,6 +46,15 @@ export default function OrgSettingsPage() {
             onGymClose={gym.close}
             onGymSubmit={(values) => {
                 void gym.submit(values);
+            }}
+            archiveOpen={archive.open}
+            archiveGymName={archive.target?.name ?? ""}
+            archiveSending={archive.sending}
+            archiveError={archive.error}
+            onArchiveOpen={archive.openArchive}
+            onArchiveClose={archive.close}
+            onArchiveConfirm={() => {
+                void archive.confirm();
             }}
         />
     );

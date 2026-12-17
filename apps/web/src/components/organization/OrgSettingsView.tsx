@@ -1,8 +1,7 @@
 /**
  * OrgSettingsView.tsx — Pestañas Empresa y Centros, alta y edición de un centro.
  * Contexto: F1-P5b. La ruta ya está reservada al dueño.
- * Notas de mantenimiento: no hay «Archivar». El número de clientes es el de
- * clientes activos de esa sede.
+ * Notas de mantenimiento: «Archivar» solo si hay más de un centro y cero clientes activos en la sede.
  * @author Frontend Team
  * @since 2026-12-02
  */
@@ -16,7 +15,9 @@ import { TabsBar } from "@/components/ui/tabs";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import type { OrgSettingsSection } from "@/hooks/organization/useOrgSettings";
 import { OrgCompanyForm, type OrgCompanyFormValues } from "./OrgCompanyForm";
+import { OrgArchiveGymModal } from "./OrgArchiveGymModal";
 import { OrgGymModal, type OrgGymFormValues } from "./OrgGymModal";
+import { canArchiveOrgGym } from "@/hooks/organization/useOrgGymArchive";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
     ORG_COLUMN_ACTIONS,
@@ -26,6 +27,7 @@ import {
     ORG_EMPTY_GYMS_BODY,
     ORG_EMPTY_GYMS_TITLE,
     ORG_GYM_ADD,
+    ORG_GYM_ARCHIVE,
     ORG_GYM_EDIT,
     ORG_GYM_ONE_SITE,
     ORG_NO_ADDRESS,
@@ -66,6 +68,13 @@ export interface OrgSettingsViewProps {
     gymError: string | null;
     onGymClose: () => void;
     onGymSubmit: (values: OrgGymFormValues) => void;
+    archiveOpen: boolean;
+    archiveGymName: string;
+    archiveSending: boolean;
+    archiveError: string | null;
+    onArchiveOpen: (gym: OrgGymSummary) => void;
+    onArchiveClose: () => void;
+    onArchiveConfirm: () => void;
 }
 
 const SETTINGS_TABS = [
@@ -98,7 +107,15 @@ export const OrgSettingsView: React.FC<OrgSettingsViewProps> = ({
     gymError,
     onGymClose,
     onGymSubmit,
+    archiveOpen,
+    archiveGymName,
+    archiveSending,
+    archiveError,
+    onArchiveOpen,
+    onArchiveClose,
+    onArchiveConfirm,
 }) => {
+    const activeGymCount = gyms.length;
     const columns = useMemo<NexiaDataTableColumn<OrgGymSummary>[]>(
         () => [
             { id: "name", header: ORG_COLUMN_SITE, priority: 1, cell: (gym) => gym.name },
@@ -119,19 +136,33 @@ export const OrgSettingsView: React.FC<OrgSettingsViewProps> = ({
                 header: ORG_COLUMN_ACTIONS,
                 priority: 1,
                 cell: (gym) => (
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onEdit(gym)}
-                        aria-label={`${ORG_GYM_EDIT} ${gym.name}`}
-                    >
-                        {ORG_GYM_EDIT}
-                    </Button>
+                    <div className="flex flex-wrap items-center justify-end gap-1">
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => onEdit(gym)}
+                            aria-label={`${ORG_GYM_EDIT} ${gym.name}`}
+                        >
+                            {ORG_GYM_EDIT}
+                        </Button>
+                        {canArchiveOrgGym(gym, activeGymCount) ? (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="text-destructive hover:text-destructive"
+                                onClick={() => onArchiveOpen(gym)}
+                                aria-label={`${ORG_GYM_ARCHIVE} ${gym.name}`}
+                            >
+                                {ORG_GYM_ARCHIVE}
+                            </Button>
+                        ) : null}
+                    </div>
                 ),
             },
         ],
-        [onEdit],
+        [activeGymCount, onArchiveOpen, onEdit],
     );
     const ready = status === "ready";
     const sites = section === "centros";
@@ -200,6 +231,14 @@ export const OrgSettingsView: React.FC<OrgSettingsViewProps> = ({
                 error={gymError}
                 onClose={onGymClose}
                 onSubmit={onGymSubmit}
+            />
+            <OrgArchiveGymModal
+                open={archiveOpen}
+                gymName={archiveGymName}
+                sending={archiveSending}
+                error={archiveError}
+                onClose={onArchiveClose}
+                onConfirm={onArchiveConfirm}
             />
         </div>
     );
