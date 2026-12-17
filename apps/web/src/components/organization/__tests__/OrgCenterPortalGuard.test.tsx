@@ -31,6 +31,7 @@ function gym(id: number, name: string): OrgGymSummary {
         name,
         address: null,
         client_count: 0,
+        is_default: false,
     };
 }
 

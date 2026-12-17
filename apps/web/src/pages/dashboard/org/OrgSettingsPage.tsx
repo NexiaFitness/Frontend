@@ -8,6 +8,7 @@
 
 import { OrgSettingsView } from "@/components/organization/OrgSettingsView";
 import { useOrgCompanyForm } from "@/hooks/organization/useOrgCompanyForm";
+import { orgGymArchiveModalMode } from "@/components/organization/orgGymArchivePresentation";
 import { useOrgGymArchive } from "@/hooks/organization/useOrgGymArchive";
 import { useOrgGymForm } from "@/hooks/organization/useOrgGymForm";
 import { useOrgSettings } from "@/hooks/organization/useOrgSettings";
@@ -48,7 +49,12 @@ export default function OrgSettingsPage() {
                 void gym.submit(values);
             }}
             archiveOpen={archive.open}
+            archiveMode={
+                archive.target != null ? orgGymArchiveModalMode(archive.target) : "confirm"
+            }
+            archiveGymId={archive.target?.id ?? null}
             archiveGymName={archive.target?.name ?? ""}
+            archiveClientCount={archive.target?.client_count ?? 0}
             archiveSending={archive.sending}
             archiveError={archive.error}
             onArchiveOpen={archive.openArchive}

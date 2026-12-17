@@ -19,7 +19,14 @@ export function useOrgGymArchive() {
     };
 
     const confirm = async () => {
-        if (activeOrgId == null || target == null || archiveState.isLoading) return;
+        if (
+            activeOrgId == null ||
+            target == null ||
+            target.client_count > 0 ||
+            archiveState.isLoading
+        ) {
+            return;
+        }
         try {
             await archive({ orgId: activeOrgId, gymId: target.id }).unwrap();
             close();
@@ -42,8 +49,4 @@ export function useOrgGymArchive() {
         close,
         confirm,
     };
-}
-
-export function canArchiveOrgGym(gym: OrgGymSummary, activeGymCount: number): boolean {
-    return activeGymCount > 1 && gym.client_count === 0;
 }

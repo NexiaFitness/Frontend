@@ -93,7 +93,7 @@ describe("parseOrgGyms", () => {
                     user_id: null,
                 },
             ]),
-        ).toEqual([{ id: 2, name: "Centro", address: null, client_count: 0 }]);
+        ).toEqual([{ id: 2, name: "Centro", address: null, client_count: 0, is_default: true }]);
     });
 
     it("lee el número de clientes activos de la sede", () => {
@@ -102,6 +102,7 @@ describe("parseOrgGyms", () => {
             name: "Centro",
             address: null,
             client_count: 4,
+            is_default: false,
         });
     });
 

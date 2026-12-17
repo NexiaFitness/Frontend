@@ -1,7 +1,7 @@
 /**
  * OrgSettingsView.tsx — Pestañas Empresa y Centros, alta y edición de un centro.
  * Contexto: F1-P5b. La ruta ya está reservada al dueño.
- * Notas de mantenimiento: «Archivar» solo si hay más de un centro y cero clientes activos en la sede.
+ * Notas de mantenimiento: «Archivar» si hay más de un centro y la sede no es la por defecto (C4.1: modal bloqueado si hay clientes).
  * @author Frontend Team
  * @since 2026-12-02
  */
@@ -17,7 +17,8 @@ import type { OrgSettingsSection } from "@/hooks/organization/useOrgSettings";
 import { OrgCompanyForm, type OrgCompanyFormValues } from "./OrgCompanyForm";
 import { OrgArchiveGymModal } from "./OrgArchiveGymModal";
 import { OrgGymModal, type OrgGymFormValues } from "./OrgGymModal";
-import { canArchiveOrgGym } from "@/hooks/organization/useOrgGymArchive";
+import { showOrgGymArchiveAction } from "./orgGymArchivePresentation";
+import type { OrgGymArchiveModalMode } from "./orgGymArchivePresentation";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import {
     ORG_COLUMN_ACTIONS,
@@ -69,7 +70,10 @@ export interface OrgSettingsViewProps {
     onGymClose: () => void;
     onGymSubmit: (values: OrgGymFormValues) => void;
     archiveOpen: boolean;
+    archiveMode: OrgGymArchiveModalMode;
+    archiveGymId: number | null;
     archiveGymName: string;
+    archiveClientCount: number;
     archiveSending: boolean;
     archiveError: string | null;
     onArchiveOpen: (gym: OrgGymSummary) => void;
@@ -108,7 +112,10 @@ export const OrgSettingsView: React.FC<OrgSettingsViewProps> = ({
     onGymClose,
     onGymSubmit,
     archiveOpen,
+    archiveMode,
+    archiveGymId,
     archiveGymName,
+    archiveClientCount,
     archiveSending,
     archiveError,
     onArchiveOpen,
@@ -146,7 +153,7 @@ export const OrgSettingsView: React.FC<OrgSettingsViewProps> = ({
                         >
                             {ORG_GYM_EDIT}
                         </Button>
-                        {canArchiveOrgGym(gym, activeGymCount) ? (
+                        {showOrgGymArchiveAction(gym, activeGymCount) ? (
                             <Button
                                 type="button"
                                 variant="ghost"
@@ -234,7 +241,10 @@ export const OrgSettingsView: React.FC<OrgSettingsViewProps> = ({
             />
             <OrgArchiveGymModal
                 open={archiveOpen}
+                mode={archiveMode}
+                gymId={archiveGymId}
                 gymName={archiveGymName}
+                clientCount={archiveClientCount}
                 sending={archiveSending}
                 error={archiveError}
                 onClose={onArchiveClose}

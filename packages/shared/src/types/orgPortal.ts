@@ -41,6 +41,8 @@ export interface OrgGymSummary {
     address: string | null;
     /** Clientes activos con esta sede. Si el payload aún no lo trae, es 0. */
     client_count: number;
+    /** Sede por defecto de la empresa; no se archiva desde el portal. */
+    is_default: boolean;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -173,6 +175,7 @@ export function parseOrgGym(item: unknown): OrgGymSummary | null {
         name: item.name,
         address: typeof item.address === "string" ? item.address : null,
         client_count: clientCount,
+        is_default: item.is_default === true,
     };
 }
 
