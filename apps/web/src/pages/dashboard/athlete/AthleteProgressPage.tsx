@@ -25,6 +25,8 @@ import { ATHLETE_PRIMARY_CTA } from "@/components/athlete/account/athleteSetting
 import { useAthleteProgress } from "@/hooks/athlete/useAthleteProgress";
 import { AthleteProgressPageHeader } from "@/components/athlete/progress/AthleteProgressPageHeader";
 import { AthleteProgressStatGrid } from "@/components/athlete/progress/AthleteProgressStatGrid";
+import { AthleteProgressBodyMeasurementsSection } from "@/components/athlete/progress/AthleteProgressBodyMeasurementsSection";
+import { AthleteProgressPhysicalTestsSection } from "@/components/athlete/progress/AthleteProgressPhysicalTestsSection";
 import { AthleteProgressWeeklyChart } from "@/components/athlete/progress/AthleteProgressWeeklyChart";
 import { AthleteProgressWeightChart } from "@/components/athlete/progress/AthleteProgressWeightChart";
 import { AthleteProgressTopExercisesSection } from "@/components/athlete/progress/AthleteProgressTopExercisesSection";
@@ -110,23 +112,43 @@ export const AthleteProgressPage: React.FC = () => {
             />
 
             {isNewAthlete ? (
-                <AthleteEmptyState
-                    variant="progress"
-                    title="Tu progreso empieza con tu primera sesión"
-                    description="Cuando completes un entreno, aquí verás adherencia, marcas y cómo evolucionan tus cargas."
-                    action={
-                        nextSession ? (
-                            <Button
-                                className={ATHLETE_PRIMARY_CTA}
-                                onClick={() =>
-                                    navigate(athleteCompletedSessionPath(nextSession.id))
-                                }
-                            >
-                                Ver tu próxima sesión
-                            </Button>
-                        ) : undefined
-                    }
-                />
+                <>
+                    <AthleteEmptyState
+                        variant="progress"
+                        title="Tu progreso empieza con tu primera sesión"
+                        description="Cuando completes un entreno, aquí verás adherencia, marcas y cómo evolucionan tus cargas."
+                        action={
+                            nextSession ? (
+                                <Button
+                                    className={ATHLETE_PRIMARY_CTA}
+                                    onClick={() =>
+                                        navigate(athleteCompletedSessionPath(nextSession.id))
+                                    }
+                                >
+                                    Ver tu próxima sesión
+                                </Button>
+                            ) : undefined
+                        }
+                    />
+                    {progress.bodyMeasurementsError ? (
+                        <AthleteProgressSectionError
+                            title="No se pudieron cargar las medidas"
+                            onRetry={() => void progress.refetchBodyMeasurements()}
+                        />
+                    ) : (
+                        <AthleteProgressBodyMeasurementsSection
+                            rows={progress.bodyMeasurementRows}
+                        />
+                    )}
+                    {progress.physicalTestsError ? (
+                        <AthleteProgressSectionError
+                            title="No se pudieron cargar los tests"
+                            onRetry={() => void progress.refetchPhysicalTests()}
+                        />
+                    ) : (
+                        <AthleteProgressPhysicalTestsSection rows={progress.physicalTestRows} />
+                    )}
+                </>
             ) : (
                 <>
                     {progress.insight && (
@@ -170,6 +192,26 @@ export const AthleteProgressPage: React.FC = () => {
                         data={progress.weeklyActivity}
                         consecutiveWeeks={progress.consecutiveWeeks}
                     />
+
+                    {progress.bodyMeasurementsError ? (
+                        <AthleteProgressSectionError
+                            title="No se pudieron cargar las medidas"
+                            onRetry={() => void progress.refetchBodyMeasurements()}
+                        />
+                    ) : (
+                        <AthleteProgressBodyMeasurementsSection
+                            rows={progress.bodyMeasurementRows}
+                        />
+                    )}
+
+                    {progress.physicalTestsError ? (
+                        <AthleteProgressSectionError
+                            title="No se pudieron cargar los tests"
+                            onRetry={() => void progress.refetchPhysicalTests()}
+                        />
+                    ) : (
+                        <AthleteProgressPhysicalTestsSection rows={progress.physicalTestRows} />
+                    )}
 
                     <AthleteProgressRecordsSection
                         records={progress.recentRecords}

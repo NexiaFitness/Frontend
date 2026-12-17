@@ -10,9 +10,14 @@
 import { useMemo } from "react";
 import {
     useGetClientProgressTrackingQuery,
+    useGetClientTestResultsQuery,
     useGetClientTrainingPlanMonthlySummaryQuery,
     useGetClientTrainingPlanSummaryQuery,
 } from "@nexia/shared/api/clientsApi";
+import {
+    buildAthleteBodyMeasurementRows,
+    buildAthletePhysicalTestRows,
+} from "@nexia/shared/utils/athlete/athleteProgressBodyRead";
 import { useGetTrainingSessionsByClientQuery } from "@nexia/shared/api/trainingSessionsApi";
 import { useClientProgress } from "@nexia/shared/hooks/clients/useClientProgress";
 import { useAthleteContext } from "@nexia/shared/hooks/athlete/useAthleteContext";
@@ -75,6 +80,7 @@ export function useAthleteProgress(period: AthleteProgressPeriodId) {
     const month = Number(todayKey.slice(5, 7));
 
     const {
+        progressHistory,
         weightChartData,
         latestWeight: progressLatestWeight,
         weightChange,
@@ -83,6 +89,23 @@ export function useAthleteProgress(period: AthleteProgressPeriodId) {
         error: progressError,
         refetch: refetchWeight,
     } = useClientProgress(clientId, profile);
+
+    const {
+        data: testResults = [],
+        isLoading: testsLoading,
+        isError: testsError,
+        refetch: refetchTests,
+    } = useGetClientTestResultsQuery({ clientId: clientId ?? 0 }, { skip: !clientId });
+
+    const bodyMeasurementRows = useMemo(
+        () => buildAthleteBodyMeasurementRows(progressHistory),
+        [progressHistory],
+    );
+
+    const physicalTestRows = useMemo(
+        () => buildAthletePhysicalTestRows(testResults),
+        [testResults],
+    );
 
     const latestWeight = progressLatestWeight ?? profile?.peso ?? null;
 
@@ -302,5 +325,13 @@ export function useAthleteProgress(period: AthleteProgressPeriodId) {
         isLoading: isCriticalLoading,
         isError: isCriticalError,
         weightLoading: progressLoading,
+        bodyMeasurementRows,
+        physicalTestRows,
+        bodyMeasurementsError: Boolean(progressError),
+        physicalTestsError: testsError,
+        bodyMeasurementsLoading: progressLoading,
+        physicalTestsLoading: testsLoading,
+        refetchBodyMeasurements: refetchWeight,
+        refetchPhysicalTests: refetchTests,
     };
 }

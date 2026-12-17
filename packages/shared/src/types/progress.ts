@@ -28,6 +28,8 @@ export interface ClientProgress {
     altura: number | null;
     unidad: string | null;
     imc: number | null;
+    /** Calculado en backend cuando hay pliegues / composición */
+    body_fat_percentage?: number | null;
     notas: string | null;
     created_at: string; // ISO datetime
     updated_at: string; // ISO datetime

@@ -54,6 +54,8 @@ export interface PhysicalTestResultOut {
     created_at: string; // ISO datetime
     updated_at: string; // ISO datetime
     is_active: boolean;
+    /** Presente en GET /physical-tests/results (listado enriquecido) */
+    test_name?: string;
 }
 
 /**
