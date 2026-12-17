@@ -18,6 +18,7 @@
 import { useMemo } from "react";
 import { useGetClientFatigueAnalysisQuery } from "../../api/clientsApi";
 import type { FatigueAnalysis, RiskLevel } from "../../types/training";
+import { fatigueRiskLabel } from "../../utils/clients/fatigueRiskLabel";
 
 interface UseClientFatigueResult {
     // Raw data
@@ -47,6 +48,8 @@ interface UseClientFatigueResult {
     // Latest metrics
     latestAnalysis: FatigueAnalysis | null;
     currentRiskLevel: RiskLevel | null;
+    /** Texto en español de currentRiskLevel ("—" sin análisis). */
+    currentRiskLabel: string;
     currentRecommendations: string | null;
     currentFatigueDelta: number | null;
 
@@ -216,6 +219,7 @@ export const useClientFatigue = (clientId: number): UseClientFatigueResult => {
         workloadChartData,
         latestAnalysis,
         currentRiskLevel,
+        currentRiskLabel: fatigueRiskLabel(currentRiskLevel),
         currentRecommendations,
         currentFatigueDelta,
         riskDistribution,

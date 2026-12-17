@@ -22,6 +22,7 @@ import {
 } from "../../api/clientsApi";
 import type { ProgressAnalytics } from "../../types/progress";
 import type { Client } from "../../types/client";
+import { progressTrendLabel } from "../../utils/clients/progressTrendLabel";
 
 interface UseClientProgressResult {
     // Raw data
@@ -41,6 +42,8 @@ interface UseClientProgressResult {
     weightChange: number | null;
     bmiChange: number | null;
     trend: ProgressAnalytics["progress_trend"] | null;
+    /** Texto en español de `trend`; null sin analytics. */
+    trendLabel: string | null;
 
     // States
     isLoading: boolean;
@@ -181,6 +184,7 @@ export const useClientProgress = (
         weightChange,
         bmiChange,
         trend,
+        trendLabel: progressTrendLabel(trend),
         isLoading: isLoadingHistory || isLoadingAnalytics,
         error:
             (historyError && !isProgressNotFound(historyError) ? historyError : null) ||

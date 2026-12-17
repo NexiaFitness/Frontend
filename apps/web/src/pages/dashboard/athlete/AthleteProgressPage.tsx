@@ -1,6 +1,7 @@
 /**
  * AthleteProgressPage.tsx — V10 progreso atleta.
  * Contexto: periodo en URL; omite bloques sin datos; no fusiona con Mi plan.
+ * Orden (spec 20): constancia y fuerza → tests físicos → composición corporal → sesiones.
  * @author Frontend Team
  * @since v6.1.0
  */
@@ -25,10 +26,9 @@ import { ATHLETE_PRIMARY_CTA } from "@/components/athlete/account/athleteSetting
 import { useAthleteProgress } from "@/hooks/athlete/useAthleteProgress";
 import { AthleteProgressPageHeader } from "@/components/athlete/progress/AthleteProgressPageHeader";
 import { AthleteProgressStatGrid } from "@/components/athlete/progress/AthleteProgressStatGrid";
-import { AthleteProgressBodyMeasurementsSection } from "@/components/athlete/progress/AthleteProgressBodyMeasurementsSection";
+import { AthleteProgressBodySection } from "@/components/athlete/progress/AthleteProgressBodySection";
 import { AthleteProgressPhysicalTestsSection } from "@/components/athlete/progress/AthleteProgressPhysicalTestsSection";
 import { AthleteProgressWeeklyChart } from "@/components/athlete/progress/AthleteProgressWeeklyChart";
-import { AthleteProgressWeightChart } from "@/components/athlete/progress/AthleteProgressWeightChart";
 import { AthleteProgressTopExercisesSection } from "@/components/athlete/progress/AthleteProgressTopExercisesSection";
 import { AthleteProgressRecordsSection } from "@/components/athlete/progress/AthleteProgressRecordsSection";
 import { AthleteProgressSessionsSection } from "@/components/athlete/progress/AthleteProgressSessionsSection";
@@ -88,8 +88,32 @@ export const AthleteProgressPage: React.FC = () => {
     }
 
     const isNewAthlete = progress.lifetimeCompleted === 0;
-    const weightPoints = progress.weightChartData.filter((p) => p.weight != null);
     const nextSession = progress.nextSession;
+
+    const physicalTestsBlock = progress.physicalTestsError ? (
+        <AthleteProgressSectionError
+            title="No se pudieron cargar los tests"
+            onRetry={() => void progress.refetchPhysicalTests()}
+        />
+    ) : progress.physicalTestsLoading ? null : (
+        <AthleteProgressPhysicalTestsSection cards={progress.physicalTestCards} />
+    );
+
+    const bodyBlock = progress.weightError ? (
+        <AthleteProgressSectionError
+            title="No se pudo cargar la composición corporal"
+            onRetry={() => progress.refetchWeight()}
+        />
+    ) : progress.weightLoading ? null : (
+        <AthleteProgressBodySection
+            snapshot={progress.bodySnapshot}
+            weightChartData={progress.weightChartData}
+            weightTrendCaption={athleteProgressWeightCaption(
+                progress.latestWeight,
+                progress.weightSubtitle
+            )}
+        />
+    );
 
     return (
         <div className={`${ATHLETE_PAGE} space-y-7`}>
@@ -130,24 +154,8 @@ export const AthleteProgressPage: React.FC = () => {
                             ) : undefined
                         }
                     />
-                    {progress.bodyMeasurementsError ? (
-                        <AthleteProgressSectionError
-                            title="No se pudieron cargar las medidas"
-                            onRetry={() => void progress.refetchBodyMeasurements()}
-                        />
-                    ) : (
-                        <AthleteProgressBodyMeasurementsSection
-                            rows={progress.bodyMeasurementRows}
-                        />
-                    )}
-                    {progress.physicalTestsError ? (
-                        <AthleteProgressSectionError
-                            title="No se pudieron cargar los tests"
-                            onRetry={() => void progress.refetchPhysicalTests()}
-                        />
-                    ) : (
-                        <AthleteProgressPhysicalTestsSection rows={progress.physicalTestRows} />
-                    )}
+                    {physicalTestsBlock}
+                    {bodyBlock}
                 </>
             ) : (
                 <>
@@ -193,26 +201,6 @@ export const AthleteProgressPage: React.FC = () => {
                         consecutiveWeeks={progress.consecutiveWeeks}
                     />
 
-                    {progress.bodyMeasurementsError ? (
-                        <AthleteProgressSectionError
-                            title="No se pudieron cargar las medidas"
-                            onRetry={() => void progress.refetchBodyMeasurements()}
-                        />
-                    ) : (
-                        <AthleteProgressBodyMeasurementsSection
-                            rows={progress.bodyMeasurementRows}
-                        />
-                    )}
-
-                    {progress.physicalTestsError ? (
-                        <AthleteProgressSectionError
-                            title="No se pudieron cargar los tests"
-                            onRetry={() => void progress.refetchPhysicalTests()}
-                        />
-                    ) : (
-                        <AthleteProgressPhysicalTestsSection rows={progress.physicalTestRows} />
-                    )}
-
                     <AthleteProgressRecordsSection
                         records={progress.recentRecords}
                         onSelectExercise={(rec) => {
@@ -237,22 +225,9 @@ export const AthleteProgressPage: React.FC = () => {
                         }}
                     />
 
-                    {progress.weightError ? (
-                        <AthleteProgressSectionError
-                            title="No se pudo cargar el peso"
-                            onRetry={() => progress.refetchWeight()}
-                        />
-                    ) : (
-                        weightPoints.length >= 2 && (
-                            <AthleteProgressWeightChart
-                                data={progress.weightChartData}
-                                subtitle={athleteProgressWeightCaption(
-                                    progress.latestWeight,
-                                    progress.weightSubtitle
-                                )}
-                            />
-                        )
-                    )}
+                    {physicalTestsBlock}
+
+                    {bodyBlock}
 
                     <AthleteProgressSessionsSection
                         sessions={progress.completedSessions}

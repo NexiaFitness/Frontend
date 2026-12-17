@@ -15,8 +15,8 @@ import {
     useGetClientTrainingPlanSummaryQuery,
 } from "@nexia/shared/api/clientsApi";
 import {
-    buildAthleteBodyMeasurementRows,
-    buildAthletePhysicalTestRows,
+    buildAthleteBodySnapshot,
+    buildAthletePhysicalTestCards,
 } from "@nexia/shared/utils/athlete/athleteProgressBodyRead";
 import { useGetTrainingSessionsByClientQuery } from "@nexia/shared/api/trainingSessionsApi";
 import { useClientProgress } from "@nexia/shared/hooks/clients/useClientProgress";
@@ -50,23 +50,6 @@ import {
 const SESSIONS_LIMIT = 1000;
 const TRACKING_LIMIT = 1000;
 
-function formatWeightTrendLabel(
-    trend: ReturnType<typeof useClientProgress>["trend"]
-): string {
-    switch (trend) {
-        case "gaining_weight":
-            return "Tendencia al alza";
-        case "losing_weight":
-            return "Tendencia a la baja";
-        case "maintaining_weight":
-            return "Mantenimiento";
-        case "stable":
-            return "Estable";
-        default:
-            return "Lo registra tu entrenador";
-    }
-}
-
 export function useAthleteProgress(period: AthleteProgressPeriodId) {
     const {
         clientId,
@@ -85,6 +68,7 @@ export function useAthleteProgress(period: AthleteProgressPeriodId) {
         latestWeight: progressLatestWeight,
         weightChange,
         trend,
+        trendLabel,
         isLoading: progressLoading,
         error: progressError,
         refetch: refetchWeight,
@@ -97,13 +81,18 @@ export function useAthleteProgress(period: AthleteProgressPeriodId) {
         refetch: refetchTests,
     } = useGetClientTestResultsQuery({ clientId: clientId ?? 0 }, { skip: !clientId });
 
-    const bodyMeasurementRows = useMemo(
-        () => buildAthleteBodyMeasurementRows(progressHistory),
-        [progressHistory],
+    const bodySnapshot = useMemo(
+        () =>
+            buildAthleteBodySnapshot(progressHistory, {
+                dateIso: profile?.fecha_alta,
+                weightKg: profile?.peso,
+                imc: profile?.imc,
+            }),
+        [progressHistory, profile?.fecha_alta, profile?.peso, profile?.imc],
     );
 
-    const physicalTestRows = useMemo(
-        () => buildAthletePhysicalTestRows(testResults),
+    const physicalTestCards = useMemo(
+        () => buildAthletePhysicalTestCards(testResults),
         [testResults],
     );
 
@@ -282,8 +271,8 @@ export function useAthleteProgress(period: AthleteProgressPeriodId) {
         if (weightChange != null) {
             return `${weightChange > 0 ? "+" : ""}${weightChange.toFixed(1)} kg en el periodo`;
         }
-        return formatWeightTrendLabel(trend);
-    }, [weightChange, trend]);
+        return trendLabel ?? "Lo registra tu entrenador";
+    }, [weightChange, trendLabel]);
 
     const isCriticalLoading =
         profileLoading || sessionsLoading || trackingLoading;
@@ -325,13 +314,10 @@ export function useAthleteProgress(period: AthleteProgressPeriodId) {
         isLoading: isCriticalLoading,
         isError: isCriticalError,
         weightLoading: progressLoading,
-        bodyMeasurementRows,
-        physicalTestRows,
-        bodyMeasurementsError: Boolean(progressError),
+        bodySnapshot,
+        physicalTestCards,
         physicalTestsError: testsError,
-        bodyMeasurementsLoading: progressLoading,
         physicalTestsLoading: testsLoading,
-        refetchBodyMeasurements: refetchWeight,
         refetchPhysicalTests: refetchTests,
     };
 }

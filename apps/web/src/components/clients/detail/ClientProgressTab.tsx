@@ -222,7 +222,7 @@ const ClientProgressTabComponent: React.FC<ClientProgressTabProps> = ({
         latestBmi,
         weightChange,
         bmiChange,
-        trend,
+        trendLabel,
         isLoading: isLoadingProgress,
         error: progressError,
         refetch: refetchProgress,
@@ -233,6 +233,7 @@ const ClientProgressTabComponent: React.FC<ClientProgressTabProps> = ({
         energyChartData,
         workloadChartData,
         currentRiskLevel,
+        currentRiskLabel,
         avgPreFatigue,
         avgPostFatigue,
         isLoading: isLoadingFatigue,
@@ -495,7 +496,7 @@ const ClientProgressTabComponent: React.FC<ClientProgressTabProps> = ({
                                 value={latestWeight ? `${latestWeight} kg` : "N/A"}
                                 subtitle={
                                     weightChange != null
-                                        ? `${weightChange >= 0 ? "+" : ""}${weightChange.toFixed(1)} kg${trend ? ` · ${trend}` : ""}`
+                                        ? `${weightChange >= 0 ? "+" : ""}${weightChange.toFixed(1)} kg${trendLabel ? ` · ${trendLabel}` : ""}`
                                         : undefined
                                 }
                                 color="blue"
@@ -514,7 +515,7 @@ const ClientProgressTabComponent: React.FC<ClientProgressTabProps> = ({
                             />
                             <MetricCard
                                 title="Nivel de Riesgo"
-                                value={currentRiskLevel ?? "N/A"}
+                                value={currentRiskLabel}
                                 color={riskColorMap[currentRiskLevel ?? ""] ?? "blue"}
                             />
                         </div>

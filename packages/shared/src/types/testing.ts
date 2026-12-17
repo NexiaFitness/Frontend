@@ -56,6 +56,9 @@ export interface PhysicalTestResultOut {
     is_active: boolean;
     /** Presente en GET /physical-tests/results (listado enriquecido) */
     test_name?: string;
+    test_category?: string | null;
+    /** Regla del backend: velocidad y anaeróbico mejoran cuando baja el valor */
+    lower_is_better?: boolean;
 }
 
 /**

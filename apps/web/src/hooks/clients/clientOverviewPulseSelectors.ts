@@ -14,6 +14,7 @@ import type {
 } from "@nexia/shared/types/training";
 import type { TrainingPlanRecommendationsResponse } from "@nexia/shared/types/trainingRecommendations";
 import type { RiskLevel } from "@nexia/shared/types/training";
+import { fatigueRiskLabel } from "@nexia/shared/utils/clients/fatigueRiskLabel";
 import type { InjuryWithDetails } from "@nexia/shared/types/injuries";
 import type { ClientRatingOut } from "@nexia/shared/types/client";
 import type { HabitInsightsOut } from "@nexia/shared/types/habits";
@@ -171,13 +172,6 @@ export function buildPlanCompact(
     };
 }
 
-function riskLabel(level: RiskLevel | null | undefined): string {
-    if (!level) return "—";
-    if (level === "high") return "Alto";
-    if (level === "medium") return "Medio";
-    return "Bajo";
-}
-
 function riskTone(level: RiskLevel | null | undefined): OverviewStatChipTone {
     if (level === "high") return "destructive";
     if (level === "medium") return "warning";
@@ -254,7 +248,7 @@ export function buildStatChips(input: BuildOverviewViewModelInput): OverviewStat
         {
             id: "risk",
             label: OVERVIEW_STAT_CHIP_LABELS.risk,
-            value: riskLabel(currentRiskLevel),
+            value: fatigueRiskLabel(currentRiskLevel),
             tone: riskTone(currentRiskLevel),
             href:
                 currentRiskLevel && currentRiskLevel !== "low"
