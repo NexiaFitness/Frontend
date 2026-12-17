@@ -20,7 +20,7 @@ export const AthleteOnboardingGate: React.FC<AthleteOnboardingGateProps> = ({ ch
     const isAthlete = user?.role === USER_ROLES.ATHLETE;
     const onOnboardingRoute = location.pathname.startsWith("/onboarding/athlete");
 
-    const { data: profile, isLoading, isFetching } = useGetCurrentClientProfileQuery(undefined, {
+    const { data: profile, isLoading, isFetching, error } = useGetCurrentClientProfileQuery(undefined, {
         skip: !isAthlete,
     });
 
@@ -28,7 +28,9 @@ export const AthleteOnboardingGate: React.FC<AthleteOnboardingGateProps> = ({ ch
         return <>{children}</>;
     }
 
-    if (isLoading || isFetching) {
+    // RTK reintenta una query en error cada vez que se suscribe un componente nuevo:
+    // desmontar los hijos en ese refetch los vuelve a montar y crea un bucle infinito.
+    if (isLoading || (isFetching && !error)) {
         return (
             <div className="flex min-h-[50vh] items-center justify-center" role="status">
                 <LoadingSpinner size="lg" />
