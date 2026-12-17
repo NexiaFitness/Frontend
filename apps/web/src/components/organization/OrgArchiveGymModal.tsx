@@ -55,13 +55,7 @@ export const OrgArchiveGymModal: React.FC<OrgArchiveGymModalProps> = ({
                 isOpen={open}
                 onClose={onClose}
                 title={ORG_GYM_ARCHIVE_BLOCKED_TITLE}
-                description={
-                    <>
-                        <span className="font-medium text-foreground">{gymName}</span>
-                        {" · "}
-                        {orgGymArchiveBlockedBody(clientCount)}
-                    </>
-                }
+                description={<span className="font-medium text-foreground">{gymName}</span>}
                 footer={
                     <div className={NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS}>
                         <Button type="button" variant="ghost" onClick={onClose}>
@@ -76,7 +70,11 @@ export const OrgArchiveGymModal: React.FC<OrgArchiveGymModalProps> = ({
                         </Link>
                     </div>
                 }
-            />
+            >
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                    {orgGymArchiveBlockedBody(clientCount)}
+                </p>
+            </NexiaPremiumModal>
         );
     }
 
