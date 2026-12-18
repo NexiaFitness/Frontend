@@ -4,7 +4,7 @@
 
 import React from "react";
 import type { OrgClientHistoryWeek } from "@nexia/shared";
-import { orgClientWeekCompliancePercent } from "@nexia/shared";
+import { orgClientWeekCompliancePercent, orgClientWeekComplianceRatio } from "@nexia/shared";
 import { windowRangeShort } from "./orgWindowCopy";
 import { ORG_CLIENT_HISTORY_META } from "./orgClientHistoryPresentation";
 
@@ -19,12 +19,7 @@ export const OrgClientComplianceWeeks: React.FC<OrgClientComplianceWeeksProps> =
                 const label =
                     windowRangeShort(week.start, week.end) ?? `${week.start} – ${week.end}`;
                 const percent = orgClientWeekCompliancePercent(week);
-                const ratio =
-                    week.compliance_completed != null &&
-                    week.compliance_due != null &&
-                    week.compliance_due > 0
-                        ? week.compliance_completed / week.compliance_due
-                        : null;
+                const ratio = orgClientWeekComplianceRatio(week);
                 return (
                     <li key={`${week.start}-${week.end}`} className="flex flex-col gap-1">
                         <div className="flex items-baseline justify-between gap-2 text-sm">

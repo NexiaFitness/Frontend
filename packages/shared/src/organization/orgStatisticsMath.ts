@@ -49,6 +49,26 @@ export function monthCensusBarWidthPercent(count: number, max: number): string {
     return `${width}%`;
 }
 
+export interface OrgComplianceWeekCounts {
+    compliance_status: "insufficient" | "value";
+    compliance_completed: number | null;
+    compliance_due: number | null;
+}
+
+/** Hechas / debidas de una semana. null si no hay dato válido. */
+export function weekComplianceRatio(week: OrgComplianceWeekCounts): number | null {
+    if (week.compliance_status === "insufficient") return null;
+    if (week.compliance_due == null || week.compliance_due === 0) return null;
+    if (week.compliance_completed == null) return null;
+    return week.compliance_completed / week.compliance_due;
+}
+
+/** Porcentaje entero (0–100+) para gráficos y barras. */
+export function weekCompliancePercent(week: OrgComplianceWeekCounts): number | null {
+    const ratio = weekComplianceRatio(week);
+    return ratio == null ? null : Math.round(ratio * 100);
+}
+
 export function complianceRatioPercent(completed: number | null, due: number | null): number | null {
     if (completed == null || due == null || due <= 0) return null;
     return (completed / due) * 100;

@@ -3,12 +3,10 @@
  */
 
 import type { OrgClientHistoryWeek } from "../types/orgClientHistory";
+import { weekComplianceRatio } from "./orgStatisticsMath";
 
 export function orgClientWeekComplianceRatio(week: OrgClientHistoryWeek): number | null {
-    if (week.compliance_status === "insufficient") return null;
-    if (week.compliance_due == null || week.compliance_due === 0) return null;
-    if (week.compliance_completed == null) return null;
-    return week.compliance_completed / week.compliance_due;
+    return weekComplianceRatio(week);
 }
 
 export function orgClientWeekCompliancePercent(

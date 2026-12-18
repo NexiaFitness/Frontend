@@ -5,6 +5,7 @@ import {
     monthCensusBarWidthPercent,
     portfolioMonthMovementCaption,
     sumLeaveReasonCounts,
+    weekCompliancePercent,
 } from "../orgStatisticsMath";
 
 describe("orgStatisticsMath", () => {
@@ -31,5 +32,37 @@ describe("orgStatisticsMath", () => {
     it("compliance ratio percent", () => {
         expect(complianceRatioPercent(8, 10)).toBe(80);
         expect(complianceRatioPercent(null, 10)).toBeNull();
+    });
+});
+
+describe("weekCompliancePercent", () => {
+    const valueWeek = {
+        compliance_status: "value" as const,
+        compliance_completed: 8,
+        compliance_due: 10,
+    };
+
+    it("value 8/10 → 80", () => {
+        expect(weekCompliancePercent(valueWeek)).toBe(80);
+    });
+
+    it("value 2/3 → 67", () => {
+        expect(
+            weekCompliancePercent({
+                compliance_status: "value",
+                compliance_completed: 2,
+                compliance_due: 3,
+            }),
+        ).toBe(67);
+    });
+
+    it("insufficient → null", () => {
+        expect(weekCompliancePercent({ ...valueWeek, compliance_status: "insufficient" })).toBeNull();
+    });
+
+    it("due 0, null o completed null → null", () => {
+        expect(weekCompliancePercent({ ...valueWeek, compliance_due: 0 })).toBeNull();
+        expect(weekCompliancePercent({ ...valueWeek, compliance_due: null })).toBeNull();
+        expect(weekCompliancePercent({ ...valueWeek, compliance_completed: null })).toBeNull();
     });
 });

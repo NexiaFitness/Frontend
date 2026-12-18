@@ -3,6 +3,7 @@
  */
 
 import type { OrgCompare } from "@nexia/shared";
+import { weekCompliancePercent } from "@nexia/shared";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ORG_EVOLUTION_EMPTY } from "./orgEvolutionPresentation";
 import { ORG_EVOLUTION_CHART } from "./orgEvolutionPresentation";
@@ -24,11 +25,7 @@ export function OrgMultiComplianceChart({ compare }: { compare: OrgCompare }) {
         rows.forEach((row, rowIndex) => {
             const week = row.compliance_weeks[index];
             const key = `series_${rowIndex}`;
-            if (week == null || week.compliance_status !== "value" || week.compliance_due === 0) {
-                point[key] = null;
-            } else {
-                point[key] = Math.round((100 * (week.compliance_completed ?? 0)) / (week.compliance_due ?? 1));
-            }
+            point[key] = week == null ? null : weekCompliancePercent(week);
         });
         return point;
     });

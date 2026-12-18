@@ -11,17 +11,8 @@
  * @since v3.3.0
  */
 
+import type { ChartDataPoint } from '../../types/charts';
 import type { CycleAlignmentPoint } from '../../types/trainingAnalytics';
-
-/**
- * Punto de dato para gráficos
- */
-export interface ChartDataPoint {
-    date: string; // ISO date (YYYY-MM-DD)
-    volume: number | null; // 0-10
-    intensity: number | null; // 0-10
-    label: string; // Human-readable label (ej: "Mon", "Week 1", "Jan")
-}
 
 /**
  * Opciones para agregación
