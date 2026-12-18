@@ -133,13 +133,6 @@ export interface SupervisionCenterMetrics {
     without_trainer_count: number;
     /** Server D8 — active clients without completed session in 14d (today). */
     inactive_14d_count: number;
-    compliance_status: SupervisionComplianceStatus;
-    compliance_ratio: number | null;
-    compliance_completed: number;
-    compliance_due: number;
-    satisfaction_average: number | null;
-    satisfaction_count: number;
-    satisfaction_trend?: string;
 }
 
 export interface SupervisionCenterRow extends SupervisionCenterMetrics {
@@ -509,26 +502,7 @@ function parseSupervisionCenterMetrics(data: unknown): SupervisionCenterMetrics 
     const attention = readCount(data.attention_count);
     const withoutTrainer = readCount(data.without_trainer_count);
     const inactive14d = readCount(data.inactive_14d_count);
-    const compliance = oneOf(data.compliance_status, ["insufficient", "value"] as const);
-    const ratio = readNullableNumber(data.compliance_ratio);
-    const completed = readCount(data.compliance_completed);
-    const due = readCount(data.compliance_due);
-    const average = readNullableNumber(data.satisfaction_average);
-    const satisfactionCount = readCount(data.satisfaction_count);
-    const satisfactionTrend = readOptionalTrend(data.satisfaction_trend);
-    if (
-        active == null ||
-        attention == null ||
-        withoutTrainer == null ||
-        inactive14d == null ||
-        compliance == null ||
-        ratio === undefined ||
-        completed == null ||
-        due == null ||
-        average === undefined ||
-        satisfactionCount == null ||
-        satisfactionTrend === undefined
-    ) {
+    if (active == null || attention == null || withoutTrainer == null || inactive14d == null) {
         return null;
     }
     return {
@@ -536,13 +510,6 @@ function parseSupervisionCenterMetrics(data: unknown): SupervisionCenterMetrics 
         attention_count: attention,
         without_trainer_count: withoutTrainer,
         inactive_14d_count: inactive14d,
-        compliance_status: compliance,
-        compliance_ratio: ratio,
-        compliance_completed: completed,
-        compliance_due: due,
-        satisfaction_average: average,
-        satisfaction_count: satisfactionCount,
-        satisfaction_trend: satisfactionTrend,
     };
 }
 

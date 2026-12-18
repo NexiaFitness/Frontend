@@ -278,7 +278,7 @@ export function supervisionActiveClientsFigure(activeClients: number): Supervisi
 
 export function supervisionComplianceFigure(
     metrics: Pick<
-        SupervisionCenterMetrics,
+        SupervisionHome,
         "compliance_status" | "compliance_ratio" | "compliance_completed" | "compliance_due"
     >,
     options?: { emptyLabel?: string; tableInsufficient?: boolean },
@@ -303,7 +303,7 @@ export function supervisionComplianceFigure(
 }
 
 export function supervisionSatisfactionFigure(
-    metrics: Pick<SupervisionCenterMetrics, "satisfaction_count" | "satisfaction_average">,
+    metrics: Pick<SupervisionHome, "satisfaction_count" | "satisfaction_average">,
     emptyLabel: string = ORG_NO_DATA,
 ): SupervisionMetricFigure {
     if (metrics.satisfaction_count === 0 || metrics.satisfaction_average == null) {

@@ -19,12 +19,6 @@ function row(partial: Partial<SupervisionCenterRow> & { gym_id: number | null })
         attention_count: 0,
         without_trainer_count: 0,
         inactive_14d_count: 0,
-        compliance_status: "insufficient",
-        compliance_ratio: null,
-        compliance_completed: 0,
-        compliance_due: 0,
-        satisfaction_average: null,
-        satisfaction_count: 0,
         managers: [],
         ...partial,
     };

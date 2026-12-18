@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+    parseSupervisionCenters,
     parseSupervisionHome,
     parseSupervisionQueue,
     parseSupervisionRoster,
@@ -318,6 +319,63 @@ describe("parseSupervisionTrainers", () => {
                     last_trainer_response_at: null,
                 },
             ]),
+        ).toBeNull();
+    });
+});
+
+describe("parseSupervisionCenters", () => {
+    const metrics = {
+        active_clients: 10,
+        attention_count: 1,
+        without_trainer_count: 0,
+        inactive_14d_count: 2,
+    };
+    const rowPayload = {
+        ...metrics,
+        gym_id: 40,
+        gym_name: "Norte",
+        managers: [],
+    };
+
+    it("payload mínimo parsea OK", () => {
+        const parsed = parseSupervisionCenters({ rows: [rowPayload], totals: metrics });
+        expect(parsed?.rows[0]?.gym_id).toBe(40);
+        expect(parsed?.totals.active_clients).toBe(10);
+    });
+
+    it("ignora campos legacy de 28d", () => {
+        const parsed = parseSupervisionCenters({
+            rows: [
+                {
+                    ...rowPayload,
+                    compliance_ratio: 0.8,
+                    satisfaction_average: 4.5,
+                },
+            ],
+            totals: {
+                ...metrics,
+                compliance_status: "value",
+            },
+        });
+        expect(parsed?.rows[0]).not.toHaveProperty("compliance_ratio");
+        expect(parsed?.rows[0]).not.toHaveProperty("satisfaction_average");
+    });
+
+    it("sin inactive_14d_count en una fila devuelve null", () => {
+        expect(
+            parseSupervisionCenters({
+                rows: [
+                    {
+                        gym_id: 1,
+                        gym_name: "X",
+                        managers: [],
+                        active_clients: 1,
+                        attention_count: 0,
+                        without_trainer_count: 0,
+                    },
+                ],
+                totals: metrics,
+            }),
         ).toBeNull();
     });
 });
