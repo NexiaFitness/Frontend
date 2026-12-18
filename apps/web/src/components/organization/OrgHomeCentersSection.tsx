@@ -12,6 +12,7 @@ import { buttonClass } from "@/components/ui/buttons/buttonPresentation";
 import { ResourceQueryState } from "@/components/ui/feedback";
 import { NexiaSkeletonCard } from "@/components/ui/skeleton";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
+import { OrgCenterMetricLink } from "./OrgCenterMetricLink";
 import { orgCompanyCentersPath, orgCenterHomePath } from "./orgPortalPaths";
 import { orgCenterManagerDisplay } from "./orgCentersPresentation";
 import { centerRowMetricFigures } from "./orgSupervisionCopy";
@@ -64,18 +65,20 @@ const OrgHomeCenterCard: React.FC<OrgHomeCenterCardProps> = ({ row, trainers }) 
     const metrics = centerRowMetricFigures(row);
 
     return (
-        <Link
-            to={orgCenterHomePath(gymId)}
-            className={ORG_HOME_CENTER_CARD}
-            aria-label={`${ORG_HOME_OPEN_CENTER}: ${row.gym_name}`}
-        >
+        <article className={ORG_HOME_CENTER_CARD}>
             <NexiaGlassAccentRim />
             <div className={ORG_HOME_CENTER_CARD_HEAD}>
-                <h3 className={ORG_HOME_CENTER_CARD_TITLE}>{row.gym_name}</h3>
-                <span className={ORG_HOME_CENTER_OPEN}>
-                    {ORG_HOME_OPEN_CENTER}
-                    <ChevronRight className="size-4" aria-hidden />
-                </span>
+                <Link
+                    to={orgCenterHomePath(gymId)}
+                    className="flex min-h-touch min-w-0 flex-1 items-center justify-between gap-2 text-inherit no-underline hover:text-primary"
+                    aria-label={`${ORG_HOME_OPEN_CENTER}: ${row.gym_name}`}
+                >
+                    <h3 className={ORG_HOME_CENTER_CARD_TITLE}>{row.gym_name}</h3>
+                    <span className={ORG_HOME_CENTER_OPEN}>
+                        {ORG_HOME_OPEN_CENTER}
+                        <ChevronRight className="size-4" aria-hidden />
+                    </span>
+                </Link>
             </div>
             <p className={ORG_HOME_CENTER_SUBLINE} title={manager.title}>
                 {manager.label}
@@ -85,46 +88,57 @@ const OrgHomeCenterCard: React.FC<OrgHomeCenterCardProps> = ({ row, trainers }) 
             </p>
             <div className={ORG_HOME_CENTER_METRICS}>
                 <div>
-                    <p className={cn(ORG_HOME_CENTER_METRIC_VALUE, orgSupervisionMetricValueClass(metrics.clients.tone))}>
+                    <p
+                        className={cn(
+                            ORG_HOME_CENTER_METRIC_VALUE,
+                            orgSupervisionMetricValueClass(metrics.clients.tone),
+                        )}
+                    >
                         {metrics.clients.value}
                     </p>
                     <p className={ORG_HOME_CENTER_METRIC_LABEL}>{METRIC_CLIENTS}</p>
                 </div>
                 <div>
-                    <p
+                    <OrgCenterMetricLink
+                        gymId={gymId}
+                        vista="atencion"
+                        count={row.attention_count}
+                        label={metrics.attention.value}
                         className={cn(
                             ORG_HOME_CENTER_METRIC_VALUE,
                             orgSupervisionMetricValueClass(metrics.attention.tone),
                         )}
-                    >
-                        {metrics.attention.value}
-                    </p>
+                    />
                     <p className={ORG_HOME_CENTER_METRIC_LABEL}>{METRIC_ATTENTION}</p>
                 </div>
                 <div>
-                    <p
+                    <OrgCenterMetricLink
+                        gymId={gymId}
+                        vista="sin-entrenador"
+                        count={row.without_trainer_count}
+                        label={metrics.withoutTrainer.value}
                         className={cn(
                             ORG_HOME_CENTER_METRIC_VALUE,
                             orgSupervisionMetricValueClass(metrics.withoutTrainer.tone),
                         )}
-                    >
-                        {metrics.withoutTrainer.value}
-                    </p>
+                    />
                     <p className={ORG_HOME_CENTER_METRIC_LABEL}>{METRIC_WITHOUT_TRAINER}</p>
                 </div>
                 <div>
-                    <p
+                    <OrgCenterMetricLink
+                        gymId={gymId}
+                        vista="sin-entrenar-14d"
+                        count={row.inactive_14d_count}
+                        label={metrics.inactive14d.value}
                         className={cn(
                             ORG_HOME_CENTER_METRIC_VALUE,
                             orgSupervisionMetricValueClass(metrics.inactive14d.tone),
                         )}
-                    >
-                        {metrics.inactive14d.value}
-                    </p>
+                    />
                     <p className={ORG_HOME_CENTER_METRIC_LABEL}>{METRIC_INACTIVE_14D}</p>
                 </div>
             </div>
-        </Link>
+        </article>
     );
 };
 

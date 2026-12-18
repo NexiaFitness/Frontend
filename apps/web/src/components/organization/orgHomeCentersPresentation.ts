@@ -37,7 +37,7 @@ export const ORG_HOME_CENTERS_GRID = "grid grid-cols-1 items-stretch gap-3 md:gr
 export const ORG_HOME_CENTER_CARD = cn(
     NEXIA_GLASS_CARD,
     NEXIA_GLASS_CARD_DESKTOP,
-    "flex h-full min-h-0 flex-col gap-3 p-4 transition-colors hover:bg-background/25",
+    "flex h-full min-h-0 flex-col gap-3 p-4",
 );
 
 export const ORG_HOME_CENTER_CARD_HEAD = cn(ORG_PORTAL_SECTION_HEAD, "items-center");

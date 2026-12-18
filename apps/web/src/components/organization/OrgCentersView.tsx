@@ -34,8 +34,8 @@ import {
     ORG_CENTERS_TOTAL_LABEL,
     orgCenterManagerDisplay,
     orgCenterRowLabel,
-    orgCompanyClientsFilteredPath,
 } from "./orgCentersPresentation";
+import { OrgCenterMetricLink } from "./OrgCenterMetricLink";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import { ORG_PORTAL_PAGE, ORG_PORTAL_SECTION, ORG_PORTAL_STACK } from "./organizationPortalPresentation";
 
@@ -46,25 +46,6 @@ export interface OrgCentersViewProps {
     error: unknown;
     onRetry: () => void;
     showSettingsLink: boolean;
-}
-
-function centerFilterLink(
-    row: SupervisionCenterRow,
-    vista: "atencion" | "sin-entrenador" | "sin-entrenar-14d",
-    label: string,
-    toneClass: string,
-): React.ReactNode {
-    if (row.gym_name === ORG_CENTERS_TOTAL_LABEL || row.gym_id == null) {
-        return <span className={toneClass}>{label}</span>;
-    }
-    return (
-        <Link
-            to={orgCompanyClientsFilteredPath({ vista, centro: row.gym_id })}
-            className={`font-medium text-primary hover:underline ${toneClass}`}
-        >
-            {label}
-        </Link>
-    );
 }
 
 export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
@@ -140,7 +121,15 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
                     if (row.attention_count <= 0) {
                         return <span className={toneClass}>{figure.value}</span>;
                     }
-                    return centerFilterLink(row, "atencion", figure.value, toneClass);
+                    return (
+                        <OrgCenterMetricLink
+                            gymId={row.gym_name === ORG_CENTERS_TOTAL_LABEL ? null : row.gym_id}
+                            vista="atencion"
+                            count={row.attention_count}
+                            label={figure.value}
+                            className={toneClass}
+                        />
+                    );
                 },
             },
             {
@@ -155,7 +144,15 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
                     if (row.without_trainer_count <= 0) {
                         return <span className={toneClass}>{figure.value}</span>;
                     }
-                    return centerFilterLink(row, "sin-entrenador", figure.value, toneClass);
+                    return (
+                        <OrgCenterMetricLink
+                            gymId={row.gym_name === ORG_CENTERS_TOTAL_LABEL ? null : row.gym_id}
+                            vista="sin-entrenador"
+                            count={row.without_trainer_count}
+                            label={figure.value}
+                            className={toneClass}
+                        />
+                    );
                 },
             },
             {
@@ -170,7 +167,15 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
                     if (row.inactive_14d_count <= 0) {
                         return <span className={toneClass}>{figure.value}</span>;
                     }
-                    return centerFilterLink(row, "sin-entrenar-14d", figure.value, toneClass);
+                    return (
+                        <OrgCenterMetricLink
+                            gymId={row.gym_name === ORG_CENTERS_TOTAL_LABEL ? null : row.gym_id}
+                            vista="sin-entrenar-14d"
+                            count={row.inactive_14d_count}
+                            label={figure.value}
+                            className={toneClass}
+                        />
+                    );
                 },
             },
         ],
