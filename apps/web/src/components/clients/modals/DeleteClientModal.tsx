@@ -14,7 +14,12 @@ import {
     NEXIA_PREMIUM_CONFIRM_AUXILIARY_CLASS,
     NEXIA_PREMIUM_MODAL_ENTITY_EMPHASIS_CLASS,
 } from "@/components/ui/modals";
-import { UNLINK_BODY, UNLINK_CONFIRM, UNLINK_TITLE } from "../clientLeavePresentation";
+import {
+    UNLINK_BODY,
+    UNLINK_CONFIRM,
+    UNLINK_RECOVERY_HINT,
+    UNLINK_TITLE,
+} from "../clientLeavePresentation";
 
 interface DeleteClientModalProps {
     isOpen: boolean;
@@ -64,7 +69,12 @@ export const DeleteClientModal: React.FC<DeleteClientModalProps> = ({
                 </>
             }
             bodyContent={
-                <p className={NEXIA_PREMIUM_CONFIRM_AUXILIARY_CLASS}>{UNLINK_BODY}</p>
+                <div className="space-y-3">
+                    <p className={NEXIA_PREMIUM_CONFIRM_AUXILIARY_CLASS}>{UNLINK_BODY}</p>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                        {UNLINK_RECOVERY_HINT}
+                    </p>
+                </div>
             }
             confirmLabel={UNLINK_CONFIRM}
         />

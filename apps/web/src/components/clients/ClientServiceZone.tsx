@@ -24,10 +24,20 @@ import {
     REACTIVATE_BODY,
     REACTIVATE_TITLE,
     RESUME_ACTION,
+    SERVICE_ZONE_COMPANY_BODY,
+    SERVICE_ZONE_COMPANY_UNLINK,
     SERVICE_ZONE_TITLE,
+    UNLINK_RECOVERY_HINT,
     UNLINK_TITLE,
-    UNLINK_ZONE_BODY,
 } from "./clientLeavePresentation";
+import {
+    CLIENT_SERVICE_ZONE_ACTIONS,
+    CLIENT_SERVICE_ZONE_BODY_LINE,
+    CLIENT_SERVICE_ZONE_BODY_STACK,
+    CLIENT_SERVICE_ZONE_RECOVERY_LINE,
+    CLIENT_SERVICE_ZONE_SHELL,
+    CLIENT_SERVICE_ZONE_TITLE_CLASS,
+} from "./clientServiceZonePresentation";
 
 interface ClientServiceZoneProps {
     client: Client;
@@ -50,29 +60,40 @@ export const ClientServiceZone: React.FC<ClientServiceZoneProps> = ({ client, on
     const canLeave = data?.can_leave === true;
     const busy = service.pending != null;
     const name = `${client.nombre} ${client.apellidos}`.trim();
-    const body = left
-        ? REACTIVATE_BODY
-        : paused
-          ? PAUSED_ZONE_BODY
-          : personal
-            ? LEAVE_PERSONAL_BODY
-            : UNLINK_ZONE_BODY;
+    function renderBody() {
+        if (left) {
+            return <p className={CLIENT_SERVICE_ZONE_BODY_LINE}>{REACTIVATE_BODY}</p>;
+        }
+        if (paused) {
+            return <p className={CLIENT_SERVICE_ZONE_BODY_LINE}>{PAUSED_ZONE_BODY}</p>;
+        }
+        if (personal) {
+            return <p className={CLIENT_SERVICE_ZONE_BODY_LINE}>{LEAVE_PERSONAL_BODY}</p>;
+        }
+        return (
+            <>
+                <p className={CLIENT_SERVICE_ZONE_BODY_LINE}>{SERVICE_ZONE_COMPANY_BODY}</p>
+                <p className={CLIENT_SERVICE_ZONE_BODY_LINE}>{SERVICE_ZONE_COMPANY_UNLINK}</p>
+                <p className={CLIENT_SERVICE_ZONE_RECOVERY_LINE}>{UNLINK_RECOVERY_HINT}</p>
+            </>
+        );
+    }
 
     async function confirmReactivate() {
         if (await service.run("reactivate", client.id)) setReactivateOpen(false);
     }
 
     return (
-        <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-6">
+        <div className={CLIENT_SERVICE_ZONE_SHELL}>
             <ClientLeaveHost notice={notice} />
-            <h3 className="mb-2 text-lg font-semibold text-destructive">{SERVICE_ZONE_TITLE}</h3>
-            <p className="mb-4 text-sm text-muted-foreground">{body}</p>
+            <h3 className={CLIENT_SERVICE_ZONE_TITLE_CLASS}>{SERVICE_ZONE_TITLE}</h3>
+            <div className={CLIENT_SERVICE_ZONE_BODY_STACK}>{renderBody()}</div>
             {service.error && !reactivateOpen ? (
                 <p role="alert" className="mb-4 text-sm text-destructive">
                     {service.error}
                 </p>
             ) : null}
-            <div className="flex flex-wrap justify-end gap-3">
+            <div className={CLIENT_SERVICE_ZONE_ACTIONS}>
                 {data?.can_pause ? (
                     <Button
                         type="button"

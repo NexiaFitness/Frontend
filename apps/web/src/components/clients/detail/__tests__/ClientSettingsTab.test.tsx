@@ -80,7 +80,9 @@ describe("ClientSettingsTab", () => {
 
             // Sección Zona de Peligro
             expect(screen.getByText(/zona de peligro/i)).toBeInTheDocument();
-            expect(screen.getByText(/desvincular este cliente/i)).toBeInTheDocument();
+            expect(
+                screen.getByText(/Desvincular solo te quita como responsable/i),
+            ).toBeInTheDocument();
             expect(screen.getByRole("button", { name: /desvincular cliente/i })).toBeInTheDocument();
         });
 
@@ -233,7 +235,7 @@ describe("ClientSettingsTab", () => {
 
             await waitFor(() => {
                 expect(
-                    screen.getByText("El cliente sigue en la empresa. Deja de ser su responsable.")
+                    screen.getByText(/El cliente sigue en la empresa\. Dejas de ser su responsable/)
                 ).toBeInTheDocument();
                 expect(
                     screen.getByText(`${mockClient.nombre} ${mockClient.apellidos}`)
@@ -253,7 +255,7 @@ describe("ClientSettingsTab", () => {
 
             await waitFor(() => {
                 expect(
-                    screen.getByText("El cliente sigue en la empresa. Deja de ser su responsable.")
+                    screen.getByText(/El cliente sigue en la empresa\. Dejas de ser su responsable/)
                 ).toBeInTheDocument();
             });
         });

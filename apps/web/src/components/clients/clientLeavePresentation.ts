@@ -19,11 +19,17 @@ export const LEAVE_UNDO_ACTION = "Deshacer";
 
 export const UNLINK_TITLE = "Desvincular cliente";
 export const UNLINK_CONFIRM = "Desvincular";
-export const UNLINK_BODY = "El cliente sigue en la empresa. Deja de ser su responsable.";
-export const UNLINK_ZONE_BODY =
-    "Desvincular este cliente. El cliente sigue en la empresa. Deja de ser su responsable.";
+export const UNLINK_BODY =
+    "El cliente sigue en la empresa. Dejas de ser su responsable y deja de salir en tu lista.";
+export const UNLINK_RECOVERY_HINT =
+    "No es dar de baja: no podrás recuperarlo con «Volver a dar de alta». Para entrenarlo otra vez, alguien con permiso debe asignarte o reasignarte el cliente en Clientes del portal de la empresa.";
+export const SERVICE_ZONE_COMPANY_BODY =
+    "Dar de baja termina el entrenamiento en esta empresa. Los datos se quedan y puedes volver a darle de alta cuando quieras.";
+export const SERVICE_ZONE_COMPANY_UNLINK =
+    "Desvincular solo te quita como responsable. El cliente sigue activo en la empresa.";
 
 export const LEFT_SECTION_TITLE = "De baja";
+export const LEFT_VIEW_RECORD = "Ver ficha";
 export const LEFT_RECORD_TITLE = "Cliente de baja";
 export const REACTIVATE_TITLE = "Volver a dar de alta";
 export const REACTIVATE_BODY = "Vuelve a entrenar con este cliente.";

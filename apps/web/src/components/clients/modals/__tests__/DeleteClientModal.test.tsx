@@ -62,7 +62,10 @@ describe("DeleteClientModal", () => {
             screen.getByRole("heading", { name: "Desvincular cliente" })
         ).toBeInTheDocument();
         expect(
-            screen.getByText("El cliente sigue en la empresa. Deja de ser su responsable.")
+            screen.getByText(/El cliente sigue en la empresa\. Dejas de ser su responsable/)
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/No es dar de baja/)
         ).toBeInTheDocument();
         expect(
             screen.getByText(`${mockClient.nombre} ${mockClient.apellidos}`)
@@ -72,7 +75,7 @@ describe("DeleteClientModal", () => {
     it("muestra la descripción del modal con el nombre del cliente", () => {
         render(<DeleteClientModal {...defaultProps} />);
         expect(
-            screen.getByText("El cliente sigue en la empresa. Deja de ser su responsable.")
+            screen.getByText(/reasignarte el cliente/)
         ).toBeInTheDocument();
         expect(
             screen.getByText(`${mockClient.nombre} ${mockClient.apellidos}`)
@@ -98,8 +101,9 @@ describe("DeleteClientModal", () => {
     it("explica que el cliente sigue en la empresa", () => {
         render(<DeleteClientModal {...defaultProps} />);
         expect(
-            screen.getByText("El cliente sigue en la empresa. Deja de ser su responsable.")
+            screen.getByText(/El cliente sigue en la empresa\. Dejas de ser su responsable/)
         ).toBeInTheDocument();
+        expect(screen.getByText(/reasignarte el cliente/)).toBeInTheDocument();
         expect(screen.queryByText("Esta acción es irreversible.")).not.toBeInTheDocument();
     });
 });

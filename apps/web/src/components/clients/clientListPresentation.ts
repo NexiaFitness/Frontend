@@ -79,6 +79,31 @@ export const CLIENT_LIST_TOOLBAR = cn(
     "relative flex flex-wrap items-center gap-2 p-3 sm:p-4",
 );
 
+/** Sección «De baja» bajo el listado principal (plegable, fuera del total). */
+export const CLIENT_LIST_LEFT_SECTION = cn(
+    NEXIA_GLASS_CARD,
+    NEXIA_GLASS_CARD_DESKTOP,
+    "relative overflow-hidden pt-1",
+);
+
+export const CLIENT_LIST_LEFT_SUMMARY = cn(
+    "cursor-pointer list-none px-4 py-3 text-sm font-medium text-foreground",
+    "min-h-touch flex items-center sm:min-h-0",
+    "[&::-webkit-details-marker]:hidden",
+);
+
+export const CLIENT_LIST_LEFT_ROW = cn(
+    "flex flex-wrap items-center justify-between gap-3 px-4 py-3",
+    "min-h-touch sm:min-h-0",
+);
+
+export const CLIENT_LIST_LEFT_NAME = "truncate text-sm font-medium text-foreground";
+
+export const CLIENT_LIST_LEFT_RECORD_LINK = cn(
+    "text-sm text-primary underline-offset-2 hover:underline",
+    "inline-flex min-h-touch items-center sm:min-h-0",
+);
+
 export function clientListFilterChipClass(active: boolean): string {
     return cn(
         "inline-flex h-9 min-h-touch shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors sm:min-h-0",

@@ -30,7 +30,7 @@ import { ResourceQueryState } from "@/components/ui/feedback/ResourceQueryState"
 import { useClientDetail } from "@nexia/shared/hooks/clients/useClientDetail";
 import { TabsBar } from "@/components/ui/tabs";
 // Tabs components - estáticos (carga inmediata)
-import { LeftClientRecordNotice } from "@/components/clients/LeftClientRecordNotice";
+import { ClientServiceZone } from "@/components/clients/ClientServiceZone";
 import { ClientHeader } from "@/components/clients/detail/ClientHeader";
 import { ClientOverviewTab } from "@/components/clients/detail/ClientOverviewTab";
 import { ClientDailyCoherenceTab } from "@/components/clients/detail/ClientDailyCoherenceTab";
@@ -196,6 +196,10 @@ export const ClientDetail: React.FC = () => {
         setActiveTab("planning");
     }, [refetchAll, setActiveTab]);
 
+    const handleClientUnlinked = useCallback(() => {
+        navigate("/dashboard/clients", { replace: true });
+    }, [navigate]);
+
     const clientName = client ? `${client.nombre} ${client.apellidos}` : undefined;
 
     // Breadcrumbs jerárquicos
@@ -307,13 +311,6 @@ export const ClientDetail: React.FC = () => {
             ) : null}
 
             {/* Tabs — barra de pestañas según spec (TabsBar reutilizable) */}
-            {!hideClientHeader && client ? (
-                <LeftClientRecordNotice
-                    clientId={clientId}
-                    name={`${client.nombre} ${client.apellidos}`.trim()}
-                />
-            ) : null}
-
             {!hideClientTabsBar && (
             <TabsBar
                 items={TABS}
@@ -327,6 +324,10 @@ export const ClientDetail: React.FC = () => {
             <div className={cn("pb-8", !hideClientHeader && "pt-2")}>
                 {renderTabContent()}
             </div>
+
+            {!skipTrainerProfile && client ? (
+                <ClientServiceZone client={client} onUnlink={handleClientUnlinked} />
+            ) : null}
 
             {!skipTrainerProfile ? (
                 <>
