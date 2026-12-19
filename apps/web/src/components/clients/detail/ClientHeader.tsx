@@ -50,12 +50,18 @@ import {
     CLIENT_HEADER_SHELL,
     CLIENT_HEADER_SHOW_GENERATE_REPORT,
     NEXIA_PORTAL_GREETING_NAME,
+    CLIENT_HEADER_ENROLLMENT_ACTIVE_PREFIX,
+    CLIENT_HEADER_ENROLLMENT_DATE_PREFIX,
     clientHeaderIdentityHomeClass,
+    clientHeaderServiceBadgeClass,
+    clientHeaderServiceBadgeLabel,
 } from "./clientHeaderPresentation";
+import type { ServiceStatus } from "@nexia/shared/types/clientRelationship";
 
 interface ClientHeaderProps {
     client: Client;
     clientId?: number;
+    serviceStatus?: ServiceStatus;
     onEditProfile?: () => void;
     breadcrumbItems?: BreadcrumbItem[];
     onSaveQuickNote?: (text: string) => Promise<boolean>;
@@ -65,6 +71,7 @@ interface ClientHeaderProps {
 export const ClientHeader: React.FC<ClientHeaderProps> = ({
     client,
     clientId: clientIdProp,
+    serviceStatus,
     onEditProfile,
     breadcrumbItems,
     onSaveQuickNote,
@@ -126,12 +133,18 @@ export const ClientHeader: React.FC<ClientHeaderProps> = ({
         }
     };
 
+    const enrollmentPrefix =
+        serviceStatus === "left" || serviceStatus === "paused"
+            ? CLIENT_HEADER_ENROLLMENT_DATE_PREFIX
+            : CLIENT_HEADER_ENROLLMENT_ACTIVE_PREFIX;
+    const serviceBadgeLabel = clientHeaderServiceBadgeLabel(serviceStatus);
+
     const metaLine = [
         clientAge != null && `${clientAge} años`,
         client.peso != null && `${client.peso} kg`,
         client.altura != null && `${client.altura} cm`,
         client.imc != null && `IMC ${client.imc.toFixed(1)}`,
-        `Alta ${formatJoinedDate(client.fecha_alta)}`,
+        `${enrollmentPrefix} ${formatJoinedDate(client.fecha_alta)}`,
     ]
         .filter(Boolean)
         .join(" · ");
@@ -201,12 +214,22 @@ export const ClientHeader: React.FC<ClientHeaderProps> = ({
                                 />
                             </span>
                             <div className={CLIENT_HEADER_IDENTITY_BLOCK}>
-                                <h1 className={cn(CLIENT_HEADER_NAME, "min-w-0")}>
-                                    <span className={NEXIA_PORTAL_GREETING_NAME}>
-                                        {client.nombre}
-                                    </span>
-                                    {client.apellidos ? ` ${client.apellidos}` : ""}
-                                </h1>
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <h1 className={cn(CLIENT_HEADER_NAME, "min-w-0")}>
+                                        <span className={NEXIA_PORTAL_GREETING_NAME}>
+                                            {client.nombre}
+                                        </span>
+                                        {client.apellidos ? ` ${client.apellidos}` : ""}
+                                    </h1>
+                                    {serviceBadgeLabel && serviceStatus ? (
+                                        <span
+                                            className={clientHeaderServiceBadgeClass(serviceStatus)}
+                                            data-testid="client-header-service-badge"
+                                        >
+                                            {serviceBadgeLabel}
+                                        </span>
+                                    ) : null}
+                                </div>
                             </div>
                         </button>
                         <div className={CLIENT_HEADER_DESKTOP_ACTIONS_WRAP}>

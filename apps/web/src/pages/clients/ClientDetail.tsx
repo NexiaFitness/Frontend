@@ -30,6 +30,10 @@ import { ResourceQueryState } from "@/components/ui/feedback/ResourceQueryState"
 import { useClientDetail } from "@nexia/shared/hooks/clients/useClientDetail";
 import { TabsBar } from "@/components/ui/tabs";
 // Tabs components - estáticos (carga inmediata)
+import {
+    LEFT_RECORD_BANNER_BODY,
+    LEFT_RECORD_TITLE,
+} from "@/components/clients/clientLeavePresentation";
 import { ClientServiceZone } from "@/components/clients/ClientServiceZone";
 import { ClientHeader } from "@/components/clients/detail/ClientHeader";
 import { ClientOverviewTab } from "@/components/clients/detail/ClientOverviewTab";
@@ -126,7 +130,8 @@ export const ClientDetail: React.FC = () => {
 
     const clientId = parseInt(id || "0", 10);
     const skipTrainerProfile = useSkipCurrentTrainerProfile();
-    const clientIsLeft = useClientServiceStatus(clientId) === "left";
+    const serviceStatus = useClientServiceStatus(clientId);
+    const clientIsLeft = serviceStatus === "left";
     const recordScope = React.useMemo(
         () => ({ readOnly: clientIsLeft }),
         [clientIsLeft],
@@ -299,6 +304,7 @@ export const ClientDetail: React.FC = () => {
                 <ClientHeader
                     client={client}
                     clientId={clientId}
+                    serviceStatus={serviceStatus}
                     onEditProfile={
                         clientIsLeft
                             ? undefined
@@ -307,6 +313,15 @@ export const ClientDetail: React.FC = () => {
                     breadcrumbItems={breadcrumbItems}
                     onSaveQuickNote={clientIsLeft ? undefined : saveQuickNote}
                     isSavingQuickNote={isSavingQuickNote}
+                />
+            ) : null}
+
+            {clientIsLeft ? (
+                <Alert
+                    variant="warning"
+                    title={LEFT_RECORD_TITLE}
+                    description={LEFT_RECORD_BANNER_BODY}
+                    data-testid="client-left-record-banner"
                 />
             ) : null}
 

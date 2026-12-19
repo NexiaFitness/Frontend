@@ -16,6 +16,8 @@ import {
 } from "@/components/athlete/account/athleteSettingsPresentation";
 import { NEXIA_GLASS_CARD, NEXIA_GLASS_CARD_DESKTOP } from "@/components/ui/surface/glassSurfacePresentation";
 import { PLATFORM_PAGE_TITLE_H1 } from "@/components/ui/surface/platformPremiumPresentation";
+import type { ServiceStatus } from "@nexia/shared/types/clientRelationship";
+import { LEFT_SECTION_TITLE, SERVICE_PAUSED_LABEL } from "@/components/clients/clientLeavePresentation";
 
 /** Ocultar CTA hasta que el flujo de reportes esté listo en producto. */
 export const CLIENT_HEADER_SHOW_GENERATE_REPORT = false;
@@ -161,3 +163,32 @@ export const CLIENT_HEADER_QUICK_NOTE_TRIGGER = cn(
     "text-xs font-semibold text-primary transition-colors",
     "hover:text-primary/80 hover:underline",
 );
+
+/** Meta «Alta {fecha}» cuando el cliente está activo; «Fecha de alta» si está de baja o en pausa (evita confundir con estado de servicio). */
+export const CLIENT_HEADER_ENROLLMENT_ACTIVE_PREFIX = "Alta";
+export const CLIENT_HEADER_ENROLLMENT_DATE_PREFIX = "Fecha de alta";
+
+const CLIENT_HEADER_SERVICE_BADGE_BASE = cn(
+    "inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-xs font-medium",
+);
+
+export function clientHeaderServiceBadgeLabel(
+    serviceStatus: ServiceStatus | undefined,
+): string | null {
+    if (serviceStatus === "left") return LEFT_SECTION_TITLE;
+    if (serviceStatus === "paused") return SERVICE_PAUSED_LABEL;
+    return null;
+}
+
+export function clientHeaderServiceBadgeClass(serviceStatus: ServiceStatus): string {
+    if (serviceStatus === "left") {
+        return cn(
+            CLIENT_HEADER_SERVICE_BADGE_BASE,
+            "border-border/60 bg-muted/50 text-muted-foreground",
+        );
+    }
+    return cn(
+        CLIENT_HEADER_SERVICE_BADGE_BASE,
+        "border-primary/25 bg-primary/10 text-primary",
+    );
+}

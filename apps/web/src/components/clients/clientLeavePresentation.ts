@@ -31,6 +31,9 @@ export const SERVICE_ZONE_COMPANY_UNLINK =
 export const LEFT_SECTION_TITLE = "De baja";
 export const LEFT_VIEW_RECORD = "Ver ficha";
 export const LEFT_RECORD_TITLE = "Cliente de baja";
+/** Banner ficha en baja (solo lectura; reactivar en zona de servicio). */
+export const LEFT_RECORD_BANNER_BODY =
+    "Esta ficha está en solo lectura. Para volver a entrenar con este cliente, usa «Volver a dar de alta» al final de la página.";
 export const REACTIVATE_TITLE = "Volver a dar de alta";
 export const REACTIVATE_BODY = "Vuelve a entrenar con este cliente.";
 export const REASON_LABEL = "Motivo";
