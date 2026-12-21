@@ -54,7 +54,19 @@ export const OVERVIEW_ACTIVITY_LABELS = {
     emptyDetail: "Programa la primera sesión para empezar a registrar actividad.",
     emptyCta: "Ir a Sesiones",
     loadEmpty: "Aún no hay cargas registradas por el atleta en sesiones completadas.",
+    loadRecent: "Últimas cargas registradas",
 } as const;
+
+export function formatOverviewRecentLoad(load: {
+    exercise_name: string;
+    weight_kg: number | null;
+    reps: number | null;
+}): string {
+    const parts = [load.exercise_name];
+    if (load.weight_kg != null) parts.push(`${load.weight_kg} kg`);
+    if (load.reps != null) parts.push(`${load.reps} reps`);
+    return parts.join(" · ");
+}
 
 export const OVERVIEW_STAT_CHIP_LABELS = {
     adherence: "Adherencia",

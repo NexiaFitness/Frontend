@@ -208,4 +208,25 @@ describe("clientOverviewPulseSelectors", () => {
         ]);
         expect(session).toBeNull();
     });
+
+    it("findLastCompletedSession includes a session completed today", () => {
+        const today = new Date();
+        const month = String(today.getMonth() + 1).padStart(2, "0");
+        const day = String(today.getDate()).padStart(2, "0");
+        const todayIso = `${today.getFullYear()}-${month}-${day}`;
+        const session = findLastCompletedSession([
+            createMockTrainingSession({
+                id: 21,
+                session_date: todayIso,
+                status: "completed",
+            }),
+            createMockTrainingSession({
+                id: 4,
+                session_date: "2026-12-04",
+                status: "completed",
+            }),
+        ]);
+        expect(session?.id).toBe(21);
+        expect(session?.session_date).toBe(todayIso);
+    });
 });

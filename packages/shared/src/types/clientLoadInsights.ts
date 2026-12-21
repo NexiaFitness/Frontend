@@ -29,7 +29,7 @@ export interface ClientLoadSignal {
 export interface ClientRecentExerciseLoad {
     exercise_id: number;
     exercise_name: string;
-    weight_kg: number;
+    weight_kg: number | null;
     reps: number | null;
     rpe: number | null;
     performed_at: string;

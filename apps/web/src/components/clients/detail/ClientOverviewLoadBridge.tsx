@@ -15,6 +15,7 @@ import {
     OVERVIEW_HOVER_CARD,
     OVERVIEW_SECTION_SHELL,
     clientTabPath,
+    formatOverviewRecentLoad,
 } from "./clientOverviewPresentation";
 import { PLATFORM_LINK_PRIMARY } from "@/components/ui/surface/platformPremiumPresentation";
 import { TYPOGRAPHY } from "@/utils/typography";
@@ -59,9 +60,10 @@ export const ClientOverviewLoadBridge: React.FC<ClientOverviewLoadBridgeProps> =
 
     const signals = loadInsights.signals.slice(0, MAX_SIGNALS);
     const hasSignals = signals.length > 0;
+    const recentLoads = loadInsights.recent_loads.slice(0, MAX_SIGNALS);
     const gymHistoryHref = clientTabPath(clientId, "progress", { subtab: "performance" });
 
-    if (!hasSignals) {
+    if (!hasSignals && recentLoads.length === 0) {
         return (
             <div className={OVERVIEW_SECTION_SHELL} data-testid="client-overview-load-bridge">
                 <div className="flex items-center gap-2">
@@ -73,6 +75,46 @@ export const ClientOverviewLoadBridge: React.FC<ClientOverviewLoadBridgeProps> =
                 <p className="mt-3 text-sm text-muted-foreground">
                     {OVERVIEW_ACTIVITY_LABELS.loadEmpty}
                 </p>
+            </div>
+        );
+    }
+
+    if (!hasSignals) {
+        return (
+            <div
+                className={cn(OVERVIEW_SECTION_SHELL, OVERVIEW_HOVER_CARD, "h-full space-y-4")}
+                data-testid="client-overview-load-bridge"
+            >
+                <div className="flex items-center gap-2">
+                    <Activity className="size-5 text-primary" aria-hidden />
+                    <h4 className={`${TYPOGRAPHY.dashboardViewHeading} text-foreground`}>
+                        {OVERVIEW_ACTIVITY_LABELS.loadBridge}
+                    </h4>
+                </div>
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    {OVERVIEW_ACTIVITY_LABELS.loadRecent}
+                </p>
+                <ul className="space-y-2">
+                    {recentLoads.map((load) => (
+                        <li
+                            key={`${load.exercise_id}-${load.performed_at}`}
+                            className="rounded-md border border-border bg-muted/30 p-3"
+                        >
+                            <p className="text-sm font-medium text-foreground">
+                                {formatOverviewRecentLoad(load)}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                                {new Date(`${load.performed_at}T12:00:00`).toLocaleDateString(
+                                    "es-ES",
+                                    { day: "numeric", month: "short" },
+                                )}
+                            </p>
+                        </li>
+                    ))}
+                </ul>
+                <Link to={gymHistoryHref} className={PLATFORM_LINK_PRIMARY}>
+                    {OVERVIEW_ACTIVITY_LABELS.gymHistoryLink}
+                </Link>
             </div>
         );
     }

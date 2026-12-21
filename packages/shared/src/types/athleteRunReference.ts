@@ -125,6 +125,13 @@ export interface AthleteRunTimedResultOut {
 
 export function hasAthleteRunReferencePoint(
     point: AthleteRunReferencePoint | null | undefined
-): point is AthleteRunReferencePoint & { weight_kg: number } {
-    return point != null && point.weight_kg != null && point.weight_kg > 0;
+): point is AthleteRunReferencePoint {
+    if (point == null) return false;
+    return (
+        point.weight_kg != null ||
+        point.reps != null ||
+        point.rpe != null ||
+        (point.rounds_completed != null && point.rounds_completed > 0) ||
+        (point.total_seconds != null && point.total_seconds > 0)
+    );
 }

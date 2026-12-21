@@ -1,5 +1,6 @@
 /**
  * clientOverviewPulseSelectors.ts — Selectores puros view-model cockpit Resumen (UX-OVERVIEW).
+ * Justificación >400 líneas: un único view-model del tab; partirlo duplicaría el contrato de entrada.
  */
 
 import type { Client } from "@nexia/shared/types/client";
@@ -84,6 +85,17 @@ function startOfToday(): Date {
     return today;
 }
 
+function localTodayIsoDate(): string {
+    const today = new Date();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+    return `${today.getFullYear()}-${month}-${day}`;
+}
+
+function sessionDateIso(value: string): string {
+    return value.slice(0, 10);
+}
+
 export function findUpcomingSession(
     sessions: TrainingSession[],
 ): TrainingSession | null {
@@ -105,12 +117,12 @@ export function findUpcomingSession(
 export function findLastCompletedSession(
     sessions: TrainingSession[],
 ): TrainingSession | null {
-    const today = startOfToday();
+    const todayIso = localTodayIsoDate();
     const filtered = sessions.filter(
         (s) =>
             s.status === "completed" &&
             s.session_date &&
-            new Date(s.session_date) < today,
+            sessionDateIso(s.session_date) <= todayIso,
     );
     if (!filtered.length) return null;
     return [...filtered].sort(

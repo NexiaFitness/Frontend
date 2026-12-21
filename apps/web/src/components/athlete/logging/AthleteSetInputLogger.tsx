@@ -1,6 +1,7 @@
 /**
  * AthleteSetInputLogger.tsx — Inputs serie (peso/reps/tiempo) compartidos FE-4.
  * Contexto: respeta inputMode del slot (P1-2) y paso ± configurable (P1-6).
+ * Repeticiones y tiempo admiten vacío; 0 deja Guardar deshabilitado (R11).
  * @author Frontend Team
  * @since v8.3.0
  */
@@ -56,10 +57,14 @@ export const AthleteSetInputLogger: React.FC<AthleteSetInputLoggerProps> = ({
                 <AthleteLoggingNumericField
                     label="Tiempo"
                     unit="s"
-                    value={durationSeconds}
+                    value={durationSeconds > 0 ? durationSeconds : null}
                     onChange={(value) =>
                         onDurationSecondsChange?.(value) ?? onRepsChange(value)
                     }
+                    onClearValue={() =>
+                        onDurationSecondsChange?.(0) ?? onRepsChange(0)
+                    }
+                    allowEmpty
                     step={5}
                     min={1}
                     inputMode="numeric"
@@ -76,8 +81,10 @@ export const AthleteSetInputLogger: React.FC<AthleteSetInputLoggerProps> = ({
             <div className="space-y-5">
                 <AthleteLoggingNumericField
                     label="Repeticiones"
-                    value={reps}
+                    value={reps > 0 ? reps : null}
                     onChange={onRepsChange}
+                    onClearValue={() => onRepsChange(0)}
+                    allowEmpty
                     step={1}
                     min={1}
                     inputMode="numeric"
@@ -105,8 +112,10 @@ export const AthleteSetInputLogger: React.FC<AthleteSetInputLoggerProps> = ({
             />
             <AthleteLoggingNumericField
                 label="Repeticiones"
-                value={reps}
+                value={reps > 0 ? reps : null}
                 onChange={onRepsChange}
+                onClearValue={() => onRepsChange(0)}
+                allowEmpty
                 step={1}
                 min={1}
                 inputMode="numeric"

@@ -130,6 +130,10 @@ export const AthleteLoggingNumericField: React.FC<AthleteLoggingNumericFieldProp
                             ? raw.replace(",", ".")
                             : raw.replace(/\D/g, "");
                         setDraft(normalized);
+                        if (allowEmpty && normalized.trim() === "") {
+                            onClearValue?.();
+                            return;
+                        }
                         if (shouldCommitNumericDraftOnChange(normalized, allowDecimal)) {
                             commitDraft(normalized);
                         }

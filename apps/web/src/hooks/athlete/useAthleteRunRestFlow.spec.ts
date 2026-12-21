@@ -144,7 +144,7 @@ describe("useAthleteRunRestFlow (B6 wall clock)", () => {
         expect(result.current.showLogger).toBe(true);
     });
 
-    it("skipRest durante logging_rest avanza sin overlay", () => {
+    it("skipRest durante logging_rest guarda y avanza sin overlay", async () => {
         const onConfirm = vi.fn(async () => true);
         const onRestComplete = vi.fn();
 
@@ -165,12 +165,76 @@ describe("useAthleteRunRestFlow (B6 wall clock)", () => {
             vi.advanceTimersByTime(10_000);
         });
 
-        act(() => {
-            result.current.skipRest();
+        await act(async () => {
+            await result.current.skipRest();
         });
 
+        expect(onConfirm).toHaveBeenCalledTimes(1);
         expect(result.current.phase).toBe("doing");
         expect(result.current.remainingSeconds).toBe(0);
         expect(onRestComplete).toHaveBeenCalledTimes(1);
+    });
+
+    it("skipRest en logging_rest no avanza si el formulario no es válido", async () => {
+        const onConfirm = vi.fn(async () => true);
+        const onRestComplete = vi.fn();
+
+        const { result } = renderHook(() =>
+            useAthleteRunRestFlow({
+                restAfterSeconds: 90,
+                confirmLabel: "OK",
+                stepKey: "step-1",
+                onConfirm,
+                onRestComplete,
+                isConfirmValid: false,
+            })
+        );
+
+        act(() => {
+            result.current.startRest();
+        });
+
+        await act(async () => {
+            await result.current.skipRest();
+        });
+
+        expect(onConfirm).not.toHaveBeenCalled();
+        expect(onRestComplete).not.toHaveBeenCalled();
+        expect(result.current.phase).toBe("logging_rest");
+        expect(result.current.showLogger).toBe(true);
+    });
+
+    it("skipRest en overlay avanza sin volver a guardar", async () => {
+        const onConfirm = vi.fn(async () => true);
+        const onRestComplete = vi.fn();
+
+        const { result } = renderHook(() =>
+            useAthleteRunRestFlow({
+                restAfterSeconds: 90,
+                confirmLabel: "OK",
+                stepKey: "step-1",
+                onConfirm,
+                onRestComplete,
+            })
+        );
+
+        act(() => {
+            result.current.startRest();
+        });
+
+        await act(async () => {
+            await result.current.stickyPrimaryAction?.();
+        });
+        expect(result.current.phase).toBe("rest_overlay");
+        expect(onConfirm).toHaveBeenCalledTimes(1);
+
+        await act(async () => {
+            await result.current.skipRest();
+        });
+
+        expect(onConfirm).toHaveBeenCalledTimes(1);
+        expect(onRestComplete).toHaveBeenCalledTimes(1);
+        expect(result.current.phase).toBe("doing");
+        expect(result.current.showRestOverlay).toBe(false);
     });
 });

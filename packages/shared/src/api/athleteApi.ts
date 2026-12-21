@@ -94,6 +94,10 @@ export const athleteApi = baseApi.injectEndpoints({
                     type: "AthleteRunReference" as const,
                     id: `${arg.training_session_id}:${arg.step_key}`,
                 },
+                {
+                    type: "AthleteRunReference" as const,
+                    id: arg.training_session_id,
+                },
             ],
         }),
 
@@ -135,6 +139,10 @@ export const athleteApi = baseApi.injectEndpoints({
                     id: `${arg.training_session_id}:${arg.step_key}`,
                 },
                 {
+                    type: "AthleteRunReference" as const,
+                    id: arg.training_session_id,
+                },
+                {
                     type: "AthleteRunProgress" as const,
                     id: arg.training_session_id,
                 },
@@ -155,6 +163,10 @@ export const athleteApi = baseApi.injectEndpoints({
                 {
                     type: "AthleteRunReference" as const,
                     id: `${arg.training_session_id}:${arg.step_key}`,
+                },
+                {
+                    type: "AthleteRunReference" as const,
+                    id: arg.training_session_id,
                 },
                 {
                     type: "AthleteRunProgress" as const,
@@ -191,6 +203,10 @@ export const athleteApi = baseApi.injectEndpoints({
                 body,
             }),
             invalidatesTags: (_result, _error, arg) => [
+                {
+                    type: "AthleteRunReference" as const,
+                    id: arg.training_session_id,
+                },
                 {
                     type: "AthleteRunProgress" as const,
                     id: arg.training_session_id,

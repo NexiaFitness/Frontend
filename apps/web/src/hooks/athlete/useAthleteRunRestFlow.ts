@@ -2,6 +2,7 @@
  * useAthleteRunRestFlow.ts — Máquina de descanso V05 (§5a spec).
  * B6: countdown por deadline Date.now(); recálculo en visibilitychange.
  * D-REST-01: «Empezar descanso» manual; D-REST-02: overlay tras «Guardar» (single_set) con timer activo.
+ * R5: Saltar en logging_rest persiste la serie si el formulario es válido; overlay solo cierra el descanso.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -146,12 +147,31 @@ export function useAthleteRunRestFlow({
         onRestCompleteRef.current();
     }, [confirmLoading, hasRestTimer, isConfirmValid, onConfirm, phase]);
 
-    const skipRest = useCallback(() => {
+    const skipRest = useCallback(async () => {
+        if (confirmLoading) return;
+
+        // R5: chip Saltar en logging_rest guarda primero si el formulario es válido.
+        // Overlay (R4): la serie ya está persistida; solo cierra el descanso.
+        if (phase === "logging_rest") {
+            if (!isConfirmValid) return;
+            setConfirmLoading(true);
+            let shouldAdvance = false;
+            try {
+                shouldAdvance = await onConfirm();
+            } catch {
+                return;
+            } finally {
+                setConfirmLoading(false);
+            }
+            if (!shouldAdvance) return;
+        }
+
+        restFlowHaptic(20);
         restDeadlineMsRef.current = null;
         setRemainingSeconds(0);
         setPhase("doing");
         onRestCompleteRef.current();
-    }, []);
+    }, [confirmLoading, isConfirmValid, onConfirm, phase]);
 
     const editRestFromOverlay = useCallback(() => {
         if (phase !== "rest_overlay") return;

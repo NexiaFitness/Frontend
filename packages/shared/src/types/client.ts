@@ -351,6 +351,10 @@ export interface ClientListItem {
     satisfaction_trend: SatisfactionTrend | null;
     /** Estado del cliente cuando el backend lo exponga (VISTA_CLIENTES_SPEC §15). */
     status?: ClientStatus | null;
+    /** Nombre del plan vigente hoy. Null si no hay plan activo. */
+    active_plan_name?: string | null;
+    /** Fecha de la última sesión completada. ISO date. */
+    last_session_date?: string | null;
     /** Tendencia de progreso para icono; si el backend no lo envía, se muestra "stable". */
     progress_trend?: ClientProgressTrend | null;
 }

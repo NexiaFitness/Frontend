@@ -95,6 +95,7 @@ export const ClientOverviewKpiRow: React.FC<ClientOverviewKpiRowProps> = ({
                         <button
                             key={chip.id}
                             type="button"
+                            aria-label={`${chip.label}: ${parsed.value}`}
                             className={cn(
                                 "w-full text-left",
                                 chip.href && "cursor-pointer",
