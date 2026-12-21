@@ -112,6 +112,7 @@ export interface OrgClientsViewProps {
     onRetry: () => void;
     onInvite: () => void;
     clientHref: (clientId: number) => string;
+    clientDetailHref?: (clientId: number) => string;
     today?: Date;
 }
 
@@ -156,6 +157,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     onRetry,
     onInvite,
     clientHref,
+    clientDetailHref = clientHref,
     today = new Date(),
 }) => {
     const columns = useMemo<NexiaDataTableColumn<SupervisionRosterRow>[]>(() => {
@@ -376,7 +378,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                 servicePending={servicePending}
                 serviceError={serviceError}
                 onClose={onCloseClient}
-                clientDetailHref={clientHref}
+                clientDetailHref={clientDetailHref}
                 today={today}
             />
         </div>

@@ -89,6 +89,7 @@ export default function OrgClientsPage() {
             onRetry={clients.onRetry}
             onInvite={invite.openInvite}
             clientHref={clients.clientHref}
+            clientDetailHref={clients.clientDetailHref}
         />
         <OrgResponsibleModal
             open={responsible.open}

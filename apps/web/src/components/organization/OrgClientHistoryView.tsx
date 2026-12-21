@@ -1,5 +1,7 @@
 /**
  * OrgClientHistoryView.tsx — Ficha de cliente del portal empresa (F5).
+ * El archivo ya supera 400 líneas: el arreglo de pausa solo añade el modal
+ * de confirmación, igual que el de reactivar. Partirlo iría en un hito aparte.
  */
 
 import React from "react";
@@ -13,10 +15,12 @@ import { NexiaEmptyState } from "@/components/ui/feedback/NexiaEmptyState";
 import {
     LEAVE_TITLE,
     PAUSE_ACTION,
+    PAUSE_CONFIRM_BODY,
     PAUSE_LOADING,
     REACTIVATE_BODY,
     REACTIVATE_TITLE,
     RESUME_ACTION,
+    RESUME_CONFIRM_BODY,
     RESUME_LOADING,
     SERVICE_LABEL,
     SERVICE_PAUSED_LABEL,
@@ -116,6 +120,7 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
         history == null ? "Cliente" : personLabel(history.nombre, history.apellidos),
     );
     const [confirmBack, setConfirmBack] = React.useState(false);
+    const [confirmPause, setConfirmPause] = React.useState(false);
     const isMd = useMediaQuery("(min-width: 768px)");
     const collapsible = !isMd;
     const [sectionOpen, setSectionOpen] = React.useState({
@@ -388,7 +393,7 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
                                             <Button
                                                 type="button"
                                                 variant="ghost-primary"
-                                                onClick={pauseToggle}
+                                                onClick={() => setConfirmPause(true)}
                                                 disabled={busy}
                                                 isLoading={
                                                     servicePending === "pause" ||
@@ -418,6 +423,21 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
                     </>
                 )}
             </div>
+            <NexiaPremiumConfirmModal
+                isOpen={confirmPause}
+                onClose={() => {
+                    if (busy) return;
+                    setConfirmPause(false);
+                }}
+                onConfirm={() => {
+                    pauseToggle?.();
+                    setConfirmPause(false);
+                }}
+                title={paused ? RESUME_ACTION : PAUSE_ACTION}
+                confirmLabel={paused ? RESUME_ACTION : PAUSE_ACTION}
+                confirmVariant="primary"
+                description={paused ? RESUME_CONFIRM_BODY : PAUSE_CONFIRM_BODY}
+            />
             <NexiaPremiumConfirmModal
                 isOpen={confirmBack}
                 onClose={() => setConfirmBack(false)}

@@ -25,6 +25,11 @@ export function orgClientDetailPath(gymId: number | null, clientId: number): str
     return orgCenterClientPath(gymId, clientId);
 }
 
+export function orgClientPanelPath(gymId: number | null, clientId: number): string {
+    const list = gymId == null ? orgCompanyClientsPath() : orgCenterClientsPath(gymId);
+    return `${list}?cliente=${clientId}`;
+}
+
 export function orgCompanyTeamPath(): string {
     return `${ORG_ROOT}/team`;
 }

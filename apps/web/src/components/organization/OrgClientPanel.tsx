@@ -16,11 +16,13 @@ import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
 import {
     LEAVE_TITLE,
     PAUSE_ACTION,
+    PAUSE_CONFIRM_BODY,
     PAUSE_LOADING,
     pausedBody,
     REACTIVATE_BODY,
     REACTIVATE_TITLE,
     RESUME_ACTION,
+    RESUME_CONFIRM_BODY,
     RESUME_LOADING,
     SERVICE_LABEL,
     SERVICE_PAUSED_LABEL,
@@ -93,6 +95,7 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
     today = new Date(),
 }) => {
     const [confirmBack, setConfirmBack] = useState(false);
+    const [confirmPause, setConfirmPause] = useState(false);
     const left = client?.service_status === "left";
     const paused = client?.service_status === "paused";
     const busy = servicePending != null;
@@ -197,7 +200,7 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
                             <Button
                                 type="button"
                                 variant="ghost-primary"
-                                onClick={pauseToggle}
+                                onClick={() => setConfirmPause(true)}
                                 disabled={busy}
                                 isLoading={servicePending === "pause" || servicePending === "resume"}
                             >
@@ -215,6 +218,21 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
                     </div>
                 )}
             </div>
+            <NexiaPremiumConfirmModal
+                isOpen={confirmPause}
+                onClose={() => {
+                    if (busy) return;
+                    setConfirmPause(false);
+                }}
+                onConfirm={() => {
+                    pauseToggle?.();
+                    setConfirmPause(false);
+                }}
+                title={paused ? RESUME_ACTION : PAUSE_ACTION}
+                confirmLabel={paused ? RESUME_ACTION : PAUSE_ACTION}
+                confirmVariant="primary"
+                description={paused ? RESUME_CONFIRM_BODY : PAUSE_CONFIRM_BODY}
+            />
             <NexiaPremiumConfirmModal
                 isOpen={confirmBack}
                 onClose={() => setConfirmBack(false)}

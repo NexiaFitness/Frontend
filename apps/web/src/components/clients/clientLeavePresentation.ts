@@ -61,6 +61,10 @@ export const PAUSE_ACTION = "Pausar";
 export const RESUME_ACTION = "Reanudar";
 export const PAUSE_LOADING = "Pausando…";
 export const RESUME_LOADING = "Reanudando…";
+export const PAUSE_CONFIRM_BODY =
+    "Deja de contar como activo y no se le piden sesiones mientras dure. Puedes reanudarlo cuando quieras.";
+export const RESUME_CONFIRM_BODY =
+    "Vuelve a contar como activo y se le piden sesiones.";
 export function pausedBody(hasTrainer: boolean): string {
     const keeps = hasTrainer ? "Sigue con su entrenador y su acceso." : "Conserva su acceso.";
     return `${keeps} No cuenta como activo y no se le piden sesiones mientras dure.`;

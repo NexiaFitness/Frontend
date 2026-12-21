@@ -6,10 +6,11 @@
  * @since 2026-12-02
  */
 
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { SupervisionRosterRow } from "@nexia/shared";
 import { render } from "@/test-utils/render";
+import { RESUME_CONFIRM_BODY } from "@/components/clients/clientLeavePresentation";
 import { OrgClientsView, type OrgClientsViewProps } from "../OrgClientsView";
 import { filterRoster, readClientView } from "../orgSupervisionList";
 
@@ -84,6 +85,9 @@ describe("OrgClientsView", () => {
         expect(screen.queryByLabelText("Centro")).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Invitar atleta" })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Reasignar" })).not.toBeInTheDocument();
+        for (const link of screen.getAllByRole("link", { name: "Ana García" })) {
+            expect(link).toHaveAttribute("href", "/dashboard/org/clients?cliente=1");
+        }
     });
 
     it("la ficha de quien ya tiene responsable ofrece Reasignar", () => {
@@ -125,7 +129,7 @@ describe("OrgClientsView", () => {
         expect(screen.queryByText(/no se pudo leer|no se pudieron leer/)).not.toBeInTheDocument();
     });
 
-    it("quien está en pausa lo dice en Estado y su ficha ofrece Reanudar", () => {
+    it("quien está en pausa lo dice en Estado y su ficha ofrece Reanudar", async () => {
         const paused = { ...ana, service_status: "paused" as const };
         const onResume = vi.fn();
         render(
@@ -135,7 +139,15 @@ describe("OrgClientsView", () => {
         );
         expect(screen.getAllByText("En pausa").length).toBeGreaterThan(1);
         expect(screen.queryByRole("button", { name: "Pausar" })).not.toBeInTheDocument();
-        screen.getByRole("button", { name: "Reanudar" }).click();
+        act(() => {
+            screen.getByRole("button", { name: "Reanudar" }).click();
+        });
+        expect(onResume).not.toHaveBeenCalled();
+        expect(await screen.findByText(RESUME_CONFIRM_BODY)).toBeInTheDocument();
+        const confirmButtons = screen.getAllByRole("button", { name: "Reanudar" });
+        act(() => {
+            confirmButtons[confirmButtons.length - 1]?.click();
+        });
         expect(onResume).toHaveBeenCalledOnce();
     });
 

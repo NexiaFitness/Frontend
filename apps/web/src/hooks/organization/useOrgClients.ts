@@ -11,7 +11,7 @@ import { useMemo } from "react";
 import { splitServiceRoster, useGetOrgSupervisionQueueQuery, useGetOrgSupervisionRosterQuery } from "@nexia/shared";
 import { slicePage } from "@/components/organization/orgPortalRoster";
 import { filterRoster, orderRoster, queueByClient, trainerOptions } from "@/components/organization/orgSupervisionList";
-import { orgClientDetailPath } from "@/components/organization/orgPortalPaths";
+import { orgClientDetailPath, orgClientPanelPath } from "@/components/organization/orgPortalPaths";
 import { useOrgCompany, type OrgQueryStatus } from "./useOrgCompany";
 import { useOrgCenterRoute } from "./useOrgCenterRoute";
 import { orgSupervisionQuery } from "./orgSupervisionScope";
@@ -88,7 +88,8 @@ export function useOrgClients() {
         setCenterId: list.setGymId,
         setView: list.setView,
         closeClient: () => list.setClientId(""),
-        clientHref: (clientId: number) => orgClientDetailPath(gymId, clientId),
+        clientHref: (clientId: number) => orgClientPanelPath(gymId, clientId),
+        clientDetailHref: (clientId: number) => orgClientDetailPath(gymId, clientId),
         setSort: list.setSort,
         setPage: list.setPage,
         clear: list.clear,

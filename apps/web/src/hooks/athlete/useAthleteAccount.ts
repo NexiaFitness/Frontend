@@ -25,6 +25,7 @@ export function useAthleteAccount() {
     const [editSheetOpen, setEditSheetOpen] = useState(false);
     const [passwordSheetOpen, setPasswordSheetOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
+    const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
     const { logout: handleLogout, isLoading: isLoggingOut } = useLogout({
         onNavigate: (path) => navigate(path, { replace: true }),
@@ -57,6 +58,8 @@ export function useAthleteAccount() {
     const closePasswordSheet = useCallback(() => setPasswordSheetOpen(false), []);
     const openDeleteModal = useCallback(() => setDeleteOpen(true), []);
     const closeDeleteModal = useCallback(() => setDeleteOpen(false), []);
+    const openLogoutConfirm = useCallback(() => setLogoutConfirmOpen(true), []);
+    const closeLogoutConfirm = useCallback(() => setLogoutConfirmOpen(false), []);
 
     const handleDeleteSuccess = useCallback(async () => {
         await dispatch(logout());
@@ -75,6 +78,7 @@ export function useAthleteAccount() {
         editSheetOpen,
         passwordSheetOpen,
         deleteOpen,
+        logoutConfirmOpen,
         isLoggingOut,
         openEditSheet,
         closeEditSheet,
@@ -82,6 +86,8 @@ export function useAthleteAccount() {
         closePasswordSheet,
         openDeleteModal,
         closeDeleteModal,
+        openLogoutConfirm,
+        closeLogoutConfirm,
         handleLogout,
         handleDeleteSuccess,
     };

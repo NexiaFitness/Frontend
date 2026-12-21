@@ -20,10 +20,12 @@ import {
     LEAVE_PERSONAL_BODY,
     LEAVE_TITLE,
     PAUSE_ACTION,
+    PAUSE_CONFIRM_BODY,
     PAUSED_ZONE_BODY,
     REACTIVATE_BODY,
     REACTIVATE_TITLE,
     RESUME_ACTION,
+    RESUME_CONFIRM_BODY,
     SERVICE_ZONE_COMPANY_BODY,
     SERVICE_ZONE_COMPANY_UNLINK,
     SERVICE_ZONE_TITLE,
@@ -50,6 +52,8 @@ export const ClientServiceZone: React.FC<ClientServiceZoneProps> = ({ client, on
     const service = useClientServiceChange(orgId);
     const [unlinkOpen, setUnlinkOpen] = useState(false);
     const [reactivateOpen, setReactivateOpen] = useState(false);
+    const [pauseOpen, setPauseOpen] = useState(false);
+    const [resumeOpen, setResumeOpen] = useState(false);
     const { data } = useGetClientServiceQuery(
         { orgId: orgId ?? 0, clientId: client.id },
         { skip: orgId == null },
@@ -83,12 +87,20 @@ export const ClientServiceZone: React.FC<ClientServiceZoneProps> = ({ client, on
         if (await service.run("reactivate", client.id)) setReactivateOpen(false);
     }
 
+    async function confirmPause() {
+        if (await service.run("pause", client.id)) setPauseOpen(false);
+    }
+
+    async function confirmResume() {
+        if (await service.run("resume", client.id)) setResumeOpen(false);
+    }
+
     return (
         <div className={CLIENT_SERVICE_ZONE_SHELL}>
             <ClientLeaveHost notice={notice} />
             <h3 className={CLIENT_SERVICE_ZONE_TITLE_CLASS}>{SERVICE_ZONE_TITLE}</h3>
             <div className={CLIENT_SERVICE_ZONE_BODY_STACK}>{renderBody()}</div>
-            {service.error && !reactivateOpen ? (
+            {service.error && !reactivateOpen && !pauseOpen && !resumeOpen ? (
                 <p role="alert" className="mb-4 text-sm text-destructive">
                     {service.error}
                 </p>
@@ -98,9 +110,11 @@ export const ClientServiceZone: React.FC<ClientServiceZoneProps> = ({ client, on
                     <Button
                         type="button"
                         variant="ghost-primary"
-                        onClick={() => void service.run("pause", client.id)}
+                        onClick={() => {
+                            service.clearError();
+                            setPauseOpen(true);
+                        }}
                         disabled={busy}
-                        isLoading={service.pending === "pause"}
                     >
                         {PAUSE_ACTION}
                     </Button>
@@ -109,9 +123,11 @@ export const ClientServiceZone: React.FC<ClientServiceZoneProps> = ({ client, on
                     <Button
                         type="button"
                         variant="ghost-primary"
-                        onClick={() => void service.run("resume", client.id)}
+                        onClick={() => {
+                            service.clearError();
+                            setResumeOpen(true);
+                        }}
                         disabled={busy}
-                        isLoading={service.pending === "resume"}
                     >
                         {RESUME_ACTION}
                     </Button>
@@ -144,6 +160,46 @@ export const ClientServiceZone: React.FC<ClientServiceZoneProps> = ({ client, on
                     </Button>
                 ) : null}
             </div>
+            <NexiaPremiumConfirmModal
+                isOpen={pauseOpen}
+                onClose={() => {
+                    if (service.pending === "pause") return;
+                    setPauseOpen(false);
+                }}
+                onConfirm={() => void confirmPause()}
+                isLoading={service.pending === "pause"}
+                title={PAUSE_ACTION}
+                confirmLabel={PAUSE_ACTION}
+                confirmVariant="primary"
+                description={`${name}. ${PAUSE_CONFIRM_BODY}`}
+                bodyContent={
+                    service.error ? (
+                        <p role="alert" className="text-sm text-destructive">
+                            {service.error}
+                        </p>
+                    ) : null
+                }
+            />
+            <NexiaPremiumConfirmModal
+                isOpen={resumeOpen}
+                onClose={() => {
+                    if (service.pending === "resume") return;
+                    setResumeOpen(false);
+                }}
+                onConfirm={() => void confirmResume()}
+                isLoading={service.pending === "resume"}
+                title={RESUME_ACTION}
+                confirmLabel={RESUME_ACTION}
+                confirmVariant="primary"
+                description={`${name}. ${RESUME_CONFIRM_BODY}`}
+                bodyContent={
+                    service.error ? (
+                        <p role="alert" className="text-sm text-destructive">
+                            {service.error}
+                        </p>
+                    ) : null
+                }
+            />
             <NexiaPremiumConfirmModal
                 isOpen={reactivateOpen}
                 onClose={() => {

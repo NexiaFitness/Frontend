@@ -19,6 +19,7 @@ import { AthleteSheetSubmitButton } from "@/components/athlete/account/AthleteSh
 import { DeleteAccountModal } from "@/components/account/modals/DeleteAccountModal";
 import { BottomSheet } from "@/components/ui/layout/BottomSheet";
 import { NexiaPremiumModal } from "@/components/ui/modals";
+import { LogoutConfirmationModal } from "@/components/auth/modals/LogoutConfirmationModal";
 import { Button } from "@/components/ui/buttons";
 import { useAthleteAccount } from "@/hooks/athlete/useAthleteAccount";
 import { useChangePasswordForm } from "@/hooks/account/useChangePasswordForm";
@@ -40,6 +41,7 @@ export const AthleteAccountPage: React.FC = () => {
         editSheetOpen,
         passwordSheetOpen,
         deleteOpen,
+        logoutConfirmOpen,
         isLoggingOut,
         openEditSheet,
         closeEditSheet,
@@ -47,6 +49,8 @@ export const AthleteAccountPage: React.FC = () => {
         closePasswordSheet,
         openDeleteModal,
         closeDeleteModal,
+        openLogoutConfirm,
+        closeLogoutConfirm,
         handleLogout,
         handleDeleteSuccess,
     } = useAthleteAccount();
@@ -102,7 +106,7 @@ export const AthleteAccountPage: React.FC = () => {
                                 icon={LogOut}
                                 label="Cerrar sesión"
                                 hint="Salir de este dispositivo"
-                                onClick={() => void handleLogout()}
+                                onClick={openLogoutConfirm}
                                 showChevron={false}
                                 variant="destructive"
                                 isLast
@@ -224,6 +228,14 @@ export const AthleteAccountPage: React.FC = () => {
                 onDeleteSuccess={handleDeleteSuccess}
                 userName={fullName}
                 userEmail={email}
+            />
+
+            <LogoutConfirmationModal
+                isOpen={logoutConfirmOpen}
+                onConfirm={() => void handleLogout()}
+                onCancel={closeLogoutConfirm}
+                isLoading={isLoggingOut}
+                userName={fullName}
             />
 
             {isLoggingOut && (
