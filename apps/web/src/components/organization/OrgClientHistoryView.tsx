@@ -6,7 +6,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import type { OrgClientHistory } from "@nexia/shared";
 import { Button } from "@/components/ui/buttons/Button";
-import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
+import { NexiaPremiumConfirmModal } from "@/components/ui/modals/NexiaPremiumConfirmModal";
 import { LoadingSpinner } from "@/components/ui/feedback/LoadingSpinner";
 import { Alert } from "@/components/ui/feedback/Alert";
 import { NexiaEmptyState } from "@/components/ui/feedback/NexiaEmptyState";

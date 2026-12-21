@@ -13,7 +13,7 @@ import {
     type NexiaDataTableSort,
     type NexiaSortDirection,
 } from "@/components/ui/table";
-import { sortNexiaDataTableRows } from "@/components/ui/table/nexiaDataTableParts";
+import { sortNexiaDataTableRows } from "@/components/ui/table/nexiaDataTableSort";
 import { NexiaSkeletonCard } from "@/components/ui/skeleton";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHeader";

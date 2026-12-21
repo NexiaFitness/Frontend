@@ -4,7 +4,8 @@
 
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { OrgHorizontalBarList, orgBarSharePercent } from "../OrgHorizontalBarList";
+import { OrgHorizontalBarList } from "../OrgHorizontalBarList";
+import { orgBarSharePercent } from "../orgHorizontalBarShare";
 
 describe("orgBarSharePercent", () => {
     it("el mayor de la lista ocupa la barra entera", () => {
