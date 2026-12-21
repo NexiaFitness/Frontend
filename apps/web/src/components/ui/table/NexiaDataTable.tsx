@@ -27,16 +27,18 @@ import {
     nexiaDataTablePriorityClass,
 } from "./dataTablePresentation";
 import {
-    anchorColumnId,
-    ariaSort,
     ListRow,
     MoreDataGrid,
     MoreDataToggle,
-    nextDirection,
     RowAnchor,
     SortIcon,
-    tertiaryColumns,
 } from "./nexiaDataTableParts";
+import {
+    anchorColumnId,
+    ariaSort,
+    nextDirection,
+    tertiaryColumns,
+} from "./nexiaDataTableSort";
 import type {
     NexiaDataTableColumn,
     NexiaDataTableProps,

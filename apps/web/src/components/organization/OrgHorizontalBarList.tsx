@@ -7,12 +7,8 @@
  */
 
 import { NexiaProgressBar } from "@/components/ui/progress";
+import { orgBarSharePercent } from "./orgHorizontalBarShare";
 import { ORG_PORTAL_META } from "./organizationPortalPresentation";
-
-export function orgBarSharePercent(value: number, max: number): number {
-    if (max <= 0) return 0;
-    return (value / max) * 100;
-}
 
 export function OrgHorizontalBarList({
     rows,

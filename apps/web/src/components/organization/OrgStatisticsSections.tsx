@@ -13,7 +13,8 @@ import {
     ORG_PORTAL_SECTION,
 } from "./organizationPortalPresentation";
 import { OrgCompareTable } from "./OrgCompareTable";
-import { OrgHorizontalBarList, orgBarSharePercent } from "./OrgHorizontalBarList";
+import { OrgHorizontalBarList } from "./OrgHorizontalBarList";
+import { orgBarSharePercent } from "./orgHorizontalBarShare";
 import { NexiaProgressBar } from "@/components/ui/progress";
 import { OrgLineChart } from "./OrgLineChart";
 import { OrgMultiComplianceChart } from "./OrgMultiComplianceChart";

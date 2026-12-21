@@ -41,15 +41,11 @@ vi.mock("@nexia/shared", () => ({
     }),
 }));
 
-vi.mock("@/components/ui/buttons", async (importOriginal) => {
-    const actual = await importOriginal<typeof import("@/components/ui/buttons")>();
-    return {
-        ...actual,
-        LogoutButton: ({ children }: { children?: React.ReactNode }) => (
-            <button type="button">{children}</button>
-        ),
-    };
-});
+vi.mock("@/components/ui/buttons/LogoutButton", () => ({
+    LogoutButton: ({ children }: { children?: React.ReactNode }) => (
+        <button type="button">{children}</button>
+    ),
+}));
 
 describe("AthleteOnboardingPage", () => {
     it("muestra Salir en la línea del paso", () => {
