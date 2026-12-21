@@ -9,6 +9,7 @@ import type { OrgEvolutionRange } from "../types/orgEvolution";
 export interface OrgPortfolioQuery {
     orgId: number;
     gymId?: number;
+    trainerId?: number;
     range: OrgEvolutionRange;
     start?: string;
     end?: string;
@@ -23,12 +24,13 @@ function readPayload(data: unknown): OrgPortfolio {
 export const orgPortfolioApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         getOrgSupervisionPortfolio: builder.query<OrgPortfolio, OrgPortfolioQuery>({
-            query: ({ orgId, gymId, range, start, end }) => ({
+            query: ({ orgId, gymId, trainerId, range, start, end }) => ({
                 url: `/organizations/${orgId}/supervision/portfolio`,
                 method: "GET",
                 params: {
                     range,
                     ...(gymId != null ? { gym_id: gymId } : {}),
+                    ...(trainerId != null ? { trainer_id: trainerId } : {}),
                     ...(start != null && end != null ? { start, end } : {}),
                 },
             }),

@@ -4,15 +4,21 @@
  */
 
 import { baseApi } from "./baseApi";
-import { parseOrgCompare, type OrgCompare } from "../types/orgCompare";
+import {
+    parseOrgCompare,
+    type OrgCompare,
+    type OrgCompareSubject,
+} from "../types/orgCompare";
 import { parseOrgEvolution, type OrgEvolution, type OrgEvolutionRange } from "../types/orgEvolution";
 
 export interface OrgEvolutionQuery {
     orgId: number;
     gymId?: number;
+    trainerId?: number;
     range: OrgEvolutionRange;
     start?: string;
     end?: string;
+    compareSubject?: OrgCompareSubject;
 }
 
 function readPayload<T>(data: unknown, parse: (value: unknown) => T | null, message: string): T {
@@ -24,12 +30,13 @@ function readPayload<T>(data: unknown, parse: (value: unknown) => T | null, mess
 export const orgEvolutionApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         getOrgSupervisionEvolution: builder.query<OrgEvolution, OrgEvolutionQuery>({
-            query: ({ orgId, gymId, range, start, end }) => ({
+            query: ({ orgId, gymId, trainerId, range, start, end }) => ({
                 url: `/organizations/${orgId}/supervision/evolution`,
                 method: "GET",
                 params: {
                     range,
                     ...(gymId != null ? { gym_id: gymId } : {}),
+                    ...(trainerId != null ? { trainer_id: trainerId } : {}),
                     ...(start != null && end != null ? { start, end } : {}),
                 },
             }),
@@ -38,12 +45,13 @@ export const orgEvolutionApi = baseApi.injectEndpoints({
             providesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
         }),
         getOrgSupervisionCompare: builder.query<OrgCompare, OrgEvolutionQuery>({
-            query: ({ orgId, gymId, range, start, end }) => ({
+            query: ({ orgId, gymId, range, start, end, compareSubject }) => ({
                 url: `/organizations/${orgId}/supervision/compare`,
                 method: "GET",
                 params: {
                     range,
                     ...(gymId != null ? { gym_id: gymId } : {}),
+                    ...(compareSubject != null ? { subject: compareSubject } : {}),
                     ...(start != null && end != null ? { start, end } : {}),
                 },
             }),

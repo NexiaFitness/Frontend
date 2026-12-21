@@ -12,6 +12,7 @@ import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHea
 import { OrgCenterAccessDeniedAlert } from "./OrgCenterAccessDeniedAlert";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import { OrgRangeBar } from "./OrgRangeBar";
+import { OrgStatisticsScopeBar } from "./OrgStatisticsScopeBar";
 import {
     ORG_PORTAL_KPI_GRID_CELL,
     ORG_STATISTICS_KPI_GRID,
@@ -48,8 +49,21 @@ export function OrgStatisticsView({
     compareStatus,
     compareError,
     onCompareRetry,
+    compareTrainers,
+    compareTrainersStatus,
+    compareTrainersError,
+    onCompareTrainersRetry,
     gymId,
     clientsPausedHref,
+    showCenterFilter,
+    gyms,
+    centerId,
+    trainerId,
+    trainers,
+    onCenterChange,
+    onTrainerChange,
+    scopeCenterName,
+    scopeTrainerName,
 }: {
     row?: OrgEvolution;
     portfolio?: OrgPortfolio;
@@ -72,13 +86,33 @@ export function OrgStatisticsView({
     compareStatus: OrgQueryStatus;
     compareError: unknown;
     onCompareRetry: () => void;
+    compareTrainers?: OrgCompare;
+    compareTrainersStatus: OrgQueryStatus;
+    compareTrainersError: unknown;
+    onCompareTrainersRetry: () => void;
     gymId?: number;
     clientsPausedHref?: string;
+    showCenterFilter?: boolean;
+    gyms?: { id: number; name: string }[];
+    centerId?: string;
+    trainerId?: string;
+    trainers?: { value: string; label: string }[];
+    onCenterChange?: (value: string) => void;
+    onTrainerChange?: (value: string) => void;
+    scopeCenterName?: string;
+    scopeTrainerName?: string;
 }) {
     const pageHeader = useOrgPortalPageHeader(ORG_STATISTICS_TITLE);
     const rangeLabel = row != null ? windowRangeLabel(row.start, row.end) : null;
-    const scope = companyWide ? "Toda la empresa" : null;
-    const subtitle = [scope, rangeLabel].filter((part) => part != null && part !== "").join(" · ");
+    const scopeParts: string[] = [];
+    if (companyWide) {
+        if (scopeCenterName != null) scopeParts.push(scopeCenterName);
+        else if (scopeTrainerName != null) scopeParts.push(scopeTrainerName);
+        else scopeParts.push("Toda la empresa");
+    }
+    if (scopeTrainerName != null && scopeCenterName != null) scopeParts.push(scopeTrainerName);
+    else if (!companyWide && scopeTrainerName != null) scopeParts.push(scopeTrainerName);
+    const subtitle = [...scopeParts, rangeLabel].filter((part) => part != null && part !== "").join(" · ");
     const historyNote = historySinceNote(portfolio, compare?.history_since ?? undefined);
     const ready =
         datesReady &&
@@ -96,15 +130,28 @@ export function OrgStatisticsView({
                     subtitle={subtitle || undefined}
                     note={today != null ? evolutionTodayLine(today.attention, today.active) : undefined}
                 />
-                <OrgRangeBar
-                    range={range}
-                    start={start}
-                    end={end}
-                    max={max}
-                    onRange={onRange}
-                    onStart={onStart}
-                    onEnd={onEnd}
-                />
+                <div className="flex flex-col gap-3">
+                    {trainers != null && onTrainerChange != null ? (
+                        <OrgStatisticsScopeBar
+                            showCenter={showCenterFilter === true}
+                            gyms={gyms ?? []}
+                            centerId={centerId ?? ""}
+                            onCenterChange={onCenterChange ?? (() => undefined)}
+                            trainers={trainers}
+                            trainerId={trainerId ?? ""}
+                            onTrainerChange={onTrainerChange}
+                        />
+                    ) : null}
+                    <OrgRangeBar
+                        range={range}
+                        start={start}
+                        end={end}
+                        max={max}
+                        onRange={onRange}
+                        onStart={onStart}
+                        onEnd={onEnd}
+                    />
+                </div>
                 {!datesReady ? null : status === "error" || portfolioStatus === "error" ? (
                     <ResourceQueryState
                         error={error ?? portfolioError}
@@ -127,6 +174,10 @@ export function OrgStatisticsView({
                                 portfolio={portfolio}
                                 evolution={row}
                                 compare={compare}
+                                compareTrainers={compareTrainers}
+                                compareTrainersStatus={compareTrainersStatus}
+                                compareTrainersError={compareTrainersError}
+                                onCompareTrainersRetry={onCompareTrainersRetry}
                                 gymId={gymId}
                             />
                         ) : gymId != null ? (

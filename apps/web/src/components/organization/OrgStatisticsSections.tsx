@@ -4,6 +4,7 @@
 
 import { Link } from "react-router-dom";
 import type { OrgCompare, OrgEvolution, OrgPortfolio } from "@nexia/shared";
+import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import type { ReactNode } from "react";
 import {
     ORG_PORTAL_BLOCK_TITLE,
@@ -29,11 +30,16 @@ import {
     leaveReasonLabel,
     monthMovementTotal,
     ORG_STAT_COMPLIANCE_CENTERS,
+    ORG_STAT_COMPLIANCE_TRAINERS,
+    ORG_STAT_TEAM_CONTROL,
 } from "./orgStatisticsCopy";
 import { orgCompanyClientsPath, orgCenterClientsPath } from "./orgPortalPaths";
 import {
     ORG_EVOLUTION_CLIENTS,
     ORG_EVOLUTION_WEEKS,
+    ORG_EVOLUTION_MONTHS,
+    ORG_EVOLUTION_SERVICE_NOTE,
+    ORG_MONTHS_MIN_POINTS,
     ORG_WEEKS_MIN_POINTS,
     seriesCanDraw,
     seriesEmptyCopy,
@@ -46,11 +52,19 @@ export function OrgStatisticsCompanySections({
     portfolio,
     evolution,
     compare,
+    compareTrainers,
+    compareTrainersStatus,
+    compareTrainersError,
+    onCompareTrainersRetry,
     gymId,
 }: {
     portfolio: OrgPortfolio;
     evolution: OrgEvolution;
     compare?: OrgCompare;
+    compareTrainers?: OrgCompare;
+    compareTrainersStatus: OrgQueryStatus;
+    compareTrainersError: unknown;
+    onCompareTrainersRetry: () => void;
     gymId?: number;
 }) {
     const clientsPath = gymId != null ? orgCenterClientsPath(gymId) : orgCompanyClientsPath();
@@ -69,6 +83,7 @@ export function OrgStatisticsCompanySections({
                 </div>
                 <LeaveReasonCard portfolio={portfolio} />
             </section>
+            <SatisfactionMonthsSection evolution={evolution} />
             <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
                 <div className={ORG_PORTAL_SECTION}>
                     <h2 className={ORG_PORTAL_BLOCK_TITLE}>{ORG_EVOLUTION_WEEKS}</h2>
@@ -80,6 +95,33 @@ export function OrgStatisticsCompanySections({
             {compare != null ? (
                 <OrgCompareTable row={compare} status="ready" error={undefined} onRetry={() => undefined} />
             ) : null}
+            <section className="flex flex-col gap-4">
+                <p className={ORG_PORTAL_META}>{ORG_STAT_TEAM_CONTROL}</p>
+                <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
+                    <div className={ORG_PORTAL_SECTION}>
+                        <h2 className={ORG_PORTAL_BLOCK_TITLE}>{ORG_EVOLUTION_WEEKS}</h2>
+                        <p className={ORG_PORTAL_META}>{ORG_STAT_COMPLIANCE_TRAINERS}</p>
+                        {compareTrainers != null ? (
+                            <OrgMultiComplianceChart compare={compareTrainers} />
+                        ) : null}
+                    </div>
+                    <SectionCard title="Clientes por entrenador">
+                        <OrgHorizontalBarList
+                            rows={(compareTrainers?.rows ?? []).map((row) => ({
+                                label: row.name,
+                                value: row.active_clients ?? 0,
+                            }))}
+                            empty="Ningún entrenador tiene clientes en este periodo."
+                        />
+                    </SectionCard>
+                </section>
+                <OrgCompareTable
+                    row={compareTrainers}
+                    status={compareTrainersStatus}
+                    error={compareTrainersError}
+                    onRetry={onCompareTrainersRetry}
+                />
+            </section>
         </div>
     );
 }
@@ -101,6 +143,7 @@ export function OrgStatisticsCenterSections({
             {compare != null ? (
                 <OrgCompareTable row={compare} status="ready" error={undefined} onRetry={() => undefined} />
             ) : null}
+            <SatisfactionMonthsSection evolution={evolution} />
             <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className={ORG_PORTAL_SECTION}>
                     <h2 className={ORG_PORTAL_BLOCK_TITLE}>{ORG_EVOLUTION_CLIENTS}</h2>
@@ -263,6 +306,22 @@ function SectionCard({
             </div>
             {children}
         </div>
+    );
+}
+
+function SatisfactionMonthsSection({ evolution }: { evolution: OrgEvolution }) {
+    return (
+        <section className={ORG_PORTAL_SECTION}>
+            <h2 className={ORG_PORTAL_BLOCK_TITLE}>{ORG_EVOLUTION_MONTHS}</h2>
+            <p className={ORG_PORTAL_META}>{ORG_EVOLUTION_SERVICE_NOTE}</p>
+            {seriesCanDraw(evolution.service_months, ORG_MONTHS_MIN_POINTS) ? (
+                <OrgLineChart points={evolution.service_months} unit="score" />
+            ) : (
+                <p className={ORG_PORTAL_META}>
+                    {seriesEmptyCopy(evolution.service_months, ORG_MONTHS_MIN_POINTS)}
+                </p>
+            )}
+        </section>
     );
 }
 

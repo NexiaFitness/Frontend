@@ -32,7 +32,8 @@ import {
     ORG_COMPARE_SESSIONS,
     ORG_COMPARE_WITHOUT_NEXT,
 } from "./orgCompareCopy";
-import { orgCenterStatisticsPath } from "./orgPortalPaths";
+import { OrgCompareComplianceSparkline } from "./OrgCompareComplianceSparkline";
+import { orgCenterStatisticsPath, orgCompanyClientsPath } from "./orgPortalPaths";
 import { ORG_PORTAL_BLOCK_TITLE, ORG_PORTAL_META, ORG_PORTAL_SECTION } from "./organizationPortalPresentation";
 
 export function OrgCompareTable({
@@ -121,7 +122,7 @@ function compareColumns(
             id: "compliance",
             header: ORG_COMPARE_COMPLIANCE,
             priority: 2,
-            cell: (item) => <FigureCell figure={compareComplianceCell(item, omitMissing)} />,
+            cell: (item) => <ComplianceCell table={table} item={item} omitMissing={omitMissing} />,
         },
         {
             id: "satisfaction",
@@ -157,14 +158,43 @@ function compareColumns(
 }
 
 function NameCell({ table, item, search }: { table: OrgCompare; item: OrgCompareRow; search: string }) {
-    if (table.subject !== "centers" || item.id == null) {
-        return <span className="font-medium text-foreground">{item.name}</span>;
+    if (table.subject === "centers" && item.id != null) {
+        const href = `${orgCenterStatisticsPath(item.id)}${search}`;
+        return (
+            <Link to={href} className="font-medium text-primary hover:underline">
+                {item.name}
+            </Link>
+        );
     }
-    const href = `${orgCenterStatisticsPath(item.id)}${search}`;
+    if (table.subject === "trainers" && item.id != null) {
+        const href = `${orgCompanyClientsPath()}?entrenador=${item.id}`;
+        return (
+            <Link to={href} className="font-medium text-primary hover:underline">
+                {item.name}
+            </Link>
+        );
+    }
+    return <span className="font-medium text-foreground">{item.name}</span>;
+}
+
+function ComplianceCell({
+    table,
+    item,
+    omitMissing,
+}: {
+    table: OrgCompare;
+    item: OrgCompareRow;
+    omitMissing: boolean;
+}) {
+    const figure = compareComplianceCell(item, omitMissing);
+    if (table.subject !== "trainers") {
+        return <FigureCell figure={figure} />;
+    }
     return (
-        <Link to={href} className="font-medium text-primary hover:underline">
-            {item.name}
-        </Link>
+        <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+            <OrgCompareComplianceSparkline row={item} />
+            <FigureCell figure={figure} />
+        </div>
     );
 }
 

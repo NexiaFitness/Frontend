@@ -35,6 +35,19 @@ export default function OrgStatisticsPage() {
             compareStatus={statistics.compareStatus}
             compareError={statistics.compareError}
             onCompareRetry={statistics.retryCompare}
+            compareTrainers={statistics.compareTrainers}
+            compareTrainersStatus={statistics.compareTrainersStatus}
+            compareTrainersError={statistics.compareTrainersError}
+            onCompareTrainersRetry={statistics.retryCompareTrainers}
+            showCenterFilter={statistics.showCenterFilter}
+            gyms={statistics.gyms}
+            centerId={statistics.centerId}
+            trainerId={statistics.trainerId}
+            trainers={statistics.trainers}
+            onCenterChange={statistics.setFilterCenter}
+            onTrainerChange={statistics.setFilterTrainer}
+            scopeCenterName={statistics.scopeCenterName}
+            scopeTrainerName={statistics.scopeTrainerName}
         />
     );
 }

@@ -18,7 +18,11 @@ export const ORG_STAT_RETENTION_FOLLOW_COMPANY = "Siguen en la empresa";
 export const ORG_STAT_RETENTION_FOLLOW_TRAINER = "Siguen con el mismo entrenador";
 export const ORG_STAT_LOW_RATINGS = "Valoraciones bajas sin seguimiento";
 export const ORG_STAT_COMPLIANCE_CENTERS =
-    "Una línea por centro. La satisfacción va en la tabla.";
+    "Una línea por centro. La satisfacción del periodo está en las tarjetas y en la tabla.";
+export const ORG_STAT_COMPLIANCE_TRAINERS =
+    "Una línea por entrenador. Orden alfabético, sin ranking visual.";
+export const ORG_STAT_TEAM_CONTROL =
+    "Ves quién mantiene mejor la cartera: satisfacción, cumplimiento y retención. No es un podio; es control operativo del equipo.";
 
 const UNKNOWN_LEAVE = "Sin motivo";
 

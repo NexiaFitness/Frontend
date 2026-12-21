@@ -5,8 +5,14 @@
 import type { OrgCompare } from "@nexia/shared";
 import { weekCompliancePercent } from "@nexia/shared";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ORG_EVOLUTION_CHART, ORG_EVOLUTION_EMPTY } from "./orgEvolutionPresentation";
-import { ORG_EVOLUTION_GAP } from "./orgEvolutionCopy";
+import { AthleteProgressChartTooltip } from "@/components/athlete/progress/AthleteProgressChartTooltip";
+import {
+    ATHLETE_CHART_AXIS,
+    ATHLETE_CHART_MARGIN,
+    ORG_EVOLUTION_CHART,
+    ORG_EVOLUTION_EMPTY,
+} from "./orgEvolutionPresentation";
+import { ORG_EVOLUTION_GAP, evenAxisLabels } from "./orgEvolutionCopy";
 import { windowRangeShort } from "./orgWindowCopy";
 
 const PALETTE = [
@@ -48,10 +54,38 @@ export function OrgMultiComplianceChart({ compare }: { compare: OrgCompare }) {
                 ))}
             </div>
             <ResponsiveContainer width="100%" height={220}>
-                <LineChart data={data}>
-                    <XAxis dataKey="label" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} width={32} />
-                    <Tooltip />
+                <LineChart data={data} margin={ATHLETE_CHART_MARGIN}>
+                    <XAxis
+                        dataKey="label"
+                        tick={ATHLETE_CHART_AXIS.tick}
+                        axisLine={false}
+                        tickLine={false}
+                        interval={0}
+                        ticks={evenAxisLabels(data.map((row) => String(row.label)))}
+                        padding={{ left: 16, right: 12 }}
+                        tickMargin={8}
+                    />
+                    <YAxis
+                        domain={[0, 100]}
+                        tick={ATHLETE_CHART_AXIS.tick}
+                        axisLine={false}
+                        tickLine={false}
+                        width={36}
+                        ticks={[0, 25, 50, 75, 100]}
+                    />
+                    <Tooltip
+                        content={({ active, payload, label }) => {
+                            const entry = payload?.find((row) => row.value != null);
+                            return (
+                                <AthleteProgressChartTooltip
+                                    active={active}
+                                    label={String(label ?? "")}
+                                    value={entry?.value == null ? "" : `${Math.round(Number(entry.value))} %`}
+                                    valueLabel={entry?.name ?? "Cumplimiento"}
+                                />
+                            );
+                        }}
+                    />
                     {rows.map((row, index) => (
                         <Line
                             key={row.name}
