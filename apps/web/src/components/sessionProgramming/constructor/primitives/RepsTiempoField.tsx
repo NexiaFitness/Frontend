@@ -5,7 +5,7 @@
  * @since v5.3.0
  */
 
-import React from "react";
+import React, { useId } from "react";
 import { FormCombobox } from "@/components/ui/forms";
 import { InlineNumberInput } from "@/components/ui/forms/InlineNumberInput";
 import type { ConstructorExercise, RepsTipo } from "../../constructorTypes";
@@ -39,6 +39,7 @@ export const RepsTiempoField: React.FC<RepsTiempoFieldProps> = ({
     onRowRepsTipoChange,
     onExerciseChange,
 }) => {
+    const repsInputId = useId();
     const repsTipo = onRowRepsTipoChange
         ? rowRepsTipo
         : getExerciseRepsTipo(exercise, rowRepsTipo);
@@ -64,6 +65,8 @@ export const RepsTiempoField: React.FC<RepsTiempoFieldProps> = ({
             />
             {repsTipo === "reps" ? (
                 <input
+                    id={repsInputId}
+                    name={repsInputId}
                     type="text"
                     value={exercise.plannedReps ?? ""}
                     onChange={(e) =>

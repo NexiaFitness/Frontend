@@ -116,6 +116,18 @@ export function RowAnchor({
     return <>{children}</>;
 }
 
+function listLabeledValue(
+    header: string,
+    value: React.ReactNode,
+    withHeader: boolean,
+): React.ReactNode {
+    if (!withHeader) return value;
+    if (typeof value === "string" || typeof value === "number") {
+        return `${header}: ${value}`;
+    }
+    return value;
+}
+
 export function ListRow<T>({
     row,
     columns,
@@ -143,14 +155,14 @@ export function ListRow<T>({
     const secondary = columns.filter((column) => column.priority === 2);
     const body = (
         <>
-            {primary.map((column) => (
+            {primary.map((column, index) => (
                 <span key={column.id} className={NEXIA_DATA_TABLE_LIST_PRIMARY}>
-                    {column.cell(row)}
+                    {listLabeledValue(column.header, column.cell(row), index > 0)}
                 </span>
             ))}
             {secondary.map((column) => (
                 <span key={column.id} className={NEXIA_DATA_TABLE_LIST_META}>
-                    {column.cell(row)}
+                    {listLabeledValue(column.header, column.cell(row), true)}
                 </span>
             ))}
         </>

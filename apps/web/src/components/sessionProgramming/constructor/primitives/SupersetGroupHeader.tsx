@@ -34,6 +34,7 @@ export const SupersetGroupHeader: React.FC<SupersetGroupHeaderProps> = ({
                 <InlineNumberInput
                     size="xs"
                     min={1}
+                    aria-label="Series"
                     value={sets ?? ""}
                     onChange={(e) =>
                         onSetsChange(e.target.value ? Number(e.target.value) : null)
@@ -47,6 +48,7 @@ export const SupersetGroupHeader: React.FC<SupersetGroupHeaderProps> = ({
                 <InlineNumberInput
                     size="xs"
                     min={0}
+                    aria-label="Descanso"
                     value={restSeconds ?? ""}
                     onChange={(e) =>
                         onRestChange(e.target.value ? Number(e.target.value) : null)

@@ -22,12 +22,13 @@ function getGreeting(): string {
 }
 
 function formatToday(): string {
-    return new Date().toLocaleDateString("es-ES", {
+    const raw = new Date().toLocaleDateString("es-ES", {
         weekday: "long",
         day: "numeric",
         month: "long",
         year: "numeric",
     });
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
 }
 
 function displayFirstName(fullName: string): string {
@@ -50,7 +51,7 @@ export const GreetingHeader: React.FC<GreetingHeaderProps> = ({ userName }) => {
                     {`${getGreeting()}, `}
                     <span className={NEXIA_PORTAL_GREETING_NAME}>{firstName}</span>
                 </h1>
-                <p className={`${NEXIA_PORTAL_GREETING_SUBTITLE} capitalize`}>{formatToday()}</p>
+                <p className={NEXIA_PORTAL_GREETING_SUBTITLE}>{formatToday()}</p>
             </div>
             <NexiaPremiumDivider className="w-full" />
         </header>

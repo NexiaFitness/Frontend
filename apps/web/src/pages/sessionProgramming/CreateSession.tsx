@@ -970,10 +970,12 @@ export const CreateSession: React.FC<CreateSessionProps> = ({
                         ) : null}
                         <div className={SESSION_PROGRAMMING_SESSION_FIELDS_GRID}>
                                 <div className={resolvedClientId ? SESSION_PROGRAMMING_FIELD_NAME : SESSION_PROGRAMMING_FIELD_NAME_SOLO}>
-                                    <label className={SESSION_PROGRAMMING_FIELD_LABEL}>
+                                    <label htmlFor="create-session-name" className={SESSION_PROGRAMMING_FIELD_LABEL}>
                                         Nombre de la sesión
                                     </label>
                                     <Input
+                                        id="create-session-name"
+                                        name="sessionName"
                                         type="text"
                                         value={formData.sessionName}
                                         onChange={(e) => {
@@ -992,12 +994,14 @@ export const CreateSession: React.FC<CreateSessionProps> = ({
                                 </div>
                                 {resolvedClientId ? (
                                 <div className={SESSION_PROGRAMMING_FIELD_PLAN}>
-                                <label className={SESSION_PROGRAMMING_FIELD_LABEL}>
+                                <label htmlFor="create-session-plan" className={SESSION_PROGRAMMING_FIELD_LABEL}>
                                     Plan de Entrenamiento {!useStandaloneSession && "*"}
                                 </label>
                                 <div className={SESSION_PROGRAMMING_FIELD_CONTROL}>
                                 {useStandaloneSession ? (
                                         <Input
+                                            id="create-session-plan"
+                                            name="planName"
                                             type="text"
                                             value="Fuera del plan"
                                             disabled
@@ -1005,6 +1009,8 @@ export const CreateSession: React.FC<CreateSessionProps> = ({
                                         />
                                     ) : planId ? (
                                         <Input
+                                            id="create-session-plan"
+                                            name="planName"
                                             type="text"
                                             value={plan?.name || "Cargando..."}
                                             disabled
@@ -1012,6 +1018,8 @@ export const CreateSession: React.FC<CreateSessionProps> = ({
                                         />
                                     ) : planAssignmentForDate ? (
                                         <Input
+                                            id="create-session-plan"
+                                            name="planName"
                                             type="text"
                                             value={
                                                 planAssignmentForDate.display_name ||
@@ -1042,6 +1050,7 @@ export const CreateSession: React.FC<CreateSessionProps> = ({
                                     </label>
                                     <div className={SESSION_PROGRAMMING_FIELD_CONTROL}>
                                         <DatePickerButton
+                                            id="create-session-date"
                                             label="Seleccionar fecha"
                                             value={formData.sessionDate}
                                             onChange={(v) => setFormData({ ...formData, sessionDate: v })}
@@ -1073,10 +1082,12 @@ export const CreateSession: React.FC<CreateSessionProps> = ({
                                     </div>
                                 </div>
                                 <div className={SESSION_PROGRAMMING_FIELD_COMPACT}>
-                                    <label className={SESSION_PROGRAMMING_FIELD_LABEL}>
+                                    <label htmlFor="create-session-duration" className={SESSION_PROGRAMMING_FIELD_LABEL}>
                                         Duración (min)
                                     </label>
                                     <Input
+                                        id="create-session-duration"
+                                        name="plannedDuration"
                                         type="number"
                                         value={formData.plannedDuration}
                                         onChange={(e) => setFormData({ ...formData, plannedDuration: e.target.value })}
@@ -1277,10 +1288,12 @@ export const CreateSession: React.FC<CreateSessionProps> = ({
                                 <h2 className={SESSION_PROGRAMMING_SECTION_TITLE}>
                                     {SESSION_PROGRAMMING_COPY.sectionNotes}
                                 </h2>
-                                <label className={cn(SESSION_PROGRAMMING_FIELD_LABEL, "sr-only")}>
+                                <label htmlFor="create-session-notes" className={cn(SESSION_PROGRAMMING_FIELD_LABEL, "sr-only")}>
                                     Notas de la Sesión
                                 </label>
                                 <Textarea
+                                    id="create-session-notes"
+                                    name="notes"
                                     value={formData.notes}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, notes: e.target.value }))}
                                     rows={3}

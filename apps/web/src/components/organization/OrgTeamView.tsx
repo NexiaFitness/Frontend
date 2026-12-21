@@ -172,7 +172,7 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
             {
                 id: "centers",
                 header: ORG_COLUMN_SITE,
-                priority: 2,
+                priority: 3,
                 cell: (trainer) => {
                     if (trainer.access_all_gyms) return ORG_CENTER_FILTER_ALL;
                     const names = trainer.gym_ids
@@ -194,14 +194,14 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
             {
                 id: "upcoming",
                 header: ORG_COLUMN_UPCOMING,
-                priority: 2,
+                priority: 3,
                 sortable: true,
                 cell: (trainer) => String(trainer.upcoming_sessions_7d),
             },
             {
                 id: "without_next",
                 header: ORG_COLUMN_WITHOUT_NEXT,
-                priority: 2,
+                priority: 3,
                 sortable: true,
                 cell: (trainer) => (
                     <span className={trainer.clients_without_next_session > 0 ? "text-warning" : undefined}>
@@ -217,7 +217,7 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                           priority: 1 as const,
                           cell: (trainer: SupervisionTrainer) =>
                               trainer.user_id == null ? null : (
-                                  <span className="flex gap-1">
+                                  <span className="flex flex-wrap gap-1">
                                       {canEditAccess ? (
                                           <Button
                                               type="button"
@@ -302,7 +302,7 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                                             <span className="text-muted-foreground">
                                                 {row.email} · {roleLabel(row.role)}
                                             </span>
-                                            <span className="flex gap-1">
+                                            <span className="flex flex-wrap gap-1">
                                                 <Button
                                                     type="button"
                                                     variant="ghost"

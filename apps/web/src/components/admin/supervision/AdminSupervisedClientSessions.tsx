@@ -12,6 +12,7 @@
  */
 
 import React from "react";
+import { displaySessionTitle } from "@nexia/shared";
 import { useSessionExercisesDisplay } from "@nexia/shared/hooks/sessionProgramming";
 import { Button } from "@/components/ui/buttons";
 import { Alert } from "@/components/ui/feedback";
@@ -42,6 +43,7 @@ import {
     ADMIN_SUP_TABLE_HEADER,
     ADMIN_SUP_TABLE_TITLE,
     formatSessionDate,
+    formatSessionStatus,
 } from "./adminSupervisionPresentation";
 import type { AdminSupervisedClientData } from "./useAdminSupervisedClient";
 
@@ -106,10 +108,12 @@ export const AdminSupervisedClientSessions: React.FC<AdminSupervisedClientSessio
                                 )}
                                 onClick={() => data.setSelectedSessionId(session.id)}
                             >
-                                <span className={ADMIN_SUP_STRONG}>{session.session_name}</span>
+                                <span className={ADMIN_SUP_STRONG}>
+                                    {displaySessionTitle(session.session_name, session.session_date)}
+                                </span>
                                 <span className={ADMIN_SUP_META}>
                                     {formatSessionDate(session.session_date)} ·{" "}
-                                    {session.status}
+                                    {formatSessionStatus(session.status)}
                                 </span>
                             </button>
                         ))}
@@ -132,13 +136,16 @@ export const AdminSupervisedClientSessions: React.FC<AdminSupervisedClientSessio
                             <div className={ADMIN_SUP_SESSION_DETAIL_BODY}>
                                 <div>
                                     <p className={ADMIN_SUP_STRONG}>
-                                        {data.sessionDetail.session_name}
+                                        {displaySessionTitle(
+                                            data.sessionDetail.session_name,
+                                            data.sessionDetail.session_date,
+                                        )}
                                     </p>
                                     <p className={ADMIN_SUP_MUTED}>
                                         {formatSessionDate(
                                             data.sessionDetail.session_date
                                         )}{" "}
-                                        · {data.sessionDetail.status}
+                                        · {formatSessionStatus(data.sessionDetail.status)}
                                     </p>
                                     {data.sessionDetail.notes ? (
                                         <p className={ADMIN_SUP_SESSION_NOTES}>

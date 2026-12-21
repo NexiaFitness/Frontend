@@ -37,7 +37,7 @@ import {
 import type { TrainingSession } from "@nexia/shared/types/training";
 import type { ScheduledSession } from "@nexia/shared/types/scheduling";
 import type { SessionListItem } from "@nexia/shared/types/standaloneSessions";
-import type { PlanTrainingSession } from "@nexia/shared";
+import { displaySessionTitle, type PlanTrainingSession } from "@nexia/shared";
 import { ClientActivePlanScheduleLayout } from "@/components/clients/session/ClientActivePlanScheduleLayout";
 import { ClientActivePlanSummaryPanel } from "@/components/clients/session/ClientActivePlanSummaryPanel";
 import { ClientSessionAppointmentCard } from "@/components/clients/session/ClientSessionAppointmentCard";
@@ -644,7 +644,14 @@ export const ClientSessionsTab: React.FC<ClientSessionsTabProps> = ({
                 onToggleWeek={replicateFlow.toggleWeek}
                 onReplicate={replicateFlow.handleReplicate}
                 isLoading={replicateFlow.isReplicating}
-                sessionName={replicateSession?.session_name ?? ''}
+                sessionName={
+                    replicateSession
+                        ? displaySessionTitle(
+                              replicateSession.session_name,
+                              replicateSession.session_date,
+                          )
+                        : ""
+                }
                 hasBlock={replicateFlow.hasBlock}
                 isBlockLoading={replicateFlow.isBlockLoading}
                 occupancyCount={replicateFlow.occupancyCount}

@@ -17,6 +17,8 @@ export const ORG_STAT_HISTORY_SINCE = "Datos desde";
 export const ORG_STAT_RETENTION_FOLLOW_COMPANY = "Siguen en la empresa";
 export const ORG_STAT_RETENTION_FOLLOW_TRAINER = "Siguen con el mismo entrenador";
 export const ORG_STAT_LOW_RATINGS = "Valoraciones bajas sin seguimiento";
+export const ORG_STAT_COMPLIANCE_CENTERS =
+    "Una línea por centro. La satisfacción va en la tabla.";
 
 const UNKNOWN_LEAVE = "Sin motivo";
 
@@ -78,7 +80,8 @@ function retentionFigure(portfolio: OrgPortfolio): EvolutionFigure {
     if (retention.status === "no_history" && portfolio.history_since != null) {
         return {
             label: ORG_STAT_RETENTION,
-            value: `${ORG_STAT_HISTORY_SINCE} ${windowDayLabel(portfolio.history_since)}`,
+            value: ORG_NO_DATA,
+            meta: `${ORG_STAT_HISTORY_SINCE} ${windowDayLabel(portfolio.history_since)}`,
         };
     }
     if (retention.status !== "value" || retention.ratio == null || retention.base == null) {

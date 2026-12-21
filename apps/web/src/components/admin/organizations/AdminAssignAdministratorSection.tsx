@@ -13,6 +13,7 @@ import {
     ADMIN_ORGS_DETAIL_CARD,
     ADMIN_ORGS_DETAIL_CARD_TITLE,
 } from "./adminOrganizationsPresentation";
+import { roleLabel } from "@/components/organization/orgSupervisionCopy";
 
 export interface AdminAssignAdministratorSectionProps {
     orgId: number;
@@ -67,7 +68,7 @@ export function AdminAssignAdministratorSection({
                         {candidates.map((member) => (
                             <option key={member.user_id} value={member.user_id}>
                                 {member.full_name ?? member.email ?? `Usuario ${member.user_id}`} (
-                                {member.role})
+                                {roleLabel(member.role)})
                             </option>
                         ))}
                     </select>

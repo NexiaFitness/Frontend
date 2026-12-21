@@ -11,7 +11,7 @@ export const ORG_CLIENT_HISTORY_FIRST_SESSION = "Primera sesión";
 export const ORG_CLIENT_HISTORY_TIMELINE = "Historial";
 export const ORG_CLIENT_HISTORY_WEEKS = "Constancia";
 export const ORG_CLIENT_HISTORY_WEEKS_HINT =
-    "Cumplimiento por semana. Una semana sin sesiones debidas queda en hueco.";
+    "Cumplimiento por semana. Una semana con menos de 4 sesiones debidas queda sin dato.";
 export const ORG_CLIENT_HISTORY_RATINGS = "Valoraciones";
 export const ORG_CLIENT_HISTORY_UPCOMING = "Por delante";
 export const ORG_CLIENT_HISTORY_UPCOMING_HINT = "Sesiones programadas en los próximos 14 días.";

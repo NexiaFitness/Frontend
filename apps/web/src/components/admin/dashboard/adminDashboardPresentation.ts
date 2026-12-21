@@ -26,13 +26,8 @@ export const ADMIN_DASHBOARD_PAGE = cn(
 /** Stack vertical móvil → rejilla ancha en lg+. */
 export const ADMIN_DASHBOARD_STACK = "relative space-y-8 lg:space-y-10";
 
-/** KPIs: 1 col móvil → 3 columnas iguales en escritorio. */
-export const ADMIN_DASHBOARD_KPI_GRID = cn(
-    "grid grid-cols-1 gap-4",
-    "sm:grid-cols-2 sm:gap-5",
-    "lg:grid-cols-3 lg:gap-6",
-    "xl:gap-8"
-);
+/** KPIs dentro del widget de usuarios: una columna. El widget ya va a 1/3 en xl. */
+export const ADMIN_DASHBOARD_KPI_GRID = cn("grid grid-cols-1 gap-4", "sm:gap-5");
 
 /** Zona inferior: acciones + actividad lado a lado en desktop. */
 export const ADMIN_DASHBOARD_LOWER_GRID = cn(
@@ -116,16 +111,19 @@ export const ADMIN_DASHBOARD_KPI_BUTTON = cn(
 export const ADMIN_DASHBOARD_COPY = {
     subtitle: "Indicadores reales de usuarios, entrenamiento, catálogo y organizaciones",
     usersTitle: "Usuarios por rol",
-    usersHint: "Activos = is_active; suspendidos = !is_active",
+    usersHint: "Cuentas activas y suspendidas",
     signupsTitle: "Altas recientes",
-    signupsHint: "Altas por created_at en los últimos 7 y 30 días",
+    signupsHint: "Altas de los últimos 7 y 30 días",
     trainersClientsTitle: "Entrenadores y clientes",
     trainersWithClients: "Entrenadores con ≥1 cliente",
     activeClients: "Clientes activos",
+    activeClientsHint: "Fichas de cliente activas",
     sessionsTitle: "Actividad de entrenamiento",
-    sessionsHint: "Sesiones con status completed en los últimos 7 días",
+    sessionsHint: "Sesiones completadas en los últimos 7 días",
     orgsTitle: "Organizaciones por plan",
-    orgsHint: "Organizaciones activas agrupadas por subscription_tier",
+    orgsHint: "Organizaciones activas agrupadas por plan",
+    measureBody:
+        "Activo o suspendido cuenta las cuentas de usuario. Clientes activos cuenta las fichas de cliente. Las sesiones completadas son las de los últimos 7 días. El plan de la organización se consulta en solo lectura.",
     catalogTitle: "Salud del catálogo",
     catalogOk: "Sin gaps de mapeo muscular",
     auditTitle: "Actividad admin reciente",

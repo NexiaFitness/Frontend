@@ -16,6 +16,7 @@ import {
     ATHLETE_SESSION_STATUS_BADGE,
     resolveAthleteSessionStatusBadge,
 } from "@/components/athlete/sessions/athleteSessionsPresentation";
+import { displaySessionTitle } from "@nexia/shared";
 import type { TrainingSession } from "@nexia/shared/types/trainingSessions";
 import {
     formatAthleteSessionExerciseSetSummary,
@@ -44,7 +45,9 @@ export const AthleteSessionPreviewHeader: React.FC<AthleteSessionPreviewHeaderPr
     const qualityHeadline = resolveAgendaTrainingHeadline(session);
     const patternSubline = resolveAgendaTrainingPatternsForPreview(session);
     const muscleSubline = resolveAgendaTrainingSublineForPreview(session);
-    const title = qualityHeadline ?? session.session_name;
+    const title =
+        qualityHeadline ??
+        displaySessionTitle(session.session_name, session.session_date);
 
     return (
         <header className="space-y-4">

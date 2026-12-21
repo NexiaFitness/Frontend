@@ -9,11 +9,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
     PAGINATION_BAR_SHELL,
+    PAGINATION_ELLIPSIS_CLASS,
     PAGINATION_NAV,
     PAGINATION_NAV_BUTTON_CLASS,
     PAGINATION_PAGE_ACTIVE_CLASS,
     PAGINATION_PAGE_BUTTON_CLASS,
     PAGINATION_RANGE_LABEL,
+    paginationWindow,
 } from "./paginationPresentation";
 
 export interface PaginationBarProps {
@@ -48,7 +50,7 @@ export const PaginationBar: React.FC<PaginationBarProps> = ({
         return null;
     }
 
-    const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
+    const pageItems = paginationWindow(safeCurrentPage, totalPages);
 
     return (
         <div className={cn(PAGINATION_BAR_SHELL, className)}>
@@ -64,22 +66,32 @@ export const PaginationBar: React.FC<PaginationBarProps> = ({
                     <ChevronLeft className="h-4 w-4" />
                 </button>
                 <div className="flex items-center gap-1">
-                    {pageNumbers.map((page) => (
-                        <button
-                            key={page}
-                            type="button"
-                            onClick={() => onPageChange(page)}
-                            className={
-                                page === safeCurrentPage
-                                    ? PAGINATION_PAGE_ACTIVE_CLASS
-                                    : PAGINATION_PAGE_BUTTON_CLASS
-                            }
-                            aria-label={`Página ${page}`}
-                            aria-current={page === safeCurrentPage ? "page" : undefined}
-                        >
-                            {page}
-                        </button>
-                    ))}
+                    {pageItems.map((item, index) =>
+                        item === "ellipsis" ? (
+                            <span
+                                key={`ellipsis-${index}`}
+                                className={PAGINATION_ELLIPSIS_CLASS}
+                                aria-hidden="true"
+                            >
+                                …
+                            </span>
+                        ) : (
+                            <button
+                                key={item}
+                                type="button"
+                                onClick={() => onPageChange(item)}
+                                className={
+                                    item === safeCurrentPage
+                                        ? PAGINATION_PAGE_ACTIVE_CLASS
+                                        : PAGINATION_PAGE_BUTTON_CLASS
+                                }
+                                aria-label={`Página ${item}`}
+                                aria-current={item === safeCurrentPage ? "page" : undefined}
+                            >
+                                {item}
+                            </button>
+                        )
+                    )}
                 </div>
                 <button
                     type="button"

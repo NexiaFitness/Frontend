@@ -124,6 +124,7 @@ export const SingleSetBlock: React.FC<SingleSetBlockProps> = ({
                                 <InlineNumberInput
                                     size="xs"
                                     min={1}
+                                    aria-label="Series"
                                     value={normalized.sets ?? ""}
                                     onChange={(e) => {
                                         setsValidation.clearOnEdit();
@@ -223,6 +224,7 @@ export const SingleSetBlock: React.FC<SingleSetBlockProps> = ({
                                             <InlineNumberInput
                                                 size="xs"
                                                 min={0}
+                                                aria-label="Descanso"
                                                 value={entry.rest ?? ""}
                                                 onChange={(e) =>
                                                     handleSetDataFieldChange(entry.id, "rest", {

@@ -33,7 +33,7 @@ import { returnToStateFromView } from '@/lib/sessionDetailNavigation';
 import { useReplicateSessionFlow } from '@/components/sessions/useReplicateSessionFlow';
 import { ReplicateSessionModal } from '@/components/sessions/ReplicateSessionModal';
 import { ReplicateSessionConflictModal } from '@/components/sessions/ReplicateSessionConflictModal';
-import { isSessionPrescriptionLocked, type PlanTrainingSession } from '@nexia/shared';
+import { displaySessionTitle, isSessionPrescriptionLocked, type PlanTrainingSession } from '@nexia/shared';
 
 function sessionFilterChipClass(active: boolean): string {
     return cn(
@@ -268,7 +268,14 @@ export const SessionsTab: React.FC<SessionsTabProps> = ({ planId }) => {
                 onToggleWeek={replicateFlow.toggleWeek}
                 onReplicate={replicateFlow.handleReplicate}
                 isLoading={replicateFlow.isReplicating}
-                sessionName={replicateSession?.session_name ?? ''}
+                sessionName={
+                    replicateSession
+                        ? displaySessionTitle(
+                              replicateSession.session_name,
+                              replicateSession.session_date,
+                          )
+                        : ''
+                }
                 hasBlock={replicateFlow.hasBlock}
                 isBlockLoading={replicateFlow.isBlockLoading}
                 occupancyCount={replicateFlow.occupancyCount}
@@ -283,7 +290,14 @@ export const SessionsTab: React.FC<SessionsTabProps> = ({ planId }) => {
 
             <TrainingSessionDeleteConfirmModal
                 isOpen={showDeleteModal}
-                sessionName={sessionToDelete?.session_name}
+                sessionName={
+                    sessionToDelete
+                        ? displaySessionTitle(
+                              sessionToDelete.session_name,
+                              sessionToDelete.session_date,
+                          )
+                        : undefined
+                }
                 isDeleting={isDeleting}
                 onClose={() => {
                     setShowDeleteModal(false);

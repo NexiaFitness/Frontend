@@ -50,6 +50,7 @@ describe("NexiaDataTable", () => {
         const view = renderTable({ onSortChange });
 
         expect(screen.getByRole("table", { name: "Clientes de la empresa" })).toBeInTheDocument();
+        expect(screen.getByRole("columnheader", { name: "Cliente" })).toHaveClass("whitespace-normal");
         expect(screen.getByRole("list", { name: "Clientes de la empresa" })).toBeInTheDocument();
         expect(screen.getAllByRole("link", { name: "Ver a Ana García" })).toHaveLength(2);
         expect(screen.getAllByRole("link", { name: "Ver a Ana García" })[0]).toHaveAttribute(
@@ -187,5 +188,35 @@ describe("NexiaDataTable", () => {
         const cardList = screen.getByRole("list", { name: "Clientes de la empresa" });
         expect(cardList.className).toContain("backdrop-blur");
         expect(cardList.className).not.toContain("-mx-4");
+    });
+
+    it("en la lista apila las columnas de prioridad 1 y nombra las secundarias", () => {
+        const siteColumns: NexiaDataTableColumn<{
+            id: string;
+            name: string;
+            clients: string;
+        }>[] = [
+            { id: "name", header: "Centro", priority: 1, cell: (row) => row.name },
+            { id: "clients", header: "Clientes", priority: 1, cell: (row) => row.clients },
+        ];
+        render(
+            <NexiaDataTable
+                caption="Centros de la empresa"
+                columns={siteColumns}
+                rows={[{ id: "1", name: "QA Centro Portal", clients: "2" }]}
+                getRowKey={(row) => row.id}
+                getRowLabel={(row) => row.name}
+            />,
+        );
+        const list = screen.getByRole("list", { name: "Centros de la empresa" });
+        expect(list).toHaveTextContent("QA Centro Portal");
+        expect(list).toHaveTextContent("Clientes: 2");
+        expect(list.querySelector("span")).toHaveClass("block");
+    });
+
+    it("en la lista nombra las columnas de prioridad 2", () => {
+        renderTable();
+        const list = screen.getByRole("list", { name: "Clientes de la empresa" });
+        expect(list).toHaveTextContent("Estado: Al día");
     });
 });

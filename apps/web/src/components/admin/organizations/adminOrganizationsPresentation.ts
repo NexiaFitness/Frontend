@@ -72,7 +72,7 @@ export const ADMIN_ORGS_SECTION_GRID = cn("grid grid-cols-1 gap-4", "lg:grid-col
 
 export const ADMIN_ORGS_COPY = {
     listTitle: "Organizaciones",
-    listSubtitle: "Consulta de tenants, plan y estado (solo lectura)",
+    listSubtitle: "Consulta de organizaciones, plan y estado (solo lectura)",
     searchPlaceholder: "Buscar por nombre o slug…",
     searchLabel: "Buscar organizaciones",
     filterAll: "Todas",
@@ -111,7 +111,8 @@ export const ADMIN_ORGS_COPY = {
     inventoryEmpty: "Sin inventario.",
     personalBadge: "Personal",
     inactiveBadge: "Inactiva",
-    billingFree: "Free",
+    billingFree: "Gratuito",
+    planFree: "Gratuito",
     billingActive: "Activo",
     billingExpired: "Caducado",
 } as const;
@@ -142,4 +143,16 @@ export function billingLabel(status: AdminOrgBillingStatus): string {
         default:
             return status;
     }
+}
+
+export function subscriptionTierLabel(tier: string): string {
+    const key = (tier || "free").trim().toLowerCase() || "free";
+    if (key === "free") {
+        return ADMIN_ORGS_COPY.planFree;
+    }
+    return tier;
+}
+
+export function gymCountLabel(count: number): string {
+    return count === 1 ? "1 gimnasio" : `${count} gimnasios`;
 }

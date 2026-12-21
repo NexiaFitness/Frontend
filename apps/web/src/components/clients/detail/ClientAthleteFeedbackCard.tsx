@@ -15,6 +15,7 @@ import {
     useGetClientFeedbackQuery,
     useGetClientTrainingSessionsQuery,
 } from "@nexia/shared/api/clientsApi";
+import { displaySessionTitle } from "@nexia/shared";
 import type { ClientFeedback } from "@nexia/shared/types/training";
 import { TrainerFeedbackResponseForm } from "./TrainerFeedbackResponseForm";
 
@@ -119,7 +120,7 @@ export const ClientAthleteFeedbackCard: React.FC<ClientAthleteFeedbackCardProps>
     const sessionNames = useMemo(() => {
         const map = new Map<number, string>();
         for (const s of sessions) {
-            map.set(s.id, s.session_name);
+            map.set(s.id, displaySessionTitle(s.session_name, s.session_date));
         }
         return map;
     }, [sessions]);

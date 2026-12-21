@@ -49,6 +49,7 @@ import { Badge } from "@/components/ui/Badge";
 import { useGetClientQuery } from "@nexia/shared/api/clientsApi";
 import { useExerciseNamesByIds } from "@nexia/shared/hooks/exercises";
 import {
+    displaySessionTitle,
     labelSessionType,
     STANDALONE_SESSION_KIND_LABEL_ES,
 } from "@nexia/shared";
@@ -241,6 +242,7 @@ export const StandaloneSessionDetail: React.FC = () => {
     const typeLabel = labelSessionType(session.session_type);
     const typeStyle = TYPE_STYLES[sessionTypeKey] || "bg-primary/20 text-primary";
     const clientName = client ? `${client.nombre} ${client.apellidos}` : "Cliente";
+    const sessionTitle = displaySessionTitle(session.session_name, session.session_date);
 
     return (
         <div className="space-y-6">
@@ -252,7 +254,7 @@ export const StandaloneSessionDetail: React.FC = () => {
                         : "Sesiones"}
                 </button>
                 <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                <span className={SESSION_DETAIL_BREADCRUMB_CURRENT}>{session.session_name}</span>
+                <span className={SESSION_DETAIL_BREADCRUMB_CURRENT}>{sessionTitle}</span>
             </nav>
 
             <div className={SESSION_DETAIL_HEADER}>
@@ -264,7 +266,7 @@ export const StandaloneSessionDetail: React.FC = () => {
                     </span>
                     <div className={SESSION_DETAIL_BODY}>
                         <div className={SESSION_DETAIL_TITLE_GROUP}>
-                            <h1 className={SESSION_DETAIL_TITLE}>{session.session_name}</h1>
+                            <h1 className={SESSION_DETAIL_TITLE}>{sessionTitle}</h1>
                             <div className={SESSION_DETAIL_BADGE_ROW}>
                                 <Badge
                                     className={cn(
@@ -392,7 +394,7 @@ export const StandaloneSessionDetail: React.FC = () => {
 
             <TrainingSessionDeleteConfirmModal
                 isOpen={showDeleteModal}
-                sessionName={session.session_name}
+                sessionName={sessionTitle}
                 confirmTitle="Eliminar sesión suelta"
                 isDeleting={isDeleting}
                 onClose={() => setShowDeleteModal(false)}

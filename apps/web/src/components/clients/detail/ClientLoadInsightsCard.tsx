@@ -12,6 +12,7 @@ import {
     useGetClientLoadInsightsQuery,
     useGetClientTrainingSessionsQuery,
 } from "@nexia/shared/api/clientsApi";
+import { displaySessionTitle } from "@nexia/shared";
 import type {
     ClientLoadDataSource,
     ClientLoadSignal,
@@ -131,7 +132,11 @@ export const ClientLoadInsightsCard: React.FC<ClientLoadInsightsCardProps> = ({ 
                     className="flex items-center justify-between rounded-md border border-primary/30 bg-primary/5 px-3 py-2.5 text-sm transition-colors hover:bg-primary/10"
                 >
                     <span className="font-medium text-foreground">
-                        Última sesión: {lastCompletedSession.session_name ?? "Sesión"}
+                        Última sesión:{" "}
+                        {displaySessionTitle(
+                            lastCompletedSession.session_name,
+                            lastCompletedSession.session_date,
+                        )}
                     </span>
                     <span className="text-primary font-medium">Ver ejecución →</span>
                 </Link>

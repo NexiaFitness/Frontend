@@ -85,7 +85,7 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
             {
                 id: "manager",
                 header: "Responsable",
-                priority: 2,
+                priority: 3,
                 cell: (row) => {
                     if (row.gym_name === ORG_CENTERS_TOTAL_LABEL || row.gym_id == null) {
                         return <span className="text-muted-foreground">—</span>;
@@ -158,7 +158,7 @@ export const OrgCentersView: React.FC<OrgCentersViewProps> = ({
             {
                 id: "inactive_14d",
                 header: ORG_CENTERS_COL_INACTIVE_14D,
-                priority: 2,
+                priority: 3,
                 sortable: true,
                 sortValue: (row: SupervisionCenterRow) => row.inactive_14d_count,
                 cell: (row) => {

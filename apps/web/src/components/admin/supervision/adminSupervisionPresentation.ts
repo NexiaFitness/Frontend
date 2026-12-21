@@ -6,6 +6,11 @@
  * (ClientProgressTab en solo lectura, con el entrenador de la URL como alcance).
  */
 
+import { resolveTrainingPlanDisplayBadge } from "@nexia/shared";
+import {
+    TRAINING_SESSION_STATUS_LABELS,
+    type TrainingSessionStatus,
+} from "@nexia/shared/types/trainingSessions";
 import { cn } from "@/lib/utils";
 import {
     PLATFORM_PAGE_HEADER,
@@ -214,10 +219,32 @@ export function formatAdherence(value: number | null | undefined): string {
 export function formatSessionDate(iso: string | null | undefined): string {
     if (!iso) return "—";
     try {
-        return new Date(iso).toLocaleDateString("es-ES", { dateStyle: "medium" });
+        const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(iso);
+        const value = dateOnly ? new Date(`${iso}T12:00:00`) : new Date(iso);
+        return value.toLocaleDateString("es-ES", { dateStyle: "medium" });
     } catch {
         return iso;
     }
+}
+
+export function formatPlanName(name: string | null | undefined): string {
+    const trimmed = name?.trim();
+    return trimmed ? trimmed : ADMIN_SUP_COPY.planUnavailable;
+}
+
+export function formatSessionStatus(status: string | null | undefined): string {
+    if (!status) return "—";
+    return TRAINING_SESSION_STATUS_LABELS[status as TrainingSessionStatus] ?? status;
+}
+
+export function formatPlanStatus(
+    status: string | null | undefined,
+    lifecycleStatus?: string | null
+): string {
+    return resolveTrainingPlanDisplayBadge({
+        status: status ?? "",
+        lifecycle_status: lifecycleStatus ?? undefined,
+    }).label;
 }
 
 /** Group audit items by local calendar day for the user detail activity card. */

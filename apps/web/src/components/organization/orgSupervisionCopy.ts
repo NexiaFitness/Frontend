@@ -210,7 +210,11 @@ export function queueTrainer(
 function datedFact(value: string | null, today: Date): string | null {
     if (value == null || value.length === 0) return null;
     const label = relativeDayLabel(value, today, "");
-    return label.length > 0 ? label : null;
+    if (label.length === 0) return null;
+    if (label === "Hoy" || label === "Ayer" || label.startsWith("Hace ")) {
+        return `Desde ${label.toLowerCase()}`;
+    }
+    return label;
 }
 
 /** El dato del motivo elegido. Vacío cuando el chip ya dice todo. */

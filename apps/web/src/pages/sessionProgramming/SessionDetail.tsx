@@ -365,7 +365,7 @@ export const SessionDetail: React.FC = () => {
                 onToggleWeek={replicateFlow.toggleWeek}
                 onReplicate={replicateFlow.handleReplicate}
                 isLoading={replicateFlow.isReplicating}
-                sessionName={session.session_name}
+                sessionName={sessionTitle}
                 hasBlock={replicateFlow.hasBlock}
                 isBlockLoading={replicateFlow.isBlockLoading}
                 occupancyCount={replicateFlow.occupancyCount}
@@ -445,7 +445,7 @@ export const SessionDetail: React.FC = () => {
 
             <TrainingSessionDeleteConfirmModal
                 isOpen={showDeleteModal}
-                sessionName={session.session_name}
+                sessionName={sessionTitle}
                 isDeleting={isDeleting}
                 onClose={() => setShowDeleteModal(false)}
                 onConfirmDelete={handleConfirmDelete}

@@ -25,7 +25,7 @@ export const OrgClientComplianceWeeks: React.FC<OrgClientComplianceWeeksProps> =
                         <div className="flex items-baseline justify-between gap-2 text-sm">
                             <span className="text-foreground">{label}</span>
                             <span className={ORG_CLIENT_HISTORY_META}>
-                                {percent ?? "Sin sesiones debidas"}
+                                {percent ?? "Sin dato"}
                             </span>
                         </div>
                         <div

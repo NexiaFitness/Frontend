@@ -13,7 +13,7 @@
  * @updated v8.2.0 — input no nativo con validación manual
  */
 
-import React, { forwardRef, useImperativeHandle, useRef } from "react";
+import React, { forwardRef, useId, useImperativeHandle, useRef } from "react";
 import { ChevronUp, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -158,8 +158,11 @@ function applyNumberStep(
 }
 
 export const InlineNumberInput = forwardRef<HTMLInputElement, InlineNumberInputProps>(
-    ({ size = "sm", className, onChange, onBlur, ...inputProps }, ref) => {
+    ({ size = "sm", className, onChange, onBlur, id, name, ...inputProps }, ref) => {
         const innerRef = useRef<HTMLInputElement>(null);
+        const autoId = useId();
+        const inputId = id || autoId;
+        const inputName = name || inputId;
         useImperativeHandle(ref, () => innerRef.current as HTMLInputElement);
 
         const { min, max, step, readOnly, disabled, value } = inputProps;
@@ -228,6 +231,8 @@ export const InlineNumberInput = forwardRef<HTMLInputElement, InlineNumberInputP
             <div className={cn("relative inline-flex", className)}>
                 <input
                     ref={innerRef}
+                    id={inputId}
+                    name={inputName}
                     className={cn(
                         "block w-full rounded-md border text-foreground transition-colors placeholder:text-muted-foreground caret-primary focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.15)] disabled:cursor-not-allowed disabled:opacity-50 text-center",
                         sizeStyles[size],

@@ -43,3 +43,43 @@ export const PAGINATION_PAGE_ACTIVE_CLASS = cn(
     "font-semibold text-primary",
     "shadow-[inset_0_1px_0_hsl(var(--primary)/0.15)]",
 );
+
+export const PAGINATION_ELLIPSIS_CLASS =
+    "inline-flex min-h-touch min-w-touch items-center justify-center px-1 text-sm text-muted-foreground sm:min-h-8 sm:min-w-8";
+
+export type PaginationWindowItem = number | "ellipsis";
+
+/** First, last, and neighbors of the current page. Gaps become an ellipsis. */
+export function paginationWindow(
+    currentPage: number,
+    totalPages: number
+): PaginationWindowItem[] {
+    if (totalPages <= 1) return [];
+    if (totalPages <= 7) {
+        return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    const current = Math.min(Math.max(1, currentPage), totalPages);
+    const pages = new Set<number>([1, totalPages, current]);
+    if (current - 1 >= 1) pages.add(current - 1);
+    if (current + 1 <= totalPages) pages.add(current + 1);
+    if (current <= 3) {
+        pages.add(2);
+        pages.add(3);
+        pages.add(4);
+    }
+    if (current >= totalPages - 2) {
+        pages.add(totalPages - 1);
+        pages.add(totalPages - 2);
+        pages.add(totalPages - 3);
+    }
+    const sorted = Array.from(pages).sort((a, b) => a - b);
+    const items: PaginationWindowItem[] = [];
+    for (const page of sorted) {
+        const prev = items[items.length - 1];
+        if (typeof prev === "number" && page - prev > 1) {
+            items.push("ellipsis");
+        }
+        items.push(page);
+    }
+    return items;
+}

@@ -38,6 +38,7 @@ export interface DatePickerButtonProps {
     max?: string;
     /** Primer día seleccionable, YYYY-MM-DD. Ese día queda incluido. */
     min?: string;
+    id?: string;
 }
 
 type PopoverCoords = { top: number; left: number; width: number };
@@ -75,6 +76,7 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
     controlVariant = "default",
     max,
     min,
+    id,
 }) => {
     const [open, setOpen] = useState(false);
     const [month, setMonth] = useState<Date>(toDate(value) ?? new Date());
@@ -86,6 +88,7 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
     const maxDate = toDate(max ?? "");
     const minDate = toDate(min ?? "");
     const displayText = value ? formatDisplayDate(value) : label;
+    const triggerAriaLabel = ariaLabel ?? (value ? `${label}: ${displayText}` : label);
 
     const updatePopoverPosition = useCallback(() => {
         const el = containerRef.current;
@@ -190,9 +193,10 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
         <div ref={containerRef} className={cn("relative", isFormVariant ? "w-full" : "inline-flex")}>
             <button
                 type="button"
+                id={id}
                 onClick={() => !disabled && setOpen(!open)}
                 disabled={disabled}
-                aria-label={ariaLabel ?? label}
+                aria-label={triggerAriaLabel}
                 aria-haspopup="dialog"
                 aria-expanded={open}
                 className={cn(

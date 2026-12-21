@@ -9,7 +9,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { returnToStateFromView } from "@/lib/sessionDetailNavigation";
 import type { PlanTrainingSession } from "@nexia/shared";
 import { useGetSessionCoherenceQuery } from "@nexia/shared/api/trainingSessionsApi";
-import { isSessionDeletable, labelSessionType } from "@nexia/shared";
+import { displaySessionTitle, isSessionDeletable, labelSessionType } from "@nexia/shared";
 import type { SessionCoherence } from "@nexia/shared/types/trainingSessions";
 import {
     buildCoherencePhaseChipViewModel,
@@ -160,6 +160,7 @@ export const SessionCard: React.FC<SessionCardProps> = ({
     const dateLabel = session.session_date
         ? parseLocalDateLabel(session.session_date)
         : "Sin fecha";
+    const sessionTitle = displaySessionTitle(session.session_name, session.session_date);
 
     const typeLabel = labelSessionType(session.session_type);
 
@@ -197,7 +198,7 @@ export const SessionCard: React.FC<SessionCardProps> = ({
                         <p
                             id={titleId}
                             className={PERIOD_BLOCK_CARD_DATE_TEXT_CLASS}
-                            title={session.session_name}
+                            title={sessionTitle}
                         >
                             {dateLabel}
                         </p>
@@ -211,7 +212,7 @@ export const SessionCard: React.FC<SessionCardProps> = ({
                         <PeriodBlockIconButton
                             variant="edit"
                             onClick={() => onEdit(session)}
-                            aria-label={`Editar sesión ${session.session_name}`}
+                            aria-label={`Editar sesión ${sessionTitle}`}
                         >
                             <Pencil className="h-3.5 w-3.5" aria-hidden />
                         </PeriodBlockIconButton>
@@ -220,7 +221,7 @@ export const SessionCard: React.FC<SessionCardProps> = ({
                         <PeriodBlockIconButton
                             variant="delete"
                             onClick={() => onDelete(session)}
-                            aria-label={`Eliminar sesión ${session.session_name}`}
+                            aria-label={`Eliminar sesión ${sessionTitle}`}
                         >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden />
                         </PeriodBlockIconButton>
@@ -236,8 +237,8 @@ export const SessionCard: React.FC<SessionCardProps> = ({
                 <div className={SESSION_CARD_BODY_LIST_CLASS}>
                     <div className={PERIOD_BLOCK_CARD_QUALITIES_COLUMN_CLASS}>
                         <p className={PERIOD_BLOCK_CARD_COLUMN_LABEL_CLASS}>Sesión</p>
-                        <p className="truncate text-xs font-semibold text-foreground">
-                            {session.session_name}
+                        <p className="break-words text-xs font-semibold text-foreground">
+                            {sessionTitle}
                         </p>
                         <p className="text-[11px] text-muted-foreground">{typeLabel}</p>
                         {isStandalone ? (

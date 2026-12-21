@@ -161,6 +161,7 @@ export const DropsetBlock: React.FC<DropsetBlockProps> = ({
                             <InlineNumberInput
                                 size="xs"
                                 min={0}
+                                aria-label="Descanso tras secuencia"
                                 value={normalized.rest ?? ""}
                                 onChange={(e) =>
                                     onUpdate(normalized.id, {

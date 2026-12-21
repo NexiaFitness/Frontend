@@ -5,6 +5,7 @@
 import React from "react";
 import { MessageSquareQuote } from "lucide-react";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
+import { displaySessionTitle } from "@nexia/shared";
 import { formatAthleteDateLong } from "@nexia/shared/utils/athlete/athleteSessionUtils";
 import type { TrainingSession } from "@nexia/shared/types/trainingSessions";
 import {
@@ -39,7 +40,7 @@ export const AthleteTrainerNoteCard: React.FC<AthleteTrainerNoteCardProps> = ({
                 <p className="mt-2 text-sm leading-relaxed text-foreground">{note}</p>
             </div>
             <p className="relative text-caption text-muted-foreground">
-                {session.session_name}
+                {displaySessionTitle(session.session_name, session.session_date)}
                 {session.session_date ? ` · ${formatAthleteDateLong(session.session_date)}` : ""}
             </p>
         </section>

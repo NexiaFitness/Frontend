@@ -5,17 +5,25 @@
 import type { OrgCompare } from "@nexia/shared";
 import { weekCompliancePercent } from "@nexia/shared";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ORG_EVOLUTION_EMPTY } from "./orgEvolutionPresentation";
-import { ORG_EVOLUTION_CHART } from "./orgEvolutionPresentation";
-import { ORG_PORTAL_META } from "./organizationPortalPresentation";
+import { ORG_EVOLUTION_CHART, ORG_EVOLUTION_EMPTY } from "./orgEvolutionPresentation";
+import { ORG_EVOLUTION_GAP } from "./orgEvolutionCopy";
 import { windowRangeShort } from "./orgWindowCopy";
 
-const PALETTE = ["#00D5FF", "#8B7CFF", "#3DF2A6", "#FFB020"];
+const PALETTE = [
+    "hsl(var(--primary))",
+    "hsl(var(--bucket-accessory))",
+    "hsl(var(--bucket-core))",
+    "hsl(var(--bucket-power))",
+];
+
+function weekHasValue(week: OrgCompare["rows"][number]["compliance_weeks"][number]): boolean {
+    return weekCompliancePercent(week) != null;
+}
 
 export function OrgMultiComplianceChart({ compare }: { compare: OrgCompare }) {
-    const rows = compare.rows.filter((row) => row.compliance_weeks.length > 0);
+    const rows = compare.rows.filter((row) => row.compliance_weeks.some(weekHasValue));
     if (rows.length === 0) {
-        return <p className={ORG_PORTAL_META}>{ORG_EVOLUTION_EMPTY}</p>;
+        return <p className={ORG_EVOLUTION_EMPTY}>{ORG_EVOLUTION_GAP}</p>;
     }
     const length = rows[0]?.compliance_weeks.length ?? 0;
     const data = Array.from({ length }, (_, index) => {

@@ -28,9 +28,18 @@ import {
     formatMedianHours,
     leaveReasonLabel,
     monthMovementTotal,
+    ORG_STAT_COMPLIANCE_CENTERS,
 } from "./orgStatisticsCopy";
 import { orgCompanyClientsPath, orgCenterClientsPath } from "./orgPortalPaths";
-import { ORG_EVOLUTION_CLIENTS, seriesCanDraw, ORG_CLIENTS_MIN_POINTS, clientsNote } from "./orgEvolutionCopy";
+import {
+    ORG_EVOLUTION_CLIENTS,
+    ORG_EVOLUTION_WEEKS,
+    ORG_WEEKS_MIN_POINTS,
+    seriesCanDraw,
+    seriesEmptyCopy,
+    ORG_CLIENTS_MIN_POINTS,
+    clientsNote,
+} from "./orgEvolutionCopy";
 import { portfolioMonthLabel } from "./orgWindowCopy";
 
 export function OrgStatisticsCompanySections({
@@ -62,8 +71,8 @@ export function OrgStatisticsCompanySections({
             </section>
             <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
                 <div className={ORG_PORTAL_SECTION}>
-                    <h2 className={ORG_PORTAL_BLOCK_TITLE}>Cumplimiento por semana</h2>
-                    <p className={ORG_PORTAL_META}>Satisfacción en la comparación de centros</p>
+                    <h2 className={ORG_PORTAL_BLOCK_TITLE}>{ORG_EVOLUTION_WEEKS}</h2>
+                    <p className={ORG_PORTAL_META}>{ORG_STAT_COMPLIANCE_CENTERS}</p>
                     {compare != null ? <OrgMultiComplianceChart compare={compare} /> : null}
                 </div>
                 <TrainingAttentionCard portfolio={portfolio} clientsPath={clientsPath} />
@@ -116,8 +125,14 @@ export function OrgStatisticsCenterSections({
             </section>
             <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
                 <div className={ORG_PORTAL_SECTION}>
-                    <h2 className={ORG_PORTAL_BLOCK_TITLE}>Cumplimiento por semana</h2>
-                    <OrgLineChart points={evolution.service_weeks} unit="percent" />
+                    <h2 className={ORG_PORTAL_BLOCK_TITLE}>{ORG_EVOLUTION_WEEKS}</h2>
+                    {seriesCanDraw(evolution.service_weeks, ORG_WEEKS_MIN_POINTS) ? (
+                        <OrgLineChart points={evolution.service_weeks} unit="percent" />
+                    ) : (
+                        <p className={ORG_PORTAL_META}>
+                            {seriesEmptyCopy(evolution.service_weeks, ORG_WEEKS_MIN_POINTS)}
+                        </p>
+                    )}
                 </div>
                 <ActTodayCard portfolio={portfolio} clientsPath={clientsPath} />
             </section>

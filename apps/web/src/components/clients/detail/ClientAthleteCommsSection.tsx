@@ -12,7 +12,7 @@ import {
     useGetClientFeedbackQuery,
     useGetClientTrainingSessionsQuery,
 } from "@nexia/shared/api/clientsApi";
-import { countPendingTrainerResponses } from "@nexia/shared";
+import { countPendingTrainerResponses, displaySessionTitle } from "@nexia/shared";
 import type { ClientFeedback } from "@nexia/shared/types/training";
 import { TrainerFeedbackResponseForm } from "./TrainerFeedbackResponseForm";
 import {
@@ -159,7 +159,13 @@ export const ClientAthleteCommsSection: React.FC<ClientAthleteCommsSectionProps>
     const sessionNames = useMemo(() => {
         const map = new Map<number, string>();
         for (const s of sessions) {
-            map.set(s.id, s.session_name ?? s.session_type ?? `Sesión #${s.id}`);
+            map.set(
+                s.id,
+                displaySessionTitle(
+                    s.session_name ?? s.session_type ?? `Sesión #${s.id}`,
+                    s.session_date,
+                ),
+            );
         }
         return map;
     }, [sessions]);

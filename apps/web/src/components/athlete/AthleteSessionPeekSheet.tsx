@@ -8,6 +8,7 @@
 
 import React from "react";
 import { Clock, Dumbbell } from "lucide-react";
+import { displaySessionTitle } from "@nexia/shared";
 import type { TrainingSession } from "@nexia/shared/types/trainingSessions";
 import {
     formatAthleteDateLong,
@@ -93,7 +94,7 @@ export const AthleteSessionPeekSheet: React.FC<AthleteSessionPeekSheetProps> = (
                     )}
                 </div>
                 <h3 className="text-lg font-semibold text-foreground">
-                    {session.session_name}
+                    {displaySessionTitle(session.session_name, session.session_date)}
                 </h3>
                 <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                     {session.planned_duration != null && (

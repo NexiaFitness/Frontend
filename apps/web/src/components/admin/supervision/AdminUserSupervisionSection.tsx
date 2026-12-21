@@ -32,6 +32,8 @@ import {
     ADMIN_SUP_PAGINATION,
     formatAdherence,
     formatClientStatus,
+    formatPlanName,
+    formatSessionDate,
 } from "./adminSupervisionPresentation";
 
 const SKELETON_ROWS = [0, 1, 2, 3];
@@ -152,10 +154,10 @@ export const AdminUserSupervisionSection: React.FC<AdminUserSupervisionSectionPr
                                                     {formatClientStatus(client.status)}
                                                 </td>
                                                 <td className={ADMIN_SUP_TD_MUTED}>
-                                                    {ADMIN_SUP_COPY.planUnavailable}
+                                                    {formatPlanName(client.active_plan_name)}
                                                 </td>
                                                 <td className={ADMIN_SUP_TD_MUTED}>
-                                                    {ADMIN_SUP_COPY.lastSessionUnavailable}
+                                                    {formatSessionDate(client.last_session_date)}
                                                 </td>
                                                 <td className={ADMIN_SUP_TD}>
                                                     {formatAdherence(client.adherence_percentage)}
@@ -185,7 +187,10 @@ export const AdminUserSupervisionSection: React.FC<AdminUserSupervisionSectionPr
                                             </span>
                                         </div>
                                         <p className={ADMIN_SUP_CARD_META}>
-                                            Adherencia{" "}
+                                            {formatPlanName(client.active_plan_name)}
+                                            {" · "}
+                                            {formatSessionDate(client.last_session_date)}
+                                            {" · Adherencia "}
                                             {formatAdherence(client.adherence_percentage)}
                                         </p>
                                     </button>

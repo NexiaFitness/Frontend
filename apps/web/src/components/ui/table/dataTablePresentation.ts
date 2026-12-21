@@ -1,7 +1,7 @@
 /**
  * dataTablePresentation.ts — Prioridad de columnas y superficies de la tabla genérica.
  * Contexto: F1-UI0. Por debajo de md la lista sustituye a la tabla. La prioridad 2 entra con la tabla; la 3, desde xl.
- * Notas de mantenimiento: un solo cristal por superficie, no uno por fila. El enlace de la fila se estira sobre el tr; el tr tiene que ser el ancestro posicionado. La cabecera usa text-xs: text-caption, dentro de cn(), se pierde junto a un color de texto. En plain la tabla vive en una tarjeta con p-4: el separador sale hasta el borde y el texto vuelve con px-4.
+ * Notas de mantenimiento: un solo cristal por superficie, no uno por fila. El enlace de la fila se estira sobre el tr; el tr tiene que ser el ancestro posicionado. La cabecera usa text-xs: text-caption, dentro de cn(), se pierde junto a un color de texto. En plain la tabla vive en una tarjeta con p-4: el separador sale hasta el borde y el texto vuelve con px-4. Cabeceras y celdas hacen wrap para que la tarjeta overflow-hidden no recorte columnas a 768. En la lista móvil cada prioridad 1 ocupa su línea; las siguientes llevan el nombre de columna.
  * @author Frontend Team
  * @since 2026-12-02
  */
@@ -41,25 +41,25 @@ export function nexiaDataTablePanelClass(surface: NexiaDataTableSurface): string
     return surface === "plain" ? NEXIA_DATA_TABLE_PANEL_PLAIN : NEXIA_DATA_TABLE_PANEL;
 }
 
-export const NEXIA_DATA_TABLE = "w-full border-collapse text-left";
+export const NEXIA_DATA_TABLE = "w-full min-w-0 border-collapse text-left";
 
 export const NEXIA_DATA_TABLE_HEAD_CELL =
-    "border-b border-border/70 px-3 py-2 text-left align-middle text-xs font-semibold uppercase tracking-wide text-muted-foreground";
+    "border-b border-border/70 px-3 py-2 text-left align-middle text-xs font-semibold uppercase tracking-wide whitespace-normal break-words text-muted-foreground";
 
 /** La tarjeta ya tiene p-4. Sin esto el borde de la celda se queda corto y no llega al borde. */
 export const NEXIA_DATA_TABLE_PLAIN_BLEED = "-mx-4 w-[calc(100%+2rem)]";
 
 export const NEXIA_DATA_TABLE_HEAD_CELL_PLAIN =
-    "border-b border-border/60 px-4 py-2 text-left align-middle text-xs font-semibold uppercase tracking-wide text-muted-foreground";
+    "border-b border-border/60 px-4 py-2 text-left align-middle text-xs font-semibold uppercase tracking-wide whitespace-normal break-words text-muted-foreground";
 
 export const NEXIA_DATA_TABLE_SORT_BUTTON =
-    "min-h-touch w-full justify-start px-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:bg-primary/10 hover:text-foreground md:min-h-0";
+    "min-h-touch w-full justify-start whitespace-normal px-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:bg-primary/10 hover:text-foreground md:min-h-0";
 
 export const NEXIA_DATA_TABLE_CELL =
-    "border-b border-border/60 px-3 py-3 align-middle text-sm text-foreground";
+    "border-b border-border/60 px-3 py-3 align-middle text-sm whitespace-normal break-words text-foreground";
 
 export const NEXIA_DATA_TABLE_CELL_PLAIN =
-    "border-b border-border/60 px-4 py-3 align-middle text-sm text-foreground";
+    "border-b border-border/60 px-4 py-3 align-middle text-sm whitespace-normal break-words text-foreground";
 
 export function nexiaDataTableHeadCellClass(surface: NexiaDataTableSurface): string {
     return surface === "plain" ? NEXIA_DATA_TABLE_HEAD_CELL_PLAIN : NEXIA_DATA_TABLE_HEAD_CELL;
@@ -90,9 +90,11 @@ export const NEXIA_DATA_TABLE_LIST_LINK = cn(
 
 export const NEXIA_DATA_TABLE_LIST_LINK_PLAIN = cn(NEXIA_DATA_TABLE_LIST_LINK, "px-4");
 
-export const NEXIA_DATA_TABLE_LIST_PRIMARY = "w-full min-w-0 truncate text-sm font-medium text-foreground";
+export const NEXIA_DATA_TABLE_LIST_PRIMARY =
+    "block w-full min-w-0 break-words text-sm font-medium text-foreground";
 
-export const NEXIA_DATA_TABLE_LIST_META = "w-full min-w-0 truncate text-sm text-muted-foreground";
+export const NEXIA_DATA_TABLE_LIST_META =
+    "block w-full min-w-0 break-words text-sm text-muted-foreground";
 
 export const NEXIA_DATA_TABLE_BODY = "[&>tr:last-child>td]:border-b-0";
 
@@ -112,7 +114,7 @@ export const NEXIA_DATA_TABLE_DETAIL_VALUE = "text-right font-medium text-foregr
 
 export const NEXIA_DATA_TABLE_LIST_ROW = "flex w-full items-stretch";
 
-export const NEXIA_DATA_TABLE_LIST_MAIN = "min-w-0 flex-1";
+export const NEXIA_DATA_TABLE_LIST_MAIN = "flex min-w-0 flex-1 flex-col gap-0.5";
 
 export const NEXIA_DATA_TABLE_LIST_EXPANDED =
     "border-t border-border/60 px-3 py-3 motion-reduce:transition-none motion-safe:transition-[height,opacity] motion-safe:duration-200 motion-safe:ease-out md:px-4";

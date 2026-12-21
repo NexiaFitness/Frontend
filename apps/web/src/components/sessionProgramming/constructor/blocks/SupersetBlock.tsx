@@ -166,6 +166,7 @@ export const SupersetBlock: React.FC<SupersetBlockProps> = ({
                                 <InlineNumberInput
                                     size="xs"
                                     min={1}
+                                    aria-label="Series"
                                     value={normalized.sets ?? ""}
                                     onChange={(e) => {
                                         setsValidation.clearOnEdit();
@@ -189,6 +190,7 @@ export const SupersetBlock: React.FC<SupersetBlockProps> = ({
                             <InlineNumberInput
                                 size="xs"
                                 min={0}
+                                aria-label="Descanso por ronda"
                                 value={normalized.rest ?? ""}
                                 onChange={(e) =>
                                     onUpdate(normalized.id, {

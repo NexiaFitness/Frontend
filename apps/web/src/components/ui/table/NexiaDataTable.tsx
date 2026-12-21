@@ -74,6 +74,7 @@ function MobileSortBar<T>({
             </label>
             <select
                 id="nexia-table-sort"
+                name="nexia-table-sort"
                 className={NEXIA_DATA_TABLE_MOBILE_SORT_SELECT}
                 value={value}
                 onChange={(event) => {
@@ -183,6 +184,7 @@ export function NexiaDataTable<T>({
                 className={cn(nexiaDataTablePanelClass(surface), surface === "plain" && NEXIA_DATA_TABLE_PLAIN_BLEED)}
             >
                 {surface === "card" ? <NexiaGlassAccentRim /> : null}
+                <div className="w-full min-w-0 overflow-x-auto">
                 <table className={NEXIA_DATA_TABLE}>
                     <caption className="sr-only">{caption}</caption>
                     <thead>
@@ -302,6 +304,7 @@ export function NexiaDataTable<T>({
                               })}
                     </tbody>
                 </table>
+                </div>
             </div>
 
             {showRows && pagination ? pagination : null}

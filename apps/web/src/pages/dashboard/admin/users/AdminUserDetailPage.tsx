@@ -47,6 +47,7 @@ import {
     formatAdminDateTime,
     formatAdminUserRole,
 } from "@/components/admin/users/adminUsersPresentation";
+import { roleLabel } from "@/components/organization/orgSupervisionCopy";
 
 export const AdminUserDetailPage: React.FC = () => {
     const { userId: userIdParam } = useParams<{ userId: string }>();
@@ -300,7 +301,7 @@ export const AdminUserDetailPage: React.FC = () => {
                                                                 {m.organization_name}
                                                             </button>
                                                             <span className="text-muted-foreground">
-                                                                {` (${m.role}${m.is_active ? "" : ", inactivo"})`}
+                                                                {` (${roleLabel(m.role)}${m.is_active ? "" : ", inactivo"})`}
                                                             </span>
                                                         </li>
                                                     ))}

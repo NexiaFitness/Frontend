@@ -11,6 +11,8 @@
  */
 
 import React from "react";
+import { labelTrainingGoal } from "@nexia/shared";
+import type { Client } from "@nexia/shared/types/client";
 import { Button } from "@/components/ui/buttons";
 import { Alert } from "@/components/ui/feedback";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
@@ -30,9 +32,9 @@ import {
     ADMIN_SUP_PLAN_ACTIVE,
     ADMIN_SUP_SECTION_GRID,
     ADMIN_SUP_STRONG,
+    formatPlanStatus,
     formatSessionDate,
 } from "./adminSupervisionPresentation";
-import type { Client } from "@nexia/shared/types/client";
 import type { AdminSupervisedClientData } from "./useAdminSupervisedClient";
 
 export interface AdminSupervisedClientProfileProps {
@@ -56,9 +58,12 @@ export const AdminSupervisedClientProfile: React.FC<AdminSupervisedClientProfile
                         <div>
                             <dt className={ADMIN_SUP_MUTED}>Objetivo</dt>
                             <dd>
-                                {client.objetivo_entrenamiento ??
-                                    client.objective ??
-                                    "—"}
+                                {client.objetivo_entrenamiento || client.objective
+                                    ? labelTrainingGoal(
+                                          client.objetivo_entrenamiento ??
+                                              client.objective
+                                      )
+                                    : "—"}
                             </dd>
                         </div>
                         <div>
@@ -136,10 +141,13 @@ export const AdminSupervisedClientProfile: React.FC<AdminSupervisedClientProfile
                                 {data.activePlan.display_name || data.activePlan.name}
                             </p>
                             <p className={ADMIN_SUP_MUTED}>
-                                {data.activePlan.display_goal || data.activePlan.goal}
+                                {labelTrainingGoal(
+                                    data.activePlan.display_goal || data.activePlan.goal
+                                )}
                             </p>
                             <p className={ADMIN_SUP_META}>
-                                {data.activePlan.start_date} → {data.activePlan.end_date}
+                                {formatSessionDate(data.activePlan.start_date)} →{" "}
+                                {formatSessionDate(data.activePlan.end_date)}
                             </p>
                             {data.activePlan.sessions_total != null &&
                                 data.activePlan.sessions_total > 0 && (
@@ -172,7 +180,7 @@ export const AdminSupervisedClientProfile: React.FC<AdminSupervisedClientProfile
                                     <span className={ADMIN_SUP_STRONG}>{plan.name}</span>
                                     <span className={ADMIN_SUP_MUTED}>
                                         {" "}
-                                        · {plan.status}
+                                        · {formatPlanStatus(plan.status, plan.lifecycle_status)}
                                     </span>
                                 </li>
                             ))}

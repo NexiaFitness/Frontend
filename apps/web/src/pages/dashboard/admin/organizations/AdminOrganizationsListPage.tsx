@@ -43,6 +43,8 @@ import {
     ADMIN_ORGS_TR,
     billingBadgeVariant,
     billingLabel,
+    gymCountLabel,
+    subscriptionTierLabel,
 } from "@/components/admin/organizations/adminOrganizationsPresentation";
 import { adminUsersFilterClass } from "@/components/admin/users/adminUsersPresentation";
 
@@ -202,7 +204,7 @@ export const AdminOrganizationsListPage: React.FC = () => {
                                                     ) : null}
                                                 </td>
                                                 <td className={ADMIN_ORGS_TD}>
-                                                    {item.subscription_tier}
+                                                    {subscriptionTierLabel(item.subscription_tier)}
                                                 </td>
                                                 <td className={ADMIN_ORGS_TD}>
                                                     <Badge
@@ -252,10 +254,10 @@ export const AdminOrganizationsListPage: React.FC = () => {
                                                 </Badge>
                                             </div>
                                             <p className={ADMIN_ORGS_CARD_META}>
-                                                {item.subscription_tier} ·{" "}
-                                                {item.trainers_count} entr. ·{" "}
-                                                {item.clients_count} cli. · {item.gyms_count}{" "}
-                                                gyms
+                                                {subscriptionTierLabel(item.subscription_tier)} ·{" "}
+                                                {item.trainers_count} entrenadores ·{" "}
+                                                {item.clients_count} clientes ·{" "}
+                                                {gymCountLabel(item.gyms_count)}
                                             </p>
                                         </button>
                                     </li>

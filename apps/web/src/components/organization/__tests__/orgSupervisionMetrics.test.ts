@@ -124,7 +124,7 @@ describe("home queue columns", () => {
                 queueItem({ code: "NO_UPCOMING_SESSIONS", severity: "attention", since: "2026-12-03" }),
                 today,
             ),
-        ).toBe("Hace 8 días");
+        ).toBe("Desde hace 8 días");
         expect(
             queueFactLabel(
                 queueItem({
@@ -146,7 +146,7 @@ describe("home queue columns", () => {
                 }),
                 today,
             ),
-        ).toBe("2 · Hace 4 días");
+        ).toBe("2 · Desde hace 4 días");
     });
 });
 

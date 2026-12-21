@@ -209,6 +209,7 @@ export const GiantSetBlock: React.FC<GiantSetBlockProps> = ({
                             <InlineNumberInput
                                 size="xs"
                                 min={0}
+                                aria-label="Descanso al final de ronda"
                                 value={normalized.rest ?? ""}
                                 onChange={(e) =>
                                     onUpdate(normalized.id, {

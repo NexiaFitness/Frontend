@@ -2,9 +2,6 @@
  * SessionConstructorRow.tsx — Fila del Constructor de Sesión
  *
  * Grid: 170px 110px 70px 1fr 140px 160px 100px (sin papelera por fila).
- * Bloque: chip con nombre + X visible en group-hover. Click abre selector.
- * Eliminar serie: solo en pie del grupo (última card del bloque de entrenamiento).
- *
  * @spec IMPL_CREATE_EDIT_SESSION.md — Fase 4
  */
 
@@ -402,6 +399,7 @@ export const SessionConstructorRow: React.FC<SessionConstructorRowProps> = ({
                                     })
                                 }
                                 placeholder="60"
+                                aria-label="Descanso"
                                 className="w-14 shrink-0"
                             />
                             <span className="text-[10px] text-muted-foreground shrink-0">seg</span>
@@ -418,6 +416,7 @@ export const SessionConstructorRow: React.FC<SessionConstructorRowProps> = ({
                                 })
                             }
                             placeholder="60"
+                            aria-label="Descanso"
                             className="w-14 shrink-0"
                         />
                         <span className="text-[10px] text-muted-foreground shrink-0">seg</span>

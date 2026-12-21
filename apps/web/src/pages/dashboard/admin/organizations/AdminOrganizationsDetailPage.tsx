@@ -30,8 +30,11 @@ import {
     ADMIN_ORGS_TITLE_WRAP,
     billingBadgeVariant,
     billingLabel,
+    gymCountLabel,
+    subscriptionTierLabel,
 } from "@/components/admin/organizations/adminOrganizationsPresentation";
 import { formatAdminDateTime } from "@/components/admin/users/adminUsersPresentation";
+import { roleLabel } from "@/components/organization/orgSupervisionCopy";
 
 export const AdminOrganizationsDetailPage: React.FC = () => {
     const detail = useAdminOrganizationDetail();
@@ -102,7 +105,9 @@ export const AdminOrganizationsDetailPage: React.FC = () => {
                                     {ADMIN_ORGS_COPY.inactiveBadge}
                                 </Badge>
                             )}
-                            <Badge variant="secondary">{org.subscription_tier}</Badge>
+                            <Badge variant="secondary">
+                                {subscriptionTierLabel(org.subscription_tier)}
+                            </Badge>
                             <Badge variant={billingBadgeVariant(org.billing_status)}>
                                 {billingLabel(org.billing_status)}
                             </Badge>
@@ -150,7 +155,7 @@ export const AdminOrganizationsDetailPage: React.FC = () => {
                                 <dl className="space-y-2 text-sm">
                                     <div>
                                         <dt className="text-muted-foreground">Plan</dt>
-                                        <dd>{org.subscription_tier}</dd>
+                                        <dd>{subscriptionTierLabel(org.subscription_tier)}</dd>
                                     </div>
                                     <div>
                                         <dt className="text-muted-foreground">Estado</dt>
@@ -175,7 +180,7 @@ export const AdminOrganizationsDetailPage: React.FC = () => {
                                         <dd>
                                             {org.trainers_count}/{org.max_trainers} entrenadores ·{" "}
                                             {org.clients_count}/{org.max_clients} clientes ·{" "}
-                                            {org.gyms_count} gimnasios
+                                            {gymCountLabel(org.gyms_count)}
                                         </dd>
                                     </div>
                                 </dl>
@@ -210,7 +215,7 @@ export const AdminOrganizationsDetailPage: React.FC = () => {
                                                         `Usuario #${member.user_id}`}
                                                 </p>
                                                 <p className="text-xs text-muted-foreground">
-                                                    {member.email ?? "—"} · {member.role}
+                                                    {member.email ?? "—"} · {roleLabel(member.role)}
                                                     {member.is_active ? "" : " · inactivo"}
                                                 </p>
                                             </div>

@@ -25,6 +25,7 @@ import {
     ADMIN_DASHBOARD_WIDGET_GRID,
 } from "@/components/admin/dashboard/adminDashboardPresentation";
 import { ADMIN_DASHBOARD_CATALOG_ALERT } from "@/components/admin/catalog/adminCatalogPresentation";
+import { subscriptionTierLabel } from "@/components/admin/organizations/adminOrganizationsPresentation";
 import { ADMIN_USERS_COPY } from "@/components/admin/users/adminUsersPresentation";
 import {
     formatAdminAuditRelativeTime,
@@ -45,6 +46,8 @@ function roleLabel(role: string): string {
             return "Entrenadores";
         case "athlete":
             return "Atletas";
+        case "client":
+            return "Clientes";
         default:
             return role;
     }
@@ -212,7 +215,7 @@ export const AdminDashboard: React.FC = () => {
                             <AdminDashboardKpiCard
                                 value={String(dash.summary.data?.active_clients ?? 0)}
                                 label={ADMIN_DASHBOARD_COPY.activeClients}
-                                hint="client_profiles.is_active"
+                                hint={ADMIN_DASHBOARD_COPY.activeClientsHint}
                                 onClick={() =>
                                     dash.go(dash.links.usersRoleStatus("athlete", "active"))
                                 }
@@ -255,7 +258,9 @@ export const AdminDashboard: React.FC = () => {
                                             className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-left text-sm hover:bg-surface-2/50"
                                             onClick={() => dash.go(dash.links.orgsPlan(tier))}
                                         >
-                                            <span className="font-medium">{tier}</span>
+                                            <span className="font-medium">
+                                                {subscriptionTierLabel(tier)}
+                                            </span>
                                             <span className="text-muted-foreground">{count}</span>
                                         </button>
                                     </li>
@@ -382,12 +387,7 @@ export const AdminDashboard: React.FC = () => {
                         <section className="space-y-3" aria-label="Resumen">
                             <p className={ADMIN_DASHBOARD_SECTION_LABEL}>Cómo se miden</p>
                             <p className="text-sm leading-relaxed text-muted-foreground">
-                                Activo/suspendido en usuarios sigue{" "}
-                                <code className="text-xs">users.is_active</code>. Clientes activos
-                                usan <code className="text-xs">client_profiles.is_active</code>.
-                                Sesiones completadas filtran{" "}
-                                <code className="text-xs">status=completed</code> en 7 días. El
-                                plan de organización se consulta en solo lectura (decisión 9).
+                                {ADMIN_DASHBOARD_COPY.measureBody}
                             </p>
                         </section>
                     </div>
