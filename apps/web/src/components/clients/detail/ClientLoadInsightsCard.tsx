@@ -31,8 +31,13 @@ function formatPerformedDate(iso: string): string {
     });
 }
 
-function formatLoadLine(weightKg: number, reps: number | null, rpe: number | null): string {
-    const parts = [`${weightKg} kg`];
+function formatLoadLine(
+    weightKg: number | null,
+    reps: number | null,
+    rpe: number | null,
+): string {
+    const parts: string[] = [];
+    if (weightKg != null) parts.push(`${weightKg} kg`);
     if (reps != null) parts.push(`${reps} reps`);
     if (rpe != null) parts.push(`RPE ${rpe}`);
     return parts.join(" · ");
