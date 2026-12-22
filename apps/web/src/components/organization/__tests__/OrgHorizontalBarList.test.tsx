@@ -1,5 +1,5 @@
 /**
- * OrgHorizontalBarList.test.tsx — La lista pinta NexiaProgressBar al máximo de la fila.
+ * OrgHorizontalBarList.test.tsx — La pista es visual. La cifra accesible es el número.
  */
 
 import { render, screen } from "@testing-library/react";
@@ -25,22 +25,19 @@ describe("OrgHorizontalBarList", () => {
         expect(screen.queryByRole("progressbar")).toBeNull();
     });
 
-    it("cada fila es una barra premium proporcional al mayor", () => {
+    it("enseña el conteo y no anuncia la pista como un porcentaje", () => {
         render(
             <OrgHorizontalBarList
                 rows={[
-                    { label: "Alba Norte", value: 10 },
-                    { label: "Bruno Norte", value: 8 },
+                    { label: "Mudanza", value: 10 },
+                    { label: "Precio", value: 8 },
                 ]}
                 empty="vacío"
             />,
         );
-        const bars = screen.getAllByRole("progressbar");
-        expect(bars).toHaveLength(2);
-        expect(bars[0]).toHaveAttribute("aria-valuenow", "100");
-        expect(bars[0]).toHaveAttribute("aria-label", "Alba Norte: 10");
-        expect(bars[1]).toHaveAttribute("aria-valuenow", "80");
-        expect(bars[1]).toHaveAttribute("aria-label", "Bruno Norte: 8");
+        expect(screen.queryByRole("progressbar")).toBeNull();
+        expect(screen.getByText("Mudanza")).toBeTruthy();
+        expect(screen.getByText("Precio")).toBeTruthy();
         expect(screen.getByText("10")).toBeTruthy();
         expect(screen.getByText("8")).toBeTruthy();
     });

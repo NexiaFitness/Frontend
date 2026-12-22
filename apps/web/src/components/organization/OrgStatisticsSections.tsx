@@ -97,24 +97,13 @@ export function OrgStatisticsCompanySections({
             ) : null}
             <section className="flex flex-col gap-4">
                 <p className={ORG_PORTAL_META}>{ORG_STAT_TEAM_CONTROL}</p>
-                <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
-                    <div className={ORG_PORTAL_SECTION}>
-                        <h2 className={ORG_PORTAL_BLOCK_TITLE}>{ORG_EVOLUTION_WEEKS}</h2>
-                        <p className={ORG_PORTAL_META}>{ORG_STAT_COMPLIANCE_TRAINERS}</p>
-                        {compareTrainers != null ? (
-                            <OrgMultiComplianceChart compare={compareTrainers} />
-                        ) : null}
-                    </div>
-                    <SectionCard title="Clientes por entrenador">
-                        <OrgHorizontalBarList
-                            rows={(compareTrainers?.rows ?? []).map((row) => ({
-                                label: row.name,
-                                value: row.active_clients ?? 0,
-                            }))}
-                            empty="Ningún entrenador tiene clientes en este periodo."
-                        />
-                    </SectionCard>
-                </section>
+                <div className={ORG_PORTAL_SECTION}>
+                    <h2 className={ORG_PORTAL_BLOCK_TITLE}>{ORG_EVOLUTION_WEEKS}</h2>
+                    <p className={ORG_PORTAL_META}>{ORG_STAT_COMPLIANCE_TRAINERS}</p>
+                    {compareTrainers != null ? (
+                        <OrgMultiComplianceChart compare={compareTrainers} />
+                    ) : null}
+                </div>
                 <OrgCompareTable
                     row={compareTrainers}
                     status={compareTrainersStatus}
@@ -144,28 +133,15 @@ export function OrgStatisticsCenterSections({
                 <OrgCompareTable row={compare} status="ready" error={undefined} onRetry={() => undefined} />
             ) : null}
             <SatisfactionMonthsSection evolution={evolution} />
-            <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <div className={ORG_PORTAL_SECTION}>
-                    <h2 className={ORG_PORTAL_BLOCK_TITLE}>{ORG_EVOLUTION_CLIENTS}</h2>
-                    {seriesCanDraw(evolution.clients, ORG_CLIENTS_MIN_POINTS) ? (
-                        <OrgLineChart points={evolution.clients} unit="count" filled={false} />
-                    ) : (
-                        <p className={ORG_PORTAL_META}>{clientsNote(evolution, false)}</p>
-                    )}
-                    <p className={ORG_PORTAL_META}>{monthMovementTotal(portfolio)}</p>
-                </div>
-                <div className={ORG_PORTAL_SECTION}>
-                    <h2 className={ORG_PORTAL_BLOCK_TITLE}>Carga de clientes</h2>
-                    <p className={ORG_PORTAL_META}>Clientes por entrenador</p>
-                    <OrgHorizontalBarList
-                        rows={(compare?.rows ?? []).map((row) => ({
-                            label: row.name,
-                            value: row.active_clients ?? 0,
-                        }))}
-                        empty="Ningún entrenador tiene clientes en este periodo."
-                    />
-                </div>
-            </section>
+            <div className={ORG_PORTAL_SECTION}>
+                <h2 className={ORG_PORTAL_BLOCK_TITLE}>{ORG_EVOLUTION_CLIENTS}</h2>
+                {seriesCanDraw(evolution.clients, ORG_CLIENTS_MIN_POINTS) ? (
+                    <OrgLineChart points={evolution.clients} unit="count" filled={false} />
+                ) : (
+                    <p className={ORG_PORTAL_META}>{clientsNote(evolution, false)}</p>
+                )}
+                <p className={ORG_PORTAL_META}>{monthMovementTotal(portfolio)}</p>
+            </div>
             <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
                 <div className={ORG_PORTAL_SECTION}>
                     <h2 className={ORG_PORTAL_BLOCK_TITLE}>{ORG_EVOLUTION_WEEKS}</h2>

@@ -60,10 +60,12 @@ export function madridYesterdayIso(now = new Date()): string {
     return new Date(Date.UTC(year, month - 1, day - 1)).toISOString().slice(0, 10);
 }
 
-export function evolutionTodayLine(attention: number, active: number): string {
+export function evolutionTodayLine(attention: number, active: number, scope?: string): string {
     const attentionLabel = attention === 1 ? "1 en atención" : `${attention} en atención`;
     const activeLabel = active === 1 ? "1 activo" : `${active} activos`;
-    return `Hoy · ${attentionLabel} · ${activeLabel}`;
+    const pulse = `${attentionLabel} · ${activeLabel}`;
+    if (scope != null && scope !== "") return `${scope}, hoy · ${pulse}`;
+    return `Hoy · ${pulse}`;
 }
 
 export function evolutionEmptyNote(row: OrgEvolution): string | null {

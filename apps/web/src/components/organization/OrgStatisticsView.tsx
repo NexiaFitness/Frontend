@@ -64,6 +64,7 @@ export function OrgStatisticsView({
     onTrainerChange,
     scopeCenterName,
     scopeTrainerName,
+    todayScope,
 }: {
     row?: OrgEvolution;
     portfolio?: OrgPortfolio;
@@ -101,6 +102,7 @@ export function OrgStatisticsView({
     onTrainerChange?: (value: string) => void;
     scopeCenterName?: string;
     scopeTrainerName?: string;
+    todayScope?: string;
 }) {
     const pageHeader = useOrgPortalPageHeader(ORG_STATISTICS_TITLE);
     const rangeLabel = row != null ? windowRangeLabel(row.start, row.end) : null;
@@ -128,7 +130,11 @@ export function OrgStatisticsView({
                     eyebrow={pageHeader.eyebrow}
                     title={pageHeader.title}
                     subtitle={subtitle || undefined}
-                    note={today != null ? evolutionTodayLine(today.attention, today.active) : undefined}
+                    note={
+                        today != null
+                            ? evolutionTodayLine(today.attention, today.active, todayScope)
+                            : undefined
+                    }
                 />
                 <div className="flex flex-col gap-3">
                     {trainers != null && onTrainerChange != null ? (

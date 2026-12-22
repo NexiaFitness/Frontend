@@ -15,3 +15,9 @@ export * from "./barrels/hooks";
 export * from "./barrels/utils";
 export * from "./barrels/session-programming";
 export * from "./barrels/platform";
+export {
+    ORG_COMPARE_COMPLIANCE_SPARKLINE_GAP,
+    ORG_COMPARE_COMPLIANCE_WEEKS_EMPTY,
+    ORG_COMPARE_COMPLIANCE_WEEKS_GAP,
+    compareComplianceChartEmptyMessage,
+} from "./organization/orgCompareChartCopy";

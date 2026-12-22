@@ -1,7 +1,7 @@
 /**
- * OrgHorizontalBarList.tsx — Comparación horizontal de conteos del portal empresa.
- * Contexto: carga por entrenador y motivos de baja. La pista es NexiaProgressBar.
- * Mantenimiento: el ancho es la parte del máximo de la lista, no un porcentaje de negocio.
+ * OrgHorizontalBarList.tsx — Comparación corta de un conjunto cerrado (motivos de baja).
+ * Contexto: la pista mide la parte del máximo de la lista y no crece con la tarjeta.
+ * No sirve para cartera por entrenador: un conteo no es un porcentaje.
  * @author Frontend Team
  * @since 2026-12-16
  */
@@ -26,14 +26,15 @@ export function OrgHorizontalBarList({
             {rows.map((row) => (
                 <div
                     key={row.label}
-                    className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm"
+                    className="grid grid-cols-[minmax(0,1fr)_7rem_auto] items-center gap-3 text-sm"
                 >
-                    <span className="truncate text-muted-foreground">{row.label}</span>
+                    <span className="truncate text-foreground">{row.label}</span>
                     <NexiaProgressBar
+                        className="h-1.5"
                         value={orgBarSharePercent(row.value, max)}
-                        aria-label={`${row.label}: ${row.value}`}
+                        aria-hidden
                     />
-                    <span className="tabular-nums text-muted-foreground">{row.value}</span>
+                    <span className="font-medium tabular-nums text-foreground">{row.value}</span>
                 </div>
             ))}
         </div>

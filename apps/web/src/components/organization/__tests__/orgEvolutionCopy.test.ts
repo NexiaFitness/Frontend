@@ -77,6 +77,12 @@ describe("evolution copy", () => {
 
     it("labels today apart from the range, on the Madrid clock", () => {
         expect(evolutionTodayLine(30, 45)).toBe("Hoy · 30 en atención · 45 activos");
+        expect(evolutionTodayLine(48, 48, "Toda la empresa")).toBe(
+            "Toda la empresa, hoy · 48 en atención · 48 activos",
+        );
+        expect(evolutionTodayLine(1, 1, "Centro Norte")).toBe(
+            "Centro Norte, hoy · 1 en atención · 1 activo",
+        );
         const days = Array.from({ length: 28 }, (_, index) => String(index));
         const ticks = evenAxisLabels(days);
         expect(ticks[0]).toBe("0");
