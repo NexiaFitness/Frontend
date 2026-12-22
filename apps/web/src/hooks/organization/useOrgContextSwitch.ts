@@ -1,7 +1,8 @@
 /**
  * useOrgContextSwitch.ts — Cambia de contexto y crea una empresa.
- * Contexto: F1-P5b. switch-org ya guarda el token. Después se vacía la caché
- * para que no asome un dato de la empresa anterior, y se abre su casa.
+ * Contexto: F1-P5b. La caché se vacía antes de fijar el token nuevo: el inicio
+ * no debe leer la lista anterior y tomar la empresa nueva por una que ya no existe.
+ * switch-org guarda el token y se abre su casa.
  * Notas de mantenimiento: el alta no mueve clientes ni la ficha. La oferta
  * de entrenar aquí no sale hasta F1-FICHA-CONTEXTO.
  * @author Frontend Team
@@ -72,13 +73,14 @@ export function useOrgContextSwitch() {
         setSwitchError(null);
         setSwitching(true);
         try {
+            dispatch(baseApi.util.resetApiState());
             const refresh = await readRefreshToken();
             await switchOrg({ orgId: org.id, refresh_token: refresh }).unwrap();
-            dispatch(baseApi.util.resetApiState());
             navigate(contextEntryPath(org), { replace: true });
             return true;
         } catch (error) {
             setSwitchError(readApiDetail(error, ORG_CONTEXT_SWITCH_FAILED));
+            void query.refetch();
             return false;
         } finally {
             setSwitching(false);
@@ -90,9 +92,9 @@ export function useOrgContextSwitch() {
         setCreating(true);
         try {
             const created = await createOrg({ name }).unwrap();
+            dispatch(baseApi.util.resetApiState());
             const refresh = await readRefreshToken();
             await switchOrg({ orgId: created.id, refresh_token: refresh }).unwrap();
-            dispatch(baseApi.util.resetApiState());
             navigate(created.is_personal ? "/dashboard" : "/dashboard/org", { replace: true });
             return true;
         } catch (error) {

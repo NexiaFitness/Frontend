@@ -48,8 +48,28 @@ export function resolveOrgPortalAccess(input: {
 export type TrainerHomeEntry = "portal" | "dashboard" | "personal" | "sentence";
 
 /**
+ * Una lista sin la org activa solo vale si esa petición empezó después de activarla.
+ * La lista anterior al token nuevo no es «la empresa ya no está».
+ */
+export function membershipListTrustsActiveOrg(input: {
+    activeOrgId: number | null;
+    organizations: readonly { id: number }[] | undefined;
+    startedTimeStamp: number | undefined;
+    isFetching: boolean;
+    isError: boolean;
+    activeSince: number;
+}): boolean {
+    if (input.organizations == null || input.isFetching) return false;
+    if (input.activeOrgId == null) return !input.isError;
+    if (input.organizations.some((organization) => organization.id === input.activeOrgId)) return true;
+    if (input.isError) return false;
+    return (input.startedTimeStamp ?? 0) > input.activeSince;
+}
+
+/**
  * /dashboard when the active company is gone.
  * Mi espacio is entered. No company and no Mi espacio is a sentence.
+ * Llamar solo con una lista que membershipListTrustsActiveOrg acepta.
  */
 export function resolveTrainerHomeEntry(input: {
     userRole: string | undefined;
@@ -92,6 +112,20 @@ export function companyPortalIsHome(input: {
 /** El selector es la puerta de «Crear empresa». Un atleta y el admin de plataforma no lo ven. */
 export function showsContextSelector(userRole: string | undefined): boolean {
     return userRole === "trainer";
+}
+
+/**
+ * El raíl de empresa solo si el token dirige y la org activa no es Mi espacio.
+ * Un puesto de entrenador no hereda el raíl aunque la lista siga en caché.
+ */
+export function showsCompanyPortalChrome(input: {
+    managesCompany: boolean;
+    activeOrgIsPersonal: boolean | null;
+    listPendingOnCompanyRoute: boolean;
+}): boolean {
+    if (!input.managesCompany) return false;
+    if (input.activeOrgIsPersonal === false) return true;
+    return input.listPendingOnCompanyRoute;
 }
 
 /** Mi espacio primero. Las empresas conservan el orden en que llegaron. */

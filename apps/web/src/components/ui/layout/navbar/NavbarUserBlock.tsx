@@ -3,6 +3,7 @@
  *
  * Contexto: dashboard. Entrenadores abren menú de contexto / crear empresa (N1).
  * Notas de mantenimiento: atleta y admin solo presentación; sin menú org.
+ * El botón nombra a la persona: bajo sm el nombre visible se oculta y las iniciales son decorativas.
  *
  * @author Frontend Team
  * @since v1.0.0
@@ -79,6 +80,7 @@ export const NavbarUserBlock: React.FC<NavbarUserBlockProps> = ({ user, classNam
                 data-testid="navbar-user-block"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
+                aria-label={displayName.length > 0 ? displayName : initials}
                 onClick={() => setMenuOpen((prev) => !prev)}
             >
                 {inner}

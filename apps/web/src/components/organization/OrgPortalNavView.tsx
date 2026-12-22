@@ -309,6 +309,7 @@ export const OrgPortalNavView: React.FC<OrgPortalNavViewProps> = ({
                                 ? "page"
                                 : undefined
                         }
+                        title={railCollapsed ? model.settingsItem.label : undefined}
                         className={orgPortalNavLinkClass(
                             model.pathname === model.settingsItem.path ||
                                 model.pathname.startsWith(`${model.settingsItem.path}/`),

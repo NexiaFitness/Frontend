@@ -34,6 +34,11 @@ describe("NavbarUserBlock", () => {
         expect(screen.getByText("Carlos Demo")).toBeInTheDocument();
     });
 
+    it("el botón de contexto se llama como la persona", () => {
+        render(<NavbarUserBlock user={mockUser} />);
+        expect(screen.getByRole("button", { name: "Carlos Demo" })).toBeInTheDocument();
+    });
+
     it("renders initials from nombre and apellidos", () => {
         render(<NavbarUserBlock user={mockUser} />);
         expect(screen.getByText("CD")).toBeInTheDocument();

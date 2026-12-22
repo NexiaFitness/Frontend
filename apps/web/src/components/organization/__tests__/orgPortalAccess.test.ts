@@ -8,8 +8,10 @@ import {
     companyPortalIsHome,
     contextEntryPath,
     orderContextOrganizations,
+    membershipListTrustsActiveOrg,
     resolveOrgPortalAccess,
     resolveTrainerHomeEntry,
+    showsCompanyPortalChrome,
     showsContextSelector,
 } from "../orgPortalAccess";
 
@@ -192,6 +194,107 @@ describe("resolveTrainerHomeEntry", () => {
                 organizations: [org()],
             }),
         ).toBe("portal");
+    });
+});
+
+describe("membershipListTrustsActiveOrg", () => {
+    const settled = { isFetching: false, isError: false, startedTimeStamp: 20, activeSince: 10 };
+
+    it("la org activa en la lista vale aunque la petición sea anterior", () => {
+        expect(
+            membershipListTrustsActiveOrg({
+                ...settled,
+                activeOrgId: 96,
+                organizations: [{ id: 96 }, { id: 50 }],
+                startedTimeStamp: 5,
+            }),
+        ).toBe(true);
+    });
+
+    it("una lista anterior que no trae la org activa no manda a Mi espacio", () => {
+        expect(
+            membershipListTrustsActiveOrg({
+                ...settled,
+                activeOrgId: 96,
+                organizations: [{ id: 50 }],
+                startedTimeStamp: 5,
+            }),
+        ).toBe(false);
+    });
+
+    it("una petición posterior que ya no trae la org confirma que no está", () => {
+        expect(
+            membershipListTrustsActiveOrg({
+                ...settled,
+                activeOrgId: 14,
+                organizations: [{ id: 2 }],
+            }),
+        ).toBe(true);
+    });
+
+    it("mientras llega la lista, o si la petición falla, no se confirma la ausencia", () => {
+        expect(
+            membershipListTrustsActiveOrg({
+                ...settled,
+                activeOrgId: 96,
+                organizations: [{ id: 50 }],
+                isFetching: true,
+            }),
+        ).toBe(false);
+        expect(
+            membershipListTrustsActiveOrg({
+                ...settled,
+                activeOrgId: 96,
+                organizations: [{ id: 50 }],
+                isError: true,
+            }),
+        ).toBe(false);
+        expect(
+            membershipListTrustsActiveOrg({
+                ...settled,
+                activeOrgId: 96,
+                organizations: undefined,
+            }),
+        ).toBe(false);
+    });
+});
+
+describe("showsCompanyPortalChrome", () => {
+    it("el entrenador de una empresa no hereda el raíl aunque la lista siga en caché", () => {
+        expect(
+            showsCompanyPortalChrome({
+                managesCompany: false,
+                activeOrgIsPersonal: false,
+                listPendingOnCompanyRoute: false,
+            }),
+        ).toBe(false);
+    });
+
+    it("dueño o responsable ven el raíl de la empresa, y Mi espacio no", () => {
+        expect(
+            showsCompanyPortalChrome({
+                managesCompany: true,
+                activeOrgIsPersonal: false,
+                listPendingOnCompanyRoute: false,
+            }),
+        ).toBe(true);
+        expect(
+            showsCompanyPortalChrome({
+                managesCompany: true,
+                activeOrgIsPersonal: true,
+                listPendingOnCompanyRoute: false,
+            }),
+        ).toBe(false);
+    });
+
+    it("mientras la lista llega en la ruta de empresa, el raíl no parpadea", () => {
+        expect(
+            showsCompanyPortalChrome({
+                managesCompany: true,
+                activeOrgIsPersonal: null,
+                listPendingOnCompanyRoute: true,
+            }),
+        ).toBe(true);
     });
 });
 

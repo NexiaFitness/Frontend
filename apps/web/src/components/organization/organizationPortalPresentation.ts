@@ -90,6 +90,8 @@ export const ORG_COMPANY_BILLING_EMAIL = "Correo de facturación";
 
 export const ORG_COMPANY_SAVE = "Guardar cambios";
 
+export const ORG_COMPANY_SAVED = "Datos de la empresa guardados.";
+
 export const ORG_COMPANY_FAILED = "No se pudieron guardar los datos de la empresa.";
 
 export const ORG_COMPANY_EMAIL_INVALID = "El correo no es válido.";

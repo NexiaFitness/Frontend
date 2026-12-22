@@ -23,6 +23,7 @@ import {
 import { useSelector } from "react-redux";
 import { DashboardSidebar } from "./DashboardSidebar";
 import { OrgPortalNavView } from "@/components/organization/OrgPortalNavView";
+import { showsCompanyPortalChrome } from "@/components/organization/orgPortalAccess";
 import { AppNavbar } from "@/components/ui/layout/navbar/AppNavbar";
 import { AthleteMobileShell } from "@/components/athlete/AthleteMobileShell";
 import { resolveDashboardNavigation } from "@/config/navigationByRole";
@@ -49,9 +50,11 @@ export const DashboardShell: React.FC = () => {
     const activeOrg = organizations?.find((organization) => organization.id === activeOrgId);
     const companyRoute = location.pathname.startsWith("/dashboard/org");
     const companyListPending = managesCompany && activeOrgId != null && organizations == null;
-    const activeOrgIsCompany =
-        (activeOrg != null && activeOrg.is_personal === false) ||
-        (companyListPending && companyRoute);
+    const activeOrgIsCompany = showsCompanyPortalChrome({
+        managesCompany,
+        activeOrgIsPersonal: activeOrg == null ? null : activeOrg.is_personal,
+        listPendingOnCompanyRoute: companyListPending && companyRoute,
+    });
     const nav = resolveDashboardNavigation({
         userRole: user?.role,
         orgRole,
