@@ -66,7 +66,7 @@ function MobileSortBar<T>({
 }) {
     const sortable = columns.filter((column) => column.sortable === true);
     if (sortable.length === 0) return null;
-    const value = sort?.columnId ?? sortable[0].id;
+    const value = sort?.columnId ?? "";
     return (
         <div className={NEXIA_DATA_TABLE_MOBILE_SORT}>
             <label htmlFor="nexia-table-sort" className={NEXIA_DATA_TABLE_MOBILE_SORT_LABEL}>
@@ -86,6 +86,11 @@ function MobileSortBar<T>({
                     onSortChange(columnId, direction);
                 }}
             >
+                {sort == null ? (
+                    <option value="" disabled>
+                        Elige una columna
+                    </option>
+                ) : null}
                 {sortable.map((column) => (
                     <option key={column.id} value={column.id}>
                         {column.header}

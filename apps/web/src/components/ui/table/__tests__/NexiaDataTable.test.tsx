@@ -149,6 +149,17 @@ describe("NexiaDataTable", () => {
         expect(onSortChange).toHaveBeenCalledWith("estado", "asc");
     });
 
+    it("sin orden elegido no dice que ordena por la primera columna, y deja elegirla", async () => {
+        const onSortChange = vi.fn();
+        const user = userEvent.setup();
+        renderTable({ onSortChange });
+
+        const select = screen.getByLabelText("Ordenar por");
+        expect(select).toHaveDisplayValue("Elige una columna");
+        await user.selectOptions(select, columns[0].id);
+        expect(onSortChange).toHaveBeenCalledWith(columns[0].id, "asc");
+    });
+
     it("despliega columnas de prioridad 3 con Más datos fuera del enlace de la fila", async () => {
         const user = userEvent.setup();
         renderTable();
