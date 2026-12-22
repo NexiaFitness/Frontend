@@ -6,15 +6,12 @@ import type { OrgGymSummary } from "@nexia/shared";
 
 export type OrgGymArchiveModalMode = "confirm" | "blocked";
 
-export const ORG_GYM_ARCHIVE_BLOCKED_TITLE = "Aún no se puede archivar";
-
-export const ORG_GYM_ARCHIVE_BLOCKED_OK = "Entendido";
-
-export const ORG_GYM_ARCHIVE_BLOCKED_CLIENTS_CTA = "Ver clientes de este centro";
+export const ORG_GYM_ARCHIVE_ROSTER_FAILED = "No se pudieron leer los clientes de este centro. Vuelve a intentarlo.";
 
 export function orgGymArchiveBlockedBody(clientCount: number): string {
-    const n = clientCount === 1 ? "1 cliente activo" : `${clientCount} clientes activos`;
-    return `Este centro tiene ${n}. Reasígnalos a otra sede de la empresa desde Clientes y vuelve cuando la lista esté vacía.`;
+    return clientCount === 1
+        ? "Tiene 1 cliente. Para archivarlo, pásalo antes a otro centro."
+        : `Tiene ${clientCount} clientes. Para archivarlo, pásalos antes a otro centro.`;
 }
 
 /** Más de una sede activa y no es la sede por defecto de la empresa. */

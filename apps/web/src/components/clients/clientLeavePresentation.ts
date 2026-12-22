@@ -36,6 +36,8 @@ export const LEFT_RECORD_BANNER_BODY =
     "Esta ficha está en solo lectura. Para volver a entrenar con este cliente, usa «Volver a dar de alta» al final de la página.";
 export const REACTIVATE_TITLE = "Volver a dar de alta";
 export const REACTIVATE_BODY = "Vuelve a entrenar con este cliente.";
+export const REACTIVATE_READING = "Comprobando su centro y su entrenador";
+export const REACTIVATE_CLOSE = "Cerrar";
 export const REASON_LABEL = "Motivo";
 export const REASON_PLACEHOLDER = "Elige un motivo";
 export const REASON_HINT = "Obligatorio. Si no lo sabes, elige «Prefiere no decirlo».";

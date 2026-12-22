@@ -8,8 +8,9 @@
  * @since 2026-12-03
  */
 
-import type { SupervisionQueueItem, SupervisionRosterRow, SupervisionTrainer } from "@nexia/shared";
+import type { SupervisionQueueItem, SupervisionRosterRow, SupervisionTrainer, TransferPerson } from "@nexia/shared";
 import type { OrgSort } from "./orgPortalRoster";
+import { personLabel } from "./orgSupervisionCopy";
 
 export type OrgClientView = "todos" | "atencion" | "sin-entrenador" | "en-pausa" | "sin-entrenar-14d";
 
@@ -113,6 +114,18 @@ export function assignableTrainers(
     return trainers.filter(
         (trainer): trainer is SupervisionTrainer & { trainer_id: number } => trainer.trainer_id != null,
     );
+}
+
+/** Lo que el cambio de centro necesita saber de una fila. */
+export function transferPersonOf(row: SupervisionRosterRow): TransferPerson {
+    return {
+        clientId: row.client_id,
+        name: personLabel(row.nombre, row.apellidos),
+        gymId: row.home_gym_id,
+        trainerId: row.trainer_id,
+        trainerName:
+            row.trainer_id == null ? null : personLabel(row.trainer_nombre ?? "", row.trainer_apellidos ?? ""),
+    };
 }
 
 export function teamRowKey(trainer: Pick<SupervisionTrainer, "user_id" | "trainer_id">): string {

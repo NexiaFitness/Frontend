@@ -35,6 +35,8 @@ export function orgClientHistoryEventDetail(event: {
             const to = event.gym_name ?? "—";
             return `${from} → ${to}`;
         }
+        case "reactivated":
+            return event.gym_name_from == null ? "" : `${event.gym_name_from} → ${event.gym_name ?? "—"}`;
         case "trainer_changed": {
             const from = event.trainer_name_from ?? "Sin entrenador";
             const to = event.trainer_name ?? "Sin entrenador";

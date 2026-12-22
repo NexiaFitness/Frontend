@@ -15,6 +15,7 @@ import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
 import { useClientServiceChange } from "@/hooks/clients/useClientServiceChange";
 import { useLeaveNotice } from "@/hooks/clients/useLeaveNotice";
 import { ClientLeaveHost } from "./ClientLeaveHost";
+import { ReactivateClientFlow } from "./ReactivateClientFlow";
 import { DeleteClientModal } from "./modals/DeleteClientModal";
 import {
     LEAVE_PERSONAL_BODY,
@@ -83,10 +84,6 @@ export const ClientServiceZone: React.FC<ClientServiceZoneProps> = ({ client, on
         );
     }
 
-    async function confirmReactivate() {
-        if (await service.run("reactivate", client.id)) setReactivateOpen(false);
-    }
-
     async function confirmPause() {
         if (await service.run("pause", client.id)) setPauseOpen(false);
     }
@@ -100,7 +97,7 @@ export const ClientServiceZone: React.FC<ClientServiceZoneProps> = ({ client, on
             <ClientLeaveHost notice={notice} />
             <h3 className={CLIENT_SERVICE_ZONE_TITLE_CLASS}>{SERVICE_ZONE_TITLE}</h3>
             <div className={CLIENT_SERVICE_ZONE_BODY_STACK}>{renderBody()}</div>
-            {service.error && !reactivateOpen && !pauseOpen && !resumeOpen ? (
+            {service.error && !pauseOpen && !resumeOpen ? (
                 <p role="alert" className="mb-4 text-sm text-destructive">
                     {service.error}
                 </p>
@@ -200,25 +197,13 @@ export const ClientServiceZone: React.FC<ClientServiceZoneProps> = ({ client, on
                     ) : null
                 }
             />
-            <NexiaPremiumConfirmModal
-                isOpen={reactivateOpen}
-                onClose={() => {
-                    if (service.pending === "reactivate") return;
-                    setReactivateOpen(false);
-                }}
-                onConfirm={() => void confirmReactivate()}
-                isLoading={service.pending === "reactivate"}
-                title={REACTIVATE_TITLE}
-                confirmLabel={REACTIVATE_TITLE}
-                description={`${name}. ${REACTIVATE_BODY}`}
-                bodyContent={
-                    service.error ? (
-                        <p role="alert" className="text-sm text-destructive">
-                            {service.error}
-                        </p>
-                    ) : null
-                }
-            />
+            {reactivateOpen && orgId != null ? (
+                <ReactivateClientFlow
+                    orgId={orgId}
+                    client={{ id: client.id, name }}
+                    onClose={() => setReactivateOpen(false)}
+                />
+            ) : null}
             <DeleteClientModal
                 isOpen={unlinkOpen}
                 onClose={() => setUnlinkOpen(false)}

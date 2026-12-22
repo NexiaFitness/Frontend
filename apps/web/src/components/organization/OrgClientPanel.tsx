@@ -10,6 +10,8 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { ORG_CLIENT_HISTORY_PANEL_LINK } from "./orgClientHistoryPresentation";
+import { ORG_TRANSFER_TITLE } from "./orgClientTransferCopy";
+import { ORG_COMPARE_ACTION } from "./orgComparePresentation";
 import type { SupervisionQueueItem, SupervisionRosterRow } from "@nexia/shared";
 import { Button } from "@/components/ui/buttons/Button";
 import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
@@ -19,7 +21,6 @@ import {
     PAUSE_CONFIRM_BODY,
     PAUSE_LOADING,
     pausedBody,
-    REACTIVATE_BODY,
     REACTIVATE_TITLE,
     RESUME_ACTION,
     RESUME_CONFIRM_BODY,
@@ -59,6 +60,8 @@ export interface OrgClientPanelProps {
     showSite: boolean;
     assignLabel: "Asignar" | "Reasignar";
     onAssign: () => void;
+    /** Cambiar de centro. Sin ella no hay más de un centro. */
+    onMove?: () => void;
     onLeave?: () => void;
     onReactivate?: () => void;
     onPause?: () => void;
@@ -84,6 +87,7 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
     showSite,
     assignLabel,
     onAssign,
+    onMove,
     onLeave,
     onReactivate,
     onPause,
@@ -94,7 +98,6 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
     clientDetailHref,
     today = new Date(),
 }) => {
-    const [confirmBack, setConfirmBack] = useState(false);
     const [confirmPause, setConfirmPause] = useState(false);
     const left = client?.service_status === "left";
     const paused = client?.service_status === "paused";
@@ -121,9 +124,23 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
                         >
                             {ORG_CLIENT_HISTORY_PANEL_LINK}
                         </Link>
-                        {showSite && client.home_gym_name ? (
-                            <p className={ORG_PORTAL_META}>{client.home_gym_name}</p>
-                        ) : null}
+                        <div className="flex flex-wrap items-center gap-x-3">
+                            {client.home_gym_name && (showSite || onMove != null) ? (
+                                <p className={ORG_PORTAL_META}>{client.home_gym_name}</p>
+                            ) : null}
+                            {onMove != null && !left ? (
+                                <Button
+                                    type="button"
+                                    variant="ghost-primary"
+                                    size="sm"
+                                    className={ORG_COMPARE_ACTION}
+                                    onClick={onMove}
+                                    disabled={busy}
+                                >
+                                    {ORG_TRANSFER_TITLE}
+                                </Button>
+                            ) : null}
+                        </div>
                     </div>
                     {reason != null ? (
                         <Badge variant={NEXIA_TONE_BADGE_VARIANT[severityTone(reason.severity)]}>
@@ -188,9 +205,8 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
                 {client == null ? null : left ? (
                     <Button
                         type="button"
-                        onClick={() => setConfirmBack(true)}
+                        onClick={onReactivate}
                         disabled={busy}
-                        isLoading={servicePending === "reactivate"}
                     >
                         {REACTIVATE_TITLE}
                     </Button>
@@ -232,17 +248,6 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
                 confirmLabel={paused ? RESUME_ACTION : PAUSE_ACTION}
                 confirmVariant="primary"
                 description={paused ? RESUME_CONFIRM_BODY : PAUSE_CONFIRM_BODY}
-            />
-            <NexiaPremiumConfirmModal
-                isOpen={confirmBack}
-                onClose={() => setConfirmBack(false)}
-                onConfirm={() => {
-                    setConfirmBack(false);
-                    onReactivate?.();
-                }}
-                title={REACTIVATE_TITLE}
-                confirmLabel={REACTIVATE_TITLE}
-                description={REACTIVATE_BODY}
             />
         </div>
     </SidePanel>

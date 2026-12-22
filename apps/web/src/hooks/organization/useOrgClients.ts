@@ -16,6 +16,7 @@ import { useOrgCompany, type OrgQueryStatus } from "./useOrgCompany";
 import { useOrgCenterRoute } from "./useOrgCenterRoute";
 import { orgSupervisionQuery } from "./orgSupervisionScope";
 import { useOrgListParams } from "./useOrgListParams";
+import { useOrgClientPick } from "./useOrgClientPick";
 
 function readStatus(
     ready: boolean,
@@ -59,11 +60,14 @@ export function useOrgClients() {
         [attention, inService, list.gymId, list.query, list.sort, list.trainerId, list.view],
     );
     const page = slicePage(filtered, list.page);
+    const pick = useOrgClientPick(inService, filtered);
     const openId = Number(list.clientId);
     const openClient = roster.find((row) => row.client_id === openId) ?? null;
 
     return {
         clients: page.rows,
+        /** Con un solo centro no hay adónde ir. */
+        pick: showSite ? pick : null,
         leftClients: left,
         unreadableClients: rosterQuery.data?.unreadable ?? 0,
         activeOrgId,

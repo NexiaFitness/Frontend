@@ -11,46 +11,35 @@ import {
     responsibleAction,
     responsibleChoices,
     useAssignOrgClientMutation,
-    useGetOrgSupervisionTrainersQuery,
     useReassignOrgClientMutation,
     type SupervisionRosterRow,
-    type SupervisionTrainer,
 } from "@nexia/shared";
-import { assignableTrainers } from "@/components/organization/orgSupervisionList";
 import { ORG_RESPONSIBLE_FAILED } from "@/components/organization/organizationPortalPresentation";
 import { personLabel } from "@/components/organization/orgSupervisionCopy";
 import { readInvitationError } from "./useOrgAthleteInvite";
-import { useOrgCompany } from "./useOrgCompany";
-
-function seatOf(trainer: SupervisionTrainer & { trainer_id: number }) {
-    return {
-        trainerId: trainer.trainer_id,
-        label: personLabel(trainer.nombre, trainer.apellidos),
-        accessAllGyms: trainer.access_all_gyms,
-        gymIds: trainer.gym_ids,
-    };
-}
+import { useAppointmentNote } from "./useAppointmentNote";
+import { useOrgTrainerSeats } from "./useOrgTrainerSeats";
 
 export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
-    const { activeOrgId, org } = useOrgCompany();
-    const companyReady = activeOrgId != null && org != null && org.is_personal === false;
-    const trainersQuery = useGetOrgSupervisionTrainersQuery(
-        { orgId: activeOrgId ?? 0, includeWithoutClients: true },
-        { skip: !companyReady },
-    );
+    const { activeOrgId, seats, soleGymId, ...seatsRead } = useOrgTrainerSeats();
     const [open, setOpen] = useState(false);
     const [assign, assignState] = useAssignOrgClientMutation();
     const [reassign, reassignState] = useReassignOrgClientMutation();
-    const soleGymId = org?.sole_active_gym_id ?? null;
+    /** Solo al reasignar hay un entrenador anterior que se quede con las citas. */
+    const changing = useMemo(
+        () => (open && client?.trainer_id != null ? [client.client_id] : []),
+        [client?.client_id, client?.trainer_id, open],
+    );
+    const note = useAppointmentNote(activeOrgId, changing);
     const choice = useMemo(
         () =>
             responsibleChoices(
-                assignableTrainers(trainersQuery.data ?? []).map(seatOf),
+                seats,
                 client?.home_gym_id ?? null,
                 client?.trainer_id ?? null,
                 soleGymId,
             ),
-        [client?.home_gym_id, client?.trainer_id, soleGymId, trainersQuery.data],
+        [client?.home_gym_id, client?.trainer_id, seats, soleGymId],
     );
     const sending = assignState.isLoading || reassignState.isLoading;
     const failed = assignState.isError ? assignState.error : reassignState.isError ? reassignState.error : null;
@@ -86,11 +75,12 @@ export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
         close,
         submit,
         sending,
+        note,
         error:
             failed != null
                 ? readInvitationError(failed, ORG_RESPONSIBLE_FAILED)
-                : trainersQuery.isError
-                  ? readInvitationError(trainersQuery.error, ORG_RESPONSIBLE_FAILED)
+                : seatsRead.isError
+                  ? readInvitationError(seatsRead.error, ORG_RESPONSIBLE_FAILED)
                   : null,
         mode: responsibleAction(client?.trainer_id != null),
         options: choice.options,

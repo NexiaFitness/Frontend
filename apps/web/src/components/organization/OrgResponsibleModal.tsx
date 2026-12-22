@@ -31,6 +31,8 @@ export interface OrgResponsibleModalProps {
     unavailable: ReadonlyMap<number, string>;
     sending: boolean;
     error: string | null;
+    /** Citas de agenda que se quedan con el entrenador anterior. */
+    note?: string | null;
     onClose: () => void;
     onSubmit: (trainerId: number) => void;
 }
@@ -43,6 +45,7 @@ export const OrgResponsibleModal: React.FC<OrgResponsibleModalProps> = ({
     unavailable,
     sending,
     error,
+    note = null,
     onClose,
     onSubmit,
 }) => {
@@ -104,6 +107,7 @@ export const OrgResponsibleModal: React.FC<OrgResponsibleModalProps> = ({
                         disabled={sending}
                     />
                 </div>
+                {note != null ? <Alert variant="warning" title={note} compact /> : null}
             </form>
         </NexiaPremiumModal>
     );

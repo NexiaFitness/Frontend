@@ -9,29 +9,23 @@
 import React, { useMemo } from "react";
 import { responsibleAction, type SupervisionQueueItem, type SupervisionRosterRow } from "@nexia/shared";
 import { Button } from "@/components/ui/buttons/Button";
-import { Badge } from "@/components/ui/Badge";
 import { Alert, NexiaEmptyState, ResourceQueryState } from "@/components/ui/feedback";
 import { NexiaFilterBar } from "@/components/ui/filters/NexiaFilterBar";
 import { PaginationBar } from "@/components/ui/pagination/PaginationBar";
-import { NexiaDataTable, type NexiaDataTableColumn, type NexiaSortDirection } from "@/components/ui/table";
-import { NEXIA_TONE_BADGE_VARIANT } from "@/components/ui/tone/tonePresentation";
+import { NexiaDataTable, type NexiaSortDirection } from "@/components/ui/table";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHeader";
+import { SERVICE_PAUSED_LABEL } from "@/components/clients/clientLeavePresentation";
 import { LeftClientsSection } from "@/components/clients/LeftClientsSection";
 import { OrgClientPanel } from "./OrgClientPanel";
+import { OrgClientPickBar } from "./OrgClientPickBar";
 import { OrgPortalHeader } from "./OrgPortalHeader";
-import {
-    adherenceLabel,
-    lastSessionLabel,
-    nextSessionLabel,
-    personLabel,
-    reasonLabel,
-    severityTone,
-    unreadableRosterLabel,
-} from "./orgSupervisionCopy";
+import { ORG_TRANSFER_TITLE } from "./orgClientTransferCopy";
+import { orgClientsColumns } from "./orgClientsColumns";
+import { personLabel, unreadableRosterLabel } from "./orgSupervisionCopy";
 import { readClientView, type OrgClientView } from "./orgSupervisionList";
-import { SERVICE_PAUSED_LABEL } from "@/components/clients/clientLeavePresentation";
 import type { ServiceAction } from "@/hooks/clients/useClientServiceChange";
+import type { OrgClientPick } from "@/hooks/organization/useOrgClientPick";
 import {
     ORG_CLIENT_VIEW_ALL,
     ORG_CLIENT_VIEW_ATTENTION,
@@ -42,16 +36,8 @@ import {
     ORG_CLIENTS_SEARCH_LABEL,
     ORG_CLIENTS_SEARCH_PLACEHOLDER,
     ORG_CLIENTS_TITLE,
-    ORG_COLUMN_ADHERENCE,
-    ORG_COLUMN_LAST_NAME,
-    ORG_COLUMN_LAST_SESSION,
-    ORG_COLUMN_NAME,
-    ORG_COLUMN_NEXT_SESSION,
     ORG_COLUMN_SITE,
-    ORG_COLUMN_STATUS,
-    ORG_CELL_EMPTY,
     ORG_CENTER_FILTER_ALL,
-    ORG_COLUMN_TRAINER,
     ORG_EMPTY_CLIENTS_ACTION,
     ORG_INVITE_ATHLETE,
     ORG_EMPTY_CLIENTS_BODY,
@@ -59,11 +45,8 @@ import {
     ORG_EMPTY_FILTER_BODY,
     ORG_EMPTY_FILTER_TITLE,
     ORG_FILTER_CLEAR,
-    ORG_NO_SITE,
     ORG_PORTAL_PAGE,
     ORG_PORTAL_STACK,
-    ORG_STATUS_INACTIVE,
-    ORG_STATUS_OK,
     ORG_TRAINER_FILTER_ALL,
     ORG_TRAINER_FILTER_LABEL,
     orgCountLabel,
@@ -103,6 +86,10 @@ export interface OrgClientsViewProps {
     onClear: () => void;
     onCloseClient: () => void;
     onAssignResponsible: () => void;
+    /** Elegir varios para cambiarlos de centro. Nulo con un solo centro. */
+    pick?: OrgClientPick | null;
+    onMovePicked?: () => void;
+    onMoveOpen?: () => void;
     onLeave?: () => void;
     onReactivate?: () => void;
     onPause?: () => void;
@@ -148,6 +135,9 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     onClear,
     onCloseClient,
     onAssignResponsible,
+    pick = null,
+    onMovePicked,
+    onMoveOpen,
     onLeave,
     onReactivate,
     onPause,
@@ -160,78 +150,11 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     clientDetailHref = clientHref,
     today = new Date(),
 }) => {
-    const columns = useMemo<NexiaDataTableColumn<SupervisionRosterRow>[]>(() => {
-        const base: NexiaDataTableColumn<SupervisionRosterRow>[] = [
-            {
-                id: "nombre",
-                header: ORG_COLUMN_NAME,
-                priority: 1,
-                sortable: true,
-                cell: (client) => client.nombre,
-            },
-            {
-                id: "apellidos",
-                header: ORG_COLUMN_LAST_NAME,
-                priority: 1,
-                sortable: true,
-                cell: (client) => client.apellidos,
-            },
-            {
-                id: "trainer",
-                header: ORG_COLUMN_TRAINER,
-                priority: 1,
-                cell: (client) =>
-                    client.trainer_id == null ? (
-                        <span className="text-muted-foreground">{ORG_CELL_EMPTY}</span>
-                    ) : (
-                        personLabel(client.trainer_nombre ?? "", client.trainer_apellidos ?? "")
-                    ),
-            },
-            {
-                id: "status",
-                header: ORG_COLUMN_STATUS,
-                priority: 1,
-                cell: (client) => statusCell(client, attention),
-            },
-            {
-                id: "adherence",
-                header: ORG_COLUMN_ADHERENCE,
-                priority: 2,
-                sortable: true,
-                cell: (client) =>
-                    adherenceLabel(
-                        client.adherence_status,
-                        client.adherence_completed,
-                        client.adherence_due,
-                        client.adherence_ratio,
-                    ),
-            },
-            {
-                id: "last",
-                header: ORG_COLUMN_LAST_SESSION,
-                priority: 2,
-                sortable: true,
-                cell: (client) => lastSessionLabel(client.last_completed_on, today),
-            },
-            {
-                id: "next",
-                header: ORG_COLUMN_NEXT_SESSION,
-                priority: 3,
-                sortable: true,
-                cell: (client) => nextSessionLabel(client.next_session_on, today),
-            },
-        ];
-        if (!showSite) return base;
-        return [
-            ...base,
-            {
-                id: "site",
-                header: ORG_COLUMN_SITE,
-                priority: 3,
-                cell: (client) => client.home_gym_name ?? gyms.find((gym) => gym.id === client.home_gym_id)?.name ?? ORG_NO_SITE,
-            },
-        ];
-    }, [attention, gyms, showSite, today]);
+    const columns = useMemo(
+        () => orgClientsColumns({ attention, gyms, showSite, today, pick }),
+        [attention, gyms, pick, showSite, today],
+    );
+    const picking = pick?.picking === true;
 
     const rosterEmpty = status === "ready" && totalClients === 0 && leftClients.length === 0;
     const filterEmpty = status === "ready" && totalClients > 0 && filteredCount === 0;
@@ -252,9 +175,16 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                         subtitle={pageHeader.subtitle}
                     />
                     {status === "ready" && totalClients > 0 ? (
-                        <Button type="button" onClick={onInvite}>
-                            {ORG_INVITE_ATHLETE}
-                        </Button>
+                        <div className="flex flex-col-reverse gap-2 sm:flex-row">
+                            {pick != null && !picking ? (
+                                <Button type="button" variant="ghost-primary" onClick={pick.start}>
+                                    {ORG_TRANSFER_TITLE}
+                                </Button>
+                            ) : null}
+                            <Button type="button" onClick={onInvite}>
+                                {ORG_INVITE_ATHLETE}
+                            </Button>
+                        </div>
                     ) : null}
                 </div>
                 {status === "error" ? (
@@ -324,6 +254,9 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                                 }
                             />
                         ) : null}
+                        {pick != null && picking && onMovePicked != null ? (
+                            <OrgClientPickBar pick={pick} onMove={onMovePicked} />
+                        ) : null}
                         {totalClients === 0 && status === "ready" ? null : filterEmpty ? (
                             <NexiaEmptyState title={ORG_EMPTY_FILTER_TITLE} description={ORG_EMPTY_FILTER_BODY} />
                         ) : (
@@ -333,7 +266,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                                 rows={status === "ready" ? clients : []}
                                 getRowKey={(client) => String(client.client_id)}
                                 getRowLabel={(client) => personLabel(client.nombre, client.apellidos)}
-                                getRowHref={(client) => clientHref(client.client_id)}
+                                getRowHref={picking ? undefined : (client) => clientHref(client.client_id)}
                                 sort={sort}
                                 onSortChange={onSortChange}
                                 status={status === "loading" ? "loading" : "ready"}
@@ -371,6 +304,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                 showSite={showSite}
                 assignLabel={responsibleAction(openClient?.trainer_id != null)}
                 onAssign={onAssignResponsible}
+                onMove={pick == null ? undefined : onMoveOpen}
                 onLeave={onLeave}
                 onReactivate={onReactivate}
                 onPause={onPause}
@@ -384,13 +318,3 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
         </div>
     );
 };
-
-function statusCell(client: SupervisionRosterRow, attention: Map<number, SupervisionQueueItem>) {
-    const item = attention.get(client.client_id);
-    if (item != null) {
-        return <Badge variant={NEXIA_TONE_BADGE_VARIANT[severityTone(item.severity)]}>{reasonLabel(item.code)}</Badge>;
-    }
-    if (!client.is_active) return ORG_STATUS_INACTIVE;
-    if (client.service_status === "paused") return <Badge variant={NEXIA_TONE_BADGE_VARIANT.neutral}>{SERVICE_PAUSED_LABEL}</Badge>;
-    return ORG_STATUS_OK;
-}

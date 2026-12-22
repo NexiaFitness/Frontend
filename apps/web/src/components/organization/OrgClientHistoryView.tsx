@@ -1,7 +1,7 @@
 /**
  * OrgClientHistoryView.tsx — Ficha de cliente del portal empresa (F5).
- * El archivo ya supera 400 líneas: el arreglo de pausa solo añade el modal
- * de confirmación, igual que el de reactivar. Partirlo iría en un hito aparte.
+ * El archivo supera 400 líneas: son las secciones de una sola ficha. Volver de una baja
+ * se confirma en ReactivateClientFlow, que monta la página.
  */
 
 import React from "react";
@@ -17,7 +17,6 @@ import {
     PAUSE_ACTION,
     PAUSE_CONFIRM_BODY,
     PAUSE_LOADING,
-    REACTIVATE_BODY,
     REACTIVATE_TITLE,
     RESUME_ACTION,
     RESUME_CONFIRM_BODY,
@@ -119,7 +118,6 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
     const header = useOrgPortalPageHeader(
         history == null ? "Cliente" : personLabel(history.nombre, history.apellidos),
     );
-    const [confirmBack, setConfirmBack] = React.useState(false);
     const [confirmPause, setConfirmPause] = React.useState(false);
     const isMd = useMediaQuery("(min-width: 768px)");
     const collapsible = !isMd;
@@ -381,9 +379,8 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
                                 {left ? (
                                     <Button
                                         type="button"
-                                        onClick={() => setConfirmBack(true)}
+                                        onClick={onReactivate}
                                         disabled={busy}
-                                        isLoading={servicePending === "reactivate"}
                                     >
                                         {REACTIVATE_TITLE}
                                     </Button>
@@ -437,17 +434,6 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
                 confirmLabel={paused ? RESUME_ACTION : PAUSE_ACTION}
                 confirmVariant="primary"
                 description={paused ? RESUME_CONFIRM_BODY : PAUSE_CONFIRM_BODY}
-            />
-            <NexiaPremiumConfirmModal
-                isOpen={confirmBack}
-                onClose={() => setConfirmBack(false)}
-                onConfirm={() => {
-                    setConfirmBack(false);
-                    onReactivate?.();
-                }}
-                title={REACTIVATE_TITLE}
-                confirmLabel={REACTIVATE_TITLE}
-                description={REACTIVATE_BODY}
             />
         </div>
     );

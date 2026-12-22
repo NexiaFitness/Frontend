@@ -2,10 +2,11 @@
  * OrgClientHistoryPage.tsx — Ficha cliente portal empresa (F5).
  */
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { SupervisionRosterRow } from "@nexia/shared";
 import { responsibleAction } from "@nexia/shared";
 import { ClientLeaveHost } from "@/components/clients/ClientLeaveHost";
+import { ReactivateClientFlow } from "@/components/clients/ReactivateClientFlow";
 import { OrgClientHistoryView } from "@/components/organization/OrgClientHistoryView";
 import { OrgResponsibleModal } from "@/components/organization/OrgResponsibleModal";
 import { useClientServiceChange, type ServiceAction } from "@/hooks/clients/useClientServiceChange";
@@ -49,6 +50,7 @@ export default function OrgClientHistoryPage() {
     const notice = useLeaveNotice(detail.activeOrgId);
     const service = useClientServiceChange(detail.activeOrgId);
     const clientId = detail.clientId;
+    const [returning, setReturning] = useState(false);
     useEffect(() => {
         service.clearError();
     }, [clientId, service]);
@@ -76,7 +78,7 @@ export default function OrgClientHistoryPage() {
                         personal: false,
                     });
                 }}
-                onReactivate={() => runService("reactivate")}
+                onReactivate={() => setReturning(true)}
                 onPause={() => runService("pause")}
                 onResume={() => runService("resume")}
                 servicePending={service.pending}
@@ -90,9 +92,20 @@ export default function OrgClientHistoryPage() {
                 unavailable={responsible.unavailable}
                 sending={responsible.sending}
                 error={responsible.error}
+                note={responsible.note}
                 onClose={responsible.close}
                 onSubmit={(trainerId) => void responsible.submit(trainerId)}
             />
+            {returning && detail.history != null && detail.activeOrgId != null ? (
+                <ReactivateClientFlow
+                    orgId={detail.activeOrgId}
+                    client={{
+                        id: detail.history.client_id,
+                        name: `${detail.history.nombre} ${detail.history.apellidos}`.trim(),
+                    }}
+                    onClose={() => setReturning(false)}
+                />
+            ) : null}
         </>
     );
 }

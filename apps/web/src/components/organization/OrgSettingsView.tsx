@@ -71,7 +71,6 @@ export interface OrgSettingsViewProps {
     onGymSubmit: (values: OrgGymFormValues) => void;
     archiveOpen: boolean;
     archiveMode: OrgGymArchiveModalMode;
-    archiveGymId: number | null;
     archiveGymName: string;
     archiveClientCount: number;
     archiveSending: boolean;
@@ -79,6 +78,8 @@ export interface OrgSettingsViewProps {
     onArchiveOpen: (gym: OrgGymSummary) => void;
     onArchiveClose: () => void;
     onArchiveConfirm: () => void;
+    archiveReadingClients: boolean;
+    onArchiveMoveClients: () => void;
 }
 
 const SETTINGS_TABS = [
@@ -113,7 +114,6 @@ export const OrgSettingsView: React.FC<OrgSettingsViewProps> = ({
     onGymSubmit,
     archiveOpen,
     archiveMode,
-    archiveGymId,
     archiveGymName,
     archiveClientCount,
     archiveSending,
@@ -121,6 +121,8 @@ export const OrgSettingsView: React.FC<OrgSettingsViewProps> = ({
     onArchiveOpen,
     onArchiveClose,
     onArchiveConfirm,
+    archiveReadingClients,
+    onArchiveMoveClients,
 }) => {
     const activeGymCount = gyms.length;
     const columns = useMemo<NexiaDataTableColumn<OrgGymSummary>[]>(
@@ -242,13 +244,14 @@ export const OrgSettingsView: React.FC<OrgSettingsViewProps> = ({
             <OrgArchiveGymModal
                 open={archiveOpen}
                 mode={archiveMode}
-                gymId={archiveGymId}
                 gymName={archiveGymName}
                 clientCount={archiveClientCount}
                 sending={archiveSending}
                 error={archiveError}
                 onClose={onArchiveClose}
                 onConfirm={onArchiveConfirm}
+                readingClients={archiveReadingClients}
+                onMoveClients={onArchiveMoveClients}
             />
         </div>
     );

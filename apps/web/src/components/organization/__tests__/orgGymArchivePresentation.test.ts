@@ -45,7 +45,7 @@ describe("orgGymArchiveModalMode", () => {
 
 describe("orgGymArchiveBlockedBody", () => {
     it("singular y plural", () => {
-        expect(orgGymArchiveBlockedBody(1)).toContain("1 cliente activo");
-        expect(orgGymArchiveBlockedBody(2)).toContain("2 clientes activos");
+        expect(orgGymArchiveBlockedBody(1)).toBe("Tiene 1 cliente. Para archivarlo, pásalo antes a otro centro.");
+        expect(orgGymArchiveBlockedBody(2)).toContain("Tiene 2 clientes.");
     });
 });

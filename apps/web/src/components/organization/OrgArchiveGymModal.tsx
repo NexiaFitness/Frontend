@@ -1,19 +1,15 @@
 /**
- * OrgArchiveGymModal.tsx — Archivar centro: aviso si hay clientes (C4.1) o confirmación (C4).
+ * OrgArchiveGymModal.tsx — Archivar centro: pasar antes a sus clientes (C4.1) o confirmar (C4).
+ * Notas de mantenimiento: mover abre OrgClientTransferModal en su lugar; nunca hay dos modales.
  */
 
 import React from "react";
-import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/buttons/Button";
-import { buttonClass } from "@/components/ui/buttons/buttonPresentation";
 import { Alert } from "@/components/ui/feedback";
 import { NexiaPremiumModal } from "@/components/ui/modals";
 import { NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS } from "@/components/ui/modals/nexiaPremiumConfirmPresentation";
-import { orgCompanyClientsFilteredPath } from "./orgCentersPresentation";
+import { moveAllLabel } from "./orgClientTransferCopy";
 import {
-    ORG_GYM_ARCHIVE_BLOCKED_CLIENTS_CTA,
-    ORG_GYM_ARCHIVE_BLOCKED_OK,
-    ORG_GYM_ARCHIVE_BLOCKED_TITLE,
     type OrgGymArchiveModalMode,
     orgGymArchiveBlockedBody,
 } from "./orgGymArchivePresentation";
@@ -27,50 +23,48 @@ import {
 export interface OrgArchiveGymModalProps {
     open: boolean;
     mode: OrgGymArchiveModalMode;
-    gymId: number | null;
     gymName: string;
     clientCount: number;
     sending: boolean;
     error: string | null;
     onClose: () => void;
     onConfirm: () => void;
+    /** Se están leyendo los clientes del centro. */
+    readingClients: boolean;
+    onMoveClients: () => void;
 }
 
 export const OrgArchiveGymModal: React.FC<OrgArchiveGymModalProps> = ({
     open,
     mode,
-    gymId,
     gymName,
     clientCount,
     sending,
     error,
     onClose,
     onConfirm,
+    readingClients,
+    onMoveClients,
 }) => {
     if (mode === "blocked") {
-        const clientsPath =
-            gymId != null ? orgCompanyClientsFilteredPath({ centro: gymId }) : orgCompanyClientsFilteredPath({});
         return (
             <NexiaPremiumModal
                 isOpen={open}
                 onClose={onClose}
-                title={ORG_GYM_ARCHIVE_BLOCKED_TITLE}
+                title={ORG_GYM_ARCHIVE_TITLE}
                 description={<span className="font-medium text-foreground">{gymName}</span>}
                 footer={
                     <div className={NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS}>
                         <Button type="button" variant="ghost" onClick={onClose}>
-                            {ORG_GYM_ARCHIVE_BLOCKED_OK}
+                            {ORG_INVITE_CANCEL}
                         </Button>
-                        <Link
-                            to={clientsPath}
-                            className={buttonClass("primary", "md")}
-                            onClick={onClose}
-                        >
-                            {ORG_GYM_ARCHIVE_BLOCKED_CLIENTS_CTA}
-                        </Link>
+                        <Button type="button" onClick={onMoveClients} isLoading={readingClients}>
+                            {moveAllLabel(clientCount)}
+                        </Button>
                     </div>
                 }
             >
+                {error ? <Alert variant="error" title={error} compact /> : null}
                 <p className="text-sm leading-relaxed text-muted-foreground">
                     {orgGymArchiveBlockedBody(clientCount)}
                 </p>

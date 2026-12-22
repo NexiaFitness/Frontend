@@ -1,16 +1,21 @@
 /**
  * OrgClientsPage.tsx — Página de clientes del portal de empresa.
  * Contexto: F1-P5b. El filtro, la página y la ficha viven en el hook.
- * Pausar, reanudar y volver a dar de alta pasan por useClientServiceChange, que pinta su error.
+ * Pausar y reanudar pasan por useClientServiceChange. Volver de una baja, por ReactivateClientFlow.
+ * Cambiar de centro abre el mismo modal desde la ficha y desde la selección.
  * @author Frontend Team
  * @since 2026-12-02
  */
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import type { TransferPerson } from "@nexia/shared";
 import { ClientLeaveHost } from "@/components/clients/ClientLeaveHost";
+import { ReactivateClientFlow } from "@/components/clients/ReactivateClientFlow";
+import { OrgClientTransferModal } from "@/components/organization/OrgClientTransferModal";
 import { OrgClientsView } from "@/components/organization/OrgClientsView";
 import { OrgInviteAthleteModal } from "@/components/organization/OrgInviteAthleteModal";
 import { OrgResponsibleModal } from "@/components/organization/OrgResponsibleModal";
+import { transferPersonOf } from "@/components/organization/orgSupervisionList";
 import { useClientServiceChange, type ServiceAction } from "@/hooks/clients/useClientServiceChange";
 import { useLeaveNotice } from "@/hooks/clients/useLeaveNotice";
 import { useOrgAthleteInvite } from "@/hooks/organization/useOrgAthleteInvite";
@@ -19,7 +24,9 @@ import { useOrgClients } from "@/hooks/organization/useOrgClients";
 
 export default function OrgClientsPage() {
     const clients = useOrgClients();
-    const { closeClient, openClient } = clients;
+    const { closeClient, openClient, pick } = clients;
+    const [moving, setMoving] = useState<TransferPerson[] | null>(null);
+    const [returning, setReturning] = useState<{ id: number; name: string } | null>(null);
     const invite = useOrgAthleteInvite();
     const responsible = useOrgClientResponsible(openClient);
     const notice = useLeaveNotice(clients.activeOrgId);
@@ -52,7 +59,13 @@ export default function OrgClientsPage() {
                     personal: false,
                 });
             }}
-            onReactivate={() => runService("reactivate")}
+            onReactivate={() => {
+                if (open == null) return;
+                setReturning({ id: open.client_id, name: `${open.nombre} ${open.apellidos}`.trim() });
+            }}
+            pick={pick}
+            onMovePicked={() => setMoving(pick?.people ?? null)}
+            onMoveOpen={() => setMoving(open == null ? null : [transferPersonOf(open)])}
             onPause={() => runService("pause")}
             onResume={() => runService("resume")}
             servicePending={service.pending}
@@ -99,9 +112,27 @@ export default function OrgClientsPage() {
             unavailable={responsible.unavailable}
             sending={responsible.sending}
             error={responsible.error}
+            note={responsible.note}
             onClose={responsible.close}
             onSubmit={(trainerId) => void responsible.submit(trainerId)}
         />
+        {moving != null ? (
+            <OrgClientTransferModal
+                people={moving}
+                onClose={() => setMoving(null)}
+                onDone={() => {
+                    setMoving(null);
+                    pick?.cancel();
+                }}
+            />
+        ) : null}
+        {returning != null && clients.activeOrgId != null ? (
+            <ReactivateClientFlow
+                orgId={clients.activeOrgId}
+                client={returning}
+                onClose={() => setReturning(null)}
+            />
+        ) : null}
         <OrgInviteAthleteModal
             open={invite.open}
             sending={invite.sending}
