@@ -354,10 +354,8 @@ export const ClientTestingTab: React.FC<ClientTestingTabProps> = ({ clientId }) 
                 value: latestPoint.value,
                 unit: latestPoint.unit,
                 testDate: latestPoint.test_date,
-                isBaseline: trend.baseline_date
-                    ? new Date(trend.baseline_date).getTime() ===
-                      new Date(latestPoint.test_date).getTime()
-                    : false,
+                isBaseline:
+                    latestPoint.result_id === trend.trend_points[0]?.result_id,
                 progressPercentage: latestPoint.progress_percentage,
             });
         }

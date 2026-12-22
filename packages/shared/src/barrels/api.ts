@@ -11,6 +11,8 @@ export * from "../api/authApi";
 export * from "../api/baseApi";
 export * from "../api/authRefreshPlatform";
 export * from "../api/clientsApi";
+export * from "../api/physicalTestsApi";
+
 export * from "../api/invitationsApi";
 export * from "../api/sessionLoadApi";
 export * from "../api/adminApi";

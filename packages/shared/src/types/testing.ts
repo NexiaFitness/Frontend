@@ -234,6 +234,25 @@ export interface PhysicalTestCreate {
     exercise_id?: number | null;
 }
 
+/** POST /physical-tests/strength-rm-results */
+export interface StrengthRmResultCreate {
+    client_id: number;
+    exercise_id: number;
+    trainer_id: number;
+    test_date: string;
+    value: number;
+    is_baseline?: boolean;
+    notes?: string | null;
+    surface?: string | null;
+    conditions?: string | null;
+}
+
+export interface StrengthRmResultOut {
+    test: PhysicalTestOut;
+    result: PhysicalTestResultOut;
+    created_test: boolean;
+}
+
 /**
  * Datos para actualizar definición de evaluación física
  */

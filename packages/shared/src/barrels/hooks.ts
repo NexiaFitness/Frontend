@@ -45,6 +45,8 @@ export * from "../hooks/clients/useTestingAiInsights";
 export * from "../hooks/clients/useCreateTestResult";
 export * from "../hooks/clients/useCreatePhysicalTest";
 export * from "../hooks/clients/useCreateTestEvaluation";
+export * from "../hooks/clients/useCreateStrengthRmResult";
+
 
 
 // Hooks - Exercises

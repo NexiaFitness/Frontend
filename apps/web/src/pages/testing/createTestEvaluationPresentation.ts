@@ -49,7 +49,7 @@ export {
 };
 
 export const CREATE_EVAL_PAGE = cn(
-    "relative mx-auto w-full max-w-2xl lg:max-w-3xl",
+    "relative w-full min-w-0",
     DASHBOARD_FIXED_FOOTER_PADDING_CLASS,
 );
 
@@ -64,7 +64,7 @@ export const CREATE_EVAL_CREATE_TOGGLE =
     "h-auto px-0 text-sm font-medium text-primary hover:text-primary/90";
 
 export const CREATE_EVAL_FOOTER_ACTIONS = cn(
-    "pointer-events-auto mx-auto w-full max-w-2xl lg:max-w-3xl",
+    "pointer-events-auto w-full",
     PLATFORM_FORM_FOOTER_ACTIONS,
     PLATFORM_DASHBOARD_FOOTER_BTN_CHILD,
 );
@@ -138,6 +138,31 @@ export const CREATE_EVAL_ERROR = "No se pudo registrar la evaluación";
 
 export const CREATE_EVAL_STRENGTH_PR_HINT =
     "Este resultado puede actualizar el PR del ejercicio vinculado.";
+
+export const CREATE_EVAL_STRENGTH_SUBTITLE =
+    "Elige el ejercicio y el resultado en kg. El protocolo se reutiliza si ya existe.";
+
+export const CREATE_EVAL_EXERCISE_LABEL = "Ejercicio";
+
+export const CREATE_EVAL_EXERCISE_PLACEHOLDER = "Elegir ejercicio";
+
+export const CREATE_EVAL_EXERCISE_CHANGE = "Cambiar";
+
+export const CREATE_EVAL_EXERCISE_REQUIRED = "Elige un ejercicio del catálogo.";
+
+export const CREATE_EVAL_KG_SUFFIX = "kg";
+
+export const CREATE_EVAL_USE_CATALOG =
+    "Registrar sin ejercicio del catálogo";
+
+export const CREATE_EVAL_RM_LAYOUT = "flex flex-col gap-4 lg:flex-row lg:items-start";
+
+export const CREATE_EVAL_RM_GRID = "grid grid-cols-1 gap-4 lg:grid-cols-2";
+
+export const CREATE_EVAL_EXERCISE_ROW =
+    "flex min-h-touch items-center justify-between gap-3";
+
+export const CREATE_EVAL_EXERCISE_NAME = "text-sm text-foreground";
 
 export const CREATE_EVAL_MISSING_CLIENT =
     "Falta el cliente en la URL. Abre el registro desde la ficha del cliente.";
