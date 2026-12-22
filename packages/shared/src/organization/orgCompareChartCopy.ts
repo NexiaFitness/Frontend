@@ -26,6 +26,10 @@ function rowHasValuedWeek(row: OrgCompare["rows"][number]): boolean {
     return row.compliance_weeks.some((week) => weekCompliancePercent(week) != null);
 }
 
+export function compareHasValuedComplianceWeek(compare: OrgCompare): boolean {
+    return compare.rows.some(rowHasValuedWeek);
+}
+
 export function compareComplianceChartEmptyMessage(compare: OrgCompare): string {
     if (compare.rows.length === 0) {
         return ORG_COMPARE_COMPLIANCE_WEEKS_EMPTY;

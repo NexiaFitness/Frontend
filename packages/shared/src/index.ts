@@ -20,4 +20,5 @@ export {
     ORG_COMPARE_COMPLIANCE_WEEKS_EMPTY,
     ORG_COMPARE_COMPLIANCE_WEEKS_GAP,
     compareComplianceChartEmptyMessage,
+    compareHasValuedComplianceWeek,
 } from "./organization/orgCompareChartCopy";

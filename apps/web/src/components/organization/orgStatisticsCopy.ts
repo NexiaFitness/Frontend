@@ -7,6 +7,7 @@ import type { OrgEvolution, OrgPortfolio } from "@nexia/shared";
 import { LEAVE_REASON_OPTIONS } from "@/components/clients/clientLeavePresentation";
 import { ORG_NO_DATA, ORG_NO_PREVIOUS_PERIOD } from "./organizationPortalPresentation";
 import type { EvolutionFigure } from "./orgEvolutionCopy";
+import { complianceValueTone, satisfactionValueTone } from "./orgCompareCopy";
 import { formatRatioPercent, formatSatisfaction, formatSatisfactionTrend } from "./orgSupervisionCopy";
 import { ORG_WINDOW_COMPLIANCE, ORG_WINDOW_SATISFACTION } from "./orgWindowCopy";
 import { windowDayLabel } from "./orgWindowCopy";
@@ -17,12 +18,15 @@ export const ORG_STAT_HISTORY_SINCE = "Datos desde";
 export const ORG_STAT_RETENTION_FOLLOW_COMPANY = "Siguen en la empresa";
 export const ORG_STAT_RETENTION_FOLLOW_TRAINER = "Siguen con el mismo entrenador";
 export const ORG_STAT_LOW_RATINGS = "Valoraciones bajas sin seguimiento";
-export const ORG_STAT_COMPLIANCE_CENTERS =
-    "Una línea por centro. La satisfacción del periodo está en las tarjetas y en la tabla.";
-export const ORG_STAT_COMPLIANCE_TRAINERS =
-    "Una línea por entrenador. Orden alfabético, sin ranking visual. Donde la semana no llega a 4 sesiones planificadas en la cartera de ese día, la línea se corta; el cumplimiento del periodo sigue en la tabla.";
-export const ORG_STAT_TEAM_CONTROL =
-    "Ves quién mantiene mejor la cartera: satisfacción, cumplimiento y retención. No es un podio; es control operativo del equipo.";
+export const ORG_STAT_COMPLIANCE_CENTERS = "Una línea por centro.";
+export const ORG_STAT_QUEUE_LINK = "La cola de hoy está en Inicio";
+export const ORG_STAT_TRAINER_LIVE =
+    "Una sesión editada mueve esta tabla. La del centro, no.";
+export const ORG_STAT_TABLES_COMPANY = "Toda la empresa";
+
+export function inactive14Label(count: number): string {
+    return count === 1 ? "1 sin entrenar 14 días" : `${count} sin entrenar 14 días`;
+}
 
 const UNKNOWN_LEAVE = "Sin motivo";
 
@@ -130,8 +134,9 @@ function complianceFigure(row: OrgEvolution): EvolutionFigure {
     return {
         label: ORG_WINDOW_COMPLIANCE,
         value: formatRatioPercent(row.compliance_completed / row.compliance_due),
-        meta: "sesiones hechas sobre programadas",
+        meta: `${row.compliance_completed} de ${row.compliance_due}`,
         caption: evolutionDelta(row, row.compliance_delta, true),
+        tone: complianceValueTone(row.compliance_completed, row.compliance_due),
     };
 }
 
@@ -149,6 +154,7 @@ function satisfactionFigure(row: OrgEvolution): EvolutionFigure {
         value: formatSatisfaction(row.satisfaction_average),
         meta: count === 1 ? "1 valoración" : `${count} valoraciones`,
         caption: evolutionDelta(row, row.satisfaction_delta, false),
+        tone: satisfactionValueTone(row.satisfaction_average),
     };
 }
 

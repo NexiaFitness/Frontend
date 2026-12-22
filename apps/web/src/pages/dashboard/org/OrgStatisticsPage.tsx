@@ -30,8 +30,6 @@ export default function OrgStatisticsPage() {
             onRange={statistics.selectRange}
             onStart={statistics.selectStart}
             onEnd={statistics.selectEnd}
-            today={statistics.today}
-            todayScope={statistics.todayScope}
             compare={statistics.compare}
             compareStatus={statistics.compareStatus}
             compareError={statistics.compareError}

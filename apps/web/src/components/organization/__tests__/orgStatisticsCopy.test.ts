@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import type { OrgEvolution, OrgPortfolio } from "@nexia/shared";
 import { ORG_NO_DATA } from "../organizationPortalPresentation";
+import { ORG_WINDOW_COMPLIANCE } from "../orgWindowCopy";
 import {
     ORG_STAT_COMPLIANCE_CENTERS,
     ORG_STAT_HISTORY_SINCE,
@@ -78,6 +79,23 @@ describe("portfolioKpiFigures retention", () => {
         expect(retention?.value).toBe(ORG_NO_DATA);
         expect(retention?.meta).toBe(`${ORG_STAT_HISTORY_SINCE} 21 dic 2026`);
         expect(retention?.value).not.toContain("Datos desde");
+    });
+});
+
+describe("portfolioKpiFigures compliance tone", () => {
+    it("marks a period under 50 percent and keeps the fraction", () => {
+        const low = {
+            ...evolution,
+            compliance_status: "value" as const,
+            compliance_completed: 10,
+            compliance_due: 30,
+        };
+        const figure = portfolioKpiFigures(portfolio, low).find(
+            (item) => item.label === ORG_WINDOW_COMPLIANCE,
+        );
+        expect(figure?.value).toContain("33");
+        expect(figure?.meta).toBe("10 de 30");
+        expect(figure?.tone).toBe("destructive");
     });
 });
 

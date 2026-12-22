@@ -20,8 +20,16 @@ import {
     ORG_PORTAL_PAGE,
     ORG_PORTAL_STACK,
 } from "./organizationPortalPresentation";
-import { ORG_EVOLUTION_LIVE, evolutionTodayLine } from "./orgEvolutionCopy";
-import { historySinceNote, ORG_STAT_ACTIVE, portfolioKpiFigures } from "./orgStatisticsCopy";
+import { ORG_EVOLUTION_LIVE } from "./orgEvolutionCopy";
+import { orgCompanyClientsPath, orgCompanyHomePath, orgCenterClientsPath } from "./orgPortalPaths";
+import { orgSupervisionMetricValueClass } from "./orgSupervisionMetricPresentation";
+import {
+    ORG_STAT_ACTIVE,
+    ORG_STAT_QUEUE_LINK,
+    ORG_STAT_TABLES_COMPANY,
+    inactive14Label,
+    portfolioKpiFigures,
+} from "./orgStatisticsCopy";
 import {
     OrgStatisticsCenterSections,
     OrgStatisticsCompanySections,
@@ -44,7 +52,6 @@ export function OrgStatisticsView({
     onRange,
     onStart,
     onEnd,
-    today,
     compare,
     compareStatus,
     compareError,
@@ -64,7 +71,6 @@ export function OrgStatisticsView({
     onTrainerChange,
     scopeCenterName,
     scopeTrainerName,
-    todayScope,
 }: {
     row?: OrgEvolution;
     portfolio?: OrgPortfolio;
@@ -82,7 +88,6 @@ export function OrgStatisticsView({
     onRange: (range: OrgEvolutionRange) => void;
     onStart: (value: string) => void;
     onEnd: (value: string) => void;
-    today: { attention: number; active: number } | null;
     compare?: OrgCompare;
     compareStatus: OrgQueryStatus;
     compareError: unknown;
@@ -102,7 +107,6 @@ export function OrgStatisticsView({
     onTrainerChange?: (value: string) => void;
     scopeCenterName?: string;
     scopeTrainerName?: string;
-    todayScope?: string;
 }) {
     const pageHeader = useOrgPortalPageHeader(ORG_STATISTICS_TITLE);
     const rangeLabel = row != null ? windowRangeLabel(row.start, row.end) : null;
@@ -115,7 +119,14 @@ export function OrgStatisticsView({
     if (scopeTrainerName != null && scopeCenterName != null) scopeParts.push(scopeTrainerName);
     else if (!companyWide && scopeTrainerName != null) scopeParts.push(scopeTrainerName);
     const subtitle = [...scopeParts, rangeLabel].filter((part) => part != null && part !== "").join(" · ");
-    const historyNote = historySinceNote(portfolio, compare?.history_since ?? undefined);
+    const tablesScopeNote =
+        companyWide && (scopeCenterName != null || scopeTrainerName != null)
+            ? ORG_STAT_TABLES_COMPANY
+            : undefined;
+    const inactiveHref =
+        gymId != null
+            ? `${orgCenterClientsPath(gymId)}?vista=sin-entrenar-14d`
+            : `${orgCompanyClientsPath()}?vista=sin-entrenar-14d`;
     const ready =
         datesReady &&
         status === "ready" &&
@@ -130,12 +141,17 @@ export function OrgStatisticsView({
                     eyebrow={pageHeader.eyebrow}
                     title={pageHeader.title}
                     subtitle={subtitle || undefined}
-                    note={
-                        today != null
-                            ? evolutionTodayLine(today.attention, today.active, todayScope)
-                            : undefined
-                    }
                 />
+                <div className="flex flex-col gap-1">
+                    <Link to={orgCompanyHomePath()} className="text-sm font-medium text-primary">
+                        {ORG_STAT_QUEUE_LINK}
+                    </Link>
+                    {portfolio != null ? (
+                        <Link to={inactiveHref} className="text-sm font-medium text-primary">
+                            {inactive14Label(portfolio.today.inactive_14d)}
+                        </Link>
+                    ) : null}
+                </div>
                 <div className="flex flex-col gap-3">
                     {trainers != null && onTrainerChange != null ? (
                         <OrgStatisticsScopeBar
@@ -168,13 +184,12 @@ export function OrgStatisticsView({
                     <SkeletonGrid />
                 ) : (
                     <div className="flex flex-col gap-4">
-                        {historyNote != null ? <p className={ORG_PORTAL_META}>{historyNote}</p> : null}
                         <KpiGrid
                             row={row}
                             portfolio={portfolio}
                             clientsPausedHref={clientsPausedHref}
                         />
-                        {portfolio.live ? <p className={ORG_PORTAL_META}>{ORG_EVOLUTION_LIVE}</p> : null}
+                        {row.live ? <p className={ORG_PORTAL_META}>{ORG_EVOLUTION_LIVE}</p> : null}
                         {companyWide ? (
                             <OrgStatisticsCompanySections
                                 portfolio={portfolio}
@@ -184,7 +199,7 @@ export function OrgStatisticsView({
                                 compareTrainersStatus={compareTrainersStatus}
                                 compareTrainersError={compareTrainersError}
                                 onCompareTrainersRetry={onCompareTrainersRetry}
-                                gymId={gymId}
+                                tablesScopeNote={tablesScopeNote}
                             />
                         ) : gymId != null ? (
                             <OrgStatisticsCenterSections
@@ -224,6 +239,11 @@ function KpiGrid({
                         meta={figure.meta}
                         caption={figure.caption}
                         tone="neutral"
+                        valueClassName={
+                            figure.tone != null && figure.tone !== "neutral"
+                                ? orgSupervisionMetricValueClass(figure.tone)
+                                : undefined
+                        }
                     />
                 );
                 const linkPaused =

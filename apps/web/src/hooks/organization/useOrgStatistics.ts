@@ -8,7 +8,6 @@ import { useSearchParams } from "react-router-dom";
 import {
     useGetOrgSupervisionCompareQuery,
     useGetOrgSupervisionEvolutionQuery,
-    useGetOrgSupervisionHomeQuery,
     useGetOrgSupervisionPortfolioQuery,
     useGetOrgSupervisionRosterQuery,
     type OrgEvolutionRange,
@@ -23,7 +22,7 @@ const RANGES = new Set<OrgEvolutionRange>(["28d", "3m", "6m", "1y", "all", "cust
 export function useOrgStatistics() {
     const [params, setParams] = useSearchParams();
     const { activeOrgId, org, gymsQuery, showSite } = useOrgCompany();
-    const { gymId: routeGymId, gymName: routeGymName, isCenterScope } = useOrgCenterRoute();
+    const { gymId: routeGymId, isCenterScope } = useOrgCenterRoute();
     const companyReady = activeOrgId != null && org != null && org.is_personal === false;
     const requested = params.get("rango") ?? "28d";
     const range: OrgEvolutionRange = RANGES.has(requested as OrgEvolutionRange)
@@ -84,10 +83,6 @@ export function useOrgStatistics() {
         { skip: !companyReady || !datesReady || isCenterScope },
     );
     const portfolio = useGetOrgSupervisionPortfolioQuery(metricQuery, { skip: !companyReady || !datesReady });
-    const home = useGetOrgSupervisionHomeQuery(
-        { orgId: activeOrgId ?? 0, ...(scopeGymId != null ? { gymId: scopeGymId } : {}) },
-        { skip: !companyReady },
-    );
 
     function replace(next: URLSearchParams) {
         setParams(next, { replace: true });
@@ -176,14 +171,6 @@ export function useOrgStatistics() {
         selectRange,
         selectStart: (value: string) => selectDate("desde", value),
         selectEnd: (value: string) => selectDate("hasta", value),
-        today:
-            home.data == null
-                ? null
-                : { attention: home.data.attention_count, active: home.data.active_clients },
-        todayScope:
-            scopeTrainerId == null
-                ? undefined
-                : centerName ?? (isCenterScope && routeGymName !== "" ? routeGymName : "Toda la empresa"),
         showCenterFilter: showSite && !isCenterScope,
         gyms,
         centerId: filterCenterId,

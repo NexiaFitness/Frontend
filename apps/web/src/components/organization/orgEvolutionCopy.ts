@@ -6,7 +6,12 @@
 
 import type { OrgEvolution, OrgEvolutionRange, OrgSeriesPoint } from "@nexia/shared";
 import { ORG_NO_DATA, ORG_NO_PREVIOUS_PERIOD } from "./organizationPortalPresentation";
-import { formatRatioPercent, formatSatisfaction, formatSatisfactionTrend } from "./orgSupervisionCopy";
+import {
+    formatRatioPercent,
+    formatSatisfaction,
+    formatSatisfactionTrend,
+    type OrgFigureTone,
+} from "./orgSupervisionCopy";
 import {
     ORG_WINDOW_CENSUS,
     ORG_WINDOW_COMPLIANCE,
@@ -27,7 +32,7 @@ export const ORG_EVOLUTION_RANGES: { id: OrgEvolutionRange; label: string }[] = 
 export const ORG_EVOLUTION_FROM = "Desde";
 export const ORG_EVOLUTION_TO = "Hasta";
 export const ORG_EVOLUTION_LIVE =
-    "Cálculo vivo. Una sesión editada mueve estas cifras. La de 28 días, no.";
+    "Ayer aún no está cerrado. Estas cifras y las tablas son el cálculo de ahora.";
 export const ORG_EVOLUTION_CLIENTS = "Clientes";
 export const ORG_EVOLUTION_SERVICE = "Servicio";
 export const ORG_EVOLUTION_WORK = "Trabajo";
@@ -51,6 +56,7 @@ export interface EvolutionFigure {
     value: string;
     meta?: string;
     caption?: string;
+    tone?: OrgFigureTone;
 }
 
 /** Ayer en Madrid. El rango no puede acabar hoy: el día no está cerrado. */

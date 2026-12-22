@@ -1,12 +1,17 @@
 /**
  * orgCompareCopy.ts — Textos de la tabla que compara centros o entrenadores.
- * El cambio es texto. No tiene color. Bajo el suelo, una sola palabra.
+ * El cambio es texto. El tono marca un suelo ya cerrado (80 % y 50 %, nota bajo 4).
  */
 
 import { formatSessionsPerClientValue } from "@nexia/shared";
 import type { OrgCompare, OrgCompareRow } from "@nexia/shared";
 import { ORG_NO_DATA, ORG_NO_PREVIOUS_PERIOD } from "./organizationPortalPresentation";
-import { formatRatioPercent, formatSatisfaction, formatSatisfactionTrend } from "./orgSupervisionCopy";
+import {
+    formatRatioPercent,
+    formatSatisfaction,
+    formatSatisfactionTrend,
+    type OrgFigureTone,
+} from "./orgSupervisionCopy";
 import { windowDayLabel } from "./orgWindowCopy";
 
 const RETENTION_FOLLOW_COMPANY = "Siguen en la empresa";
@@ -30,6 +35,22 @@ export const ORG_COMPARE_LIVE =
     "Cálculo vivo. Una sesión editada mueve estas filas. La ventana de 28 días cerrada, no.";
 
 const NO_PREVIOUS = "no_previous_period";
+const COMPLIANCE_CLEAR = 0.8;
+const COMPLIANCE_URGENT = 0.5;
+const SATISFACTION_PLAIN_FROM = 4;
+
+export function complianceValueTone(completed: number, due: number): OrgFigureTone {
+    if (due <= 0) return "neutral";
+    const ratio = completed / due;
+    if (ratio < COMPLIANCE_URGENT) return "destructive";
+    if (ratio < COMPLIANCE_CLEAR) return "warning";
+    return "neutral";
+}
+
+export function satisfactionValueTone(average: number): OrgFigureTone {
+    if (average < SATISFACTION_PLAIN_FROM) return "warning";
+    return "neutral";
+}
 
 export function compareTitle(row: OrgCompare): string {
     return row.subject === "trainers" ? ORG_COMPARE_TRAINERS : ORG_COMPARE_CENTERS;

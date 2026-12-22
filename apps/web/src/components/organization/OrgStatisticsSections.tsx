@@ -20,6 +20,7 @@ import { NexiaProgressBar } from "@/components/ui/progress";
 import { OrgLineChart } from "./OrgLineChart";
 import { OrgMultiComplianceChart } from "./OrgMultiComplianceChart";
 import {
+    compareHasValuedComplianceWeek,
     monthCensusBarMax,
     sumLeaveReasonCounts,
 } from "@nexia/shared";
@@ -30,16 +31,12 @@ import {
     leaveReasonLabel,
     monthMovementTotal,
     ORG_STAT_COMPLIANCE_CENTERS,
-    ORG_STAT_COMPLIANCE_TRAINERS,
-    ORG_STAT_TEAM_CONTROL,
+    ORG_STAT_TRAINER_LIVE,
 } from "./orgStatisticsCopy";
-import { orgCompanyClientsPath, orgCenterClientsPath } from "./orgPortalPaths";
+import { orgCenterClientsPath } from "./orgPortalPaths";
 import {
     ORG_EVOLUTION_CLIENTS,
     ORG_EVOLUTION_WEEKS,
-    ORG_EVOLUTION_MONTHS,
-    ORG_EVOLUTION_SERVICE_NOTE,
-    ORG_MONTHS_MIN_POINTS,
     ORG_WEEKS_MIN_POINTS,
     seriesCanDraw,
     seriesEmptyCopy,
@@ -56,7 +53,7 @@ export function OrgStatisticsCompanySections({
     compareTrainersStatus,
     compareTrainersError,
     onCompareTrainersRetry,
-    gymId,
+    tablesScopeNote,
 }: {
     portfolio: OrgPortfolio;
     evolution: OrgEvolution;
@@ -65,9 +62,8 @@ export function OrgStatisticsCompanySections({
     compareTrainersStatus: OrgQueryStatus;
     compareTrainersError: unknown;
     onCompareTrainersRetry: () => void;
-    gymId?: number;
+    tablesScopeNote?: string;
 }) {
-    const clientsPath = gymId != null ? orgCenterClientsPath(gymId) : orgCompanyClientsPath();
     return (
         <div className="flex flex-col gap-4">
             <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
@@ -83,34 +79,34 @@ export function OrgStatisticsCompanySections({
                 </div>
                 <LeaveReasonCard portfolio={portfolio} />
             </section>
-            <SatisfactionMonthsSection evolution={evolution} />
-            <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
-                <div className={ORG_PORTAL_SECTION}>
-                    <h2 className={ORG_PORTAL_BLOCK_TITLE}>{ORG_EVOLUTION_WEEKS}</h2>
-                    <p className={ORG_PORTAL_META}>{ORG_STAT_COMPLIANCE_CENTERS}</p>
-                    {compare != null ? <OrgMultiComplianceChart compare={compare} /> : null}
-                </div>
-                <TrainingAttentionCard portfolio={portfolio} clientsPath={clientsPath} />
-            </section>
+            <div className={ORG_PORTAL_SECTION}>
+                <h2 className={ORG_PORTAL_BLOCK_TITLE}>{ORG_EVOLUTION_WEEKS}</h2>
+                <p className={ORG_PORTAL_META}>{ORG_STAT_COMPLIANCE_CENTERS}</p>
+                {compare != null ? <OrgMultiComplianceChart compare={compare} /> : null}
+            </div>
             {compare != null ? (
-                <OrgCompareTable row={compare} status="ready" error={undefined} onRetry={() => undefined} />
+                <OrgCompareTable
+                    row={compare}
+                    status="ready"
+                    error={undefined}
+                    onRetry={() => undefined}
+                    scopeNote={tablesScopeNote}
+                />
             ) : null}
-            <section className="flex flex-col gap-4">
-                <p className={ORG_PORTAL_META}>{ORG_STAT_TEAM_CONTROL}</p>
+            {compareTrainers != null && compareHasValuedComplianceWeek(compareTrainers) ? (
                 <div className={ORG_PORTAL_SECTION}>
                     <h2 className={ORG_PORTAL_BLOCK_TITLE}>{ORG_EVOLUTION_WEEKS}</h2>
-                    <p className={ORG_PORTAL_META}>{ORG_STAT_COMPLIANCE_TRAINERS}</p>
-                    {compareTrainers != null ? (
-                        <OrgMultiComplianceChart compare={compareTrainers} />
-                    ) : null}
+                    <OrgMultiComplianceChart compare={compareTrainers} />
                 </div>
-                <OrgCompareTable
-                    row={compareTrainers}
-                    status={compareTrainersStatus}
-                    error={compareTrainersError}
-                    onRetry={onCompareTrainersRetry}
-                />
-            </section>
+            ) : null}
+            <OrgCompareTable
+                row={compareTrainers}
+                status={compareTrainersStatus}
+                error={compareTrainersError}
+                onRetry={onCompareTrainersRetry}
+                scopeNote={tablesScopeNote}
+                footnote={compare != null && !compare.live ? ORG_STAT_TRAINER_LIVE : undefined}
+            />
         </div>
     );
 }
@@ -129,10 +125,6 @@ export function OrgStatisticsCenterSections({
     const clientsPath = orgCenterClientsPath(gymId);
   return (
         <div className="flex flex-col gap-4">
-            {compare != null ? (
-                <OrgCompareTable row={compare} status="ready" error={undefined} onRetry={() => undefined} />
-            ) : null}
-            <SatisfactionMonthsSection evolution={evolution} />
             <div className={ORG_PORTAL_SECTION}>
                 <h2 className={ORG_PORTAL_BLOCK_TITLE}>{ORG_EVOLUTION_CLIENTS}</h2>
                 {seriesCanDraw(evolution.clients, ORG_CLIENTS_MIN_POINTS) ? (
@@ -153,8 +145,17 @@ export function OrgStatisticsCenterSections({
                         </p>
                     )}
                 </div>
-                <ActTodayCard portfolio={portfolio} clientsPath={clientsPath} />
+                <CenterFacts portfolio={portfolio} clientsPath={clientsPath} />
             </section>
+            {compare != null ? (
+                <OrgCompareTable
+                    row={compare}
+                    status="ready"
+                    error={undefined}
+                    onRetry={() => undefined}
+                    footnote={evolution.live ? undefined : ORG_STAT_TRAINER_LIVE}
+                />
+            ) : null}
         </div>
     );
 }
@@ -182,43 +183,37 @@ function LeaveReasonCard({ portfolio }: { portfolio: OrgPortfolio }) {
                     </div>
                 </div>
             </div>
-        </SectionCard>
-    );
-}
-
-function TrainingAttentionCard({ portfolio, clientsPath }: { portfolio: OrgPortfolio; clientsPath: string }) {
-    const work = portfolio.today;
-    return (
-        <SectionCard title="Entrenamiento y atención">
-            <MetricRow label="Primera sesión" meta="mediana desde el alta" value={formatMedianCount(portfolio.first_session_median_days)} />
+            <MetricRow
+                label="Primera sesión"
+                meta="mediana desde el alta"
+                value={formatMedianCount(portfolio.first_session_median_days)}
+            />
             <MetricRow
                 label="Respuesta a comentarios"
                 meta="mediana del equipo"
                 value={formatMedianHours(portfolio.feedback_response_median_hours)}
             />
-            <MetricRow
-                label="Sin entrenar 14 días · hoy"
-                meta="clientes"
-                value={String(work.inactive_14d)}
-                link={`${clientsPath}?vista=sin-entrenar-14d`}
-            />
         </SectionCard>
     );
 }
 
-function ActTodayCard({ portfolio, clientsPath }: { portfolio: OrgPortfolio; clientsPath: string }) {
+function CenterFacts({ portfolio, clientsPath }: { portfolio: OrgPortfolio; clientsPath: string }) {
     const work = portfolio.today;
     const feedbackMeta =
         work.feedback_oldest_hours != null
             ? `el más antiguo, ${formatMedianHours({ status: "value", median: work.feedback_oldest_hours, sample: 1 })}`
             : undefined;
     return (
-        <SectionCard title="Para actuar hoy">
+        <SectionCard title="El periodo">
             <MetricRow
-                label="Sin entrenar 14 días"
-                meta="clientes"
-                value={String(work.inactive_14d)}
-                link={`${clientsPath}?vista=sin-entrenar-14d`}
+                label="Primera sesión"
+                meta="mediana desde el alta"
+                value={formatMedianCount(portfolio.first_session_median_days)}
+            />
+            <MetricRow
+                label="Respuesta a comentarios"
+                meta="mediana del equipo"
+                value={formatMedianHours(portfolio.feedback_response_median_hours)}
             />
             <MetricRow
                 label="Altas sin primera sesión"
@@ -282,22 +277,6 @@ function SectionCard({
             </div>
             {children}
         </div>
-    );
-}
-
-function SatisfactionMonthsSection({ evolution }: { evolution: OrgEvolution }) {
-    return (
-        <section className={ORG_PORTAL_SECTION}>
-            <h2 className={ORG_PORTAL_BLOCK_TITLE}>{ORG_EVOLUTION_MONTHS}</h2>
-            <p className={ORG_PORTAL_META}>{ORG_EVOLUTION_SERVICE_NOTE}</p>
-            {seriesCanDraw(evolution.service_months, ORG_MONTHS_MIN_POINTS) ? (
-                <OrgLineChart points={evolution.service_months} unit="score" />
-            ) : (
-                <p className={ORG_PORTAL_META}>
-                    {seriesEmptyCopy(evolution.service_months, ORG_MONTHS_MIN_POINTS)}
-                </p>
-            )}
-        </section>
     );
 }
 
