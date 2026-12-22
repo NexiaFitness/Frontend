@@ -3,7 +3,7 @@
  */
 
 import type { OrgCompareRow } from "@nexia/shared";
-import { weekCompliancePercent } from "@nexia/shared";
+import { ORG_COMPARE_COMPLIANCE_SPARKLINE_GAP, weekCompliancePercent } from "@nexia/shared";
 
 const WIDTH = 88;
 const HEIGHT = 28;
@@ -11,7 +11,11 @@ const HEIGHT = 28;
 export function OrgCompareComplianceSparkline({ row }: { row: OrgCompareRow }) {
     const values = row.compliance_weeks.map((week) => weekCompliancePercent(week));
     if (!values.some((value) => value != null)) {
-        return <span className="text-muted-foreground">—</span>;
+        return (
+            <span className="text-muted-foreground" title={ORG_COMPARE_COMPLIANCE_SPARKLINE_GAP}>
+                —
+            </span>
+        );
     }
     const coords = values.map((value, index) => {
         const x = values.length === 1 ? WIDTH / 2 : (index / (values.length - 1)) * WIDTH;

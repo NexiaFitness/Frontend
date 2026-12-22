@@ -47,6 +47,7 @@ export * from "../organization/resolveVisibleGym";
 export * from "../organization/memberRemoval";
 export * from "../organization/orgStatisticsMath";
 export * from "../organization/orgCompareDisplay";
+export * from "../organization/orgCompareChartCopy";
 export { applyRememberedOrganization } from "../store/applyRememberedOrganization";
 export * from "../api/adminDashboardApi";
 export * from "../types/adminDashboard";

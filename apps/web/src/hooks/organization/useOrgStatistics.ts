@@ -23,7 +23,7 @@ const RANGES = new Set<OrgEvolutionRange>(["28d", "3m", "6m", "1y", "all", "cust
 export function useOrgStatistics() {
     const [params, setParams] = useSearchParams();
     const { activeOrgId, org, gymsQuery, showSite } = useOrgCompany();
-    const { gymId: routeGymId, isCenterScope } = useOrgCenterRoute();
+    const { gymId: routeGymId, gymName: routeGymName, isCenterScope } = useOrgCenterRoute();
     const companyReady = activeOrgId != null && org != null && org.is_personal === false;
     const requested = params.get("rango") ?? "28d";
     const range: OrgEvolutionRange = RANGES.has(requested as OrgEvolutionRange)
@@ -169,7 +169,7 @@ export function useOrgStatistics() {
         compareTrainersError: compareTrainers.error,
         retryCompareTrainers: () => compareTrainers.refetch(),
         companyWide: !isCenterScope,
-        gymId: scopeGymId,
+        gymId: scopeGymId ?? undefined,
         range,
         start,
         end,
@@ -180,6 +180,10 @@ export function useOrgStatistics() {
             home.data == null
                 ? null
                 : { attention: home.data.attention_count, active: home.data.active_clients },
+        todayScope:
+            scopeTrainerId == null
+                ? undefined
+                : centerName ?? (isCenterScope && routeGymName !== "" ? routeGymName : "Toda la empresa"),
         showCenterFilter: showSite && !isCenterScope,
         gyms,
         centerId: filterCenterId,

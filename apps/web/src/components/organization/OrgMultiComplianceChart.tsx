@@ -3,7 +3,7 @@
  */
 
 import type { OrgCompare } from "@nexia/shared";
-import { weekCompliancePercent } from "@nexia/shared";
+import { compareComplianceChartEmptyMessage, weekCompliancePercent } from "@nexia/shared";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AthleteProgressChartTooltip } from "@/components/athlete/progress/AthleteProgressChartTooltip";
 import {
@@ -12,7 +12,7 @@ import {
     ORG_EVOLUTION_CHART,
     ORG_EVOLUTION_EMPTY,
 } from "./orgEvolutionPresentation";
-import { ORG_EVOLUTION_GAP, evenAxisLabels } from "./orgEvolutionCopy";
+import { evenAxisLabels } from "./orgEvolutionCopy";
 import { windowRangeShort } from "./orgWindowCopy";
 
 const PALETTE = [
@@ -29,7 +29,9 @@ function weekHasValue(week: OrgCompare["rows"][number]["compliance_weeks"][numbe
 export function OrgMultiComplianceChart({ compare }: { compare: OrgCompare }) {
     const rows = compare.rows.filter((row) => row.compliance_weeks.some(weekHasValue));
     if (rows.length === 0) {
-        return <p className={ORG_EVOLUTION_EMPTY}>{ORG_EVOLUTION_GAP}</p>;
+        return (
+            <p className={ORG_EVOLUTION_EMPTY}>{compareComplianceChartEmptyMessage(compare)}</p>
+        );
     }
     const length = rows[0]?.compliance_weeks.length ?? 0;
     const data = Array.from({ length }, (_, index) => {

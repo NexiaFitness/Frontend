@@ -20,7 +20,7 @@ export const ORG_STAT_LOW_RATINGS = "Valoraciones bajas sin seguimiento";
 export const ORG_STAT_COMPLIANCE_CENTERS =
     "Una línea por centro. La satisfacción del periodo está en las tarjetas y en la tabla.";
 export const ORG_STAT_COMPLIANCE_TRAINERS =
-    "Una línea por entrenador. Orden alfabético, sin ranking visual.";
+    "Una línea por entrenador. Orden alfabético, sin ranking visual. Donde la semana no llega a 4 sesiones planificadas en la cartera de ese día, la línea se corta; el cumplimiento del periodo sigue en la tabla.";
 export const ORG_STAT_TEAM_CONTROL =
     "Ves quién mantiene mejor la cartera: satisfacción, cumplimiento y retención. No es un podio; es control operativo del equipo.";
 

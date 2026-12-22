@@ -45,6 +45,15 @@ export const orgEvolutionApi = baseApi.injectEndpoints({
             providesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
         }),
         getOrgSupervisionCompare: builder.query<OrgCompare, OrgEvolutionQuery>({
+            serializeQueryArgs: ({ queryArgs }) => ({
+                orgId: queryArgs.orgId,
+                gymId: queryArgs.gymId ?? null,
+                trainerId: queryArgs.trainerId ?? null,
+                range: queryArgs.range,
+                start: queryArgs.start ?? null,
+                end: queryArgs.end ?? null,
+                compareSubject: queryArgs.compareSubject ?? "centers",
+            }),
             query: ({ orgId, gymId, range, start, end, compareSubject }) => ({
                 url: `/organizations/${orgId}/supervision/compare`,
                 method: "GET",
