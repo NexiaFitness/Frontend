@@ -98,6 +98,7 @@ export function compareRow(patch: Partial<OrgCompareRow> = {}): OrgCompareRow {
     return {
         id: 1,
         name: "Centro Norte",
+        archived: false,
         active_clients: 18,
         active_delta: "",
         client_change: clientChange({ at_start: 18, at_end: 18 }),

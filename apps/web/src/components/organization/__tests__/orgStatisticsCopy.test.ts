@@ -35,10 +35,18 @@ describe("portfolioKpiFigures", () => {
         });
     });
 
-    it("antes del registro no inventa el inicio y la retención dice desde cuándo", () => {
+    it("antes del registro no inventa el inicio y la retención dice a partir de qué día", () => {
         expect(figure(ORG_STAT_ACTIVE)).toMatchObject({ value: "48", meta: undefined, caption: undefined });
         expect(figure(ORG_STAT_RETENTION)).toMatchObject({
             value: "—",
+            meta: "A partir del 18 ene 2027",
+            caption: undefined,
+        });
+        expect(figure(ORG_STAT_RETENTION, portfolio(), true)).toMatchObject({
+            meta: "A partir del 22 mar 2027",
+            caption: "Con periodos de 3 meses o más",
+        });
+        expect(figure(ORG_STAT_RETENTION, portfolio({ range: "all" }))).toMatchObject({
             meta: "Aún no se puede calcular",
             caption: "Registramos altas y bajas desde el 21 dic",
         });
@@ -54,6 +62,7 @@ describe("portfolioKpiFigures", () => {
             caption: undefined,
         });
         const few = portfolio({
+            history_since: "2026-06-01",
             retention: { retained: null, base: null, status: "insufficient", ratio: null, delta_points: "" },
         });
         expect(figure(ORG_STAT_RETENTION, few)?.caption).toContain("5 clientes");

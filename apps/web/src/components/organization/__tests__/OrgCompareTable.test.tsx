@@ -100,6 +100,12 @@ describe("OrgCompareTable", () => {
         );
     });
 
+    it("un centro archivado conserva su fila, lo dice y no enlaza", () => {
+        show(compareTable({ rows: [compareRow(), compareRow({ id: 2, name: "Centro Sur", archived: true })] }));
+        expect(grid().getByText("Centro Sur (archivado)")).toBeInTheDocument();
+        expect(grid().queryByRole("link", { name: /Centro Sur/ })).not.toBeInTheDocument();
+    });
+
     it("un entrenador abre sus clientes en el centro donde se mira", () => {
         show(compareTable({ subject: "trainers", rows: [compareRow({ id: 7, name: "Alba" })] }), "/", 40);
         expect(grid().getByRole("link", { name: "Alba" })).toHaveAttribute(

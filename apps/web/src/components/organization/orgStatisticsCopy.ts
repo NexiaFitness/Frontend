@@ -9,8 +9,11 @@
 import {
     clientChangeBreakdown,
     clientChangeHasMovement,
+    isStillAhead,
     portfolioMonthMovementCaption,
     portfolioMonthMovementParts,
+    recordCoversFrom,
+    trainerRetentionFrom,
 } from "@nexia/shared";
 import type { OrgEvolution, OrgPortfolio, OrgPortfolioMedian } from "@nexia/shared";
 import { LEAVE_REASON_OPTIONS } from "@/components/clients/clientLeavePresentation";
@@ -34,6 +37,7 @@ export const ORG_STAT_SEE_ATTENTION = "Ver quién requiere atención";
 
 const DAYS_PER_MONTH = 30.4;
 const HOURS_PER_DAY = 24;
+const RETENTION_SPAN = "Con periodos de 3 meses o más";
 const RETENTION_FEW = "Hacen falta al menos 5 clientes al empezar";
 const COMPLIANCE_FEW = "Menos de 4 sesiones previstas";
 const SATISFACTION_FEW = "Menos de 4 valoraciones";
@@ -90,10 +94,23 @@ function activeFigure(portfolio: OrgPortfolio): EvolutionFigure {
     };
 }
 
+/** El primer día posible. No es una promesa: además hace falta el mínimo de clientes. */
+function retentionFrom(portfolio: OrgPortfolio, byTrainer: boolean): Pick<EvolutionFigure, "meta" | "caption"> | null {
+    const { range, history_since: since, end } = portfolio;
+    const day = byTrainer ? trainerRetentionFrom(range, since) : recordCoversFrom(range, since);
+    if (!isStillAhead(day, end)) return null;
+    return {
+        meta: `A partir del ${windowDayLabel(day)}`,
+        caption: byTrainer && range === "28d" ? RETENTION_SPAN : undefined,
+    };
+}
+
 function retentionFigure(portfolio: OrgPortfolio, byTrainer: boolean): EvolutionFigure {
     const { retention } = portfolio;
     if (retention.status !== "value" || retention.ratio == null || retention.base == null) {
         const few = byTrainer ? ORG_COMPARE_TRAINER_RETENTION : RETENTION_FEW;
+        const from = retentionFrom(portfolio, byTrainer);
+        if (from != null) return { label: ORG_STAT_RETENTION, value: "—", ...from };
         return {
             label: ORG_STAT_RETENTION,
             value: "—",

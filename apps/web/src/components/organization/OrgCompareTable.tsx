@@ -35,6 +35,7 @@ import {
     compareNameHeader,
     compareNeedsBreakdown,
     compareNotes,
+    compareRowName,
     compareTitle,
     type CompareMetricId,
 } from "./orgCompareCopy";
@@ -205,7 +206,7 @@ function CompareGrid({ table, gymId, selection }: GridProps) {
             columns={columns}
             rows={table.rows}
             getRowKey={(row) => String(row.id ?? row.name)}
-            getRowLabel={(row) => row.name}
+            getRowLabel={(row) => compareRowName(row)}
             status="ready"
         />
     );
@@ -213,7 +214,7 @@ function CompareGrid({ table, gymId, selection }: GridProps) {
 
 function PickCell({ row, selection }: { row: OrgCompareRow; selection: OrgCompareSelection }) {
     const { id } = row;
-    if (id == null) return <span className="font-medium text-muted-foreground">{row.name}</span>;
+    if (id == null) return <span className="font-medium text-muted-foreground">{compareRowName(row)}</span>;
     const checked = selection.draft.includes(id);
     return (
         <label className={ORG_COMPARE_PICK}>
@@ -224,21 +225,21 @@ function PickCell({ row, selection }: { row: OrgCompareRow; selection: OrgCompar
                 disabled={!checked && selection.draft.length >= ORG_COMPARE_MAX}
                 onChange={() => selection.toggle(id)}
             />
-            {row.name}
+            {compareRowName(row)}
         </label>
     );
 }
 
 function NameCell({ table, row, gymId }: { table: OrgCompare; row: OrgCompareRow; gymId?: number }) {
     const { search } = useLocation();
-    if (row.id == null) return <span className="font-medium text-foreground">{row.name}</span>;
+    if (row.id == null || row.archived) return <span className="font-medium text-foreground">{compareRowName(row)}</span>;
     const href =
         table.subject === "centers"
             ? centerHref(row.id, search)
             : `${orgPortalPathForSection("clients", gymId ?? null)}?entrenador=${row.id}`;
     return (
         <Link to={href} className={ORG_COMPARE_NAME_LINK}>
-            {row.name}
+            {compareRowName(row)}
         </Link>
     );
 }

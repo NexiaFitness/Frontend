@@ -9,10 +9,14 @@
  */
 
 import {
+    ORG_RANGE_WORDS,
     clientChangeHasMovement,
     clientChangeLine,
     clientChangeNeedsBreakdown,
     formatSessionsPerClientValue,
+    isStillAhead,
+    recordCoversFrom,
+    trainerRetentionFrom,
 } from "@nexia/shared";
 import type { OrgCompare, OrgCompareRow } from "@nexia/shared";
 import { ORG_NO_DATA, ORG_NO_PREVIOUS_PERIOD } from "./organizationPortalPresentation";
@@ -41,6 +45,11 @@ export const ORG_COMPARE_EMPTY_TRAINERS = "Ningún entrenador tiene clientes en 
 export const ORG_COMPARE_FLAT = "Sin cambios de clientes en este periodo.";
 export const ORG_COMPARE_TRAINER_RETENTION =
     "La retención de un entrenador se calcula con 8 clientes o más y desde 3 meses.";
+
+/** Un centro cerrado después del periodo conserva su fila; sin decirlo parecería abierto. */
+export function compareRowName(row: Pick<OrgCompareRow, "name" | "archived">): string {
+    return row.archived ? `${row.name} (archivado)` : row.name;
+}
 
 const COMPLIANCE_CLEAR = 0.8;
 const COMPLIANCE_URGENT = 0.5;
@@ -210,25 +219,51 @@ export function compareNeedsBreakdown(table: OrgCompare): boolean {
 /** Lo que falta en toda la tabla, una vez y en palabras. */
 /** `above` es la tabla que va justo encima: lo que ella ya dice no se repite. */
 export function compareNotes(table: OrgCompare, above?: OrgCompare): string[] {
-    const said = above == null ? [] : tableNotes(above);
-    return tableNotes(table).filter((note) => !said.includes(note));
+    const said = above == null ? [] : tableNotes(above, false);
+    const changeSaid = above != null && isBeforeRecord(above);
+    return tableNotes(table, changeSaid).filter((note) => !said.includes(note));
 }
 
-function tableNotes(table: OrgCompare): string[] {
+function isBeforeRecord(table: OrgCompare): boolean {
+    return table.rows.length > 0 && table.rows.every((row) => row.client_change?.status === "no_history");
+}
+
+/** Desde qué día se puede leer. Sin fecha (Todo o a medida), desde cuándo hay registro. */
+function recordNotes(table: OrgCompare, changeSaid: boolean): string[] {
+    const { history_since: since, range, subject } = table;
+    if (since == null) return [];
+    const day = recordCoversFrom(range, since);
+    if (day == null) {
+        return [
+            `El cambio de clientes y la retención aún no se pueden calcular: registramos altas y bajas desde el ${windowDayLabel(since, false)}.`,
+        ];
+    }
+    const span = `de ${ORG_RANGE_WORDS[range]}, a partir del ${windowDayLabel(day)}.`;
+    if (subject === "centers") return [`El cambio de clientes y la retención ${span}`];
+    return [...(changeSaid ? [] : [`El cambio de clientes ${span}`]), trainerRetentionNote(table)];
+}
+
+function trainerRetentionNote({ range, history_since: since, end }: OrgCompare): string {
+    const day = trainerRetentionFrom(range, since);
+    if (!isStillAhead(day, end)) return ORG_COMPARE_TRAINER_RETENTION;
+    const from = `a partir del ${windowDayLabel(day)}`;
+    return range === "28d" || range === "3m"
+        ? `La retención por entrenador, ${from}, con 3 meses o más y al menos 8 clientes.`
+        : `La retención por entrenador de ${ORG_RANGE_WORDS[range]}, ${from}, con al menos 8 clientes.`;
+}
+
+function tableNotes(table: OrgCompare, changeSaid: boolean): string[] {
     if (table.rows.length === 0) return [];
     const notes: string[] = [];
     const missing = allMetrics(table).filter((metric) => !table.rows.some(metric.has));
-    const beforeRecord = table.rows.every((row) => row.client_change?.status === "no_history");
-    const since = table.history_since == null ? null : windowDayLabel(table.history_since, false);
-    if (beforeRecord && since != null) {
-        notes.push(
-            `El cambio de clientes y la retención aún no se pueden calcular: registramos altas y bajas desde el ${since}.`,
-        );
+    const beforeRecord = isBeforeRecord(table);
+    if (beforeRecord) {
+        notes.push(...recordNotes(table, changeSaid));
     } else if (table.rows.every((row) => row.client_change != null) && !compareHasMovement(table)) {
         notes.push(ORG_COMPARE_FLAT);
     }
     const lacksRetention = !beforeRecord && missing.some((metric) => metric.id === "retention");
-    if (lacksRetention && table.subject === "trainers") notes.push(ORG_COMPARE_TRAINER_RETENTION);
+    if (lacksRetention && table.subject === "trainers") notes.push(trainerRetentionNote(table));
     const others = missing.filter(
         (metric) => metric.id !== "retention" || (lacksRetention && table.subject === "centers"),
     );

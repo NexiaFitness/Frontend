@@ -138,4 +138,28 @@ describe("OrgStatisticsView", () => {
             "/dashboard/org/centros/40",
         );
     });
+
+    it("la semana en curso sin datos no se pinta como una caída", () => {
+        const week = (start: string, end: string, value: number | null) => ({
+            start,
+            end,
+            value,
+            completed: value == null ? 0 : 8,
+            due: value == null ? 1 : 10,
+            count: null,
+        });
+        show({
+            companyWide: false,
+            row: evolution({
+                service_weeks: [
+                    week("2026-12-07", "2026-12-13", 0.8),
+                    week("2026-12-14", "2026-12-20", 0.8),
+                    week("2026-12-21", "2026-12-21", null),
+                ],
+            }),
+        });
+        const weeks = screen.getAllByRole("listitem").map((item) => item.textContent ?? "");
+        expect(weeks.filter((text) => text.includes("80 %"))).toHaveLength(2);
+        expect(weeks.some((text) => text.includes("sin datos"))).toBe(false);
+    });
 });

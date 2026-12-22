@@ -10,6 +10,7 @@
 
 import {
     complianceLineGap,
+    complianceWeeksToDraw,
     weekCompliancePercent,
     weekComplianceRatio,
     type OrgCompare,
@@ -17,6 +18,7 @@ import {
     type OrgSeriesPoint,
 } from "@nexia/shared";
 import { OrgLineChart } from "./OrgLineChart";
+import { compareRowName } from "./orgCompareCopy";
 import { ORG_EVOLUTION_WEEKS, weekLabel } from "./orgEvolutionCopy";
 import { ORG_EVOLUTION_SMALL_GRID, ORG_EVOLUTION_SMALL_HEIGHT } from "./orgEvolutionPresentation";
 import { ORG_PORTAL_BLOCK_TITLE, ORG_PORTAL_META, ORG_PORTAL_SECTION } from "./organizationPortalPresentation";
@@ -35,7 +37,7 @@ export function OrgComplianceWeeks({ table, scopeNote }: { table: OrgCompare; sc
                 <ul className={ORG_EVOLUTION_SMALL_GRID}>
                     {table.rows.map((row) => (
                         <li key={row.id ?? row.name} className="flex min-w-0 flex-col gap-2">
-                            <h3 className="text-sm font-medium text-foreground">{row.name}</h3>
+                            <h3 className="text-sm font-medium text-foreground">{compareRowName(row)}</h3>
                             <CenterWeeks row={row} />
                         </li>
                     ))}
@@ -48,16 +50,17 @@ export function OrgComplianceWeeks({ table, scopeNote }: { table: OrgCompare; sc
 function CenterWeeks({ row }: { row: OrgCompareRow }) {
     const gap = complianceLineGap(row);
     if (gap != null) return <p className={ORG_PORTAL_META}>{gap}</p>;
+    const weeks = complianceWeeksToDraw(row);
     return (
         <>
             <OrgLineChart
-                points={row.compliance_weeks.map(weekPoint)}
+                points={weeks.map(weekPoint)}
                 unit="percent"
-                label={`${ORG_EVOLUTION_WEEKS} de ${row.name}`}
+                label={`${ORG_EVOLUTION_WEEKS} de ${compareRowName(row)}`}
                 height={ORG_EVOLUTION_SMALL_HEIGHT}
             />
             <ul className="sr-only">
-                {row.compliance_weeks.map((week) => {
+                {weeks.map((week) => {
                     const percent = weekCompliancePercent(week);
                     return (
                         <li key={week.start}>

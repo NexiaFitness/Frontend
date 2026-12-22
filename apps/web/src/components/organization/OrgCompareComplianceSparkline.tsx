@@ -7,7 +7,8 @@
  */
 
 import type { OrgCompareRow } from "@nexia/shared";
-import { weekCompliancePercent } from "@nexia/shared";
+import { complianceWeeksToDraw, weekCompliancePercent } from "@nexia/shared";
+import { compareRowName } from "./orgCompareCopy";
 
 const WIDTH = 88;
 const HEIGHT = 28;
@@ -19,10 +20,11 @@ interface Point {
 }
 
 function segments(row: OrgCompareRow): string[] {
-    const last = Math.max(row.compliance_weeks.length - 1, 1);
+    const weeks = complianceWeeksToDraw(row);
+    const last = Math.max(weeks.length - 1, 1);
     const found: string[] = [];
     let open: Point | null = null;
-    row.compliance_weeks.forEach((week, index) => {
+    weeks.forEach((week, index) => {
         const value = weekCompliancePercent(week);
         if (value == null) {
             open = null;
@@ -46,7 +48,7 @@ export function OrgCompareComplianceSparkline({ row }: { row: OrgCompareRow }) {
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
             className="shrink-0 text-primary"
             role="img"
-            aria-label={`Cumplimiento semana a semana de ${row.name}`}
+            aria-label={`Cumplimiento semana a semana de ${compareRowName(row)}`}
         >
             <line x1={0} y1={HEIGHT} x2={WIDTH} y2={HEIGHT} className="stroke-border" strokeWidth={1} />
             {segments(row).map((path) => (

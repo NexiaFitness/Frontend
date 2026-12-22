@@ -30,12 +30,20 @@ export const ORG_COMPARATOR_PANEL = "hidden w-full min-w-0 overflow-x-auto md:bl
 export const ORG_COMPARATOR_TABLE = "w-full table-fixed border-collapse text-left text-sm";
 
 export const ORG_COMPARATOR_HEAD_CELL =
-    "border-b border-border/70 px-3 py-2 align-top text-sm font-medium";
+    "border-b border-l border-border/60 px-3 py-2 align-top text-sm font-medium";
 
 export const ORG_COMPARATOR_LABEL_CELL =
     "w-40 border-b border-border/60 py-3 pr-3 text-left align-top text-sm font-normal text-muted-foreground";
 
-export const ORG_COMPARATOR_CELL = "border-b border-border/60 px-3 py-3 align-top";
+export const ORG_COMPARATOR_CELL = "border-b border-l border-border/60 px-3 py-3 align-top";
+
+/** Junto al nombre que quita. 44 px en táctil; 24 px con ratón. */
+export const ORG_COMPARATOR_REMOVE =
+    "size-11 shrink-0 border border-border text-foreground hover:border-primary/60 md:size-6";
+
+export const ORG_COMPARATOR_PEOPLE = "divide-y divide-border/60";
+
+export const ORG_COMPARATOR_PERSON = "flex items-center justify-between gap-3 py-2";
 
 export const ORG_COMPARATOR_LIST = "flex flex-col gap-4 md:hidden";
 

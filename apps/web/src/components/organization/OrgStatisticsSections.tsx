@@ -14,6 +14,7 @@ import {
     portfolioMonthMovementCaption,
     portfolioMonthMovementParts,
     sumLeaveReasonCounts,
+    withoutRunningWeek,
     type OrgCompare,
     type OrgEvolution,
     type OrgPortfolio,
@@ -131,7 +132,7 @@ export function OrgStatisticsSections({
 }
 
 function CenterWeeksCard({ evolution }: { evolution: OrgEvolution }) {
-    const points = evolution.service_weeks;
+    const points = withoutRunningWeek(evolution.service_weeks, (week) => week.value != null);
     return (
         <SectionCard title={ORG_EVOLUTION_WEEKS}>
             {seriesCanDraw(points, ORG_WEEKS_MIN_POINTS) ? (

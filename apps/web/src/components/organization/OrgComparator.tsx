@@ -21,7 +21,7 @@ import { NexiaProgressBar } from "@/components/ui/progress";
 import type { OrgCompareSelection } from "@/hooks/organization/useOrgCompareSelection";
 import { OrgCompareComplianceSparkline } from "./OrgCompareComplianceSparkline";
 import { OrgCompareFigure } from "./OrgCompareFigure";
-import { compareMetrics, type CompareMetric } from "./orgCompareCopy";
+import { compareMetrics, compareRowName, type CompareMetric } from "./orgCompareCopy";
 import { ORG_EVOLUTION_WEEKS } from "./orgEvolutionCopy";
 import {
     ORG_COMPARATOR_CELL,
@@ -32,6 +32,9 @@ import {
     ORG_COMPARATOR_LIST_ROW,
     ORG_COMPARATOR_LIST_TITLE,
     ORG_COMPARATOR_PANEL,
+    ORG_COMPARATOR_PEOPLE,
+    ORG_COMPARATOR_PERSON,
+    ORG_COMPARATOR_REMOVE,
     ORG_COMPARATOR_TABLE,
     ORG_COMPARATOR_TOOLBAR,
     ORG_COMPARE_ACTION,
@@ -82,8 +85,8 @@ function RemoveButton({ row, onRemove }: { row: OrgCompareRow; onRemove: (id: nu
         <Button
             variant="ghost"
             size="icon"
-            className="min-h-touch min-w-touch shrink-0 md:min-h-0 md:min-w-0"
-            aria-label={`Quitar ${row.name} de la comparación`}
+            className={ORG_COMPARATOR_REMOVE}
+            aria-label={`Quitar ${compareRowName(row)} de la comparación`}
             onClick={() => onRemove(id)}
         >
             <X aria-hidden />
@@ -101,8 +104,8 @@ function ComparatorColumns({ title, rows, metrics, weeks, onRemove }: Comparator
                         <td className={ORG_COMPARATOR_LABEL_CELL} />
                         {rows.map((row) => (
                             <th key={row.id} scope="col" className={ORG_COMPARATOR_HEAD_CELL}>
-                                <div className="flex items-start justify-between gap-2">
-                                    <span className="min-w-0 break-words text-foreground">{row.name}</span>
+                                <div className="flex items-start gap-2">
+                                    <span className="min-w-0 break-words text-foreground">{compareRowName(row)}</span>
                                     <RemoveButton row={row} onRemove={onRemove} />
                                 </div>
                                 <ClientsLine row={row} />
@@ -144,11 +147,11 @@ function ComparatorColumns({ title, rows, metrics, weeks, onRemove }: Comparator
 function ComparatorList({ rows, metrics, weeks, onRemove }: ComparatorProps) {
     return (
         <div className={ORG_COMPARATOR_LIST}>
-            <ul>
+            <ul className={ORG_COMPARATOR_PEOPLE}>
                 {rows.map((row) => (
-                    <li key={row.id} className="flex items-center justify-between gap-3">
+                    <li key={row.id} className={ORG_COMPARATOR_PERSON}>
                         <div className="min-w-0">
-                            <p className="break-words text-sm font-medium text-foreground">{row.name}</p>
+                            <p className="break-words text-sm font-medium text-foreground">{compareRowName(row)}</p>
                             <ClientsLine row={row} />
                         </div>
                         <RemoveButton row={row} onRemove={onRemove} />
@@ -161,7 +164,7 @@ function ComparatorList({ rows, metrics, weeks, onRemove }: ComparatorProps) {
                     <ul>
                         {rows.map((row) => (
                             <li key={row.id} className={ORG_COMPARATOR_LIST_ROW}>
-                                <span className="min-w-0 break-words">{row.name}</span>
+                                <span className="min-w-0 break-words">{compareRowName(row)}</span>
                                 <span className="text-right">
                                     <OrgCompareFigure figure={metric.cell(row)} />
                                 </span>
@@ -177,7 +180,7 @@ function ComparatorList({ rows, metrics, weeks, onRemove }: ComparatorProps) {
                     <ul>
                         {rows.map((row) => (
                             <li key={row.id} className={ORG_COMPARATOR_LIST_ROW}>
-                                <span className="min-w-0 break-words">{row.name}</span>
+                                <span className="min-w-0 break-words">{compareRowName(row)}</span>
                                 <WeeksCell row={row} />
                             </li>
                         ))}

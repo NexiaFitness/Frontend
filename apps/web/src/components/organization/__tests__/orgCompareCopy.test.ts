@@ -83,17 +83,34 @@ describe("compareNotes", () => {
         });
         const table = compareTable({ history_since: "2026-12-21", rows: [row, { ...row, id: 2 }] });
         expect(compareNotes(table)).toEqual([
-            "El cambio de clientes y la retención aún no se pueden calcular: registramos altas y bajas desde el 21 dic.",
+            "El cambio de clientes y la retención de 28 días, a partir del 18 ene 2027.",
         ]);
         expect(compareMetrics(table).map((metric) => metric.id)).toEqual(["compliance", "satisfaction"]);
     });
 
     it("lo que ya dice la tabla de arriba no se repite en la siguiente", () => {
-        const row = compareRow({ client_change: noHistory, retention_status: "no_history" });
+        const row = compareRow({
+            client_change: noHistory,
+            retention_status: "no_history",
+            clients_without_next_session: 0,
+        });
         const centers = compareTable({ history_since: "2026-12-21", rows: [row] });
         const trainers = compareTable({ subject: "trainers", history_since: "2026-12-21", rows: [row] });
-        expect(compareNotes(trainers)).toContain(compareNotes(centers)[0]);
-        expect(compareNotes(trainers, centers)).not.toContain(compareNotes(centers)[0]);
+        const retention =
+            "La retención por entrenador, a partir del 22 mar 2027, con 3 meses o más y al menos 8 clientes.";
+        expect(compareNotes(trainers)).toEqual([
+            "El cambio de clientes de 28 días, a partir del 18 ene 2027.",
+            retention,
+        ]);
+        expect(compareNotes(trainers, centers)).toEqual([retention]);
+    });
+
+    it("con Todo no hay fecha: se dice desde cuándo hay registro", () => {
+        const row = compareRow({ client_change: noHistory, retention_status: "no_history" });
+        const table = compareTable({ range: "all", history_since: "2026-12-21", rows: [row] });
+        expect(compareNotes(table)).toEqual([
+            "El cambio de clientes y la retención aún no se pueden calcular: registramos altas y bajas desde el 21 dic.",
+        ]);
     });
 
     it("si ninguna fila cambia se dice arriba; si alguna cambia, en su fila", () => {
@@ -113,9 +130,13 @@ describe("compareNotes", () => {
             satisfaction_average: null,
             clients_without_next_session: 0,
         });
-        expect(compareNotes(compareTable({ subject: "trainers", rows: [row] }))).toEqual([
+        const trainers = compareTable({ subject: "trainers", history_since: "2026-06-01", rows: [row] });
+        expect(compareNotes(trainers)).toEqual([
             ORG_COMPARE_TRAINER_RETENTION,
             "Aún no hay datos suficientes de satisfacción.",
         ]);
+        expect(compareNotes({ ...trainers, history_since: "2026-11-01" })[0]).toBe(
+            "La retención por entrenador, a partir del 2 feb 2027, con 3 meses o más y al menos 8 clientes.",
+        );
     });
 });
