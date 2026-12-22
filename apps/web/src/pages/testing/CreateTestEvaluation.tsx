@@ -3,7 +3,7 @@
  *
  * Ruta: /dashboard/testing/register-evaluation
  * Query: clientId, category, testId (opcional)
- * Fuerza sin protocolo genérico usa el alta corta de 1RM de catálogo.
+ * Fuerza sin retest genérico usa el alta corta por ejercicio.
  */
 
 import React, { useMemo, useState } from "react";
@@ -18,7 +18,7 @@ import {
 import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
 import type { RootState } from "@nexia/shared/store";
 import { Button } from "@/components/ui/buttons";
-import { Alert, LoadingSpinner } from "@/components/ui/feedback";
+import { Alert, LoadingSpinner, ResourceQueryState } from "@/components/ui/feedback";
 import { PageTitle } from "@/components/dashboard/shared";
 import { cn } from "@/lib/utils";
 import { CreateTestEvaluationCatalog } from "./CreateTestEvaluationCatalog";
@@ -29,6 +29,7 @@ import {
     CREATE_EVAL_HEADER,
     CREATE_EVAL_LOADING_ROW,
     CREATE_EVAL_MISSING_CLIENT,
+    CREATE_EVAL_MISSING_TRAINER,
     CREATE_EVAL_PAGE,
     CREATE_EVAL_PAGE_TITLE,
     CREATE_EVAL_STRENGTH_SUBTITLE,
@@ -78,13 +79,22 @@ export const CreateTestEvaluation: React.FC = () => {
         return "/dashboard";
     }, [clientId, location.state]);
 
-    const { data: client, isLoading: isLoadingClient } = useGetClientQuery(clientId, {
+    const {
+        data: client,
+        isLoading: isLoadingClient,
+        isError: isClientError,
+        error: clientError,
+        refetch: refetchClient,
+    } = useGetClientQuery(clientId, {
         skip: !Number.isFinite(clientId),
     });
-    const { data: trainerProfile, isLoading: isLoadingTrainer } =
-        useGetCurrentTrainerProfileQuery(undefined, {
-            skip: !user || user.role !== "trainer",
-        });
+    const {
+        data: trainerProfile,
+        isLoading: isLoadingTrainer,
+        isError: isTrainerError,
+    } = useGetCurrentTrainerProfileQuery(undefined, {
+        skip: !user || user.role !== "trainer",
+    });
     const { data: tests = [], isLoading: isLoadingTests } = useGetPhysicalTestsQuery(
         { category: "strength" },
         { skip: categoryParam !== "strength" },
@@ -113,14 +123,36 @@ export const CreateTestEvaluation: React.FC = () => {
         );
     }
 
+    if (isLoadingClient) {
+        return (
+            <div className={CREATE_EVAL_LOADING_ROW}>
+                <LoadingSpinner size="lg" />
+            </div>
+        );
+    }
+
+    if (isClientError || !client) {
+        return (
+            <ResourceQueryState
+                error={clientError ?? { status: 404 }}
+                resource="client"
+                onRetry={() => {
+                    void refetchClient();
+                }}
+                fallbackPath="/dashboard/clients"
+                layout="page"
+            />
+        );
+    }
+
     if (!showStrengthRm) {
         return <CreateTestEvaluationCatalog />;
     }
 
-    const clientName = client
-        ? `${client.nombre} ${client.apellidos ?? ""}`.trim()
-        : `Cliente #${clientId}`;
-    const loading = isLoadingClient || isLoadingTrainer || isLoadingTests;
+    const clientName = `${client.nombre} ${client.apellidos ?? ""}`.trim();
+    const loading = isLoadingTrainer || isLoadingTests;
+    const trainerMissing =
+        user?.role === "trainer" && (isTrainerError || !trainerProfile);
 
     return (
         <div className={CREATE_EVAL_PAGE}>
@@ -140,6 +172,8 @@ export const CreateTestEvaluation: React.FC = () => {
                 <div className={CREATE_EVAL_LOADING_ROW}>
                     <LoadingSpinner size="lg" />
                 </div>
+            ) : trainerMissing ? (
+                <Alert variant="error">{CREATE_EVAL_MISSING_TRAINER}</Alert>
             ) : (
                 <StrengthRmEvaluationForm
                     clientId={clientId}

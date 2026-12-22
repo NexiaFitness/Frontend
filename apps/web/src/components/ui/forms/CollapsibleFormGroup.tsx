@@ -34,7 +34,8 @@ export const CollapsibleFormGroup: React.FC<CollapsibleFormGroupProps> = ({
             <button
                 type="button"
                 onClick={() => setOpen((v) => !v)}
-                className="flex w-full items-center justify-between py-1 text-left"
+                aria-expanded={open}
+                className="flex min-h-touch w-full items-center justify-between py-1 text-left"
             >
                 <div className="flex items-center gap-2">
                     <span className="text-sm font-medium text-foreground">{title}</span>

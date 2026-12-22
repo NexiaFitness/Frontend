@@ -21,6 +21,8 @@ import {
     PLATFORM_DASHBOARD_FOOTER_BTN,
     PLATFORM_DASHBOARD_FOOTER_BTN_CHILD,
     PLATFORM_FORM_BODY,
+    PLATFORM_FORM_CONTROL,
+    PLATFORM_FORM_CONTROL_READONLY,
     PLATFORM_FORM_DIVIDER,
     PLATFORM_FORM_FOOTER_ACTIONS,
     PLATFORM_FORM_NESTED_PANEL,
@@ -136,11 +138,13 @@ export const CREATE_EVAL_SUCCESS = "Evaluación registrada correctamente";
 
 export const CREATE_EVAL_ERROR = "No se pudo registrar la evaluación";
 
+export const CREATE_EVAL_STRENGTH_SECTION = "Fuerza";
+
 export const CREATE_EVAL_STRENGTH_PR_HINT =
-    "Este resultado puede actualizar el PR del ejercicio vinculado.";
+    "Si este resultado supera el récord del ejercicio, se actualiza solo.";
 
 export const CREATE_EVAL_STRENGTH_SUBTITLE =
-    "Elige el ejercicio y el resultado en kg. El protocolo se reutiliza si ya existe.";
+    "Elige el ejercicio y anota el resultado en kg.";
 
 export const CREATE_EVAL_EXERCISE_LABEL = "Ejercicio";
 
@@ -148,21 +152,37 @@ export const CREATE_EVAL_EXERCISE_PLACEHOLDER = "Elegir ejercicio";
 
 export const CREATE_EVAL_EXERCISE_CHANGE = "Cambiar";
 
-export const CREATE_EVAL_EXERCISE_REQUIRED = "Elige un ejercicio del catálogo.";
+export const CREATE_EVAL_EXERCISE_REQUIRED = "Elige un ejercicio.";
+
+export const CREATE_EVAL_OPTIONAL_TITLE = "Contexto (opcional)";
 
 export const CREATE_EVAL_KG_SUFFIX = "kg";
 
-export const CREATE_EVAL_USE_CATALOG =
-    "Registrar sin ejercicio del catálogo";
+export const CREATE_EVAL_USE_CATALOG = "Registrar otra evaluación de fuerza";
 
 export const CREATE_EVAL_RM_LAYOUT = "flex flex-col gap-4 lg:flex-row lg:items-start";
 
 export const CREATE_EVAL_RM_GRID = "grid grid-cols-1 gap-4 lg:grid-cols-2";
 
-export const CREATE_EVAL_EXERCISE_ROW =
-    "flex min-h-touch items-center justify-between gap-3";
+export const CREATE_EVAL_EXERCISE_TRIGGER = cn(
+    "flex h-9 w-full items-center justify-between gap-3 rounded-md border border-border px-3 text-left text-sm",
+    "focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.15)]",
+    "disabled:cursor-not-allowed disabled:opacity-50",
+    PLATFORM_FORM_CONTROL,
+);
 
-export const CREATE_EVAL_EXERCISE_NAME = "text-sm text-foreground";
+export const CREATE_EVAL_EXERCISE_TRIGGER_LOCKED = cn(
+    CREATE_EVAL_EXERCISE_TRIGGER,
+    PLATFORM_FORM_CONTROL_READONLY,
+);
+
+export const CREATE_EVAL_EXERCISE_VALUE = "min-w-0 flex-1 truncate text-foreground";
+
+export const CREATE_EVAL_EXERCISE_PLACEHOLDER_TEXT =
+    "min-w-0 flex-1 truncate text-muted-foreground";
+
+export const CREATE_EVAL_EXERCISE_CHANGE_HINT =
+    "shrink-0 text-xs font-medium text-primary";
 
 export const CREATE_EVAL_MISSING_CLIENT =
     "Falta el cliente en la URL. Abre el registro desde la ficha del cliente.";

@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/buttons";
 import { Alert, LoadingSpinner, useToast } from "@/components/ui/feedback";
 import {
     Checkbox,
+    CollapsibleFormGroup,
     DatePickerButton,
     FormCombobox,
     FormField,
@@ -56,7 +57,7 @@ import {
     CREATE_EVAL_CONDITIONS_LABEL,
     CREATE_EVAL_CONDITIONS_PLACEHOLDER,
     CREATE_EVAL_FORM_DIVIDER,
-    CREATE_EVAL_OPTIONAL_BLOCK,
+    CREATE_EVAL_OPTIONAL_TITLE,
     CREATE_EVAL_SECTION,
     CREATE_EVAL_SECTION_TITLE,
     CREATE_EVAL_SUBMIT_CTA,
@@ -527,9 +528,7 @@ export const CreateTestEvaluationCatalog: React.FC = () => {
                     />
                     </section>
 
-                    <div className={CREATE_EVAL_OPTIONAL_BLOCK}>
-                        <p className={CREATE_EVAL_SECTION_TITLE}>Contexto (opcional)</p>
-
+                    <CollapsibleFormGroup title={CREATE_EVAL_OPTIONAL_TITLE}>
                     <FormField label={CREATE_EVAL_SURFACE_LABEL} variant={FORM_VARIANT}>
                         <Input
                             variant={FORM_VARIANT}
@@ -556,7 +555,7 @@ export const CreateTestEvaluationCatalog: React.FC = () => {
                         placeholder={CREATE_EVAL_NOTES_PLACEHOLDER}
                         rows={3}
                     />
-                    </div>
+                    </CollapsibleFormGroup>
 
                     {showStrengthPrHint && (
                         <Alert variant="info">{CREATE_EVAL_STRENGTH_PR_HINT}</Alert>

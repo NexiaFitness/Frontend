@@ -1,10 +1,10 @@
 /**
- * StrengthRmEvaluationForm.tsx — Alta corta de 1RM de catálogo.
+ * StrengthRmEvaluationForm.tsx — Alta corta de fuerza por ejercicio.
  *
- * El entrenador elige ejercicio y resultado en kg. El sistema reutiliza o crea el protocolo.
+ * El entrenador elige el ejercicio y anota el resultado en kg.
  */
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getMutationErrorMessage, type PhysicalTestOut } from "@nexia/shared";
 import { useCreateStrengthRmResult } from "@nexia/shared/hooks/clients/useCreateStrengthRmResult";
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/buttons";
 import { Alert, useToast } from "@/components/ui/feedback";
 import {
     Checkbox,
+    CollapsibleFormGroup,
     DatePickerButton,
     FormField,
     Input,
@@ -31,11 +32,14 @@ import {
     CREATE_EVAL_DATE_LABEL,
     CREATE_EVAL_ERROR,
     CREATE_EVAL_EXERCISE_CHANGE,
+    CREATE_EVAL_EXERCISE_CHANGE_HINT,
     CREATE_EVAL_EXERCISE_LABEL,
-    CREATE_EVAL_EXERCISE_NAME,
     CREATE_EVAL_EXERCISE_PLACEHOLDER,
+    CREATE_EVAL_EXERCISE_PLACEHOLDER_TEXT,
     CREATE_EVAL_EXERCISE_REQUIRED,
-    CREATE_EVAL_EXERCISE_ROW,
+    CREATE_EVAL_EXERCISE_TRIGGER,
+    CREATE_EVAL_EXERCISE_TRIGGER_LOCKED,
+    CREATE_EVAL_EXERCISE_VALUE,
     CREATE_EVAL_FOOTER_ACTIONS,
     CREATE_EVAL_FOOTER_BTN,
     CREATE_EVAL_FORM_BODY,
@@ -45,7 +49,8 @@ import {
     CREATE_EVAL_KG_SUFFIX,
     CREATE_EVAL_NOTES_LABEL,
     CREATE_EVAL_NOTES_PLACEHOLDER,
-    CREATE_EVAL_OPTIONAL_BLOCK,
+    CREATE_EVAL_OPTIONAL_TITLE,
+    CREATE_EVAL_STRENGTH_SECTION,
     CREATE_EVAL_RM_GRID,
     CREATE_EVAL_RM_LAYOUT,
     CREATE_EVAL_SECTION,
@@ -88,6 +93,7 @@ export const StrengthRmEvaluationForm: React.FC<StrengthRmEvaluationFormProps> =
     const navigate = useNavigate();
     const { showSuccess, showError } = useToast();
     const { recordStrengthRm, isRecording } = useCreateStrengthRmResult();
+    const exerciseFieldId = useId();
 
     const lockedExerciseId = lockedTest?.primary_exercise_id ?? null;
     const [exerciseId, setExerciseId] = useState<number | null>(lockedExerciseId);
@@ -158,8 +164,8 @@ export const StrengthRmEvaluationForm: React.FC<StrengthRmEvaluationFormProps> =
                     <div className={CREATE_EVAL_FORM_BODY}>
                         {formError && <Alert variant="error">{formError}</Alert>}
 
-                        <section className={CREATE_EVAL_SECTION} aria-label="1RM">
-                            <p className={CREATE_EVAL_SECTION_TITLE}>1RM</p>
+                        <section className={CREATE_EVAL_SECTION} aria-label={CREATE_EVAL_STRENGTH_SECTION}>
+                            <p className={CREATE_EVAL_SECTION_TITLE}>{CREATE_EVAL_STRENGTH_SECTION}</p>
                             <FormField label={CREATE_EVAL_CLIENT_LABEL} variant={FORM_VARIANT}>
                                 <Input
                                     variant={FORM_VARIANT}
@@ -171,24 +177,38 @@ export const StrengthRmEvaluationForm: React.FC<StrengthRmEvaluationFormProps> =
 
                             <FormField
                                 label={CREATE_EVAL_EXERCISE_LABEL}
+                                htmlFor={exerciseFieldId}
                                 required
                                 variant={FORM_VARIANT}
                             >
-                                <div className={CREATE_EVAL_EXERCISE_ROW}>
-                                    <p className={CREATE_EVAL_EXERCISE_NAME}>{exerciseLabel}</p>
-                                    {!exerciseLocked && (
-                                        <Button
-                                            type="button"
-                                            variant="ghost-primary"
-                                            size="sm"
-                                            onClick={() => setPickerOpen(true)}
-                                        >
-                                            {exerciseId == null
-                                                ? CREATE_EVAL_EXERCISE_PLACEHOLDER
-                                                : CREATE_EVAL_EXERCISE_CHANGE}
-                                        </Button>
-                                    )}
-                                </div>
+                                <button
+                                    id={exerciseFieldId}
+                                    type="button"
+                                    className={
+                                        exerciseLocked
+                                            ? CREATE_EVAL_EXERCISE_TRIGGER_LOCKED
+                                            : CREATE_EVAL_EXERCISE_TRIGGER
+                                    }
+                                    onClick={() => setPickerOpen(true)}
+                                    disabled={exerciseLocked}
+                                    aria-haspopup="dialog"
+                                    aria-expanded={pickerOpen}
+                                >
+                                    <span
+                                        className={
+                                            exerciseId == null
+                                                ? CREATE_EVAL_EXERCISE_PLACEHOLDER_TEXT
+                                                : CREATE_EVAL_EXERCISE_VALUE
+                                        }
+                                    >
+                                        {exerciseLabel}
+                                    </span>
+                                    {!exerciseLocked && exerciseId != null ? (
+                                        <span className={CREATE_EVAL_EXERCISE_CHANGE_HINT}>
+                                            {CREATE_EVAL_EXERCISE_CHANGE}
+                                        </span>
+                                    ) : null}
+                                </button>
                             </FormField>
 
                             <div className={CREATE_EVAL_RM_GRID}>
@@ -224,8 +244,7 @@ export const StrengthRmEvaluationForm: React.FC<StrengthRmEvaluationFormProps> =
                             />
                         </section>
 
-                        <div className={CREATE_EVAL_OPTIONAL_BLOCK}>
-                            <p className={CREATE_EVAL_SECTION_TITLE}>Contexto (opcional)</p>
+                        <CollapsibleFormGroup title={CREATE_EVAL_OPTIONAL_TITLE}>
                             <FormField label={CREATE_EVAL_SURFACE_LABEL} variant={FORM_VARIANT}>
                                 <Input
                                     variant={FORM_VARIANT}
@@ -253,7 +272,7 @@ export const StrengthRmEvaluationForm: React.FC<StrengthRmEvaluationFormProps> =
                                 placeholder={CREATE_EVAL_NOTES_PLACEHOLDER}
                                 rows={3}
                             />
-                        </div>
+                        </CollapsibleFormGroup>
 
                         <Alert variant="info">{CREATE_EVAL_STRENGTH_PR_HINT}</Alert>
 
