@@ -20,5 +20,6 @@ export {
     ORG_COMPLIANCE_WEEKS_FLOOR,
     ORG_COMPLIANCE_WEEKS_SINGLE,
     complianceLineGap,
+    complianceWeeksToDraw,
     hasComplianceLine,
 } from "./organization/orgCompareChartCopy";

@@ -45,6 +45,8 @@ export * from "../types/orgProfessionalInvite";
 export * from "../types/orgBusiness";
 export * from "../types/orgCoaching";
 export * from "../organization/responsibleSeat";
+export * from "../organization/clientTransfer";
+export * from "../organization/orgRecordStart";
 export * from "../organization/centerScopeCount";
 export * from "../organization/resolveVisibleGym";
 export * from "../organization/memberRemoval";
@@ -72,6 +74,7 @@ export { parseAdminPhysicalTestsApiError } from "../utils/adminPhysicalTests/par
 export * from "../api/accountApi";
 export * from "../api/trainerApi";
 export * from "../api/relationshipApi";
+export * from "../api/clientTransferApi";
 export {
     parseClientService,
     parseLeftClients,
@@ -82,6 +85,7 @@ export {
 } from "../types/clientRelationship";
 export type {
     ClientService,
+    ClientPlacement,
     LeaveReason,
     LeftClient,
     ServiceChange,

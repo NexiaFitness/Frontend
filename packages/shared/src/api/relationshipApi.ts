@@ -45,6 +45,12 @@ export interface ServiceChangeArg {
     requestId: string;
 }
 
+/** Centro y entrenador solo viajan cuando los que tenía ya no valen. */
+export interface ReactivateClientArg extends ServiceChangeArg {
+    gymId?: number;
+    trainerId?: number | null;
+}
+
 export const relationshipApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         getClientService: builder.query<ClientService, { orgId: number; clientId: number }>({
@@ -93,11 +99,14 @@ export const relationshipApi = baseApi.injectEndpoints({
                 readPayload(data, parseServiceChange, "Respuesta de baja incompleta"),
             invalidatesTags: (_result, _error, arg) => serviceTags(arg.orgId, arg.clientId),
         }),
-        reactivateClient: builder.mutation<ServiceChange, ServiceChangeArg>({
-            query: ({ orgId, clientId, requestId }) => ({
+        reactivateClient: builder.mutation<ServiceChange, ReactivateClientArg>({
+            query: ({ orgId, clientId, requestId, gymId, trainerId }) => ({
                 url: `/organizations/${orgId}/clients/${clientId}/reactivate`,
                 method: "POST",
-                body: {},
+                body: {
+                    ...(gymId == null ? {} : { gym_id: gymId }),
+                    ...(trainerId == null ? {} : { trainer_id: trainerId }),
+                },
                 headers: { "X-Request-ID": requestId },
             }),
             transformResponse: (data: unknown) =>

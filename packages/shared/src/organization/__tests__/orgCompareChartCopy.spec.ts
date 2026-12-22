@@ -22,6 +22,7 @@ function row(compliance_weeks: OrgCompareWeek[], status: "value" | "insufficient
     return {
         id: 1,
         name: "Alba",
+        archived: false,
         active_clients: 10,
         active_delta: "",
         client_change: null,

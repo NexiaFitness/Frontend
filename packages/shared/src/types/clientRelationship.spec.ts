@@ -11,6 +11,9 @@ describe("parseClientService", () => {
                 can_pause: false,
                 can_resume: true,
                 is_personal: false,
+                placement: "choose",
+                home_gym_id: 58,
+                previous_trainer_id: 56,
             }),
         ).toEqual({
             service_status: "paused",
@@ -19,7 +22,22 @@ describe("parseClientService", () => {
             can_pause: false,
             can_resume: true,
             is_personal: false,
+            placement: "choose",
+            home_gym_id: 58,
+            previous_trainer_id: 56,
         });
+    });
+
+    it("reads a server that does not send the placement as nothing to choose", () => {
+        const service = parseClientService({
+            service_status: "active",
+            can_leave: true,
+            can_reactivate: false,
+            can_pause: true,
+            can_resume: false,
+            is_personal: false,
+        });
+        expect(service).toMatchObject({ placement: "none", home_gym_id: null, previous_trainer_id: null });
     });
 
     it("rejects a status the screen does not know", () => {

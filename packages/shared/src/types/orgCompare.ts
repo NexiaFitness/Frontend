@@ -20,6 +20,8 @@ export interface OrgCompareWeek {
 export interface OrgCompareRow {
     id: number | null;
     name: string;
+    /** Centro cerrado después: tuvo clientes en el periodo y ya no tiene página. */
+    archived: boolean;
     active_clients: number | null;
     active_delta: string;
     client_change: OrgClientChange | null;
@@ -184,6 +186,7 @@ function readRow(value: unknown): OrgCompareRow | null {
     return {
         id: id ?? null,
         name,
+        archived: value.archived === true,
         active_clients: active,
         active_delta: activeDelta,
         client_change: clientChange,

@@ -18,6 +18,9 @@ export type LeaveReason = (typeof LEAVE_REASONS)[number];
 
 export type ServiceStatus = "active" | "paused" | "left";
 
+/** Al volver: un clic, elegir centro y entrenador, o pedírselo a un encargado. */
+export type ClientPlacement = "none" | "choose" | "ask_manager";
+
 export interface ClientService {
     service_status: ServiceStatus;
     can_leave: boolean;
@@ -25,6 +28,9 @@ export interface ClientService {
     can_pause: boolean;
     can_resume: boolean;
     is_personal: boolean;
+    placement: ClientPlacement;
+    home_gym_id: number | null;
+    previous_trainer_id: number | null;
 }
 
 export interface LeftClient {
@@ -53,6 +59,14 @@ export function readServiceStatus(value: unknown): ServiceStatus | null {
     return null;
 }
 
+function readPlacement(value: unknown): ClientPlacement {
+    return value === "choose" || value === "ask_manager" ? value : "none";
+}
+
+function readId(value: unknown): number | null {
+    return typeof value === "number" ? value : null;
+}
+
 export function parseClientService(data: unknown): ClientService | null {
     if (!isRecord(data)) return null;
     const serviceStatus = readServiceStatus(data.service_status);
@@ -73,6 +87,9 @@ export function parseClientService(data: unknown): ClientService | null {
         can_pause: data.can_pause,
         can_resume: data.can_resume,
         is_personal: data.is_personal,
+        placement: readPlacement(data.placement),
+        home_gym_id: readId(data.home_gym_id),
+        previous_trainer_id: readId(data.previous_trainer_id),
     };
 }
 
