@@ -1,14 +1,15 @@
 /**
  * OrgLineChart.tsx — Una línea con área, el mismo primario del progreso.
  * Dos días no llegan aquí: quien llama pide antes seriesCanDraw.
+ * Las fechas del eje salen del ancho real del gráfico: en móvil caben menos.
  * Un null corta la línea. El eje no se acerca para exagerar un cambio pequeño.
  */
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { OrgSeriesPoint } from "@nexia/shared";
 import { AthleteProgressChartTooltip } from "@/components/athlete/progress/AthleteProgressChartTooltip";
-import { evenAxisLabels, weekLabel } from "./orgEvolutionCopy";
+import { axisLabelCount, evenAxisLabels, weekLabel } from "./orgEvolutionCopy";
 import { windowDayLabel } from "./orgWindowCopy";
 import {
     ATHLETE_CHART_AXIS,
@@ -32,7 +33,6 @@ export function OrgLineChart({
     filled = true,
     label,
     height = ATHLETE_PROGRESS_CHART_HEIGHT,
-    maxTicks,
 }: {
     points: OrgSeriesPoint[];
     unit: ChartUnit;
@@ -40,9 +40,9 @@ export function OrgLineChart({
     /** Nombre accesible. Los números van en texto al lado, no solo en el dibujo. */
     label: string;
     height?: number;
-    maxTicks?: number;
 }) {
     const gradientId = useId().replace(/:/g, "");
+    const [width, setWidth] = useState(0);
     const valued = points.filter((point) => point.value != null).length;
     const data = points.map((point) => ({
         label: axisLabel(point),
@@ -55,7 +55,7 @@ export function OrgLineChart({
     );
     return (
         <div className={ORG_EVOLUTION_CHART} role="img" aria-label={label}>
-            <ResponsiveContainer width="100%" height={height}>
+            <ResponsiveContainer width="100%" height={height} onResize={setWidth}>
                 <ComposedChart data={data} margin={ATHLETE_CHART_MARGIN}>
                     <defs>
                         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -70,7 +70,7 @@ export function OrgLineChart({
                         axisLine={false}
                         tickLine={false}
                         interval={0}
-                        ticks={evenAxisLabels(data.map((row) => row.label), maxTicks)}
+                        ticks={evenAxisLabels(data.map((row) => row.label), axisLabelCount(width))}
                         padding={{ left: 24, right: 16 }}
                         tickMargin={8}
                     />

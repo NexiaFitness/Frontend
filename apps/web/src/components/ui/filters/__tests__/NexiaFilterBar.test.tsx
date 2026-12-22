@@ -72,6 +72,7 @@ describe("NexiaFilterBar", () => {
         await user.click(screen.getByRole("tab", { name: "Sin entrenador" }));
         expect(onSegment).toHaveBeenCalledWith("sin");
 
+        expect(screen.getByRole("button", { name: "Entrenador" })).toHaveClass("min-h-touch");
         await user.click(screen.getByRole("button", { name: "Entrenador" }));
         await user.click(screen.getByRole("option", { name: "Ana" }));
         expect(onTrainer).toHaveBeenCalledWith("ana");

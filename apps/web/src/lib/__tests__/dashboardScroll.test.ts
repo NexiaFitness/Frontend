@@ -83,6 +83,29 @@ describe("dashboardScroll — planificación intra-tab", () => {
         };
         expect(shouldResetDashboardScrollOnNavigation(prev, next)).toBe(true);
     });
+
+    it("Estadísticas de empresa: comparar, filtrar o cambiar de periodo no sube la página", () => {
+        const company = "/dashboard/org/estadisticas";
+        const center = "/dashboard/org/centros/7/estadisticas";
+        expect(
+            shouldResetDashboardScrollOnNavigation(
+                { pathname: company, search: "" },
+                { pathname: company, search: "?centros=1-2" },
+            ),
+        ).toBe(false);
+        expect(
+            shouldResetDashboardScrollOnNavigation(
+                { pathname: center, search: "?entrenadores=1-2" },
+                { pathname: center, search: "?rango=3m" },
+            ),
+        ).toBe(false);
+        expect(
+            shouldResetDashboardScrollOnNavigation(
+                { pathname: company, search: "" },
+                { pathname: center, search: "" },
+            ),
+        ).toBe(true);
+    });
 });
 
 describe("scrollDashboardMainToElement — entornos sin scrollIntoView (jsdom)", () => {

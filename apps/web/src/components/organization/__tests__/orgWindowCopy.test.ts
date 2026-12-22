@@ -37,6 +37,7 @@ describe("portfolioMonthLabel", () => {
 describe("windowRangeLabel", () => {
     it("escribe las fechas y el año del final", () => {
         expect(windowRangeLabel("2026-11-17", "2026-12-14")).toBe("17 nov – 14 dic 2026");
+        expect(windowRangeLabel("2026-12-21", "2026-12-21")).toBe("21 dic 2026");
         expect(windowRangeLabel("2026-12-20", "2027-01-16")).toBe("20 dic 2026 – 16 ene 2027");
         expect(windowRangeShort("2026-11-17", "2026-12-14")).toBe("17 nov – 14 dic");
         expect(homeWindowCaption("2026-11-17", "2026-12-14")).toBe(

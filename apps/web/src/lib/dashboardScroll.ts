@@ -208,6 +208,11 @@ export function isClientPlanningIntraTabSearchChange(
     );
 }
 
+/** Estadísticas de empresa o de un centro: periodo, filtros y comparación viven en la query. */
+export function isOrgStatisticsPath(pathname: string): boolean {
+    return /^\/dashboard\/org\/(?:centros\/\d+\/)?estadisticas\/?$/.test(pathname);
+}
+
 /** Rutas con ?focus=… delegan el scroll a la vista destino. */
 export function dashboardRouteDefersScrollReset(search: string): boolean {
     const params = new URLSearchParams(search);
@@ -236,6 +241,9 @@ export function shouldResetDashboardScrollOnNavigation(
         return false;
     }
     if (dashboardRouteDefersScrollReset(next.search)) {
+        return false;
+    }
+    if (prev.pathname === next.pathname && isOrgStatisticsPath(next.pathname)) {
         return false;
     }
     if (

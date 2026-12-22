@@ -28,6 +28,7 @@ export const ORG_EVOLUTION_RANGES: EvolutionRangeOption[] = [
 export const ORG_EVOLUTION_RANGE = "Periodo";
 export const ORG_EVOLUTION_FROM = "Desde";
 export const ORG_EVOLUTION_TO = "Hasta";
+export const ORG_EVOLUTION_PICK_DATES = "Elige las dos fechas para ver los datos.";
 export const ORG_EVOLUTION_OPEN = "Los datos de ayer aún pueden cambiar.";
 export const ORG_EVOLUTION_WEEKS = "Cumplimiento semana a semana";
 export const ORG_EVOLUTION_GAP = "Sin datos en este periodo.";
@@ -81,8 +82,21 @@ export function weekLabel(point: { start: string; end: string }, yesterday = mad
     return running ? `${range ?? point.end} (semana en curso)` : (range ?? point.end);
 }
 
+/** Eje vertical y márgenes: lo que no es zona de fechas. */
+const AXIS_RESERVED_PX = 88;
+/** Una fecha corta («21 dic») y el aire que la separa de la siguiente. */
+const AXIS_LABEL_GAP_PX = 60;
+const AXIS_LABELS_MIN = 2;
+const AXIS_LABELS_MAX = 8;
+
+/** Cuántas fechas caben sin pisarse. Los dos extremos salen siempre. */
+export function axisLabelCount(chartWidth: number): number {
+    const fits = Math.floor((chartWidth - AXIS_RESERVED_PX) / AXIS_LABEL_GAP_PX) + 1;
+    return Math.min(AXIS_LABELS_MAX, Math.max(AXIS_LABELS_MIN, fits));
+}
+
 /** Recharts aprieta las últimas fechas. Estas quedan a la misma distancia, con los dos extremos. */
-export function evenAxisLabels(labels: string[], maximum = 8): string[] {
+export function evenAxisLabels(labels: string[], maximum = AXIS_LABELS_MAX): string[] {
     if (labels.length <= maximum) return labels;
     const last = labels.length - 1;
     const slots = maximum - 1;

@@ -66,6 +66,7 @@ export function windowRangeLabel(start: string, end: string): string | null {
     const from = dayParts(start);
     const to = dayParts(end);
     if (from == null || to == null) return null;
+    if (start === end) return dayLabel(to, true);
     return `${dayLabel(from, from.year !== to.year)} – ${dayLabel(to, true)}`;
 }
 

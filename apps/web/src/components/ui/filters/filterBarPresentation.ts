@@ -19,3 +19,6 @@ export const NEXIA_FILTER_SELECT = "w-full min-w-0 md:w-56";
 export const NEXIA_FILTER_CLEAR = "min-h-touch w-full md:h-9 md:w-auto md:min-h-0";
 
 export const NEXIA_FILTER_RESULT = "text-sm text-muted-foreground";
+
+/** 44 px en móvil; desde tablet, la misma altura que «Limpiar». */
+export const NEXIA_FILTER_SELECT_TRIGGER = "min-h-touch md:min-h-0";

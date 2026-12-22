@@ -7,7 +7,7 @@
  */
 
 import type { ComponentProps } from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OrgStatisticsView } from "../OrgStatisticsView";
@@ -107,6 +107,28 @@ describe("OrgStatisticsView", () => {
         unmount();
         show({ portfolio: portfolio({ history_since: "2026-11-24" }) });
         expect(screen.getByRole("tab", { name: "Desde el principio" })).toBeInTheDocument();
+    });
+
+    it("sin las dos fechas elegidas dice qué falta", () => {
+        show({ range: "custom", datesReady: false, row: undefined, portfolio: undefined });
+        expect(screen.getByText("Elige las dos fechas para ver los datos.")).toBeInTheDocument();
+    });
+
+    it("sin semanas en ningún centro lo dice una vez", () => {
+        show();
+        const weeks = screen.getByRole("region", { name: "Cumplimiento semana a semana" });
+        expect(within(weeks).getAllByText("Ninguna semana llega a 4 sesiones previstas.")).toHaveLength(1);
+        expect(within(weeks).queryByText("Centro Norte")).not.toBeInTheDocument();
+    });
+
+    it("con filtro, cada tabla dice qué enseña entero", () => {
+        const { unmount } = show({ trainerId: "3", scopeTrainerName: "Alba Norte" });
+        const trainers = screen.getByRole("region", { name: "Entrenadores" });
+        expect(trainers).toHaveTextContent("Todos los entrenadores, sin aplicar el filtro");
+        expect(trainers).not.toHaveTextContent("Todos los centros");
+        unmount();
+        show({ companyWide: false, gymId: 40, compare: undefined, trainerId: "3", scopeTrainerName: "Alba Norte" });
+        expect(screen.getByText("Todos los entrenadores, sin aplicar el filtro")).toBeInTheDocument();
     });
 
     it("en un centro, lo pendiente de hoy es el Inicio de ese centro", () => {

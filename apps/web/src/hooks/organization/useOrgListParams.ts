@@ -54,6 +54,7 @@ export function useOrgListParams() {
     };
 
     return {
+        params,
         query: draftQuery,
         trainerId,
         gymId,

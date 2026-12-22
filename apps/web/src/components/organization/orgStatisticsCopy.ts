@@ -24,7 +24,8 @@ export const ORG_STAT_ACTIVE = "Clientes activos";
 export const ORG_STAT_RETENTION = "Retención";
 export const ORG_STAT_NOT_YET = "Aún no se puede calcular";
 export const ORG_STAT_QUEUE_LINK = "Ver lo pendiente de hoy";
-export const ORG_STAT_UNFILTERED = "Todos los centros, sin aplicar el filtro";
+export const ORG_STAT_UNFILTERED_CENTERS = "Todos los centros, sin aplicar el filtro";
+export const ORG_STAT_UNFILTERED_TRAINERS = "Todos los entrenadores, sin aplicar el filtro";
 export const ORG_STAT_MOVEMENT = "Altas y bajas";
 export const ORG_STAT_LEAVE_REASONS = "Motivos de baja";
 export const ORG_STAT_CARE = "Atención al cliente";
@@ -186,8 +187,13 @@ export function careFigures(portfolio: OrgPortfolio): CareFigure[] {
     const tenure = median(portfolio.median_tenure_days);
     const figures: CareFigure[] = [];
     if (first != null) {
+        const label = "Del alta a la primera sesión";
         const value = days(first);
-        figures.push({ label: "Del alta a la primera sesión", value, meta: `La mitad tarda ${value} o menos` });
+        figures.push(
+            Math.round(first) === 0
+                ? { label, value: "Mismo día", meta: "La mitad entrena el día que se da de alta" }
+                : { label, value, meta: `La mitad tarda ${value} o menos` },
+        );
     }
     if (reply != null) {
         const value = formatHours(reply);

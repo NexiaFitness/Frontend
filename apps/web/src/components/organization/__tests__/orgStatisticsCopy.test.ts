@@ -114,6 +114,14 @@ describe("careFigures", () => {
         ]);
     });
 
+    it("si la mitad entrena el día del alta, lo dice así", () => {
+        expect(careFigures(portfolio({ first_session_median_days: value(0) }))[0]).toEqual({
+            label: "Del alta a la primera sesión",
+            value: "Mismo día",
+            meta: "La mitad entrena el día que se da de alta",
+        });
+    });
+
     it("escribe bien el singular", () => {
         expect(careFigures(portfolio({ first_session_median_days: value(1) }))[0]?.value).toBe("1 día");
         expect(careFigures(portfolio({ median_tenure_days: value(30.4) }))[0]?.value).toBe("1 mes");

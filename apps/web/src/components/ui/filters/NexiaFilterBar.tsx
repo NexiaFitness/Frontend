@@ -25,6 +25,7 @@ import {
     NEXIA_FILTER_SEARCH,
     NEXIA_FILTER_SEGMENTS,
     NEXIA_FILTER_SELECT,
+    NEXIA_FILTER_SELECT_TRIGGER,
 } from "./filterBarPresentation";
 
 export interface NexiaFilterSearch {
@@ -126,6 +127,7 @@ export const NexiaFilterBar: React.FC<NexiaFilterBarProps> = ({
                                     placeholder={select.placeholder}
                                     size="sm"
                                     variant="premium"
+                                    buttonClassName={NEXIA_FILTER_SELECT_TRIGGER}
                                     onChange={select.onChange}
                                 />
                             </FormField>

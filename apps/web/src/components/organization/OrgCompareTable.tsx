@@ -60,6 +60,8 @@ export interface OrgCompareTableProps {
     scopeNote?: string;
     /** Centro de la ruta. Sin él, la lista de clientes es la de la empresa. */
     gymId?: number;
+    /** Tabla que va justo encima en la página, para no repetir sus avisos. */
+    above?: OrgCompare;
     /** Línea propia de esta tabla, encima de las filas. */
     notice?: ReactNode;
 }
@@ -74,8 +76,9 @@ function CompareSection({
     table,
     scopeNote,
     gymId,
+    above,
     notice,
-}: Pick<OrgCompareTableProps, "scopeNote" | "gymId" | "notice"> & { table: OrgCompare }) {
+}: Pick<OrgCompareTableProps, "scopeNote" | "gymId" | "above" | "notice"> & { table: OrgCompare }) {
     const selection = useOrgCompareSelection(table);
     if (selection.comparing) {
         return (
@@ -100,7 +103,7 @@ function CompareSection({
                     </Button>
                 ) : null}
             </div>
-            {[scopeNote, ...compareNotes(table)].map((note) =>
+            {[scopeNote, ...compareNotes(table, above)].map((note) =>
                 note == null ? null : (
                     <p key={note} className={ORG_PORTAL_META}>
                         {note}

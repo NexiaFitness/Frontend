@@ -41,6 +41,8 @@ import {
     ORG_STAT_MOVEMENT,
     ORG_STAT_SEE_ATTENTION,
     ORG_STAT_SEE_CLIENTS,
+    ORG_STAT_UNFILTERED_CENTERS,
+    ORG_STAT_UNFILTERED_TRAINERS,
     careFigures,
     formatHours,
     leaveReasonLabel,
@@ -71,8 +73,8 @@ export interface OrgStatisticsSectionsProps {
     trainers: OrgCompareSource;
     /** Centro de la ruta. */
     gymId?: number;
-    /** Aviso de que el filtro no recorta las tablas. */
-    scopeNote?: string;
+    /** Hay un filtro puesto: las tablas no se recortan y lo dicen. */
+    filtered: boolean;
     withoutTrainerHref: string;
     attentionHref: string;
     clientsHref: string;
@@ -84,7 +86,7 @@ export function OrgStatisticsSections({
     centers,
     trainers,
     gymId,
-    scopeNote,
+    filtered,
     withoutTrainerHref,
     attentionHref,
     clientsHref,
@@ -98,7 +100,7 @@ export function OrgStatisticsSections({
                     status={centers.status}
                     error={centers.error}
                     onRetry={centers.onRetry}
-                    scopeNote={scopeNote}
+                    scopeNote={filtered ? ORG_STAT_UNFILTERED_CENTERS : undefined}
                 />
             ) : null}
             <OrgCompareTable
@@ -106,8 +108,9 @@ export function OrgStatisticsSections({
                 status={trainers.status}
                 error={trainers.error}
                 onRetry={trainers.onRetry}
-                scopeNote={scopeNote}
+                scopeNote={filtered ? ORG_STAT_UNFILTERED_TRAINERS : undefined}
                 gymId={gymId}
+                above={centers?.table}
                 notice={
                     withoutTrainer > 0 ? (
                         <Link to={withoutTrainerHref} className={`${ORG_COMPARE_NAME_LINK} text-sm`}>
@@ -119,7 +122,7 @@ export function OrgStatisticsSections({
             {centers == null ? (
                 <CenterWeeksCard evolution={evolution} />
             ) : centers.table != null ? (
-                <OrgComplianceWeeks table={centers.table} scopeNote={scopeNote} />
+                <OrgComplianceWeeks table={centers.table} scopeNote={filtered ? ORG_STAT_UNFILTERED_CENTERS : undefined} />
             ) : null}
             <MovementBlock portfolio={portfolio} evolution={evolution} />
             <CareCard portfolio={portfolio} attentionHref={attentionHref} clientsHref={clientsHref} />

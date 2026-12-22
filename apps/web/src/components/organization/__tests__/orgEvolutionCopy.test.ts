@@ -10,6 +10,7 @@ import {
     ORG_CLIENTS_MIN_POINTS,
     ORG_EVOLUTION_OPEN,
     ORG_WEEKS_MIN_POINTS,
+    axisLabelCount,
     evenAxisLabels,
     madridYesterdayIso,
     openDayNote,
@@ -66,6 +67,13 @@ describe("series", () => {
         expect(seriesEmptyCopy(one, ORG_WEEKS_MIN_POINTS)).toBe("Hace falta más historia para ver la evolución.");
         expect(seriesEmptyCopy([one[1]], ORG_CLIENTS_MIN_POINTS)).toBe("Sin datos en este periodo.");
         expect(seriesCanDraw([one[0], one[0]], ORG_WEEKS_MIN_POINTS)).toBe(true);
+    });
+
+    it("pone las fechas que caben en el ancho del gráfico, sin pisarse", () => {
+        expect(axisLabelCount(295)).toBe(4);
+        expect(axisLabelCount(120)).toBe(2);
+        expect(axisLabelCount(900)).toBe(8);
+        expect(axisLabelCount(0)).toBe(2);
     });
 
     it("reparte las fechas del eje y lee ayer en Madrid", () => {

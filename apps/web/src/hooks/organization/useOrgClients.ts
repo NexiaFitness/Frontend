@@ -88,7 +88,7 @@ export function useOrgClients() {
         setCenterId: list.setGymId,
         setView: list.setView,
         closeClient: () => list.setClientId(""),
-        clientHref: (clientId: number) => orgClientPanelPath(gymId, clientId),
+        clientHref: (clientId: number) => orgClientPanelPath(gymId, clientId, list.params),
         clientDetailHref: (clientId: number) => orgClientDetailPath(gymId, clientId),
         setSort: list.setSort,
         setPage: list.setPage,

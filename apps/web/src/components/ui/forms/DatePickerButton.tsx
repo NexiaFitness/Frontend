@@ -291,13 +291,13 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
                                     "inline-flex h-9 w-9 items-center justify-center rounded-md p-0 font-normal",
                                     "transition-colors hover:bg-primary/10 hover:text-primary",
                                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-                                    "aria-selected:bg-primary aria-selected:text-primary-foreground",
                                 ),
-                                day_outside: "text-muted-foreground opacity-40",
-                                day_today: "font-semibold text-primary",
-                                day_selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground",
-                                day_disabled: "opacity-40",
-                                day_hidden: "invisible",
+                                outside: "text-muted-foreground opacity-40",
+                                today: "font-semibold text-primary",
+                                selected:
+                                    "[&>button]:bg-primary [&>button]:text-primary-foreground [&>button]:hover:bg-primary [&>button]:hover:text-primary-foreground",
+                                disabled: "opacity-40 [&>button]:pointer-events-none",
+                                hidden: "invisible",
                             }}
                         />
                     </div>,

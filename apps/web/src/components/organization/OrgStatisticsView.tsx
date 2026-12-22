@@ -20,12 +20,11 @@ import { OrgRangeBar } from "./OrgRangeBar";
 import { OrgStatisticsScopeBar } from "./OrgStatisticsScopeBar";
 import { OrgStatisticsSections } from "./OrgStatisticsSections";
 import { ORG_COMPARE_NAME_LINK } from "./orgComparePresentation";
-import { openDayNote, rangeOptions } from "./orgEvolutionCopy";
+import { ORG_EVOLUTION_PICK_DATES, openDayNote, rangeOptions } from "./orgEvolutionCopy";
 import { orgPortalPathForSection } from "./orgPortalPaths";
 import {
     ORG_STAT_ACTIVE,
     ORG_STAT_QUEUE_LINK,
-    ORG_STAT_UNFILTERED,
     inactive14Label,
     portfolioKpiFigures,
 } from "./orgStatisticsCopy";
@@ -131,7 +130,9 @@ export function OrgStatisticsView(props: OrgStatisticsViewProps) {
                         onEnd={props.onEnd}
                     />
                 </div>
-                {!datesReady ? null : failed ? (
+                {!datesReady ? (
+                    <p className={ORG_PORTAL_META}>{ORG_EVOLUTION_PICK_DATES}</p>
+                ) : failed ? (
                     <ResourceQueryState
                         error={props.error ?? props.portfolioError}
                         resource="generic"
@@ -168,7 +169,7 @@ export function OrgStatisticsView(props: OrgStatisticsViewProps) {
                                 onRetry: props.onCompareTrainersRetry,
                             }}
                             gymId={routeGymId}
-                            scopeNote={companyWide && filtered ? ORG_STAT_UNFILTERED : undefined}
+                            filtered={filtered}
                             withoutTrainerHref={clientsHref(routeGymId, "", "sin-entrenador")}
                             attentionHref={clients("atencion")}
                             clientsHref={clients()}

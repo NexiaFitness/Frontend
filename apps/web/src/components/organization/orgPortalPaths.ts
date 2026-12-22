@@ -25,9 +25,16 @@ export function orgClientDetailPath(gymId: number | null, clientId: number): str
     return orgCenterClientPath(gymId, clientId);
 }
 
-export function orgClientPanelPath(gymId: number | null, clientId: number): string {
+/** `filters` son los de la lista: al cerrar la ficha, la lista sigue como estaba. */
+export function orgClientPanelPath(
+    gymId: number | null,
+    clientId: number,
+    filters?: URLSearchParams,
+): string {
     const list = gymId == null ? orgCompanyClientsPath() : orgCenterClientsPath(gymId);
-    return `${list}?cliente=${clientId}`;
+    const query = new URLSearchParams(filters);
+    query.set("cliente", String(clientId));
+    return `${list}?${query}`;
 }
 
 export function orgCompanyTeamPath(): string {

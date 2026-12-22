@@ -17,7 +17,8 @@ export const ORG_COMPARE_NAME_LINK =
 export const ORG_COMPARE_PICK =
     "inline-flex min-h-touch cursor-pointer items-center gap-3 font-medium text-foreground md:min-h-0";
 
-export const ORG_COMPARE_PICK_INPUT = "size-4 shrink-0 accent-primary";
+export const ORG_COMPARE_PICK_INPUT =
+    "size-4 shrink-0 cursor-pointer rounded border-border bg-surface-2 text-primary focus:ring-primary focus:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50";
 
 export const ORG_COMPARE_PICK_BAR =
     "flex flex-col gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between";

@@ -45,6 +45,8 @@ describe("compare cells", () => {
     it("la retención de un entrenador dice quién sigue con él", () => {
         const row = compareRow({ retention_retained: 12, retention_base: 12, retained_same_trainer: 10 });
         expect(compareRetentionCell(row).detail).toBe("Siguen 12 de 12 · 10 siguen con el mismo entrenador");
+        const all = compareRow({ retention_retained: 12, retention_base: 12, retained_same_trainer: 12 });
+        expect(compareRetentionCell(all).detail).toBe("Siguen 12 de 12, todos con el mismo entrenador");
     });
 
     it("bajo el suelo dice Sin datos y nada más", () => {
@@ -60,13 +62,13 @@ describe("compare cells", () => {
         expect(compareSatisfactionCell(row).value).toBe("Sin datos");
     });
 
-    it("sin próxima sesión lleva el total, salvo que hoy haya más que ayer", () => {
+    it("sin próxima sesión es de hoy: no se divide entre los clientes de ayer, que alguno puede estar en pausa", () => {
         const table = compareTable({ subject: "trainers" });
         const metric = compareMetrics({
             ...table,
             rows: [compareRow({ clients_without_next_session: 10 })],
         }).find((item) => item.id === "without_next");
-        expect(metric?.cell(compareRow({ active_clients: 10, clients_without_next_session: 10 })).value).toBe("10 de 10");
+        expect(metric?.cell(compareRow({ active_clients: 6, clients_without_next_session: 5 })).value).toBe("5");
         expect(metric?.cell(compareRow({ active_clients: 9, clients_without_next_session: 10 })).value).toBe("10");
     });
 });
@@ -84,6 +86,14 @@ describe("compareNotes", () => {
             "El cambio de clientes y la retención aún no se pueden calcular: registramos altas y bajas desde el 21 dic.",
         ]);
         expect(compareMetrics(table).map((metric) => metric.id)).toEqual(["compliance", "satisfaction"]);
+    });
+
+    it("lo que ya dice la tabla de arriba no se repite en la siguiente", () => {
+        const row = compareRow({ client_change: noHistory, retention_status: "no_history" });
+        const centers = compareTable({ history_since: "2026-12-21", rows: [row] });
+        const trainers = compareTable({ subject: "trainers", history_since: "2026-12-21", rows: [row] });
+        expect(compareNotes(trainers)).toContain(compareNotes(centers)[0]);
+        expect(compareNotes(trainers, centers)).not.toContain(compareNotes(centers)[0]);
     });
 
     it("si ninguna fila cambia se dice arriba; si alguna cambia, en su fila", () => {

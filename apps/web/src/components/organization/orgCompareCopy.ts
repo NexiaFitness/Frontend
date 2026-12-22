@@ -119,9 +119,11 @@ export function compareRetentionCell(row: OrgCompareRow): CompareCell {
         return plain(ORG_NO_DATA);
     }
     const same = row.retained_same_trainer;
+    const kept = `${retained === 1 ? "Sigue" : "Siguen"} ${retained} de ${base}`;
+    const allSame = same != null && same === retained && retained > 1;
     const parts = [
-        `${retained === 1 ? "Sigue" : "Siguen"} ${retained} de ${base}`,
-        same == null ? null : `${same} ${same === 1 ? "sigue" : "siguen"} con el mismo entrenador`,
+        allSame ? `${kept}, todos con el mismo entrenador` : kept,
+        same == null || allSame ? null : `${same} ${same === 1 ? "sigue" : "siguen"} con el mismo entrenador`,
         pointCaption(row.retention_delta),
     ];
     return plain(
@@ -142,10 +144,8 @@ export function compareSatisfactionCell(row: OrgCompareRow): CompareCell {
 
 function compareWithoutNextCell(row: OrgCompareRow): CompareCell {
     const count = row.clients_without_next_session;
-    if (count == null) return plain(ORG_NO_DATA);
-    // El recuento es de hoy y los clientes son de ayer: con una alta de hoy no hay base que escribir.
-    const total = row.active_clients;
-    return plain(total == null || count > total ? String(count) : `${count} de ${total}`);
+    // Es de hoy y los clientes son de ayer: «5 de 6» diría que el sexto tiene sesión, y puede estar en pausa.
+    return plain(count == null ? ORG_NO_DATA : String(count));
 }
 
 const SHARED_METRICS: CompareMetric[] = [
@@ -208,7 +208,13 @@ export function compareNeedsBreakdown(table: OrgCompare): boolean {
 }
 
 /** Lo que falta en toda la tabla, una vez y en palabras. */
-export function compareNotes(table: OrgCompare): string[] {
+/** `above` es la tabla que va justo encima: lo que ella ya dice no se repite. */
+export function compareNotes(table: OrgCompare, above?: OrgCompare): string[] {
+    const said = above == null ? [] : tableNotes(above);
+    return tableNotes(table).filter((note) => !said.includes(note));
+}
+
+function tableNotes(table: OrgCompare): string[] {
     if (table.rows.length === 0) return [];
     const notes: string[] = [];
     const missing = allMetrics(table).filter((metric) => !table.rows.some(metric.has));
