@@ -3,6 +3,7 @@
  * En empresa, un centro. En un centro, un entrenador. Bajo el suelo, null.
  */
 
+import { readClientChange, type OrgClientChange } from "./orgClientChange";
 import type { OrgEvolutionRange } from "./orgEvolution";
 import type { OrgPortfolioRetentionStatus } from "./orgPortfolio";
 
@@ -21,6 +22,7 @@ export interface OrgCompareRow {
     name: string;
     active_clients: number | null;
     active_delta: string;
+    client_change: OrgClientChange | null;
     compliance_status: "insufficient" | "value" | null;
     compliance_completed: number | null;
     compliance_due: number | null;
@@ -28,7 +30,6 @@ export interface OrgCompareRow {
     satisfaction_average: number | null;
     satisfaction_count: number | null;
     satisfaction_delta: string;
-    client_net: string;
     retention_status: OrgPortfolioRetentionStatus | null;
     retention_retained: number | null;
     retention_base: number | null;
@@ -51,6 +52,8 @@ export interface OrgCompare {
     live: boolean;
     compares: boolean;
     history_since: string | null;
+    /** Solo con entrenadores: activos sin entrenador al acabar el periodo. */
+    clients_without_trainer: number | null;
     rows: OrgCompareRow[];
 }
 
@@ -120,7 +123,7 @@ function readRow(value: unknown): OrgCompareRow | null {
     const satisfactionDelta = readText(value.satisfaction_delta);
     const status = value.compliance_status;
     const id = value.id;
-    const clientNet = readText(value.client_net) ?? "";
+    const clientChange = readClientChange(value.client_change);
     const retentionStatus = value.retention_status;
     const retained = readCount(value.retention_retained);
     const base = readCount(value.retention_base);
@@ -149,6 +152,7 @@ function readRow(value: unknown): OrgCompareRow | null {
     if (name == null || name.trim() === "") return null;
     if (active === undefined || completed === undefined || due === undefined) return null;
     if (average === undefined || ratings === undefined) return null;
+    if (clientChange === undefined) return null;
     if (activeDelta == null || complianceDelta == null || satisfactionDelta == null) return null;
     if (status != null && status !== "insufficient" && status !== "value") return null;
     if (status === "value" && (completed == null || due == null)) return null;
@@ -182,6 +186,7 @@ function readRow(value: unknown): OrgCompareRow | null {
         name,
         active_clients: active,
         active_delta: activeDelta,
+        client_change: clientChange,
         compliance_status: status ?? null,
         compliance_completed: completed,
         compliance_due: due,
@@ -189,7 +194,6 @@ function readRow(value: unknown): OrgCompareRow | null {
         satisfaction_average: average,
         satisfaction_count: ratings,
         satisfaction_delta: satisfactionDelta,
-        client_net: clientNet,
         retention_status: (retentionStatus as OrgPortfolioRetentionStatus) ?? null,
         retention_retained: retained,
         retention_base: base,
@@ -212,9 +216,11 @@ export function parseOrgCompare(data: unknown): OrgCompare | null {
     const start = readDay(data.start);
     const end = readDay(data.end);
     const historySince = readOptionalDay(data.history_since);
+    const withoutTrainer = readCount(data.clients_without_trainer);
     if (typeof range !== "string" || !RANGES.has(range as OrgEvolutionRange)) return null;
     if (typeof subject !== "string" || !SUBJECTS.has(subject as OrgCompareSubject)) return null;
     if (start == null || end == null || historySince === undefined) return null;
+    if (withoutTrainer === undefined) return null;
     if (typeof data.live !== "boolean" || typeof data.compares !== "boolean") return null;
     if (!Array.isArray(data.rows)) return null;
     const rows: OrgCompareRow[] = [];
@@ -231,6 +237,7 @@ export function parseOrgCompare(data: unknown): OrgCompare | null {
         live: data.live,
         compares: data.compares,
         history_since: historySince,
+        clients_without_trainer: withoutTrainer,
         rows,
     };
 }

@@ -1,5 +1,10 @@
 /**
  * OrgStatisticsView.tsx — Estadísticas de empresa o de centro (spec 19 §3).
+ * Contexto: tarjetas arriba y, debajo, los bloques de OrgStatisticsSections. Los enlaces a
+ * Clientes conservan el centro y el entrenador elegidos, para que la lista cuadre con la cifra.
+ * Notas de mantenimiento: solo pinta; las consultas y la URL viven en useOrgStatistics.
+ * @author Frontend Team
+ * @since 2026-12-15
  */
 
 import { Link } from "react-router-dom";
@@ -13,65 +18,30 @@ import { OrgCenterAccessDeniedAlert } from "./OrgCenterAccessDeniedAlert";
 import { OrgPortalHeader } from "./OrgPortalHeader";
 import { OrgRangeBar } from "./OrgRangeBar";
 import { OrgStatisticsScopeBar } from "./OrgStatisticsScopeBar";
-import {
-    ORG_PORTAL_KPI_GRID_CELL,
-    ORG_STATISTICS_KPI_GRID,
-    ORG_PORTAL_META,
-    ORG_PORTAL_PAGE,
-    ORG_PORTAL_STACK,
-} from "./organizationPortalPresentation";
-import { ORG_EVOLUTION_LIVE } from "./orgEvolutionCopy";
-import { orgCompanyClientsPath, orgCompanyHomePath, orgCenterClientsPath } from "./orgPortalPaths";
-import { orgSupervisionMetricValueClass } from "./orgSupervisionMetricPresentation";
+import { OrgStatisticsSections } from "./OrgStatisticsSections";
+import { ORG_COMPARE_NAME_LINK } from "./orgComparePresentation";
+import { openDayNote, rangeOptions } from "./orgEvolutionCopy";
+import { orgPortalPathForSection } from "./orgPortalPaths";
 import {
     ORG_STAT_ACTIVE,
     ORG_STAT_QUEUE_LINK,
-    ORG_STAT_TABLES_COMPANY,
+    ORG_STAT_UNFILTERED,
     inactive14Label,
     portfolioKpiFigures,
 } from "./orgStatisticsCopy";
-import {
-    OrgStatisticsCenterSections,
-    OrgStatisticsCompanySections,
-} from "./OrgStatisticsSections";
+import type { OrgClientView } from "./orgSupervisionList";
+import { orgSupervisionMetricValueClass } from "./orgSupervisionMetricPresentation";
 import { ORG_STATISTICS_TITLE, windowRangeLabel } from "./orgWindowCopy";
-export function OrgStatisticsView({
-    row,
-    portfolio,
-    status,
-    portfolioStatus,
-    datesReady,
-    error,
-    portfolioError,
-    onRetry,
-    companyWide,
-    range,
-    start,
-    end,
-    max,
-    onRange,
-    onStart,
-    onEnd,
-    compare,
-    compareStatus,
-    compareError,
-    onCompareRetry,
-    compareTrainers,
-    compareTrainersStatus,
-    compareTrainersError,
-    onCompareTrainersRetry,
-    gymId,
-    clientsPausedHref,
-    showCenterFilter,
-    gyms,
-    centerId,
-    trainerId,
-    trainers,
-    onCenterChange,
-    onTrainerChange,
-    scopeCenterName,
-    scopeTrainerName,
-}: {
+import {
+    ORG_CENTER_SELECTOR_ALL,
+    ORG_PORTAL_KPI_GRID_CELL,
+    ORG_PORTAL_META,
+    ORG_PORTAL_PAGE,
+    ORG_PORTAL_STACK,
+    ORG_STATISTICS_KPI_GRID,
+} from "./organizationPortalPresentation";
+
+export interface OrgStatisticsViewProps {
     row?: OrgEvolution;
     portfolio?: OrgPortfolio;
     status: OrgQueryStatus;
@@ -80,10 +50,12 @@ export function OrgStatisticsView({
     error: unknown;
     portfolioError: unknown;
     onRetry: () => void;
+    /** false en la página de un centro. */
     companyWide: boolean;
     range: OrgEvolutionRange;
     start: string;
     end: string;
+    /** Ayer en Madrid: el periodo no puede acabar después. */
     max: string;
     onRange: (range: OrgEvolutionRange) => void;
     onStart: (value: string) => void;
@@ -96,8 +68,8 @@ export function OrgStatisticsView({
     compareTrainersStatus: OrgQueryStatus;
     compareTrainersError: unknown;
     onCompareTrainersRetry: () => void;
+    /** El centro de la ruta o el del filtro. */
     gymId?: number;
-    clientsPausedHref?: string;
     showCenterFilter?: boolean;
     gyms?: { id: number; name: string }[];
     centerId?: string;
@@ -107,111 +79,100 @@ export function OrgStatisticsView({
     onTrainerChange?: (value: string) => void;
     scopeCenterName?: string;
     scopeTrainerName?: string;
-}) {
+}
+
+export function OrgStatisticsView(props: OrgStatisticsViewProps) {
+    const { row, portfolio, companyWide, gymId, trainerId = "", datesReady, max } = props;
     const pageHeader = useOrgPortalPageHeader(ORG_STATISTICS_TITLE);
-    const rangeLabel = row != null ? windowRangeLabel(row.start, row.end) : null;
-    const scopeParts: string[] = [];
-    if (companyWide) {
-        if (scopeCenterName != null) scopeParts.push(scopeCenterName);
-        else if (scopeTrainerName != null) scopeParts.push(scopeTrainerName);
-        else scopeParts.push("Toda la empresa");
-    }
-    if (scopeTrainerName != null && scopeCenterName != null) scopeParts.push(scopeTrainerName);
-    else if (!companyWide && scopeTrainerName != null) scopeParts.push(scopeTrainerName);
-    const subtitle = [...scopeParts, rangeLabel].filter((part) => part != null && part !== "").join(" · ");
-    const tablesScopeNote =
-        companyWide && (scopeCenterName != null || scopeTrainerName != null)
-            ? ORG_STAT_TABLES_COMPANY
-            : undefined;
-    const inactiveHref =
-        gymId != null
-            ? `${orgCenterClientsPath(gymId)}?vista=sin-entrenar-14d`
-            : `${orgCompanyClientsPath()}?vista=sin-entrenar-14d`;
-    const ready =
-        datesReady &&
-        status === "ready" &&
-        portfolioStatus === "ready" &&
-        row != null &&
-        portfolio != null;
+    const routeGymId = companyWide ? undefined : gymId;
+    const filtered = props.scopeCenterName != null || props.scopeTrainerName != null;
+    const failed = props.status === "error" || props.portfolioStatus === "error";
+    const ready = props.status === "ready" && props.portfolioStatus === "ready";
+    const clients = (view?: OrgClientView) => clientsHref(gymId, trainerId, view);
+    const openDay = row == null ? null : openDayNote(row, max);
     return (
         <div className={ORG_PORTAL_PAGE}>
             <div className={ORG_PORTAL_STACK}>
                 <OrgCenterAccessDeniedAlert />
-                <OrgPortalHeader
-                    eyebrow={pageHeader.eyebrow}
-                    title={pageHeader.title}
-                    subtitle={subtitle || undefined}
-                />
-                <div className="flex flex-col gap-1">
-                    <Link to={orgCompanyHomePath()} className="text-sm font-medium text-primary">
+                <OrgPortalHeader eyebrow={pageHeader.eyebrow} title={pageHeader.title} subtitle={subtitle(props)} />
+                <div className="flex flex-col items-start md:gap-1">
+                    <Link
+                        to={orgPortalPathForSection("home", routeGymId ?? null)}
+                        className={`${ORG_COMPARE_NAME_LINK} text-sm`}
+                    >
                         {ORG_STAT_QUEUE_LINK}
                     </Link>
-                    {portfolio != null ? (
-                        <Link to={inactiveHref} className="text-sm font-medium text-primary">
+                    {portfolio != null && portfolio.today.inactive_14d > 0 ? (
+                        <Link to={clients("sin-entrenar-14d")} className={`${ORG_COMPARE_NAME_LINK} text-sm`}>
                             {inactive14Label(portfolio.today.inactive_14d)}
                         </Link>
                     ) : null}
                 </div>
                 <div className="flex flex-col gap-3">
-                    {trainers != null && onTrainerChange != null ? (
+                    {props.trainers != null && props.onTrainerChange != null ? (
                         <OrgStatisticsScopeBar
-                            showCenter={showCenterFilter === true}
-                            gyms={gyms ?? []}
-                            centerId={centerId ?? ""}
-                            onCenterChange={onCenterChange ?? (() => undefined)}
-                            trainers={trainers}
-                            trainerId={trainerId ?? ""}
-                            onTrainerChange={onTrainerChange}
+                            showCenter={props.showCenterFilter === true}
+                            gyms={props.gyms ?? []}
+                            centerId={props.centerId ?? ""}
+                            onCenterChange={props.onCenterChange ?? (() => undefined)}
+                            trainers={props.trainers}
+                            trainerId={trainerId}
+                            onTrainerChange={props.onTrainerChange}
                         />
                     ) : null}
                     <OrgRangeBar
-                        range={range}
-                        start={start}
-                        end={end}
+                        options={rangeOptions(props.range, portfolio?.history_since, max)}
+                        range={props.range}
+                        start={props.start}
+                        end={props.end}
                         max={max}
-                        onRange={onRange}
-                        onStart={onStart}
-                        onEnd={onEnd}
+                        onRange={props.onRange}
+                        onStart={props.onStart}
+                        onEnd={props.onEnd}
                     />
                 </div>
-                {!datesReady ? null : status === "error" || portfolioStatus === "error" ? (
+                {!datesReady ? null : failed ? (
                     <ResourceQueryState
-                        error={error ?? portfolioError}
+                        error={props.error ?? props.portfolioError}
                         resource="generic"
-                        onRetry={onRetry}
+                        onRetry={props.onRetry}
                     />
-                ) : !ready ? (
+                ) : !ready || row == null || portfolio == null ? (
                     <SkeletonGrid />
                 ) : (
                     <div className="flex flex-col gap-4">
                         <KpiGrid
                             row={row}
                             portfolio={portfolio}
-                            clientsPausedHref={clientsPausedHref}
+                            byTrainer={trainerId !== ""}
+                            pausedHref={clients("en-pausa")}
                         />
-                        {row.live ? <p className={ORG_PORTAL_META}>{ORG_EVOLUTION_LIVE}</p> : null}
-                        {companyWide ? (
-                            <OrgStatisticsCompanySections
-                                portfolio={portfolio}
-                                evolution={row}
-                                compare={compare}
-                                compareTrainers={compareTrainers}
-                                compareTrainersStatus={compareTrainersStatus}
-                                compareTrainersError={compareTrainersError}
-                                onCompareTrainersRetry={onCompareTrainersRetry}
-                                tablesScopeNote={tablesScopeNote}
-                            />
-                        ) : gymId != null ? (
-                            <OrgStatisticsCenterSections
-                                portfolio={portfolio}
-                                evolution={row}
-                                compare={compare}
-                                gymId={gymId}
-                            />
-                        ) : null}
-                        {compareStatus === "error" ? (
-                            <ResourceQueryState error={compareError} resource="generic" onRetry={onCompareRetry} />
-                        ) : null}
+                        {openDay != null ? <p className={ORG_PORTAL_META}>{openDay}</p> : null}
+                        <OrgStatisticsSections
+                            portfolio={portfolio}
+                            evolution={row}
+                            centers={
+                                companyWide
+                                    ? {
+                                          table: props.compare,
+                                          status: props.compareStatus,
+                                          error: props.compareError,
+                                          onRetry: props.onCompareRetry,
+                                      }
+                                    : undefined
+                            }
+                            trainers={{
+                                table: props.compareTrainers,
+                                status: props.compareTrainersStatus,
+                                error: props.compareTrainersError,
+                                onRetry: props.onCompareTrainersRetry,
+                            }}
+                            gymId={routeGymId}
+                            scopeNote={companyWide && filtered ? ORG_STAT_UNFILTERED : undefined}
+                            withoutTrainerHref={clientsHref(routeGymId, "", "sin-entrenador")}
+                            attentionHref={clients("atencion")}
+                            clientsHref={clients()}
+                        />
                     </div>
                 )}
             </div>
@@ -219,41 +180,50 @@ export function OrgStatisticsView({
     );
 }
 
+function subtitle({ row, companyWide, scopeCenterName, scopeTrainerName }: OrgStatisticsViewProps) {
+    const scope = [scopeCenterName, scopeTrainerName].filter((part) => part != null);
+    if (companyWide && scope.length === 0) scope.push(ORG_CENTER_SELECTOR_ALL);
+    const dates = row == null ? null : windowRangeLabel(row.start, row.end);
+    return [...scope, dates].filter((part) => part != null).join(" · ") || undefined;
+}
+
+function clientsHref(gymId: number | undefined, trainerId: string, view?: OrgClientView): string {
+    const params = new URLSearchParams();
+    if (view != null) params.set("vista", view);
+    if (trainerId !== "") params.set("entrenador", trainerId);
+    const query = params.toString();
+    const path = orgPortalPathForSection("clients", gymId ?? null);
+    return query === "" ? path : `${path}?${query}`;
+}
+
 function KpiGrid({
     row,
     portfolio,
-    clientsPausedHref,
+    byTrainer,
+    pausedHref,
 }: {
     row: OrgEvolution;
     portfolio: OrgPortfolio;
-    clientsPausedHref?: string;
+    byTrainer: boolean;
+    pausedHref: string;
 }) {
-    const figures = portfolioKpiFigures(portfolio, row);
     return (
         <div className={ORG_STATISTICS_KPI_GRID}>
-            {figures.map((figure) => {
+            {portfolioKpiFigures(portfolio, row, byTrainer).map((figure) => {
+                const tone = figure.tone ?? "neutral";
                 const card = (
                     <NexiaKpiCard
                         label={figure.label}
                         value={figure.value}
                         meta={figure.meta}
                         caption={figure.caption}
-                        tone="neutral"
-                        valueClassName={
-                            figure.tone != null && figure.tone !== "neutral"
-                                ? orgSupervisionMetricValueClass(figure.tone)
-                                : undefined
-                        }
+                        valueClassName={tone === "neutral" ? undefined : orgSupervisionMetricValueClass(tone)}
                     />
                 );
-                const linkPaused =
-                    figure.label === ORG_STAT_ACTIVE &&
-                    portfolio.paused_at_end > 0 &&
-                    clientsPausedHref != null;
                 return (
                     <div key={figure.label} className={ORG_PORTAL_KPI_GRID_CELL}>
-                        {linkPaused ? (
-                            <Link to={clientsPausedHref} className="block rounded-xl">
+                        {figure.label === ORG_STAT_ACTIVE && portfolio.paused_at_end > 0 ? (
+                            <Link to={pausedHref} className="block h-full rounded-xl">
                                 {card}
                             </Link>
                         ) : (
@@ -270,7 +240,9 @@ function SkeletonGrid() {
     return (
         <div className={ORG_STATISTICS_KPI_GRID}>
             {Array.from({ length: 4 }, (_, index) => (
-                <NexiaSkeletonCard key={index} className="min-h-[6.5rem]" />
+                <div key={index} className={ORG_PORTAL_KPI_GRID_CELL}>
+                    <NexiaSkeletonCard className="min-h-[7.5rem]" />
+                </div>
             ))}
         </div>
     );

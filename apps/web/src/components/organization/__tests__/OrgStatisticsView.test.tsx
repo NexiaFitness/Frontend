@@ -1,0 +1,119 @@
+/**
+ * OrgStatisticsView.test.tsx — Lo que la página dice y adónde lleva.
+ * Contexto: aviso de ayer, clientes al inicio, enlace de 14 días y rangos con historia.
+ * Notas de mantenimiento: la ventana acaba ayer en Madrid, así que el reloj va fijo.
+ * @author Frontend Team
+ * @since 2026-12-22
+ */
+
+import type { ComponentProps } from "react";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { OrgStatisticsView } from "../OrgStatisticsView";
+import { clientChange, compareTable, evolution, portfolio } from "./orgStatisticsFixtures";
+
+vi.mock("@/hooks/organization/useOrgPortalPageHeader", () => ({
+    useOrgPortalPageHeader: (title: string) => ({ eyebrow: "Empresa", title, subtitle: undefined }),
+}));
+
+vi.mock("../OrgCenterAccessDeniedAlert", () => ({ OrgCenterAccessDeniedAlert: () => null }));
+
+type ViewProps = ComponentProps<typeof OrgStatisticsView>;
+
+function show(patch: Partial<ViewProps> = {}) {
+    const props: ViewProps = {
+        row: evolution(),
+        portfolio: portfolio(),
+        status: "ready",
+        portfolioStatus: "ready",
+        datesReady: true,
+        error: undefined,
+        portfolioError: undefined,
+        onRetry: () => undefined,
+        companyWide: true,
+        range: "28d",
+        start: "",
+        end: "",
+        max: "2026-12-21",
+        onRange: () => undefined,
+        onStart: () => undefined,
+        onEnd: () => undefined,
+        compare: compareTable(),
+        compareStatus: "ready",
+        compareError: undefined,
+        onCompareRetry: () => undefined,
+        compareTrainers: compareTable({ subject: "trainers", rows: [], clients_without_trainer: 0 }),
+        compareTrainersStatus: "ready",
+        compareTrainersError: undefined,
+        onCompareTrainersRetry: () => undefined,
+        trainers: [{ value: "3", label: "Alba Norte" }],
+        onTrainerChange: () => undefined,
+        ...patch,
+    };
+    return render(
+        <MemoryRouter>
+            <OrgStatisticsView {...props} />
+        </MemoryRouter>,
+    );
+}
+
+describe("OrgStatisticsView", () => {
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date("2026-12-22T10:00:00Z"));
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it("no avisa de que ayer puede cambiar cuando ayer ya está cerrado", () => {
+        show({ row: evolution({ live: true, closed: true }) });
+        expect(screen.queryByText(/ayer/i)).not.toBeInTheDocument();
+    });
+
+    it("avisa cuando ayer sigue abierto, y no de un periodo que acabó antes", () => {
+        const { unmount } = show({ row: evolution({ closed: false }) });
+        expect(screen.getByText("Los datos de ayer aún pueden cambiar.")).toBeInTheDocument();
+        unmount();
+        show({ row: evolution({ closed: false, end: "2026-12-10" }) });
+        expect(screen.queryByText(/ayer/i)).not.toBeInTheDocument();
+    });
+
+    it("al empezar dice los clientes que había, no los que se cuentan de otra forma", () => {
+        show({
+            portfolio: portfolio({
+                active_at_start: 40,
+                client_change: clientChange({ at_start: 48, at_end: 50, net: 2, joined: 2 }),
+                active_at_end: 50,
+            }),
+        });
+        expect(screen.getByText(/48 al inicio del periodo/)).toBeInTheDocument();
+        expect(screen.queryByText(/40 al/)).not.toBeInTheDocument();
+    });
+
+    it("el enlace de 14 días conserva el entrenador elegido", () => {
+        show({ trainerId: "3" });
+        expect(screen.getByRole("link", { name: /14 días/ })).toHaveAttribute(
+            "href",
+            "/dashboard/org/clients?vista=sin-entrenar-14d&entrenador=3",
+        );
+    });
+
+    it("con un día de historia no ofrece «Desde el principio»", () => {
+        const { unmount } = show();
+        expect(screen.queryByRole("tab", { name: /Todo|Desde el principio/ })).not.toBeInTheDocument();
+        unmount();
+        show({ portfolio: portfolio({ history_since: "2026-11-24" }) });
+        expect(screen.getByRole("tab", { name: "Desde el principio" })).toBeInTheDocument();
+    });
+
+    it("en un centro, lo pendiente de hoy es el Inicio de ese centro", () => {
+        show({ companyWide: false, gymId: 40, compare: undefined });
+        expect(screen.getByRole("link", { name: /pendiente de hoy|cola de hoy/ })).toHaveAttribute(
+            "href",
+            "/dashboard/org/centros/40",
+        );
+    });
+});

@@ -1,41 +1,44 @@
 /**
- * OrgCompareComplianceSparkline.tsx — Misma escala 0–100 para todas las filas (spec 18).
+ * OrgCompareComplianceSparkline.tsx — Cumplimiento semanal en miniatura, 0–100 en todas las filas.
+ * Contexto: tabla de entrenadores y comparador. Quien llama pide antes hasComplianceLine.
+ * Notas de mantenimiento: una semana sin datos corta la línea; no baja a cero.
+ * @author Frontend Team
+ * @since 2026-12-16
  */
 
 import type { OrgCompareRow } from "@nexia/shared";
-import { ORG_COMPARE_COMPLIANCE_SPARKLINE_GAP, weekCompliancePercent } from "@nexia/shared";
+import { weekCompliancePercent } from "@nexia/shared";
 
 const WIDTH = 88;
 const HEIGHT = 28;
+const STROKE = 2;
 
-export function OrgCompareComplianceSparkline({ row }: { row: OrgCompareRow }) {
-    const values = row.compliance_weeks.map((week) => weekCompliancePercent(week));
-    if (!values.some((value) => value != null)) {
-        return (
-            <span className="text-muted-foreground" title={ORG_COMPARE_COMPLIANCE_SPARKLINE_GAP}>
-                —
-            </span>
-        );
-    }
-    const coords = values.map((value, index) => {
-        const x = values.length === 1 ? WIDTH / 2 : (index / (values.length - 1)) * WIDTH;
-        const y = value == null ? null : HEIGHT - (value / 100) * HEIGHT;
-        return { x, y };
-    });
-    const segments: string[] = [];
-    let open: { x: number; y: number } | null = null;
-    coords.forEach((point) => {
-        if (point.y == null) {
+interface Point {
+    x: number;
+    y: number;
+}
+
+function segments(row: OrgCompareRow): string[] {
+    const last = Math.max(row.compliance_weeks.length - 1, 1);
+    const found: string[] = [];
+    let open: Point | null = null;
+    row.compliance_weeks.forEach((week, index) => {
+        const value = weekCompliancePercent(week);
+        if (value == null) {
             open = null;
             return;
         }
-        if (open == null) {
-            open = { x: point.x, y: point.y };
-            return;
-        }
-        segments.push(`M ${open.x} ${open.y} L ${point.x} ${point.y}`);
-        open = { x: point.x, y: point.y };
+        const point: Point = {
+            x: (index / last) * WIDTH,
+            y: HEIGHT - STROKE - (Math.min(value, 100) / 100) * (HEIGHT - STROKE * 2),
+        };
+        if (open != null) found.push(`M ${open.x} ${open.y} L ${point.x} ${point.y}`);
+        open = point;
     });
+    return found;
+}
+
+export function OrgCompareComplianceSparkline({ row }: { row: OrgCompareRow }) {
     return (
         <svg
             width={WIDTH}
@@ -43,23 +46,16 @@ export function OrgCompareComplianceSparkline({ row }: { row: OrgCompareRow }) {
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
             className="shrink-0 text-primary"
             role="img"
-            aria-label={`Cumplimiento por semana de ${row.name}`}
+            aria-label={`Cumplimiento semana a semana de ${row.name}`}
         >
-            <line
-                x1={0}
-                y1={HEIGHT}
-                x2={WIDTH}
-                y2={HEIGHT}
-                className="stroke-border"
-                strokeWidth={1}
-            />
-            {segments.map((path, index) => (
+            <line x1={0} y1={HEIGHT} x2={WIDTH} y2={HEIGHT} className="stroke-border" strokeWidth={1} />
+            {segments(row).map((path) => (
                 <path
-                    key={index}
+                    key={path}
                     d={path}
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth={2}
+                    strokeWidth={STROKE}
                     strokeLinecap="round"
                 />
             ))}

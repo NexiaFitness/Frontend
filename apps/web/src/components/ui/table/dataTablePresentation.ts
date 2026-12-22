@@ -96,6 +96,12 @@ export const NEXIA_DATA_TABLE_LIST_PRIMARY =
 export const NEXIA_DATA_TABLE_LIST_META =
     "block w-full min-w-0 break-words text-sm text-muted-foreground";
 
+/** Etiqueta a la izquierda y cifra a la derecha, con su detalle debajo. */
+export const NEXIA_DATA_TABLE_LIST_LABELED =
+    "flex w-full min-w-0 items-start justify-between gap-3 py-0.5 text-sm text-muted-foreground";
+
+export const NEXIA_DATA_TABLE_LIST_LABELED_VALUE = "min-w-0 text-right text-foreground";
+
 export const NEXIA_DATA_TABLE_BODY = "[&>tr:last-child>td]:border-b-0";
 
 export const NEXIA_DATA_TABLE_MORE_TOGGLE =

@@ -13,7 +13,6 @@ const row = {
     satisfaction_average: 4.2,
     satisfaction_count: 12,
     satisfaction_delta: "",
-    client_net: "+2",
     retention_status: "value",
     retention_retained: 10,
     retention_base: 12,
@@ -45,6 +44,29 @@ describe("parseOrgCompare", () => {
                 ...payload,
                 rows: [{ ...row, compliance_status: "value", compliance_due: null }],
             }),
+        ).toBeNull();
+    });
+
+    it("lee por qué cambian los clientes y cuántos no tienen entrenador", () => {
+        const change = {
+            status: "value", at_start: 16, at_end: 18, net: 2,
+            joined: 0, resumed: 0, assigned: 2, gym_in: 0,
+            left: 0, paused: 0, reassigned: 0, without_trainer: 0, gym_out: 0, left_paused: 0,
+        };
+        const parsed = parseOrgCompare({
+            ...payload,
+            subject: "trainers",
+            clients_without_trainer: 4,
+            rows: [{ ...row, client_change: change }],
+        });
+        expect(parsed?.clients_without_trainer).toBe(4);
+        expect(parsed?.rows[0]?.client_change).toEqual(change);
+        expect(parseOrgCompare(payload)?.rows[0]?.client_change).toBeNull();
+        expect(
+            parseOrgCompare({ ...payload, rows: [{ ...row, client_change: { ...change, assigned: -1 } }] }),
+        ).toBeNull();
+        expect(
+            parseOrgCompare({ ...payload, rows: [{ ...row, client_change: { ...change, net: null } }] }),
         ).toBeNull();
     });
 });

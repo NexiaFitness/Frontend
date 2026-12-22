@@ -1,193 +1,201 @@
 /**
- * orgStatisticsCopy.ts — KPIs y textos de Estadísticas (spec 19 §3.1–3.3).
+ * orgStatisticsCopy.ts — Tarjetas y textos de Estadísticas (spec 19 §3.1–3.3).
+ * Contexto: cada cifra dice de dónde sale. Si falta el periodo anterior no se escribe nada.
+ * Notas de mantenimiento: los clientes del inicio salen de client_change, no de active_at_start.
+ * @author Frontend Team
+ * @since 2026-12-15
  */
 
-import { portfolioMonthMovementCaption } from "@nexia/shared";
-import type { OrgEvolution, OrgPortfolio } from "@nexia/shared";
+import {
+    clientChangeBreakdown,
+    clientChangeHasMovement,
+    portfolioMonthMovementCaption,
+    portfolioMonthMovementParts,
+} from "@nexia/shared";
+import type { OrgEvolution, OrgPortfolio, OrgPortfolioMedian } from "@nexia/shared";
 import { LEAVE_REASON_OPTIONS } from "@/components/clients/clientLeavePresentation";
 import { ORG_NO_DATA, ORG_NO_PREVIOUS_PERIOD } from "./organizationPortalPresentation";
 import type { EvolutionFigure } from "./orgEvolutionCopy";
-import { complianceValueTone, satisfactionValueTone } from "./orgCompareCopy";
+import { ORG_COMPARE_TRAINER_RETENTION, complianceValueTone, satisfactionValueTone } from "./orgCompareCopy";
 import { formatRatioPercent, formatSatisfaction, formatSatisfactionTrend } from "./orgSupervisionCopy";
-import { ORG_WINDOW_COMPLIANCE, ORG_WINDOW_SATISFACTION } from "./orgWindowCopy";
-import { windowDayLabel } from "./orgWindowCopy";
+import { ORG_WINDOW_COMPLIANCE, ORG_WINDOW_SATISFACTION, windowDayLabel } from "./orgWindowCopy";
 
 export const ORG_STAT_ACTIVE = "Clientes activos";
 export const ORG_STAT_RETENTION = "Retención";
-export const ORG_STAT_HISTORY_SINCE = "Datos desde";
-export const ORG_STAT_RETENTION_FOLLOW_COMPANY = "Siguen en la empresa";
-export const ORG_STAT_RETENTION_FOLLOW_TRAINER = "Siguen con el mismo entrenador";
-export const ORG_STAT_LOW_RATINGS = "Valoraciones bajas sin seguimiento";
-export const ORG_STAT_COMPLIANCE_CENTERS = "Una línea por centro.";
-export const ORG_STAT_QUEUE_LINK = "La cola de hoy está en Inicio";
-export const ORG_STAT_TRAINER_LIVE =
-    "Una sesión editada mueve esta tabla. La del centro, no.";
-export const ORG_STAT_TABLES_COMPANY = "Toda la empresa";
+export const ORG_STAT_NOT_YET = "Aún no se puede calcular";
+export const ORG_STAT_QUEUE_LINK = "Ver lo pendiente de hoy";
+export const ORG_STAT_UNFILTERED = "Todos los centros, sin aplicar el filtro";
+export const ORG_STAT_MOVEMENT = "Altas y bajas";
+export const ORG_STAT_LEAVE_REASONS = "Motivos de baja";
+export const ORG_STAT_CARE = "Atención al cliente";
+export const ORG_STAT_SEE_CLIENTS = "Ver clientes";
+export const ORG_STAT_SEE_ATTENTION = "Ver quién requiere atención";
+
+const DAYS_PER_MONTH = 30.4;
+const HOURS_PER_DAY = 24;
+const RETENTION_FEW = "Hacen falta al menos 5 clientes al empezar";
+const COMPLIANCE_FEW = "Menos de 4 sesiones previstas";
+const SATISFACTION_FEW = "Menos de 4 valoraciones";
+const UNKNOWN_LEAVE = "Sin motivo";
+const LEAVE_LABELS = new Map<string, string>(LEAVE_REASON_OPTIONS.map((row) => [row.value, row.label]));
+
+export interface CareFigure {
+    label: string;
+    value: string;
+    meta: string;
+}
 
 export function inactive14Label(count: number): string {
-    return count === 1 ? "1 sin entrenar 14 días" : `${count} sin entrenar 14 días`;
+    return count === 1
+        ? "1 cliente lleva 14 días sin entrenar"
+        : `${count} clientes llevan 14 días sin entrenar`;
 }
 
-const UNKNOWN_LEAVE = "Sin motivo";
-
-const LEAVE_LABELS = new Map(LEAVE_REASON_OPTIONS.map((row) => [row.value, row.label]));
+export function withoutTrainerLabel(count: number): string {
+    return count === 1 ? "1 cliente sin entrenador" : `${count} clientes sin entrenador`;
+}
 
 export function leaveReasonLabel(reason: string): string {
-    if (reason === "unknown") return UNKNOWN_LEAVE;
-    return LEAVE_LABELS.get(reason as (typeof LEAVE_REASON_OPTIONS)[number]["value"]) ?? reason;
+    return reason === "unknown" ? UNKNOWN_LEAVE : (LEAVE_LABELS.get(reason) ?? reason);
 }
 
-export function historySinceNote(
-    portfolio: OrgPortfolio | undefined,
-    compareStart: string | undefined,
-): string | null {
-    const since = portfolio?.history_since ?? compareStart;
-    if (since == null) return null;
-    if (portfolio != null && portfolio.start >= since) return null;
-    return `${ORG_STAT_HISTORY_SINCE} ${windowDayLabel(since)}`;
+function recordSince(portfolio: OrgPortfolio): string | null {
+    const day = portfolio.history_since == null ? null : windowDayLabel(portfolio.history_since, false);
+    return day == null ? null : `Registramos altas y bajas desde el ${day}`;
 }
 
 export function portfolioKpiFigures(
     portfolio: OrgPortfolio,
     evolution: OrgEvolution,
+    byTrainer = false,
 ): EvolutionFigure[] {
     return [
         activeFigure(portfolio),
-        retentionFigure(portfolio),
         complianceFigure(evolution),
         satisfactionFigure(evolution),
+        retentionFigure(portfolio, byTrainer),
     ];
 }
 
 function activeFigure(portfolio: OrgPortfolio): EvolutionFigure {
-    const startLabel =
-        portfolio.active_at_start === 1
-            ? "1 al empezar"
-            : `${portfolio.active_at_start} al empezar`;
-    const paused =
-        portfolio.paused_at_end > 0
-            ? portfolio.paused_at_end === 1
-                ? "1 en pausa"
-                : `${portfolio.paused_at_end} en pausa`
-            : null;
-    const net = portfolio.months.reduce(
-        (sum, month) => sum + month.joined + month.reactivated - month.left,
-        0,
-    );
-    const netLabel = net > 0 ? `+${net} netos` : net < 0 ? `${net} netos` : undefined;
+    const change = portfolio.client_change;
+    const start = change?.at_start == null ? null : `${change.at_start} al inicio del periodo`;
+    const paused = portfolio.paused_at_end > 0 ? `${portfolio.paused_at_end} en pausa` : null;
     return {
         label: ORG_STAT_ACTIVE,
         value: String(portfolio.active_at_end),
-        meta: [startLabel, paused].filter((part) => part != null).join(" · "),
-        caption: netLabel,
+        meta: [start, paused].filter((part) => part != null).join(" · ") || undefined,
+        caption: clientChangeBreakdown(change) ?? undefined,
     };
 }
 
-function retentionFigure(portfolio: OrgPortfolio): EvolutionFigure {
+function retentionFigure(portfolio: OrgPortfolio, byTrainer: boolean): EvolutionFigure {
     const { retention } = portfolio;
-    if (retention.status === "no_history" && portfolio.history_since != null) {
-        return {
-            label: ORG_STAT_RETENTION,
-            value: ORG_NO_DATA,
-            meta: `${ORG_STAT_HISTORY_SINCE} ${windowDayLabel(portfolio.history_since)}`,
-        };
-    }
     if (retention.status !== "value" || retention.ratio == null || retention.base == null) {
+        const few = byTrainer ? ORG_COMPARE_TRAINER_RETENTION : RETENTION_FEW;
         return {
             label: ORG_STAT_RETENTION,
-            value: ORG_NO_DATA,
-            caption: retentionCaption(retention.delta_points, portfolio.compares),
+            value: "—",
+            meta: ORG_STAT_NOT_YET,
+            caption: (retention.status === "no_history" ? recordSince(portfolio) : few) ?? undefined,
         };
     }
-    const detail =
-        retention.retained != null
-            ? `${retention.retained} de ${retention.base} siguen`
-            : undefined;
     return {
         label: ORG_STAT_RETENTION,
         value: formatRatioPercent(retention.ratio),
-        meta: detail,
-        caption: retentionCaption(retention.delta_points, portfolio.compares),
+        meta:
+            retention.retained == null
+                ? undefined
+                : `Siguen ${retention.retained} de los ${retention.base} que había`,
+        caption: change(portfolio.compares, retention.delta_points, " puntos"),
     };
 }
 
-function retentionCaption(delta: string, compares: boolean): string | undefined {
-    if (!compares || delta === "") return undefined;
-    const text = formatSatisfactionTrend(delta);
-    if (text == null || text === ORG_NO_PREVIOUS_PERIOD) return text;
-    return `${text} puntos`;
-}
-
 function complianceFigure(row: OrgEvolution): EvolutionFigure {
-    if (
-        row.compliance_status !== "value" ||
-        row.compliance_completed == null ||
-        row.compliance_due == null ||
-        row.compliance_due === 0
-    ) {
-        return {
-            label: ORG_WINDOW_COMPLIANCE,
-            value: ORG_NO_DATA,
-            caption: evolutionDelta(row, row.compliance_delta, true),
-        };
+    const { compliance_completed: completed, compliance_due: due } = row;
+    if (row.compliance_status !== "value" || completed == null || due == null || due === 0) {
+        return { label: ORG_WINDOW_COMPLIANCE, value: ORG_NO_DATA, meta: COMPLIANCE_FEW };
     }
     return {
         label: ORG_WINDOW_COMPLIANCE,
-        value: formatRatioPercent(row.compliance_completed / row.compliance_due),
-        meta: `${row.compliance_completed} de ${row.compliance_due}`,
-        caption: evolutionDelta(row, row.compliance_delta, true),
-        tone: complianceValueTone(row.compliance_completed, row.compliance_due),
+        value: formatRatioPercent(completed / due),
+        meta: `${completed} de ${due} sesiones previstas`,
+        caption: change(row.compares, row.compliance_delta, " puntos"),
+        tone: complianceValueTone(completed, due),
     };
 }
 
 function satisfactionFigure(row: OrgEvolution): EvolutionFigure {
     if (row.satisfaction_average == null) {
-        return {
-            label: ORG_WINDOW_SATISFACTION,
-            value: ORG_NO_DATA,
-            caption: evolutionDelta(row, row.satisfaction_delta, false),
-        };
+        return { label: ORG_WINDOW_SATISFACTION, value: ORG_NO_DATA, meta: SATISFACTION_FEW };
     }
     const count = row.satisfaction_count ?? 0;
     return {
         label: ORG_WINDOW_SATISFACTION,
         value: formatSatisfaction(row.satisfaction_average),
-        meta: count === 1 ? "1 valoración" : `${count} valoraciones`,
-        caption: evolutionDelta(row, row.satisfaction_delta, false),
+        meta: `Sobre 5 · ${count} ${count === 1 ? "valoración" : "valoraciones"}`,
+        caption: change(row.compares, row.satisfaction_delta, ""),
         tone: satisfactionValueTone(row.satisfaction_average),
     };
 }
 
-function evolutionDelta(row: OrgEvolution, delta: string, points: boolean): string | undefined {
-    if (!row.compares || delta === "") return undefined;
+function change(compares: boolean, delta: string, unit: string): string | undefined {
+    if (!compares) return undefined;
     const text = formatSatisfactionTrend(delta);
-    if (text == null) return undefined;
-    if (text === ORG_NO_PREVIOUS_PERIOD || !points) return text;
-    return `${text} puntos`;
+    if (text == null || text === ORG_NO_PREVIOUS_PERIOD) return undefined;
+    return `${text}${unit} frente al periodo anterior`;
 }
 
-export function formatMedianDays(median: OrgPortfolio["median_tenure_days"]): string {
-    if (median.status !== "value" || median.median == null) return ORG_NO_DATA;
-    const months = median.median / 30.4;
-    return `${months.toLocaleString("es-ES", { maximumFractionDigits: 1 })} meses`;
+/** Sin altas, bajas ni otro cambio, el bloque entero es esta línea. */
+export function quietMovementLine(portfolio: OrgPortfolio): string | null {
+    const moved =
+        portfolioMonthMovementParts(portfolio.months).length > 0 ||
+        clientChangeHasMovement(portfolio.client_change);
+    if (moved) return null;
+    const unknown = portfolio.client_change?.status === "no_history";
+    return (unknown ? recordSince(portfolio) : null) ?? portfolioMonthMovementCaption(portfolio.months);
 }
 
-export function formatMedianCount(median: OrgPortfolio["first_session_median_days"]): string {
-    if (median.status !== "value" || median.median == null) return ORG_NO_DATA;
-    const days = Math.round(median.median);
-    return days === 1 ? "1 día" : `${days} días`;
+function decimal(value: number): string {
+    return value.toLocaleString("es-ES", { maximumFractionDigits: 1 });
 }
 
-export function formatMedianHours(median: OrgPortfolio["feedback_response_median_hours"]): string {
-    if (median.status !== "value" || median.median == null) return ORG_NO_DATA;
-    const days = median.median / 24;
-    if (days >= 1) {
-        return `${days.toLocaleString("es-ES", { maximumFractionDigits: 1 })} días`;
+function days(value: number): string {
+    const rounded = Math.round(value);
+    return rounded === 1 ? "1 día" : `${rounded} días`;
+}
+
+function months(value: number): string {
+    if (value < DAYS_PER_MONTH) return days(value);
+    const text = decimal(value / DAYS_PER_MONTH);
+    return text === "1" ? "1 mes" : `${text} meses`;
+}
+
+export function formatHours(value: number): string {
+    return value >= HOURS_PER_DAY ? days(value / HOURS_PER_DAY) : `${decimal(value)} h`;
+}
+
+function median(row: OrgPortfolioMedian): number | null {
+    return row.status === "value" ? row.median : null;
+}
+
+/** Solo las que ya se pueden calcular. Una mediana se explica: la mitad queda a cada lado. */
+export function careFigures(portfolio: OrgPortfolio): CareFigure[] {
+    const first = median(portfolio.first_session_median_days);
+    const reply = median(portfolio.feedback_response_median_hours);
+    const tenure = median(portfolio.median_tenure_days);
+    const figures: CareFigure[] = [];
+    if (first != null) {
+        const value = days(first);
+        figures.push({ label: "Del alta a la primera sesión", value, meta: `La mitad tarda ${value} o menos` });
     }
-    const hours = median.median;
-    return `${hours.toLocaleString("es-ES", { maximumFractionDigits: 1 })} h`;
-}
-
-export function monthMovementTotal(portfolio: OrgPortfolio): string {
-    return portfolioMonthMovementCaption(portfolio.months);
+    if (reply != null) {
+        const value = formatHours(reply);
+        figures.push({ label: "Tiempo en responder comentarios", value, meta: `La mitad se responde en ${value} o menos` });
+    }
+    if (tenure != null) {
+        const value = months(tenure);
+        figures.push({ label: "Tiempo como cliente", value, meta: `La mitad lleva ${value} o más` });
+    }
+    return figures;
 }

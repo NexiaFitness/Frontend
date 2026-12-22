@@ -12,6 +12,8 @@ import {
     NEXIA_DATA_TABLE_DETAIL_LABEL,
     NEXIA_DATA_TABLE_DETAIL_VALUE,
     NEXIA_DATA_TABLE_LIST_EXPANDED,
+    NEXIA_DATA_TABLE_LIST_LABELED,
+    NEXIA_DATA_TABLE_LIST_LABELED_VALUE,
     NEXIA_DATA_TABLE_LIST_LINK,
     NEXIA_DATA_TABLE_LIST_LINK_PLAIN,
     NEXIA_DATA_TABLE_LIST_MAIN,
@@ -160,11 +162,18 @@ export function ListRow<T>({
                     {listLabeledValue(column.header, column.cell(row), index > 0)}
                 </span>
             ))}
-            {secondary.map((column) => (
-                <span key={column.id} className={NEXIA_DATA_TABLE_LIST_META}>
-                    {listLabeledValue(column.header, column.cell(row), true)}
-                </span>
-            ))}
+            {secondary.map((column) =>
+                column.listLabel === true ? (
+                    <span key={column.id} className={NEXIA_DATA_TABLE_LIST_LABELED}>
+                        <span>{column.header}</span>
+                        <span className={NEXIA_DATA_TABLE_LIST_LABELED_VALUE}>{column.cell(row)}</span>
+                    </span>
+                ) : (
+                    <span key={column.id} className={NEXIA_DATA_TABLE_LIST_META}>
+                        {listLabeledValue(column.header, column.cell(row), true)}
+                    </span>
+                ),
+            )}
         </>
     );
 

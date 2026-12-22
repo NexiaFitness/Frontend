@@ -1,5 +1,23 @@
 # Changelog — @nexia/shared
 
+## 9.0.0 — 2026-12-22
+
+### Changed (Estadísticas)
+
+- `OrgCompareRow` deja de tener `client_net`. El cambio de clientes llega en `client_change`: cuántos había al empezar, cuántos hay y por qué causas. `null` si la fila no lo trae.
+- `OrgPortfolio` añade `client_change`. `active_at_start` sigue llegando para la web publicada; lo nuevo lee `client_change.at_start`.
+- `formatSessionsPerClientValue` escribe «Ninguna sesión» cuando no hay ninguna, y el singular.
+- `portfolioMonthMovementCaption` respeta el singular («1 alta») y dice «Nadie se ha dado de alta ni de baja».
+- `compareComplianceChartEmptyMessage`, `compareHasValuedComplianceWeek` y sus textos se sustituyen por `complianceLineGap` y `hasComplianceLine`, por fila.
+- Se quita `monthCensusBarWidthPercent`, sin uso.
+- Los tests de Estadísticas pasan a `.spec.ts`: con `.test.ts` este paquete no los ejecutaba.
+
+### Added
+
+- `OrgCompare.clients_without_trainer`, solo con entrenadores.
+- `readClientChange`, `clientChangeLine`, `clientChangeBreakdown`, `clientChangeHasMovement` y `clientChangeNeedsBreakdown`.
+- `parseCompareSelection`, `serializeCompareSelection`, `toggleCompareSelection` y `canCompareSelection`: de 2 a 4, en la URL.
+
 ## 8.0.0 — 2026-12-15
 
 ### Changed (baja con motivo)

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
     complianceRatioPercent,
     monthCensusBarMax,
-    monthCensusBarWidthPercent,
     portfolioMonthMovementCaption,
     sumLeaveReasonCounts,
     weekCompliancePercent,
@@ -16,17 +15,19 @@ describe("orgStatisticsMath", () => {
     it("builds month movement caption", () => {
         expect(
             portfolioMonthMovementCaption([{ joined: 1, left: 0, reactivated: 2 }]),
-        ).toBe("1 altas · 2 reactivados");
+        ).toBe("1 alta · 2 vuelven");
+        expect(portfolioMonthMovementCaption([{ joined: 2, left: 1, reactivated: 1 }])).toBe(
+            "2 altas · 1 baja · 1 vuelve",
+        );
+        expect(portfolioMonthMovementCaption([])).toBe("Nadie se ha dado de alta ni de baja");
     });
 
-    it("computes bar max and width", () => {
+    it("computes bar max", () => {
         const months = [
             { joined: 3, left: 1, reactivated: 0 },
             { joined: 0, left: 5, reactivated: 0 },
         ];
         expect(monthCensusBarMax(months)).toBe(5);
-        expect(monthCensusBarWidthPercent(2, 10)).toBe("20%");
-        expect(monthCensusBarWidthPercent(1, 10)).toBe("8%");
     });
 
     it("compliance ratio percent", () => {

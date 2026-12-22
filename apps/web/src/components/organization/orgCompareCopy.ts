@@ -1,9 +1,19 @@
 /**
- * orgCompareCopy.ts — Textos de la tabla que compara centros o entrenadores.
- * El cambio es texto. El tono marca un suelo ya cerrado (80 % y 50 %, nota bajo 4).
+ * orgCompareCopy.ts — Textos y celdas de la tabla que compara centros o entrenadores.
+ * Contexto: cada porcentaje lleva su base. El tono marca un límite fijo (80 % y 50 %, nota
+ * bajo 4), nunca al mejor ni al peor de la tabla.
+ * Notas de mantenimiento: lo que falta en todas las filas no ocupa columna; compareNotes lo
+ * dice una sola vez encima de la tabla.
+ * @author Frontend Team
+ * @since 2026-12-15
  */
 
-import { formatSessionsPerClientValue } from "@nexia/shared";
+import {
+    clientChangeHasMovement,
+    clientChangeLine,
+    clientChangeNeedsBreakdown,
+    formatSessionsPerClientValue,
+} from "@nexia/shared";
 import type { OrgCompare, OrgCompareRow } from "@nexia/shared";
 import { ORG_NO_DATA, ORG_NO_PREVIOUS_PERIOD } from "./organizationPortalPresentation";
 import {
@@ -14,30 +24,48 @@ import {
 } from "./orgSupervisionCopy";
 import { windowDayLabel } from "./orgWindowCopy";
 
-const RETENTION_FOLLOW_COMPANY = "Siguen en la empresa";
-const RETENTION_FOLLOW_TRAINER = "Siguen con el mismo entrenador";
-
 export const ORG_COMPARE_CENTERS = "Centros";
 export const ORG_COMPARE_TRAINERS = "Entrenadores";
 export const ORG_COMPARE_NAME_CENTER = "Centro";
 export const ORG_COMPARE_NAME_TRAINER = "Entrenador";
 export const ORG_COMPARE_ACTIVE = "Clientes";
-export const ORG_COMPARE_NET = "Netos";
+export const ORG_COMPARE_BREAKDOWN = "Detalle del cambio";
 export const ORG_COMPARE_RETENTION = "Retención";
 export const ORG_COMPARE_COMPLIANCE = "Cumplimiento";
 export const ORG_COMPARE_SATISFACTION = "Satisfacción";
 export const ORG_COMPARE_SESSIONS = "Sesiones por cliente";
-export const ORG_COMPARE_WITHOUT_NEXT = "Sin próxima (hoy)";
-export const ORG_COMPARE_LOW_RATINGS = "Valor. bajas sin seguimiento";
+export const ORG_COMPARE_WITHOUT_NEXT = "Sin próxima sesión";
+export const ORG_COMPARE_LOW_RATINGS = "Valoraciones bajas sin atender";
 export const ORG_COMPARE_EMPTY_CENTERS = "No hay centros en este alcance.";
 export const ORG_COMPARE_EMPTY_TRAINERS = "Ningún entrenador tiene clientes en este periodo.";
-export const ORG_COMPARE_LIVE =
-    "Cálculo vivo. Una sesión editada mueve estas filas. La ventana de 28 días cerrada, no.";
+export const ORG_COMPARE_FLAT = "Sin cambios de clientes en este periodo.";
+export const ORG_COMPARE_TRAINER_RETENTION =
+    "La retención de un entrenador se calcula con 8 clientes o más y desde 3 meses.";
 
-const NO_PREVIOUS = "no_previous_period";
 const COMPLIANCE_CLEAR = 0.8;
 const COMPLIANCE_URGENT = 0.5;
 const SATISFACTION_PLAIN_FROM = 4;
+
+export interface CompareCell {
+    value: string;
+    detail: string | null;
+    tone: OrgFigureTone;
+}
+
+export type CompareMetricId =
+    | "compliance"
+    | "satisfaction"
+    | "retention"
+    | "sessions"
+    | "without_next"
+    | "low_ratings";
+
+export interface CompareMetric {
+    id: CompareMetricId;
+    label: string;
+    cell: (row: OrgCompareRow) => CompareCell;
+    has: (row: OrgCompareRow) => boolean;
+}
 
 export function complianceValueTone(completed: number, due: number): OrgFigureTone {
     if (due <= 0) return "neutral";
@@ -48,8 +76,7 @@ export function complianceValueTone(completed: number, due: number): OrgFigureTo
 }
 
 export function satisfactionValueTone(average: number): OrgFigureTone {
-    if (average < SATISFACTION_PLAIN_FROM) return "warning";
-    return "neutral";
+    return average < SATISFACTION_PLAIN_FROM ? "warning" : "neutral";
 }
 
 export function compareTitle(row: OrgCompare): string {
@@ -64,125 +91,160 @@ export function compareEmpty(row: OrgCompare): string {
     return row.subject === "trainers" ? ORG_COMPARE_EMPTY_TRAINERS : ORG_COMPARE_EMPTY_CENTERS;
 }
 
-export function compareLiveNote(row: OrgCompare): string | null {
-    return row.live ? ORG_COMPARE_LIVE : null;
+function plain(value: string, detail: string | null = null): CompareCell {
+    return { value, detail, tone: "neutral" };
 }
 
-export function compareHistoryNote(row: OrgCompare): string | null {
-    if (row.history_since == null || row.start >= row.history_since) return null;
-    return `Datos desde ${windowDayLabel(row.history_since)}`;
+/** La línea del cambio solo entra si alguna fila se ha movido; si no, se dice arriba. */
+export function compareActiveCell(row: OrgCompareRow, withChange: boolean): CompareCell {
+    if (row.active_clients == null) return plain(ORG_NO_DATA);
+    return plain(String(row.active_clients), withChange ? clientChangeLine(row.client_change) : null);
 }
 
-/**
- * When the whole table lacks a previous window, one line is enough.
- * A single center that opened later still says it on its own cell.
- */
-export function comparePeriodNote(row: OrgCompare): string | null {
-    const deltas = row.rows.flatMap((item) => [
-        item.active_delta,
-        item.compliance_delta,
-        item.satisfaction_delta,
-    ]);
-    const present = deltas.filter((delta) => delta !== "");
-    if (present.length === 0 || present.some((delta) => delta !== NO_PREVIOUS)) return null;
-    return ORG_NO_PREVIOUS_PERIOD;
-}
-
-export function compareActiveCell(
-    row: OrgCompareRow,
-    omitMissing = false,
-): { value: string; detail: string | null } {
-    if (row.active_clients == null) return { value: ORG_NO_DATA, detail: null };
-    return { value: String(row.active_clients), detail: countCaption(row.active_delta, omitMissing) };
-}
-
-export function compareComplianceCell(
-    row: OrgCompareRow,
-    omitMissing = false,
-): { value: string; detail: string | null } {
-    if (row.compliance_status !== "value" || row.compliance_completed == null || row.compliance_due == null) {
-        return { value: ORG_NO_DATA, detail: null };
+export function compareComplianceCell(row: OrgCompareRow): CompareCell {
+    const { compliance_completed: completed, compliance_due: due } = row;
+    if (row.compliance_status !== "value" || completed == null || due == null || due === 0) {
+        return plain(ORG_NO_DATA);
     }
-    const ratio = row.compliance_due === 0 ? 0 : row.compliance_completed / row.compliance_due;
-    const sample = `${row.compliance_completed} de ${row.compliance_due}`;
     return {
-        value: formatRatioPercent(ratio),
-        detail: joinDetail(sample, pointCaption(row.compliance_delta, omitMissing)),
+        value: formatRatioPercent(completed / due),
+        detail: joinDetail(`${completed} de ${due}`, pointCaption(row.compliance_delta)),
+        tone: complianceValueTone(completed, due),
     };
 }
 
-export function compareNetCell(row: OrgCompareRow): { value: string; detail: string | null } {
-    if (row.client_net === "") return { value: "—", detail: null };
-    return { value: row.client_net, detail: null };
-}
-
-export function compareRetentionCell(
-    row: OrgCompareRow,
-    omitMissing = false,
-): { value: string; detail: string | null } {
-    if (row.retention_status === "no_history") {
-        return { value: ORG_NO_DATA, detail: "Historia incompleta" };
+export function compareRetentionCell(row: OrgCompareRow): CompareCell {
+    const { retention_base: base, retention_retained: retained } = row;
+    if (row.retention_status !== "value" || base == null || retained == null || base === 0) {
+        return plain(ORG_NO_DATA);
     }
-    if (row.retention_status !== "value" || row.retention_base == null || row.retention_retained == null) {
-        return { value: ORG_NO_DATA, detail: null };
-    }
-    const ratio = row.retention_base === 0 ? 0 : row.retention_retained / row.retention_base;
-    const company = `${RETENTION_FOLLOW_COMPANY}: ${row.retention_retained} de ${row.retention_base}`;
-    const same =
-        row.retained_same_trainer != null
-            ? `${RETENTION_FOLLOW_TRAINER}: ${row.retained_same_trainer}`
-            : null;
-    const detailParts = [company, same, pointCaption(row.retention_delta, omitMissing)].filter(
-        (part) => part != null && part !== "",
+    const same = row.retained_same_trainer;
+    const parts = [
+        `${retained === 1 ? "Sigue" : "Siguen"} ${retained} de ${base}`,
+        same == null ? null : `${same} ${same === 1 ? "sigue" : "siguen"} con el mismo entrenador`,
+        pointCaption(row.retention_delta),
+    ];
+    return plain(
+        formatRatioPercent(retained / base),
+        parts.filter((part) => part != null).join(" · "),
     );
+}
+
+export function compareSatisfactionCell(row: OrgCompareRow): CompareCell {
+    const { satisfaction_average: average, satisfaction_count: count } = row;
+    if (average == null || count == null) return plain(ORG_NO_DATA);
     return {
-        value: formatRatioPercent(ratio),
-        detail: detailParts.join(" · "),
+        value: formatSatisfaction(average),
+        detail: joinDetail(count === 1 ? "1 valoración" : `${count} valoraciones`, scoreCaption(row.satisfaction_delta)),
+        tone: satisfactionValueTone(average),
     };
 }
 
-export function compareSessionsPerClientCell(row: OrgCompareRow): { value: string; detail: string | null } {
-    return formatSessionsPerClientValue(row);
+function compareWithoutNextCell(row: OrgCompareRow): CompareCell {
+    const count = row.clients_without_next_session;
+    if (count == null) return plain(ORG_NO_DATA);
+    // El recuento es de hoy y los clientes son de ayer: con una alta de hoy no hay base que escribir.
+    const total = row.active_clients;
+    return plain(total == null || count > total ? String(count) : `${count} de ${total}`);
 }
 
-export function compareWithoutNextCell(row: OrgCompareRow): { value: string; detail: string | null } {
-    if (row.clients_without_next_session == null) return { value: "—", detail: null };
-    return { value: String(row.clients_without_next_session), detail: null };
+const SHARED_METRICS: CompareMetric[] = [
+    {
+        id: "compliance",
+        label: ORG_COMPARE_COMPLIANCE,
+        cell: compareComplianceCell,
+        has: (row) => row.compliance_status === "value",
+    },
+    {
+        id: "satisfaction",
+        label: ORG_COMPARE_SATISFACTION,
+        cell: compareSatisfactionCell,
+        has: (row) => row.satisfaction_average != null,
+    },
+    {
+        id: "retention",
+        label: ORG_COMPARE_RETENTION,
+        cell: compareRetentionCell,
+        has: (row) => row.retention_status === "value",
+    },
+];
+
+const TRAINER_METRICS: CompareMetric[] = [
+    {
+        id: "sessions",
+        label: ORG_COMPARE_SESSIONS,
+        cell: (row) => ({ ...formatSessionsPerClientValue(row), tone: "neutral" }),
+        has: (row) => row.sessions_per_client_status === "value",
+    },
+    {
+        id: "without_next",
+        label: ORG_COMPARE_WITHOUT_NEXT,
+        cell: compareWithoutNextCell,
+        has: (row) => row.clients_without_next_session != null,
+    },
+    {
+        id: "low_ratings",
+        label: ORG_COMPARE_LOW_RATINGS,
+        cell: (row) => plain(String(row.low_ratings_open_count)),
+        has: () => true,
+    },
+];
+
+function allMetrics(table: OrgCompare): CompareMetric[] {
+    return table.subject === "trainers" ? [...SHARED_METRICS, ...TRAINER_METRICS] : SHARED_METRICS;
 }
 
-export function compareLowRatingsCell(row: OrgCompareRow): { value: string; detail: string | null } {
-    return { value: String(row.low_ratings_open_count), detail: null };
+/** Los datos que tiene al menos una fila. */
+export function compareMetrics(table: OrgCompare): CompareMetric[] {
+    return allMetrics(table).filter((metric) => table.rows.some(metric.has));
 }
 
-export function compareSatisfactionCell(
-    row: OrgCompareRow,
-    omitMissing = false,
-): { value: string; detail: string | null } {
-    if (row.satisfaction_average == null || row.satisfaction_count == null) {
-        return { value: ORG_NO_DATA, detail: null };
+export function compareHasMovement(table: OrgCompare): boolean {
+    return table.rows.some((row) => clientChangeHasMovement(row.client_change));
+}
+
+export function compareNeedsBreakdown(table: OrgCompare): boolean {
+    return table.rows.some((row) => clientChangeNeedsBreakdown(row.client_change));
+}
+
+/** Lo que falta en toda la tabla, una vez y en palabras. */
+export function compareNotes(table: OrgCompare): string[] {
+    if (table.rows.length === 0) return [];
+    const notes: string[] = [];
+    const missing = allMetrics(table).filter((metric) => !table.rows.some(metric.has));
+    const beforeRecord = table.rows.every((row) => row.client_change?.status === "no_history");
+    const since = table.history_since == null ? null : windowDayLabel(table.history_since, false);
+    if (beforeRecord && since != null) {
+        notes.push(
+            `El cambio de clientes y la retención aún no se pueden calcular: registramos altas y bajas desde el ${since}.`,
+        );
+    } else if (table.rows.every((row) => row.client_change != null) && !compareHasMovement(table)) {
+        notes.push(ORG_COMPARE_FLAT);
     }
-    const sample = row.satisfaction_count === 1 ? "1 valoración" : `${row.satisfaction_count} valoraciones`;
-    return {
-        value: formatSatisfaction(row.satisfaction_average),
-        detail: joinDetail(sample, scoreCaption(row.satisfaction_delta, omitMissing)),
-    };
+    const lacksRetention = !beforeRecord && missing.some((metric) => metric.id === "retention");
+    if (lacksRetention && table.subject === "trainers") notes.push(ORG_COMPARE_TRAINER_RETENTION);
+    const others = missing.filter(
+        (metric) => metric.id !== "retention" || (lacksRetention && table.subject === "centers"),
+    );
+    if (others.length > 0) {
+        notes.push(`Aún no hay datos suficientes de ${joinWords(others.map((metric) => metric.label.toLowerCase()))}.`);
+    }
+    return notes;
 }
 
-function countCaption(delta: string, omitMissing: boolean): string | null {
-    if (delta === "" || (omitMissing && delta === NO_PREVIOUS)) return null;
-    if (delta === NO_PREVIOUS) return ORG_NO_PREVIOUS_PERIOD;
-    return /^[+-]\d+$/.test(delta) ? delta : null;
+function joinWords(words: string[]): string {
+    if (words.length < 2) return words.join("");
+    return `${words.slice(0, -1).join(", ")} y ${words[words.length - 1]}`;
 }
 
-function pointCaption(delta: string, omitMissing: boolean): string | null {
-    const text = scoreCaption(delta, omitMissing);
-    if (text == null || text === ORG_NO_PREVIOUS_PERIOD) return text;
-    return `${text} puntos`;
+function scoreCaption(delta: string): string | null {
+    const text = formatSatisfactionTrend(delta);
+    return text == null || text === ORG_NO_PREVIOUS_PERIOD ? null : text;
 }
 
-function scoreCaption(delta: string, omitMissing: boolean): string | null {
-    if (omitMissing && delta === NO_PREVIOUS) return null;
-    return formatSatisfactionTrend(delta) ?? null;
+function pointCaption(delta: string): string | null {
+    const text = scoreCaption(delta);
+    return text == null ? null : `${text} puntos`;
 }
 
 function joinDetail(sample: string, caption: string | null): string {

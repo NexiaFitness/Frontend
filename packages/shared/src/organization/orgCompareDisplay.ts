@@ -9,6 +9,7 @@ import type { OrgCompareRow } from "../types/orgCompare";
 import { sessionsPerClientRatio } from "./orgStatisticsMath";
 
 const NO_DATA = "Sin datos";
+const NO_SESSIONS = "Ninguna sesión";
 
 export function formatSessionsPerClientValue(
     row: OrgCompareRow,
@@ -19,8 +20,11 @@ export function formatSessionsPerClientValue(
         return { value: NO_DATA, detail: null };
     }
     const completed = row.sessions_per_client_completed;
+    if (completed === 0) {
+        return { value: NO_SESSIONS, detail: null };
+    }
     return {
         value: ratio.toLocaleString(locale, { maximumFractionDigits: 1 }),
-        detail: completed != null ? `${completed} sesiones` : null,
+        detail: completed != null ? `${completed} ${completed === 1 ? "sesión" : "sesiones"}` : null,
     };
 }

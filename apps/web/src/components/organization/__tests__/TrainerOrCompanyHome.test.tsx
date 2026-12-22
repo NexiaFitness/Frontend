@@ -21,6 +21,9 @@ const orgQuery = vi.hoisted(() => ({
     current: {
         data: undefined as OrganizationWithRoleOut[] | undefined,
         isError: false,
+        isFetching: false,
+        /** Una lista ya recibida lleva su hora: sin ella el hook no la da por buena. */
+        startedTimeStamp: 1,
         error: undefined as unknown,
         refetch: () => undefined,
     },
@@ -62,7 +65,7 @@ function personal(): OrganizationWithRoleOut {
 
 describe("TrainerOrCompanyHome", () => {
     afterEach(() => {
-        orgQuery.current = { data: undefined, isError: false, error: undefined, refetch: () => undefined };
+        orgQuery.current.data = undefined;
         clearReduxMocks();
     });
 

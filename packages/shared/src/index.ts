@@ -16,9 +16,9 @@ export * from "./barrels/utils";
 export * from "./barrels/session-programming";
 export * from "./barrels/platform";
 export {
-    ORG_COMPARE_COMPLIANCE_SPARKLINE_GAP,
-    ORG_COMPARE_COMPLIANCE_WEEKS_EMPTY,
-    ORG_COMPARE_COMPLIANCE_WEEKS_GAP,
-    compareComplianceChartEmptyMessage,
-    compareHasValuedComplianceWeek,
+    ORG_COMPLIANCE_WEEKS_EMPTY,
+    ORG_COMPLIANCE_WEEKS_FLOOR,
+    ORG_COMPLIANCE_WEEKS_SINGLE,
+    complianceLineGap,
+    hasComplianceLine,
 } from "./organization/orgCompareChartCopy";

@@ -8,8 +8,8 @@ import { useId } from "react";
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { OrgSeriesPoint } from "@nexia/shared";
 import { AthleteProgressChartTooltip } from "@/components/athlete/progress/AthleteProgressChartTooltip";
-import { evenAxisLabels } from "./orgEvolutionCopy";
-import { windowDayLabel, windowRangeShort } from "./orgWindowCopy";
+import { evenAxisLabels, weekLabel } from "./orgEvolutionCopy";
+import { windowDayLabel } from "./orgWindowCopy";
 import {
     ATHLETE_CHART_AXIS,
     ATHLETE_CHART_GRID_STROKE,
@@ -19,29 +19,34 @@ import {
     ORG_EVOLUTION_STROKE,
 } from "./orgEvolutionPresentation";
 
-type ChartUnit = "count" | "percent" | "score" | "ratio";
+type ChartUnit = "count" | "percent";
 
 const UNIT_CAPTION: Record<ChartUnit, string> = {
     count: "Clientes activos",
     percent: "Cumplimiento",
-    score: "Satisfacción",
-    ratio: "Por cliente activo",
 };
 
 export function OrgLineChart({
     points,
     unit,
     filled = true,
+    label,
+    height = ATHLETE_PROGRESS_CHART_HEIGHT,
+    maxTicks,
 }: {
     points: OrgSeriesPoint[];
     unit: ChartUnit;
     filled?: boolean;
+    /** Nombre accesible. Los números van en texto al lado, no solo en el dibujo. */
+    label: string;
+    height?: number;
+    maxTicks?: number;
 }) {
     const gradientId = useId().replace(/:/g, "");
     const valued = points.filter((point) => point.value != null).length;
     const data = points.map((point) => ({
         label: axisLabel(point),
-        tip: tipLabel(point),
+        tip: tipLabel(point, unit),
         value: point.value == null ? null : scaled(point.value, unit),
     }));
     const domain = yDomain(
@@ -49,8 +54,8 @@ export function OrgLineChart({
         unit,
     );
     return (
-        <div className={ORG_EVOLUTION_CHART}>
-            <ResponsiveContainer width="100%" height={ATHLETE_PROGRESS_CHART_HEIGHT}>
+        <div className={ORG_EVOLUTION_CHART} role="img" aria-label={label}>
+            <ResponsiveContainer width="100%" height={height}>
                 <ComposedChart data={data} margin={ATHLETE_CHART_MARGIN}>
                     <defs>
                         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -65,7 +70,7 @@ export function OrgLineChart({
                         axisLine={false}
                         tickLine={false}
                         interval={0}
-                        ticks={evenAxisLabels(data.map((row) => row.label))}
+                        ticks={evenAxisLabels(data.map((row) => row.label), maxTicks)}
                         padding={{ left: 24, right: 16 }}
                         tickMargin={8}
                     />
@@ -75,8 +80,8 @@ export function OrgLineChart({
                         tickLine={false}
                         width={36}
                         domain={domain}
-                        allowDecimals={unit === "ratio"}
-                        ticks={unit === "score" ? [1, 2, 3, 4, 5] : unit === "percent" ? [0, 25, 50, 75, 100] : undefined}
+                        allowDecimals={false}
+                        ticks={unit === "percent" ? [0, 50, 100] : undefined}
                     />
                     <Tooltip
                         cursor={{ stroke: "hsl(var(--border))", strokeWidth: 1 }}
@@ -123,9 +128,9 @@ function axisLabel(point: OrgSeriesPoint): string {
     return windowDayLabel(point.end, false) ?? point.end;
 }
 
-function tipLabel(point: OrgSeriesPoint): string {
-    if (point.start === point.end) return windowDayLabel(point.start, false) ?? point.start;
-    return windowRangeShort(point.start, point.end) ?? point.start;
+function tipLabel(point: OrgSeriesPoint, unit: ChartUnit): string {
+    if (unit === "percent") return weekLabel(point);
+    return windowDayLabel(point.end, false) ?? point.end;
 }
 
 function scaled(value: number, unit: ChartUnit): number {
@@ -140,20 +145,11 @@ function countCeiling(max: number): number {
 
 function yDomain(values: number[], unit: ChartUnit): [number, number] {
     if (unit === "percent") return [0, 100];
-    if (unit === "score") return [1, 5];
-    const max = values.length > 0 ? Math.max(...values) : 0;
-    if (unit === "count") return [0, countCeiling(max)];
-    if (max <= 0) return [0, 1];
-    const padded = max * 1.25;
-    return [0, padded <= 1 ? 1 : Math.ceil(padded * 2) / 2];
+    return [0, countCeiling(values.length > 0 ? Math.max(...values) : 0)];
 }
 
 function formatUnit(value: unknown, unit: ChartUnit): string {
     const number = typeof value === "number" ? value : Number(value);
     if (!Number.isFinite(number)) return "";
-    if (unit === "percent") return `${Math.round(number)} %`;
-    if (unit === "score" || unit === "ratio") {
-        return number.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    }
-    return String(Math.round(number));
+    return unit === "percent" ? `${Math.round(number)} %` : String(Math.round(number));
 }

@@ -18,6 +18,8 @@ export interface NexiaDataTableColumn<T> {
     priority: NexiaColumnPriority;
     sortable?: boolean;
     sortValue?: (row: T) => string | number;
+    /** En la lista móvil escribe la cabecera junto a la celda. Para celdas que no son texto suelto. */
+    listLabel?: boolean;
     cell: (row: T) => React.ReactNode;
 }
 

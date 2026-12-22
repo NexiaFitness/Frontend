@@ -1,121 +1,111 @@
+/**
+ * orgCompareCopy.test.ts — Celdas y avisos de la tabla de centros y entrenadores.
+ * @author Frontend Team
+ * @since 2026-12-15
+ */
+
 import { describe, expect, it } from "vitest";
-import type { OrgCompareRow } from "@nexia/shared";
 import {
-    ORG_COMPARE_LIVE,
+    ORG_COMPARE_FLAT,
+    ORG_COMPARE_TRAINER_RETENTION,
     compareActiveCell,
     compareComplianceCell,
-    compareLiveNote,
-    comparePeriodNote,
+    compareMetrics,
+    compareNotes,
+    compareRetentionCell,
     compareSatisfactionCell,
 } from "../orgCompareCopy";
-
-const valued: OrgCompareRow = {
-    id: 1,
-    name: "Centro Norte",
-    active_clients: 18,
-    active_delta: "+1",
-    compliance_status: "value",
-    compliance_completed: 80,
-    compliance_due: 100,
-    compliance_delta: "+3.0",
-    satisfaction_average: 4.2,
-    satisfaction_count: 6,
-    satisfaction_delta: "-0.2",
-    client_net: "+2",
-    retention_status: "value",
-    retention_retained: 10,
-    retention_base: 12,
-    retention_delta: "",
-    retained_same_trainer: null,
-    low_ratings_open_count: 0,
-    clients_without_next_session: null,
-    compliance_weeks: [],
-    sessions_per_client_status: null,
-    sessions_per_client: null,
-    sessions_per_client_completed: null,
-    sessions_per_client_base: null,
-};
+import { clientChange, compareRow, compareTable, noHistory } from "./orgStatisticsFixtures";
 
 describe("compare cells", () => {
-    it("keeps the sample beside the figure and the change as plain text", () => {
-        expect(compareComplianceCell(valued)).toEqual({
+    it("cada cifra lleva su base y el cambio como texto", () => {
+        expect(compareComplianceCell(compareRow({ compliance_delta: "+3.0" }))).toEqual({
             value: "80 %",
             detail: "80 de 100 · +3,0 puntos",
+            tone: "neutral",
         });
-        expect(compareSatisfactionCell(valued).detail).toBe("6 valoraciones · -0,2");
-        expect(compareActiveCell(valued).detail).toBe("+1");
+        expect(compareSatisfactionCell(compareRow({ satisfaction_delta: "-0.2" })).detail).toBe(
+            "6 valoraciones · -0,2",
+        );
+        expect(compareComplianceCell(compareRow({ compliance_completed: 39 })).tone).toBe("destructive");
+        expect(compareSatisfactionCell(compareRow({ satisfaction_average: 2.6 })).tone).toBe("warning");
     });
 
-    it("says nothing when the change is zero and waits at four ratings", () => {
-        const quiet: OrgCompareRow = {
-            ...valued,
-            active_delta: "",
-            compliance_delta: "",
-            satisfaction_count: 4,
-            satisfaction_delta: "",
-        };
-        expect(compareActiveCell(quiet).detail).toBeNull();
-        expect(compareComplianceCell(quiet).detail).toBe("80 de 100");
-        expect(compareSatisfactionCell(quiet).detail).toBe("4 valoraciones");
+    it("no escribe que falta el periodo anterior", () => {
+        const row = compareRow({
+            compliance_delta: "no_previous_period",
+            satisfaction_delta: "no_previous_period",
+            retention_delta: "no_previous_period",
+        });
+        expect(compareComplianceCell(row).detail).toBe("80 de 100");
+        expect(compareSatisfactionCell(row).detail).toBe("6 valoraciones");
+        expect(compareRetentionCell(row).detail).toBe("Siguen 10 de 12");
     });
 
-    it("uses one word under the floor", () => {
-        const short: OrgCompareRow = {
-            ...valued,
+    it("la retención de un entrenador dice quién sigue con él", () => {
+        const row = compareRow({ retention_retained: 12, retention_base: 12, retained_same_trainer: 10 });
+        expect(compareRetentionCell(row).detail).toBe("Siguen 12 de 12 · 10 siguen con el mismo entrenador");
+    });
+
+    it("bajo el suelo dice Sin datos y nada más", () => {
+        const row = compareRow({
             active_clients: null,
-            active_delta: "",
             compliance_status: "insufficient",
             compliance_completed: null,
             compliance_due: null,
-            compliance_delta: "",
             satisfaction_average: null,
-            satisfaction_count: 2,
-            satisfaction_delta: "",
-        };
-        expect(compareActiveCell(short).value).toBe("Sin datos");
-        expect(compareComplianceCell(short).value).toBe("Sin datos");
-        expect(compareSatisfactionCell(short).value).toBe("Sin datos");
-        expect(compareComplianceCell(short).detail).toBeNull();
+        });
+        expect(compareActiveCell(row, true)).toEqual({ value: "Sin datos", detail: null, tone: "neutral" });
+        expect(compareComplianceCell(row)).toEqual({ value: "Sin datos", detail: null, tone: "neutral" });
+        expect(compareSatisfactionCell(row).value).toBe("Sin datos");
     });
 
-    it("names a missing previous window once, in the cell", () => {
-        const missing: OrgCompareRow = { ...valued, compliance_delta: "no_previous_period" };
-        expect(compareComplianceCell(missing).detail).toContain("Sin periodo anterior");
-        expect(compareComplianceCell(missing).detail).not.toContain("puntos");
+    it("sin próxima sesión lleva el total, salvo que hoy haya más que ayer", () => {
+        const table = compareTable({ subject: "trainers" });
+        const metric = compareMetrics({
+            ...table,
+            rows: [compareRow({ clients_without_next_session: 10 })],
+        }).find((item) => item.id === "without_next");
+        expect(metric?.cell(compareRow({ active_clients: 10, clients_without_next_session: 10 })).value).toBe("10 de 10");
+        expect(metric?.cell(compareRow({ active_clients: 9, clients_without_next_session: 10 })).value).toBe("10");
+    });
+});
+
+describe("compareNotes", () => {
+    it("antes del registro lo dice una vez y quita la columna de retención", () => {
+        const row = compareRow({
+            client_change: noHistory,
+            retention_status: "no_history",
+            retention_base: null,
+            retention_retained: null,
+        });
+        const table = compareTable({ history_since: "2026-12-21", rows: [row, { ...row, id: 2 }] });
+        expect(compareNotes(table)).toEqual([
+            "El cambio de clientes y la retención aún no se pueden calcular: registramos altas y bajas desde el 21 dic.",
+        ]);
+        expect(compareMetrics(table).map((metric) => metric.id)).toEqual(["compliance", "satisfaction"]);
     });
 
-    it("says the missing window once when every row lacks it", () => {
-        const table = {
-            range: "3m" as const,
-            start: "2026-09-14",
-            end: "2026-12-14",
-            subject: "centers" as const,
-            live: true,
-            compares: true,
-            history_since: null,
-            rows: [
-                { ...valued, active_delta: "no_previous_period", compliance_delta: "no_previous_period", satisfaction_delta: "no_previous_period" },
-            ],
-        };
-        expect(comparePeriodNote(table)).toBe("Sin periodo anterior");
-        expect(compareComplianceCell(table.rows[0], true).detail).toBe("80 de 100");
-        expect(comparePeriodNote({ ...table, rows: [valued] })).toBeNull();
+    it("si ninguna fila cambia se dice arriba; si alguna cambia, en su fila", () => {
+        expect(compareNotes(compareTable())).toEqual([ORG_COMPARE_FLAT]);
+        const moved = compareTable({
+            rows: [compareRow({ client_change: clientChange({ net: 2, assigned: 2 }) }), compareRow({ id: 2 })],
+        });
+        expect(compareNotes(moved)).toEqual([]);
+        expect(compareActiveCell(moved.rows[0], true).detail).toBe("+2 · 2 asignados");
+        expect(compareActiveCell(moved.rows[1], true).detail).toBe("Sin cambios");
     });
 
-    it("muestra nota de cálculo vivo cuando live es true (F2b: compare siempre vivo en API)", () => {
-        const trainers = {
-            range: "28d" as const,
-            start: "2026-11-17",
-            end: "2026-12-14",
-            subject: "trainers" as const,
-            live: true,
-            compares: true,
-            history_since: null,
-            rows: [],
-        };
-        expect(compareLiveNote(trainers)).toBe(ORG_COMPARE_LIVE);
-
-        expect(compareLiveNote({ ...trainers, live: false })).toBeNull();
-        expect(compareLiveNote({ ...trainers, subject: "centers" })).toBe(ORG_COMPARE_LIVE);
+    it("explica por qué un entrenador no tiene retención y qué más falta", () => {
+        const row = compareRow({
+            client_change: clientChange({ net: 1, joined: 1 }),
+            retention_status: "insufficient",
+            satisfaction_average: null,
+            clients_without_next_session: 0,
+        });
+        expect(compareNotes(compareTable({ subject: "trainers", rows: [row] }))).toEqual([
+            ORG_COMPARE_TRAINER_RETENTION,
+            "Aún no hay datos suficientes de satisfacción.",
+        ]);
     });
 });

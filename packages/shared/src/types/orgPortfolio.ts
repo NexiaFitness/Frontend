@@ -2,6 +2,7 @@
  * orgPortfolio.ts — Cartera en vivo para Estadísticas (spec 19).
  */
 
+import { readClientChange, type OrgClientChange } from "./orgClientChange";
 import type { OrgEvolutionRange } from "./orgEvolution";
 
 export type OrgPortfolioRetentionStatus = "insufficient" | "value" | "no_history";
@@ -56,9 +57,11 @@ export interface OrgPortfolio {
     live: boolean;
     compares: boolean;
     history_since: string | null;
+    /** La web publicada aún lo lee. Lo nuevo sale de client_change.at_start. */
     active_at_start: number;
     active_at_end: number;
     paused_at_end: number;
+    client_change: OrgClientChange | null;
     retention: OrgPortfolioRetention;
     median_tenure_days: OrgPortfolioMedian;
     months: OrgPortfolioMonth[];
@@ -183,6 +186,7 @@ export function parseOrgPortfolio(data: unknown): OrgPortfolio | null {
     const activeStart = readCount(data.active_at_start);
     const activeEnd = readCount(data.active_at_end);
     const pausedEnd = readCount(data.paused_at_end);
+    const clientChange = readClientChange(data.client_change);
     const retention = readRetention(data.retention);
     const tenure = readMedian(data.median_tenure_days);
     const firstSession = readMedian(data.first_session_median_days);
@@ -192,6 +196,7 @@ export function parseOrgPortfolio(data: unknown): OrgPortfolio | null {
         activeStart == null ||
         activeEnd == null ||
         pausedEnd == null ||
+        clientChange === undefined ||
         retention == null ||
         tenure == null ||
         firstSession == null ||
@@ -224,6 +229,7 @@ export function parseOrgPortfolio(data: unknown): OrgPortfolio | null {
         active_at_start: activeStart,
         active_at_end: activeEnd,
         paused_at_end: pausedEnd,
+        client_change: clientChange,
         retention,
         median_tenure_days: tenure,
         months,

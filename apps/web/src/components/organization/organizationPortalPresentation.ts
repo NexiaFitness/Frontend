@@ -23,7 +23,7 @@ export const ORG_PORTAL_KPI_GRID = NEXIA_KPI_GRID;
 
 /** Estadísticas: cuatro tarjetas según spec 19 §3.1. */
 export const ORG_STATISTICS_KPI_GRID =
-    "grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4";
+    "grid grid-cols-2 items-stretch gap-3 sm:gap-4 xl:grid-cols-4";
 
 export const ORG_PORTAL_KPI_GRID_CELL = NEXIA_KPI_GRID_CELL;
 

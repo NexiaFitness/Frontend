@@ -1,231 +1,248 @@
 /**
- * OrgCompareTable.tsx — Centros en la empresa, entrenadores en un centro.
+ * OrgCompareTable.tsx — Centros en la empresa, entrenadores en la empresa o en un centro.
+ * Contexto: aquí se elige qué comparar y, con 2 a 4 elegidos, el comparador ocupa su sitio.
+ * Notas de mantenimiento: lo que falta en todas las filas se dice arriba y no lleva columna.
+ * Al entrar en un centro se quitan los filtros de empresa; el periodo se conserva.
+ * @author Frontend Team
+ * @since 2026-12-15
  */
 
+import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { weekCompliancePercent, type OrgCompare, type OrgCompareRow } from "@nexia/shared";
-import { ResourceQueryState } from "@/components/ui/feedback";
-import { NexiaDataTable, type NexiaDataTableColumn } from "@/components/ui/table";
-import { NexiaSkeletonCard } from "@/components/ui/skeleton";
-import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import {
-    compareActiveCell,
-    compareComplianceCell,
-    compareEmpty,
-    compareLowRatingsCell,
-    complianceValueTone,
-    satisfactionValueTone,
-    compareNameHeader,
-    compareNetCell,
-    comparePeriodNote,
-    compareRetentionCell,
-    compareSatisfactionCell,
-    compareSessionsPerClientCell,
-    compareTitle,
-    compareWithoutNextCell,
-    ORG_COMPARE_ACTIVE,
-    ORG_COMPARE_COMPLIANCE,
-    ORG_COMPARE_LOW_RATINGS,
-    ORG_COMPARE_NET,
-    ORG_COMPARE_RETENTION,
-    ORG_COMPARE_SATISFACTION,
-    ORG_COMPARE_SESSIONS,
-    ORG_COMPARE_WITHOUT_NEXT,
-} from "./orgCompareCopy";
+    ORG_COMPARE_MAX,
+    clientChangeBreakdown,
+    hasComplianceLine,
+    type OrgCompare,
+    type OrgCompareRow,
+} from "@nexia/shared";
+import { Button } from "@/components/ui/buttons/Button";
+import { ResourceQueryState } from "@/components/ui/feedback";
+import { NexiaSkeletonCard } from "@/components/ui/skeleton";
+import { NexiaDataTable, type NexiaDataTableColumn } from "@/components/ui/table";
+import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
+import { useOrgCompareSelection, type OrgCompareSelection } from "@/hooks/organization/useOrgCompareSelection";
+import { OrgComparator } from "./OrgComparator";
 import { OrgCompareComplianceSparkline } from "./OrgCompareComplianceSparkline";
-import { orgCenterStatisticsPath, orgCompanyClientsPath } from "./orgPortalPaths";
-import { orgSupervisionMetricValueClass } from "./orgSupervisionMetricPresentation";
-import type { OrgFigureTone } from "./orgSupervisionCopy";
+import { OrgCompareFigure } from "./OrgCompareFigure";
+import {
+    ORG_COMPARE_ACTIVE,
+    ORG_COMPARE_BREAKDOWN,
+    compareActiveCell,
+    compareEmpty,
+    compareHasMovement,
+    compareMetrics,
+    compareNameHeader,
+    compareNeedsBreakdown,
+    compareNotes,
+    compareTitle,
+    type CompareMetricId,
+} from "./orgCompareCopy";
+import {
+    ORG_COMPARE_ACTION,
+    ORG_COMPARE_HEAD,
+    ORG_COMPARE_NAME_LINK,
+    ORG_COMPARE_PICK,
+    ORG_COMPARE_PICK_BAR,
+    ORG_COMPARE_PICK_INPUT,
+} from "./orgComparePresentation";
+import { orgCenterStatisticsPath, orgPortalPathForSection } from "./orgPortalPaths";
 import { ORG_PORTAL_BLOCK_TITLE, ORG_PORTAL_META, ORG_PORTAL_SECTION } from "./organizationPortalPresentation";
 
-export function OrgCompareTable({
-    row,
-    status,
-    error,
-    onRetry,
-    scopeNote,
-    footnote,
-}: {
+const KEY_METRICS = new Set<CompareMetricId>(["compliance", "satisfaction"]);
+const COMPANY_ONLY_PARAMS = ["centro", "entrenador", "centros", "entrenadores"];
+
+export interface OrgCompareTableProps {
     row?: OrgCompare;
     status: OrgQueryStatus;
     error: unknown;
     onRetry: () => void;
     scopeNote?: string;
-    footnote?: string;
-}) {
-    if (status === "error") {
-        return <ResourceQueryState error={error} resource="generic" onRetry={onRetry} />;
+    /** Centro de la ruta. Sin él, la lista de clientes es la de la empresa. */
+    gymId?: number;
+    /** Línea propia de esta tabla, encima de las filas. */
+    notice?: ReactNode;
+}
+
+export function OrgCompareTable({ row, status, error, onRetry, ...rest }: OrgCompareTableProps) {
+    if (status === "error") return <ResourceQueryState error={error} resource="generic" onRetry={onRetry} />;
+    if (status !== "ready" || row == null) return <NexiaSkeletonCard className="min-h-[8.5rem]" />;
+    return <CompareSection table={row} {...rest} />;
+}
+
+function CompareSection({
+    table,
+    scopeNote,
+    gymId,
+    notice,
+}: Pick<OrgCompareTableProps, "scopeNote" | "gymId" | "notice"> & { table: OrgCompare }) {
+    const selection = useOrgCompareSelection(table);
+    if (selection.comparing) {
+        return (
+            <section className={ORG_PORTAL_SECTION} aria-label={compareTitle(table)}>
+                <OrgComparator table={table} selection={selection} />
+            </section>
+        );
     }
-    if (status !== "ready" || row == null) {
-        return <NexiaSkeletonCard className="min-h-[8.5rem]" />;
-    }
-    const period = comparePeriodNote(row);
     return (
-        <section className={ORG_PORTAL_SECTION}>
-            <h2 className={ORG_PORTAL_BLOCK_TITLE}>{compareTitle(row)}</h2>
-            {scopeNote != null ? <p className={ORG_PORTAL_META}>{scopeNote}</p> : null}
-            {period != null ? <p className={ORG_PORTAL_META}>{period}</p> : null}
-            {row.rows.length === 0 ? (
-                <p className={ORG_PORTAL_META}>{compareEmpty(row)}</p>
-            ) : (
-                <CompareGrid row={row} />
+        <section className={ORG_PORTAL_SECTION} aria-label={compareTitle(table)}>
+            <div className={ORG_COMPARE_HEAD}>
+                <h2 className={ORG_PORTAL_BLOCK_TITLE}>{compareTitle(table)}</h2>
+                {selection.canStart && !selection.picking ? (
+                    <Button
+                        variant="outline-primary"
+                        size="sm"
+                        className={ORG_COMPARE_ACTION}
+                        aria-label={`Comparar ${compareTitle(table).toLowerCase()}`}
+                        onClick={selection.start}
+                    >
+                        Comparar
+                    </Button>
+                ) : null}
+            </div>
+            {[scopeNote, ...compareNotes(table)].map((note) =>
+                note == null ? null : (
+                    <p key={note} className={ORG_PORTAL_META}>
+                        {note}
+                    </p>
+                ),
             )}
-            {footnote != null ? <p className={ORG_PORTAL_META}>{footnote}</p> : null}
+            {notice}
+            {selection.picking ? <PickBar table={table} selection={selection} /> : null}
+            {table.rows.length === 0 ? (
+                <p className={ORG_PORTAL_META}>{compareEmpty(table)}</p>
+            ) : (
+                <CompareGrid table={table} gymId={gymId} selection={selection} />
+            )}
         </section>
     );
 }
 
-function CompareGrid({ row }: { row: OrgCompare }) {
-    const { search } = useLocation();
-    const omitMissing = comparePeriodNote(row) != null;
-    const columns = compareColumns(row, search, omitMissing);
+function PickBar({ table, selection }: { table: OrgCompare; selection: OrgCompareSelection }) {
+    const count = selection.draft.length;
+    const what = table.subject === "trainers" ? "entrenadores" : "centros";
+    const text = count === 0 ? `Elige de 2 a ${ORG_COMPARE_MAX} ${what}` : `${count} de ${ORG_COMPARE_MAX} elegidos`;
     return (
-        <NexiaDataTable
-            surface="plain"
-            caption={compareTitle(row)}
-            columns={columns}
-            rows={row.rows}
-            getRowKey={(item) => String(item.id ?? item.name)}
-            getRowLabel={(item) => item.name}
-            status="ready"
-        />
+        <div className={ORG_COMPARE_PICK_BAR}>
+            <p className="text-sm text-foreground" role="status">
+                {text}
+            </p>
+            <div className="flex gap-2">
+                <Button
+                    variant="primary"
+                    size="sm"
+                    className={ORG_COMPARE_ACTION}
+                    disabled={!selection.ready}
+                    onClick={selection.confirm}
+                >
+                    Ver comparación
+                </Button>
+                <Button variant="ghost" size="sm" className={ORG_COMPARE_ACTION} onClick={selection.cancel}>
+                    Cancelar
+                </Button>
+            </div>
+        </div>
     );
 }
 
-function compareColumns(
-    table: OrgCompare,
-    search: string,
-    omitMissing: boolean,
-): NexiaDataTableColumn<OrgCompareRow>[] {
-    const base: NexiaDataTableColumn<OrgCompareRow>[] = [
+interface GridProps {
+    table: OrgCompare;
+    gymId?: number;
+    selection: OrgCompareSelection;
+}
+
+function CompareGrid({ table, gymId, selection }: GridProps) {
+    const withChange = compareHasMovement(table);
+    const columns: NexiaDataTableColumn<OrgCompareRow>[] = [
         {
             id: "name",
             header: compareNameHeader(table),
             priority: 1,
-            cell: (item) => <NameCell table={table} item={item} search={search} />,
+            cell: (row) =>
+                selection.picking ? (
+                    <PickCell row={row} selection={selection} />
+                ) : (
+                    <NameCell table={table} row={row} gymId={gymId} />
+                ),
         },
         {
             id: "active",
             header: ORG_COMPARE_ACTIVE,
             priority: 2,
-            cell: (item) => <FigureCell figure={compareActiveCell(item, omitMissing)} />,
+            listLabel: true,
+            cell: (row) => <OrgCompareFigure figure={compareActiveCell(row, withChange)} />,
         },
-        {
-            id: "net",
-            header: ORG_COMPARE_NET,
-            priority: 2,
-            cell: (item) => <FigureCell figure={compareNetCell(item)} />,
-        },
-        {
-            id: "retention",
-            header: ORG_COMPARE_RETENTION,
-            priority: 2,
-            cell: (item) => <FigureCell figure={compareRetentionCell(item, omitMissing)} />,
-        },
-        {
-            id: "compliance",
-            header: ORG_COMPARE_COMPLIANCE,
-            priority: 2,
-            cell: (item) => <ComplianceCell table={table} item={item} omitMissing={omitMissing} />,
-        },
-        {
-            id: "satisfaction",
-            header: ORG_COMPARE_SATISFACTION,
-            priority: 2,
-            cell: (item) => (
-                <FigureCell figure={compareSatisfactionCell(item, omitMissing)} tone={satisfactionTone(item)} />
+        ...compareMetrics(table).map((metric): NexiaDataTableColumn<OrgCompareRow> => ({
+            id: metric.id,
+            header: metric.label,
+            priority: KEY_METRICS.has(metric.id) ? 2 : 3,
+            listLabel: true,
+            cell: (row) => (
+                <span className="flex flex-col items-end gap-1 md:items-start">
+                    <OrgCompareFigure figure={metric.cell(row)} />
+                    {metric.id === "compliance" && table.subject === "trainers" && hasComplianceLine(row) ? (
+                        <OrgCompareComplianceSparkline row={row} />
+                    ) : null}
+                </span>
             ),
-        },
+        })),
     ];
-    if (table.subject === "trainers") {
-        return [
-            ...base,
-            {
-                id: "sessions",
-                header: ORG_COMPARE_SESSIONS,
-                priority: 3,
-                cell: (item) => <FigureCell figure={compareSessionsPerClientCell(item)} />,
-            },
-            {
-                id: "without_next",
-                header: ORG_COMPARE_WITHOUT_NEXT,
-                priority: 2,
-                cell: (item) => <FigureCell figure={compareWithoutNextCell(item)} />,
-            },
-            {
-                id: "low_ratings",
-                header: ORG_COMPARE_LOW_RATINGS,
-                priority: 2,
-                cell: (item) => <FigureCell figure={compareLowRatingsCell(item)} />,
-            },
-        ];
+    if (compareNeedsBreakdown(table)) {
+        columns.push({
+            id: "breakdown",
+            header: ORG_COMPARE_BREAKDOWN,
+            priority: 3,
+            cell: (row) => clientChangeBreakdown(row.client_change) ?? "—",
+        });
     }
-    return base;
-}
-
-function NameCell({ table, item, search }: { table: OrgCompare; item: OrgCompareRow; search: string }) {
-    if (table.subject === "centers" && item.id != null) {
-        const href = `${orgCenterStatisticsPath(item.id)}${search}`;
-        return (
-            <Link to={href} className="font-medium text-primary hover:underline">
-                {item.name}
-            </Link>
-        );
-    }
-    if (table.subject === "trainers" && item.id != null) {
-        const href = `${orgCompanyClientsPath()}?entrenador=${item.id}`;
-        return (
-            <Link to={href} className="font-medium text-primary hover:underline">
-                {item.name}
-            </Link>
-        );
-    }
-    return <span className="font-medium text-foreground">{item.name}</span>;
-}
-
-function ComplianceCell({
-    table,
-    item,
-    omitMissing,
-}: {
-    table: OrgCompare;
-    item: OrgCompareRow;
-    omitMissing: boolean;
-}) {
-    const figure = compareComplianceCell(item, omitMissing);
-    const tone =
-        item.compliance_status === "value" && item.compliance_completed != null && item.compliance_due != null
-            ? complianceValueTone(item.compliance_completed, item.compliance_due)
-            : "neutral";
-    const spark =
-        table.subject === "trainers" &&
-        item.compliance_weeks.some((week) => weekCompliancePercent(week) != null);
-    if (!spark) return <FigureCell figure={figure} tone={tone} />;
     return (
-        <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-            <OrgCompareComplianceSparkline row={item} />
-            <FigureCell figure={figure} tone={tone} />
-        </div>
+        <NexiaDataTable
+            surface="plain"
+            caption={compareTitle(table)}
+            columns={columns}
+            rows={table.rows}
+            getRowKey={(row) => String(row.id ?? row.name)}
+            getRowLabel={(row) => row.name}
+            status="ready"
+        />
     );
 }
 
-function satisfactionTone(item: OrgCompareRow): OrgFigureTone {
-    if (item.satisfaction_average == null) return "neutral";
-    return satisfactionValueTone(item.satisfaction_average);
+function PickCell({ row, selection }: { row: OrgCompareRow; selection: OrgCompareSelection }) {
+    const { id } = row;
+    if (id == null) return <span className="font-medium text-muted-foreground">{row.name}</span>;
+    const checked = selection.draft.includes(id);
+    return (
+        <label className={ORG_COMPARE_PICK}>
+            <input
+                type="checkbox"
+                className={ORG_COMPARE_PICK_INPUT}
+                checked={checked}
+                disabled={!checked && selection.draft.length >= ORG_COMPARE_MAX}
+                onChange={() => selection.toggle(id)}
+            />
+            {row.name}
+        </label>
+    );
 }
 
-function FigureCell({
-    figure,
-    tone = "neutral",
-}: {
-    figure: { value: string; detail: string | null };
-    tone?: OrgFigureTone;
-}) {
-    const valueClass = tone === "neutral" ? "text-foreground" : orgSupervisionMetricValueClass(tone);
+function NameCell({ table, row, gymId }: { table: OrgCompare; row: OrgCompareRow; gymId?: number }) {
+    const { search } = useLocation();
+    if (row.id == null) return <span className="font-medium text-foreground">{row.name}</span>;
+    const href =
+        table.subject === "centers"
+            ? centerHref(row.id, search)
+            : `${orgPortalPathForSection("clients", gymId ?? null)}?entrenador=${row.id}`;
     return (
-        <span className="tabular-nums">
-            <span className={valueClass}>{figure.value}</span>
-            {figure.detail != null ? <span className="text-muted-foreground">{` · ${figure.detail}`}</span> : null}
-        </span>
+        <Link to={href} className={ORG_COMPARE_NAME_LINK}>
+            {row.name}
+        </Link>
     );
+}
+
+function centerHref(gymId: number, search: string): string {
+    const params = new URLSearchParams(search);
+    COMPANY_ONLY_PARAMS.forEach((key) => params.delete(key));
+    const query = params.toString();
+    return query === "" ? orgCenterStatisticsPath(gymId) : `${orgCenterStatisticsPath(gymId)}?${query}`;
 }

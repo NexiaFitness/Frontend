@@ -26,27 +26,25 @@ export function portfolioMonthMovementParts(months: ReadonlyArray<OrgPortfolioMo
     const left = months.reduce((sum, row) => sum + row.left, 0);
     const reactivated = months.reduce((sum, row) => sum + row.reactivated, 0);
     return [
-        joined > 0 ? `${joined} altas` : null,
-        left > 0 ? `${left} bajas` : null,
-        reactivated > 0 ? `${reactivated} reactivados` : null,
+        countPhrase(joined, "alta", "altas"),
+        countPhrase(left, "baja", "bajas"),
+        countPhrase(reactivated, "vuelve", "vuelven"),
     ].filter((part): part is string => part != null);
+}
+
+function countPhrase(count: number, one: string, many: string): string | null {
+    return count === 0 ? null : `${count} ${count === 1 ? one : many}`;
 }
 
 export function portfolioMonthMovementCaption(months: ReadonlyArray<OrgPortfolioMonthSlice>): string {
     const parts = portfolioMonthMovementParts(months);
-    return parts.length > 0 ? parts.join(" · ") : "Sin altas ni bajas en este periodo";
+    return parts.length > 0 ? parts.join(" · ") : "Nadie se ha dado de alta ni de baja";
 }
 
 export function monthCensusBarMax(months: ReadonlyArray<OrgPortfolioMonthSlice>): number {
     if (months.length === 0) return 1;
     const peaks = months.map((month) => Math.max(month.left, month.joined + month.reactivated));
     return Math.max(...peaks, 1);
-}
-
-export function monthCensusBarWidthPercent(count: number, max: number): string {
-    if (count === 0) return "0%";
-    const width = Math.max(8, (count / max) * 100);
-    return `${width}%`;
 }
 
 export interface OrgComplianceWeekCounts {

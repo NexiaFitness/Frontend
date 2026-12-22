@@ -18,3 +18,12 @@ export const ORG_EVOLUTION_DATES = "flex w-full min-w-0 flex-col gap-3 sm:flex-r
 export const ORG_EVOLUTION_DATE = "w-full min-w-0 sm:w-44";
 
 export const ORG_EVOLUTION_CHART = "w-full min-w-0";
+
+/** Un gráfico pequeño por centro, con la misma altura y la misma escala. */
+export const ORG_EVOLUTION_SMALL_GRID = "grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2";
+
+export const ORG_EVOLUTION_SMALL_HEIGHT = 120;
+
+export const ORG_EVOLUTION_RANGE_TRIGGER = "min-h-touch w-full justify-between";
+
+export const ORG_EVOLUTION_RANGE_OPTION = "min-h-touch w-full justify-between px-2 text-base";

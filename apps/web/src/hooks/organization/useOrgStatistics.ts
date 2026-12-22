@@ -66,11 +66,11 @@ export function useOrgStatistics() {
     const compareCentersQuery = {
         orgId: activeOrgId ?? 0,
         range,
+        compareSubject: "centers" as const,
         ...(range === "custom" ? { start, end } : {}),
-        ...(isCenterScope ? {} : { compareSubject: "centers" as const }),
     };
     const compare = useGetOrgSupervisionCompareQuery(compareCentersQuery, {
-        skip: !companyReady || !datesReady,
+        skip: !companyReady || !datesReady || isCenterScope,
     });
     const compareTrainers = useGetOrgSupervisionCompareQuery(
         {
@@ -80,7 +80,7 @@ export function useOrgStatistics() {
             ...(routeGymId != null ? { gymId: routeGymId } : {}),
             ...(range === "custom" ? { start, end } : {}),
         },
-        { skip: !companyReady || !datesReady || isCenterScope },
+        { skip: !companyReady || !datesReady },
     );
     const portfolio = useGetOrgSupervisionPortfolioQuery(metricQuery, { skip: !companyReady || !datesReady });
 
@@ -144,7 +144,7 @@ export function useOrgStatistics() {
         error: evolution.error,
         retry: () => {
             void evolution.refetch();
-            void compare.refetch();
+            if (!isCenterScope) void compare.refetch();
             void compareTrainers.refetch();
             void portfolio.refetch();
         },
@@ -152,13 +152,17 @@ export function useOrgStatistics() {
         portfolioStatus: !companyReady ? "loading" : datesReady ? orgQueryStatus(portfolio) : "ready",
         portfolioError: portfolio.error,
         compare: datesReady ? compare.data : undefined,
-        compareStatus: !companyReady ? "loading" : datesReady ? orgQueryStatus(compare) : "ready",
+        compareStatus: !companyReady
+            ? "loading"
+            : datesReady && !isCenterScope
+              ? orgQueryStatus(compare)
+              : "ready",
         compareError: compare.error,
         retryCompare: () => compare.refetch(),
         compareTrainers: datesReady ? compareTrainers.data : undefined,
         compareTrainersStatus: !companyReady
             ? "loading"
-            : datesReady && !isCenterScope
+            : datesReady
               ? orgQueryStatus(compareTrainers)
               : "ready",
         compareTrainersError: compareTrainers.error,
