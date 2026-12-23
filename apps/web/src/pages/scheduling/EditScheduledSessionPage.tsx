@@ -1,412 +1,183 @@
 /**
- * EditScheduledSessionPage — Vista dedicada para editar una cita.
- *
- * Contexto: /dashboard/scheduling/:id/edit. Carga la cita por id; el cliente no se cambia.
- * Notas: mismos campos y tokens que Nueva cita (newScheduledSessionPresentation.ts).
- *
+ * EditScheduledSessionPage.tsx — Editar una cita y cambiar su estado.
+ * Contexto: /dashboard/scheduling/:id/edit. Mismo formulario que Nueva cita (AppointmentForm).
+ * Notas de mantenimiento: los botones de estado guardan al momento y no salen de la pantalla, para
+ * poder deshacer ahí mismo; se llevan también lo que se haya escrito, menos cancelar, que solo
+ * cancela. «Guardar cambios» no toca el estado y vuelve a la agenda.
  * @author NEXIA Frontend Team
  * @since v1.0.0 (refactor desde modal)
  */
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
-import { Button } from "@/components/ui/buttons";
-import { Alert, useToast } from "@/components/ui/feedback";
-import { Input, FormCombobox, FormField, Textarea, DatePickerButton, TimePickerButton } from "@/components/ui/forms";
-import { PageTitle, DashboardFixedFooter } from "@/components/dashboard/shared";
-import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
-import { cn } from "@/lib/utils";
-import {
-    PLATFORM_PAGE_HEADER,
-    PLATFORM_PAGE_TITLE_WRAP,
-    PLATFORM_SPEC_GRID,
-} from "@/components/ui/surface/platformPremiumPresentation";
-import {
-    PLATFORM_DASHBOARD_FOOTER_BTN,
-    PLATFORM_DASHBOARD_FOOTER_BTN_CHILD,
-    PLATFORM_FORM_BODY,
-    PLATFORM_FORM_FOOTER_ACTIONS,
-    PLATFORM_FORM_SHELL,
-} from "@/components/ui/forms/platformFormPresentation";
-import { NEXIA_PREMIUM_MODAL_PRIMARY_CTA_CLASS } from "@/components/ui/modals/nexiaPremiumModalPresentation";
-import { DASHBOARD_FIXED_FOOTER_PADDING_CLASS } from "@/lib/dashboardScroll";
-import {
-    SCHEDULE_CANCELLED,
-    SCHEDULE_NEW_CONFLICT_ERROR,
-    SCHEDULE_NEW_CONFLICT_OK,
-    SCHEDULE_NEW_CONFLICT_TEXT_ERROR,
-    SCHEDULE_NEW_CONFLICT_TEXT_OK,
-    SCHEDULE_NEW_LOCATION_OPTIONS,
-    SCHEDULE_NEW_SESSION_TYPE_OPTIONS,
-    SCHEDULE_SAVED,
-} from "./newScheduledSessionPresentation";
-
-const FORM_VARIANT = "premium" as const;
-
-const EDIT_SCHEDULE_PAGE = cn(
-    "relative mx-auto w-full max-w-2xl lg:max-w-3xl px-4 lg:px-8",
-    DASHBOARD_FIXED_FOOTER_PADDING_CLASS,
-);
-const EDIT_SCHEDULE_GLOW =
-    "pointer-events-none absolute inset-x-0 -top-4 h-48 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.12),transparent_70%)]";
-const EDIT_SCHEDULE_GRID = cn(PLATFORM_SPEC_GRID, "gap-4 md:grid-cols-2");
-const EDIT_SCHEDULE_FOOTER = cn(
-    "pointer-events-auto mx-auto w-full max-w-2xl lg:max-w-3xl px-4 lg:px-8",
-    PLATFORM_FORM_FOOTER_ACTIONS,
-    PLATFORM_DASHBOARD_FOOTER_BTN_CHILD,
-);
-import {
-    useUpdateScheduledSession,
-    useScheduleSession,
-    getMutationErrorMessage,
-} from "@nexia/shared";
-import {
-    appointmentEnd,
-    appointmentLinkError,
-    appointmentMinutes,
-    appointmentTimeErrors,
-} from "@nexia/shared/utils/scheduling/appointmentTimes";
+import { useSelector } from "react-redux";
+import { getMutationErrorMessage, useAppointmentForm, useUpdateScheduledSession } from "@nexia/shared";
 import { useGetClientQuery } from "@nexia/shared/api/clientsApi";
 import { useGetScheduledSessionQuery } from "@nexia/shared/api/schedulingApi";
-import type {
-    ScheduledSessionUpdate,
-    ScheduledSessionType,
-    SessionLocation,
-    SessionStatus,
-    ConflictCheckState,
-    FormFieldErrors,
-} from "@nexia/shared/types/scheduling";
+import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
+import { draftOfAppointment } from "@nexia/shared/hooks/scheduling/useAppointmentForm";
+import type { RootState } from "@nexia/shared/store";
 import {
-    SCHEDULED_SESSION_TYPE,
-    SESSION_LOCATION,
-    SESSION_STATUS,
-    conflictCheckState,
+    appointmentClientLabel,
+    type ScheduledSession,
+    type ScheduledSessionUpdate,
+    type SessionStatus,
 } from "@nexia/shared/types/scheduling";
-import { scheduledSessionStatus } from "@/components/scheduling/scheduledSessionPresentation";
+import type { AppointmentAction } from "@nexia/shared/utils/scheduling/appointmentStatus";
+import { DashboardFixedFooter, PageTitle } from "@/components/dashboard/shared";
+import { AppointmentClientFixed } from "@/components/scheduling/AppointmentClientSection";
+import { AppointmentForm } from "@/components/scheduling/AppointmentForm";
+import { AppointmentStatusSection } from "@/components/scheduling/AppointmentStatusSection";
+import {
+    APPOINTMENT_COPY,
+    APPOINTMENT_FOOTER,
+    APPOINTMENT_LOADING,
+    APPOINTMENT_PAGE,
+} from "@/components/scheduling/appointmentFormPresentation";
+import { Button } from "@/components/ui/buttons";
+import { Alert, LoadingSpinner, extractHttpStatus, useToast } from "@/components/ui/feedback";
+import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
+import { PLATFORM_PAGE_HEADER, PLATFORM_PAGE_TITLE_WRAP } from "@/components/ui/surface/platformPremiumPresentation";
 
-const STATUS_OPTIONS = Object.values(SESSION_STATUS).map((value) => ({
-    value,
-    label: scheduledSessionStatus(value).label,
-}));
+const AGENDA = "/dashboard/scheduling";
+const FORM_ID = "edit-scheduled-session";
 
-export const EditScheduledSessionPage: React.FC = () => {
+interface EditAppointmentProps {
+    session: ScheduledSession;
+    /** Lo guardado se está volviendo a leer. */
+    isRefreshing: boolean;
+    isOwnAgenda: boolean;
+}
+
+const EditAppointment: React.FC<EditAppointmentProps> = ({ session, isRefreshing, isOwnAgenda }) => {
     const navigate = useNavigate();
-    const { id } = useParams<{ id: string }>();
-    const sessionId = id ? parseInt(id, 10) : NaN;
-
-    const { data: session, isLoading: isLoadingSession, isError: isErrorSession, error: sessionError } =
-        useGetScheduledSessionQuery(sessionId, { skip: !id || isNaN(sessionId) });
-    const { updateSession, isUpdating, isError: isUpdateError, error: updateError } = useUpdateScheduledSession();
-    const { checkConflict } = useScheduleSession();
     const { showSuccess } = useToast();
-    const { data: client } = useGetClientQuery(session?.client_id ?? 0, { skip: !session });
+    const { updateSession, isUpdating } = useUpdateScheduledSession();
+    const { data: read } = useGetClientQuery(session.client_id);
+    const form = useAppointmentForm({
+        trainerId: session.trainer_id,
+        initial: draftOfAppointment(session),
+        saved: session,
+        canReadAgenda: isOwnAgenda,
+    });
+    const [saveError, setSaveError] = useState<string | null>(null);
+    const client = read ?? { id: session.client_id, nombre: appointmentClientLabel(session), apellidos: "" };
+    const isSaving = isUpdating || isRefreshing;
 
-    const [scheduledDate, setScheduledDate] = useState("");
-    const [startTime, setStartTime] = useState("");
-    const [endTime, setEndTime] = useState("");
-    const durationMinutes = appointmentMinutes(startTime, endTime);
-    const [sessionType, setSessionType] = useState<ScheduledSessionType>(SCHEDULED_SESSION_TYPE.TRAINING);
-    const [status, setStatus] = useState<SessionStatus>(session?.status ?? "scheduled");
-    const [notes, setNotes] = useState<string | null>(null);
-    const [location, setLocation] = useState<SessionLocation | null>(null);
-    const [meetingLink, setMeetingLink] = useState<string | null>(null);
-
-    const [formErrors, setFormErrors] = useState<FormFieldErrors>({});
-    const [conflictCheck, setConflictCheck] = useState<ConflictCheckState | null>(null);
-
-    useEffect(() => {
-        if (session) {
-            setScheduledDate(session.scheduled_date);
-            setStartTime(session.start_time.slice(0, 5));
-            setEndTime(session.end_time.slice(0, 5));
-            setSessionType(session.session_type as ScheduledSessionType);
-            setStatus(session.status);
-            setNotes(session.notes);
-            setLocation(session.location as SessionLocation | null);
-            setMeetingLink(session.meeting_link);
-        }
-    }, [session]);
-
-    const handleTimes = (nextStart: string, nextEnd: string | null) => {
-        if (nextEnd == null) return;
-        setStartTime(nextStart);
-        setEndTime(nextEnd);
-        setConflictCheck(null);
-    };
-
-    const handleCheckConflict = async () => {
-        if (!session?.trainer_id || !scheduledDate || !startTime || !endTime) return;
+    const send = async (data: ScheduledSessionUpdate, done: string): Promise<boolean> => {
+        setSaveError(null);
         try {
-            const result = await checkConflict(
-                session.trainer_id,
-                scheduledDate,
-                startTime,
-                endTime,
-                session.id
-            );
-            setConflictCheck(conflictCheckState(result.has_conflict ? result.conflicts.length : 0));
-        } catch {
-            setConflictCheck(conflictCheckState(null));
+            await updateSession(session.id, data);
+            showSuccess(done);
+            return true;
+        } catch (error) {
+            setSaveError(getMutationErrorMessage(error));
+            return false;
         }
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (isNaN(sessionId) || !session) return;
-        setFormErrors({});
-        setConflictCheck(null);
-
-        const errors = appointmentTimeErrors(scheduledDate, startTime, endTime);
-        const linkError = location === SESSION_LOCATION.ONLINE ? appointmentLinkError(meetingLink) : null;
-        if (linkError) errors.meetingLink = linkError;
-        if (Object.keys(errors).length > 0) {
-            setFormErrors(errors);
-            return;
-        }
-
-        const data: ScheduledSessionUpdate = {
-            scheduled_date: scheduledDate,
-            start_time: startTime,
-            end_time: endTime,
-            duration_minutes: durationMinutes,
-            session_type: sessionType,
-            status,
-            notes: notes || null,
-            location: location ?? null,
-            meeting_link: meetingLink ?? null,
+    /** `null` si falta algo o la hora no vale para ese estado; el formulario ya lo está diciendo. */
+    const written = (status: SessionStatus): ScheduledSessionUpdate | null => {
+        if (!form.validate() || !form.endTime || !form.fitsAs(status)) return null;
+        const { draft } = form;
+        return {
+            scheduled_date: draft.date,
+            start_time: draft.startTime,
+            end_time: form.endTime,
+            duration_minutes: draft.minutes,
+            session_type: draft.sessionType,
+            notes: draft.notes,
+            location: draft.location,
+            meeting_link: draft.meetingLink,
         };
-
-        try {
-            await updateSession(sessionId, data);
-            showSuccess(status === "cancelled" ? SCHEDULE_CANCELLED : SCHEDULE_SAVED);
-            navigate("/dashboard/scheduling");
-        } catch {
-            // Error via isUpdateError / updateError
-        }
     };
 
-    if (isLoadingSession) {
-        return (
-            <div className="px-4 lg:px-8 py-12 text-muted-foreground">Cargando cita...</div>
-        );
-    }
+    const save = async () => {
+        const data = written(session.status);
+        if (data && (await send(data, APPOINTMENT_COPY.saved))) navigate(AGENDA);
+    };
 
-    if (isErrorSession || !session) {
-        return (
-            <div className="px-4 lg:px-8 py-12">
-                <Alert variant="error">
-                    {sessionError ? getMutationErrorMessage(sessionError) : "No encontramos esta cita."}
-                </Alert>
-                <Button variant="outline" className="mt-4" onClick={() => navigate("/dashboard/scheduling")}>
-                    Volver a la agenda
-                </Button>
-            </div>
-        );
-    }
-
-    const goCalendar = () => navigate("/dashboard/scheduling");
+    const applyAction = async ({ to, weight, done }: AppointmentAction) => {
+        const data = weight === "cancel" ? {} : written(to);
+        if (data) await send({ ...data, status: to }, done);
+    };
 
     return (
-        <div className={EDIT_SCHEDULE_PAGE}>
-            <div className={EDIT_SCHEDULE_GLOW} aria-hidden />
-
-            <div className={PLATFORM_PAGE_HEADER}>
-                <PageTitle
-                    title="Editar cita"
-                    subtitle={client ? `Con ${client.nombre} ${client.apellidos}` : undefined}
-                    className={PLATFORM_PAGE_TITLE_WRAP}
-                />
-                <PlatformHeaderBackButton onClick={goCalendar} />
-            </div>
-
-            <form id="edit-scheduled-session" onSubmit={handleSubmit} noValidate>
-                <article className={PLATFORM_FORM_SHELL}>
-                    <NexiaGlassAccentRim />
-                    <div className={PLATFORM_FORM_BODY}>
-                        <FormField label="Fecha" required variant={FORM_VARIANT}>
-                            <DatePickerButton
-                                label="Fecha de la cita"
-                                value={scheduledDate}
-                                onChange={(next) => {
-                                    setScheduledDate(next);
-                                    setConflictCheck(null);
-                                }}
-                                variant="form"
-                                aria-label="Fecha de la cita"
-                            />
-                            {formErrors.scheduledDate ? (
-                                <p className="text-sm text-destructive">{formErrors.scheduledDate}</p>
-                            ) : null}
-                        </FormField>
-
-                        <div className={EDIT_SCHEDULE_GRID}>
-                            <FormField label="Hora de inicio" required variant={FORM_VARIANT}>
-                                <TimePickerButton
-                                    label="Hora de inicio"
-                                    value={startTime}
-                                    onChange={(next) =>
-                                        handleTimes(next, appointmentEnd(next, durationMinutes) ?? endTime)
-                                    }
-                                    aria-label="Hora de inicio"
-                                />
-                                {formErrors.startTime ? (
-                                    <p className="text-sm text-destructive">{formErrors.startTime}</p>
-                                ) : null}
-                            </FormField>
-                            <FormField label="Hora de fin" required variant={FORM_VARIANT}>
-                                <TimePickerButton
-                                    label="Hora de fin"
-                                    value={endTime}
-                                    onChange={(next) => handleTimes(startTime, next)}
-                                    aria-label="Hora de fin"
-                                />
-                                {formErrors.endTime ? (
-                                    <p className="text-sm text-destructive">{formErrors.endTime}</p>
-                                ) : null}
-                            </FormField>
-                        </div>
-
-                        <FormField label="Duración (minutos)" variant={FORM_VARIANT}>
-                            <Input
-                                variant={FORM_VARIANT}
-                                type="number"
-                                value={durationMinutes}
-                                onChange={(e) =>
-                                    handleTimes(startTime, appointmentEnd(startTime, Number(e.target.value)))
-                                }
-                                min={15}
-                                step={15}
-                            />
-                        </FormField>
-
-                        <FormField label="Tipo de cita" required variant={FORM_VARIANT}>
-                            <FormCombobox
-                                size="sm"
-                                variant={FORM_VARIANT}
-                                value={sessionType}
-                                onChange={(next) => setSessionType(next as ScheduledSessionType)}
-                                options={[...SCHEDULE_NEW_SESSION_TYPE_OPTIONS]}
-                                ariaLabel="Tipo de cita"
-                            />
-                        </FormField>
-
-                        <FormField label="Estado" variant={FORM_VARIANT}>
-                            <FormCombobox
-                                size="sm"
-                                variant={FORM_VARIANT}
-                                value={status}
-                                onChange={(next) => setStatus(next as SessionStatus)}
-                                options={STATUS_OPTIONS}
-                                ariaLabel="Estado"
-                            />
-                        </FormField>
-
-                        <FormField label="Ubicación" variant={FORM_VARIANT}>
-                            <FormCombobox
-                                size="sm"
-                                variant={FORM_VARIANT}
-                                value={location ?? ""}
-                                onChange={(next) =>
-                                    setLocation(next ? (next as SessionLocation) : null)
-                                }
-                                options={[...SCHEDULE_NEW_LOCATION_OPTIONS]}
-                                ariaLabel="Ubicación"
-                            />
-                        </FormField>
-
-                        {location === SESSION_LOCATION.ONLINE ? (
-                            <FormField label="Enlace de reunión" variant={FORM_VARIANT}>
-                                <Input
-                                    variant={FORM_VARIANT}
-                                    type="url"
-                                    value={meetingLink ?? ""}
-                                    onChange={(e) => setMeetingLink(e.target.value || null)}
-                                    placeholder="https://meet.google.com/..."
-                                />
-                                {formErrors.meetingLink ? (
-                                    <p className="text-sm text-destructive">{formErrors.meetingLink}</p>
-                                ) : null}
-                            </FormField>
-                        ) : null}
-
-                        <FormField label="Notas" variant={FORM_VARIANT}>
-                            <Textarea
-                                variant={FORM_VARIANT}
-                                value={notes ?? ""}
-                                onChange={(e) => setNotes(e.target.value || null)}
-                                rows={3}
-                                placeholder="Notas sobre la cita..."
-                            />
-                        </FormField>
-
-                        {scheduledDate && startTime && endTime ? (
-                            <div>
-                                <Button
-                                    type="button"
-                                    variant="outline-primary"
-                                    size="sm"
-                                    onClick={handleCheckConflict}
-                                    disabled={isUpdating}
-                                >
-                                    Comprobar si estoy libre
-                                </Button>
-                                {conflictCheck ? (
-                                    <div
-                                        role="status"
-                                        className={conflictCheck.hasConflict ? SCHEDULE_NEW_CONFLICT_ERROR : SCHEDULE_NEW_CONFLICT_OK}
-                                    >
-                                        <p
-                                            className={
-                                                conflictCheck.hasConflict
-                                                    ? SCHEDULE_NEW_CONFLICT_TEXT_ERROR
-                                                    : SCHEDULE_NEW_CONFLICT_TEXT_OK
-                                            }
-                                        >
-                                            {conflictCheck.message}
-                                        </p>
-                                    </div>
-                                ) : null}
-                            </div>
-                        ) : null}
-
-                        {isUpdateError && updateError ? (
-                            <Alert variant="error">
-                                {getMutationErrorMessage(updateError)}
-                            </Alert>
-                        ) : null}
-                    </div>
-                </article>
-            </form>
-
+        <>
+            <AppointmentForm
+                id={FORM_ID}
+                form={form}
+                client={client}
+                clientSection={<AppointmentClientFixed client={client} />}
+                statusSection={
+                    <AppointmentStatusSection
+                        status={session.status}
+                        isSaving={isSaving}
+                        fitsAs={form.fitsAs}
+                        onAction={applyAction}
+                    />
+                }
+                saveError={saveError}
+                onSubmit={save}
+            />
             <DashboardFixedFooter>
-                <div className={EDIT_SCHEDULE_FOOTER}>
-                    <Button
-                        type="button"
-                        variant="outline-primary"
-                        size="sm"
-                        className={PLATFORM_DASHBOARD_FOOTER_BTN}
-                        onClick={goCalendar}
-                        disabled={isUpdating}
-                    >
-                        Cancelar
+                <div className={APPOINTMENT_FOOTER}>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => navigate(AGENDA)} disabled={isSaving}>
+                        Descartar
                     </Button>
                     <Button
                         type="submit"
-                        form="edit-scheduled-session"
+                        form={FORM_ID}
                         variant="primary"
                         size="sm"
-                        className={cn(
-                            PLATFORM_DASHBOARD_FOOTER_BTN,
-                            NEXIA_PREMIUM_MODAL_PRIMARY_CTA_CLASS,
-                        )}
-                        disabled={isUpdating}
                         isLoading={isUpdating}
+                        disabled={isSaving || !form.fitsAs(session.status)}
                     >
                         Guardar cambios
                     </Button>
                 </div>
             </DashboardFixedFooter>
+        </>
+    );
+};
+
+export const EditScheduledSessionPage: React.FC = () => {
+    const navigate = useNavigate();
+    const sessionId = Number(useParams<{ id: string }>().id);
+    const isKnownId = Number.isInteger(sessionId) && sessionId > 0;
+    const { user } = useSelector((state: RootState) => state.auth);
+    const profile = useGetCurrentTrainerProfileQuery(undefined, { skip: !user || user.role !== "trainer" });
+    const appointment = useGetScheduledSessionQuery(sessionId, { skip: !isKnownId });
+    const session = appointment.data;
+    // Quien dirige un centro puede no tener ficha de entrenador: la cita es entonces de otro.
+    const isProfileUnread = profile.isError && extractHttpStatus(profile.error) !== 404;
+
+    return (
+        <div className={APPOINTMENT_PAGE}>
+            <div className={PLATFORM_PAGE_HEADER}>
+                <PageTitle title="Editar cita" className={PLATFORM_PAGE_TITLE_WRAP} />
+                <PlatformHeaderBackButton onClick={() => navigate(AGENDA)} label="Volver al calendario" />
+            </div>
+            {isProfileUnread ? (
+                <Alert variant="error">{getMutationErrorMessage(profile.error)}</Alert>
+            ) : session && !profile.isLoading ? (
+                <EditAppointment
+                    key={session.id}
+                    session={session}
+                    isRefreshing={appointment.isFetching}
+                    isOwnAgenda={profile.data?.id === session.trainer_id}
+                />
+            ) : !isKnownId || appointment.isError ? (
+                <Alert variant="error">
+                    {!isKnownId || extractHttpStatus(appointment.error) === 404
+                        ? APPOINTMENT_COPY.notFound
+                        : getMutationErrorMessage(appointment.error)}
+                </Alert>
+            ) : (
+                <div className={APPOINTMENT_LOADING}>
+                    <LoadingSpinner size="md" />
+                </div>
+            )}
         </div>
     );
 };

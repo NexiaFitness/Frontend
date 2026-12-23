@@ -104,7 +104,7 @@ export type {
     ScheduledSessionUpdate,
     ConflictCheckRequest,
     ConflictCheckResponse,
-    ConflictCheckState,
+    AppointmentDraft,
     FormFieldErrors,
     AvailableSlotsRequest,
     AvailableSlot,
@@ -118,7 +118,6 @@ export {
     SESSION_LOCATION,
     scheduledSessionTypeLabel,
     sessionLocationLabel,
-    conflictCheckState,
 } from "../types/scheduling";
 export type {
     ChartView,

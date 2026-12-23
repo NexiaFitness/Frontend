@@ -130,7 +130,7 @@ export interface ScheduledSessionUpdate {
     end_time?: string | null;
     duration_minutes?: number | null;
     session_type?: ScheduledSessionType | null;
-    status?: SessionStatus | null;
+    status?: SessionStatus;
     notes?: string | null;
     location?: string | null;
     meeting_link?: string | null;
@@ -174,20 +174,17 @@ export interface AvailableSlotsResponse {
 // UI TYPES
 // ========================================
 
-/** Estado mostrado tras verificar disponibilidad (conflicto o disponible). */
-export interface ConflictCheckState {
-    hasConflict: boolean;
-    message: string;
-}
-
-/** Qué se dice al comprobar una hora. `null` es que no se pudo comprobar: nunca se da por libre. */
-export function conflictCheckState(clashes: number | null): ConflictCheckState {
-    if (clashes == null) return { hasConflict: true, message: "No se ha podido comprobar. Inténtalo otra vez." };
-    if (clashes === 0) return { hasConflict: false, message: "Tienes esa hora libre." };
-    return {
-        hasConflict: true,
-        message: clashes === 1 ? "Ya tienes otra cita a esa hora." : `Ya tienes ${clashes} citas a esa hora.`,
-    };
+/** Lo que se escribe en Nueva y Editar cita. El fin sale del inicio y la duración. */
+export interface AppointmentDraft {
+    date: string; // YYYY-MM-DD
+    /** `HH:mm`; vacío hasta que se elige. */
+    startTime: string;
+    /** 0 mientras no se ha escrito. */
+    minutes: number;
+    sessionType: ScheduledSessionType;
+    location: string | null;
+    meetingLink: string | null;
+    notes: string | null;
 }
 
 /** Errores de validación por campo (nombre de campo → mensaje). */

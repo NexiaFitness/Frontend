@@ -1,0 +1,125 @@
+/**
+ * appointmentFormPresentation.ts — Clases y textos del formulario de cita.
+ * Contexto: Nueva y Editar cita comparten formulario. Aprobado por Nelson el 23-12-2026.
+ * Notas de mantenimiento: las tarjetas no recortan (`overflow-visible`) y la que tiene el foco sube,
+ * para que la lista de horas no quede cortada ni debajo de la siguiente. El pie solo lleva botones
+ * (05_ACTION_HIERARCHY §5): el resumen va en su tarjeta.
+ * @author Frontend Team
+ * @since 9.2.0
+ */
+
+import { cn } from "@/lib/utils";
+import { PLATFORM_DASHBOARD_FOOTER_ROW, PLATFORM_FORM_SECTION_TITLE } from "@/components/ui/forms/platformFormPresentation";
+import {
+    NEXIA_GLASS_CARD,
+    NEXIA_GLASS_CARD_DESKTOP,
+    PLATFORM_LOADING_ROW,
+    PLATFORM_PAGE_WITH_FIXED_FOOTER,
+} from "@/components/ui/surface/platformPremiumPresentation";
+import {
+    SCHEDULED_SESSION_TYPE,
+    SESSION_LOCATION,
+    scheduledSessionTypeLabel,
+    sessionLocationLabel,
+} from "@nexia/shared/types/scheduling";
+
+export const APPOINTMENT_PAGE = cn(PLATFORM_PAGE_WITH_FIXED_FOOTER, "px-4 lg:px-8");
+export const APPOINTMENT_LAYOUT = "grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-5";
+export const APPOINTMENT_SECTIONS = "grid min-w-0 gap-4 lg:gap-5";
+export const APPOINTMENT_CARD = cn(
+    NEXIA_GLASS_CARD,
+    NEXIA_GLASS_CARD_DESKTOP,
+    "min-w-0 space-y-4 overflow-visible p-4 focus-within:z-10 sm:p-5",
+);
+export const APPOINTMENT_SUMMARY = cn(APPOINTMENT_CARD, "lg:sticky lg:top-4");
+export const APPOINTMENT_CARD_TITLE = PLATFORM_FORM_SECTION_TITLE;
+export const APPOINTMENT_LOADING = PLATFORM_LOADING_ROW;
+export const APPOINTMENT_FOOTER = PLATFORM_DASHBOARD_FOOTER_ROW;
+
+export const APPOINTMENT_CLIENT_ROW = "flex flex-wrap items-center gap-3";
+export const APPOINTMENT_CLIENT_TEXT = "min-w-0 flex-1";
+export const APPOINTMENT_CLIENT_NAME = "break-words text-base font-semibold text-foreground";
+export const APPOINTMENT_TOUCH_BUTTON = "min-h-touch sm:min-h-0";
+export const APPOINTMENT_WIDE_BUTTON = "min-h-touch w-full sm:min-h-0 sm:w-auto";
+
+export const APPOINTMENT_MUTED = "text-sm text-muted-foreground";
+export const APPOINTMENT_ERROR = "text-sm text-destructive";
+export const APPOINTMENT_FREE = "text-sm font-medium text-success";
+export const APPOINTMENT_TAKEN = "text-sm font-medium text-warning";
+export const APPOINTMENT_GROUP = "space-y-1.5";
+export const APPOINTMENT_GRID_2 = "grid gap-4 sm:grid-cols-2";
+export const APPOINTMENT_DURATIONS = "grid grid-cols-5 gap-2 sm:max-w-md";
+export const APPOINTMENT_HOURS = "grid grid-cols-4 gap-2 sm:grid-cols-6 xl:grid-cols-8";
+export const APPOINTMENT_OTHER = "max-w-xs";
+/** Los controles miden 36 px; en el móvil se tocan a 44. */
+export const APPOINTMENT_TOUCH_CONTROL = "[&_button]:min-h-touch sm:[&_button]:min-h-0";
+export const APPOINTMENT_TOUCH_INPUT = "min-h-touch sm:min-h-0";
+
+export const APPOINTMENT_STATUS_ROW = "flex flex-wrap items-center gap-2";
+export const APPOINTMENT_STATUS_TAG = "rounded-full px-2.5 py-0.5 text-xs font-medium";
+export const APPOINTMENT_STATUS_ACTIONS = "flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center";
+
+export const APPOINTMENT_SUMMARY_HOUR = "text-xl font-bold tabular-nums text-foreground";
+
+export function appointmentChoiceClass(isChosen: boolean): string {
+    return cn(
+        "min-h-touch min-w-0 px-1 tabular-nums sm:min-h-0",
+        isChosen
+            ? "border-primary/60 bg-primary/15 text-primary hover:bg-primary/20 hover:text-primary"
+            : "border-border/80 bg-surface/60 text-foreground hover:border-primary/30 hover:bg-primary/10 hover:text-primary",
+    );
+}
+
+export const APPOINTMENT_DURATION_CHOICES = [30, 45, 60, 90] as const;
+
+interface Option {
+    value: string;
+    label: string;
+}
+
+/** Lo guardado con un valor que ya no se ofrece se enseña igual: abrir la cita no lo borra. */
+function withSaved(options: Option[], saved: string, label: (value: string) => string): Option[] {
+    return saved && !options.some(({ value }) => value === saved) ? [...options, { value: saved, label: label(saved) }] : options;
+}
+
+export function appointmentTypeOptions(saved: string): Option[] {
+    const options = Object.values(SCHEDULED_SESSION_TYPE).map((value) => ({
+        value,
+        label: scheduledSessionTypeLabel(value),
+    }));
+    return withSaved(options, saved, scheduledSessionTypeLabel);
+}
+
+export function appointmentLocationOptions(saved: string | null): Option[] {
+    const options = Object.values(SESSION_LOCATION).map((value) => ({ value, label: sessionLocationLabel(value) }));
+    return [{ value: "", label: "Sin indicar" }, ...withSaved(options, saved ?? "", sessionLocationLabel)];
+}
+
+export const APPOINTMENT_COPY = {
+    created: "Cita creada.",
+    saved: "Cita guardada.",
+    who: "Con quién",
+    when: "Cuándo",
+    details: "Detalles",
+    status: "Estado",
+    summary: "Resumen",
+    chooseClient: "Elegir cliente",
+    changeClient: "Cambiar",
+    clientMissing: "Elige un cliente.",
+    clientSearch: "Nombre, apellidos o correo",
+    clientSearching: "Buscando...",
+    clientNone: "No llevas clientes en esta empresa",
+    clientNoMatch: "Nadie coincide con la búsqueda",
+    clientMore: "Hay más clientes. Escribe un nombre para encontrarlos.",
+    clientFixed: "El cliente de una cita no se cambia.",
+    hoursLoading: "Buscando tus horas libres...",
+    otherAgenda: "Es la agenda de otro entrenador. Al guardar se comprueba si tiene la hora libre.",
+    takenAction: "Esa hora está ocupada. Elige otra para poder agendarla.",
+    checking: "Comprobando si estás libre...",
+    free: "Estás libre",
+    taken: "Esa hora está ocupada",
+    checkFailed: "No se ha podido comprobar si estás libre.",
+    noHour: "Falta la hora",
+    noProfile: "Para dar citas necesitas una ficha de entrenador en esta empresa.",
+    notFound: "No encontramos esta cita.",
+} as const;

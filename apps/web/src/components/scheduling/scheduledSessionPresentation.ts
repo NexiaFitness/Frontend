@@ -53,7 +53,10 @@ export function scheduledSessionHour(session: ScheduledSession): string {
     return session.start_time.slice(0, 5);
 }
 
-export function scheduledSessionDay(session: ScheduledSession, options: Intl.DateTimeFormatOptions): string {
+export function scheduledSessionDay(
+    session: Pick<ScheduledSession, "scheduled_date">,
+    options: Intl.DateTimeFormatOptions,
+): string {
     return new Date(`${session.scheduled_date.slice(0, 10)}T00:00:00`).toLocaleDateString("es-ES", options);
 }
 

@@ -31,38 +31,38 @@ describe("useTrainerFreeHours", () => {
             unwrap: () => new Promise((resolve) => (answer[date] = resolve)),
         }));
         const { result, rerender } = renderHook(({ date }) => useTrainerFreeHours(34, date, 60), {
-            initialProps: { date: "2026-12-28" },
+            initialProps: { date: "2099-12-28" },
         });
-        rerender({ date: "2026-12-29" });
-        await act(async () => answer["2026-12-29"](slotsAt("17")));
-        await act(async () => answer["2026-12-28"](slotsAt("09")));
+        rerender({ date: "2099-12-29" });
+        await act(async () => answer["2099-12-29"](slotsAt("17")));
+        await act(async () => answer["2099-12-28"](slotsAt("09")));
         expect(result.current.slots.map((slot) => slot.start_time)).toEqual(["17:00"]);
         expect(result.current.notice).toBeNull();
     });
 
     it("pide las horas según la duración, y otra vez si cambia", async () => {
         read.mockReturnValue({ unwrap: () => Promise.resolve(slotsAt("09")) });
-        const { result, rerender } = renderHook(({ minutes }) => useTrainerFreeHours(34, "2026-12-28", minutes), {
+        const { result, rerender } = renderHook(({ minutes }) => useTrainerFreeHours(34, "2099-12-28", minutes), {
             initialProps: { minutes: 90 },
         });
         await waitFor(() => expect(result.current.isLoading).toBe(false));
-        expect(read).toHaveBeenLastCalledWith({ trainer_id: 34, date: "2026-12-28", duration_minutes: 90 });
+        expect(read).toHaveBeenLastCalledWith({ trainer_id: 34, date: "2099-12-28", duration_minutes: 90, exclude_session_id: null });
         rerender({ minutes: 45 });
         expect(result.current.isLoading).toBe(true);
         await waitFor(() => expect(result.current.isLoading).toBe(false));
-        expect(read).toHaveBeenLastCalledWith({ trainer_id: 34, date: "2026-12-28", duration_minutes: 45 });
+        expect(read).toHaveBeenLastCalledWith({ trainer_id: 34, date: "2099-12-28", duration_minutes: 45, exclude_session_id: null });
     });
 
     it("sin duración todavía, pide las de una hora", async () => {
         read.mockReturnValue({ unwrap: () => Promise.resolve(slotsAt("09")) });
-        const { result } = renderHook(() => useTrainerFreeHours(34, "2026-12-28", 0));
+        const { result } = renderHook(() => useTrainerFreeHours(34, "2099-12-28", 0));
         await waitFor(() => expect(result.current.isLoading).toBe(false));
-        expect(read).toHaveBeenLastCalledWith({ trainer_id: 34, date: "2026-12-28", duration_minutes: 60 });
+        expect(read).toHaveBeenLastCalledWith({ trainer_id: 34, date: "2099-12-28", duration_minutes: 60, exclude_session_id: null });
     });
 
     it("un fallo se dice, y no como un día sin horas", async () => {
         read.mockReturnValue({ unwrap: () => Promise.reject(new Error("500")) });
-        const { result } = renderHook(() => useTrainerFreeHours(34, "2026-12-28", 60));
+        const { result } = renderHook(() => useTrainerFreeHours(34, "2099-12-28", 60));
         expect(result.current.isLoading).toBe(true);
         await waitFor(() => expect(result.current.notice).toMatch(/^No se han podido leer/));
     });

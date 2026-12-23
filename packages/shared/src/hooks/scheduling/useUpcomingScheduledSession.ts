@@ -2,7 +2,7 @@
  * useUpcomingScheduledSession.ts — Hook para obtener próxima sesión agendada
  *
  * Contexto:
- * - Obtiene la próxima sesión agendada no cancelada
+ * - Obtiene la próxima cita por hacer (ni cancelada ni completada)
  * - Filtra sesiones futuras (fecha >= hoy)
  * - Ordena por fecha/hora ascendente
  * - Útil para mostrar próxima cita destacada
@@ -21,7 +21,7 @@
 import { useMemo } from "react";
 import { useGetScheduledSessionsQuery } from "../../api/schedulingApi";
 import type { ScheduledSession } from "../../types/scheduling";
-import { SESSION_STATUS } from "../../types/scheduling";
+import { appointmentHoldsHour } from "../../utils/scheduling/appointmentStatus";
 import { toLocalISO } from "../../utils/periodBlockOverlap";
 
 interface UseUpcomingScheduledSessionParams {
@@ -67,8 +67,8 @@ export const useUpcomingScheduledSession = (
 
         const futureSessions = sessions
             .filter((session) => {
-                // Filtrar sesiones canceladas
-                if (session.status === SESSION_STATUS.CANCELLED) {
+                // Una cita cancelada o ya hecha no es la próxima
+                if (!appointmentHoldsHour(session.status)) {
                     return false;
                 }
 

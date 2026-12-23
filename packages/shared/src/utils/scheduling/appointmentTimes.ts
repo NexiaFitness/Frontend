@@ -7,7 +7,13 @@
  * @since 9.2.0
  */
 
-import type { AvailableSlot, FormFieldErrors, TrainerAvailabilityOut } from "../../types/scheduling";
+import {
+    SESSION_LOCATION,
+    type AppointmentDraft,
+    type AvailableSlot,
+    type FormFieldErrors,
+    type TrainerAvailabilityOut,
+} from "../../types/scheduling";
 import { madridTrainerTimeError } from "../athlete/athleteCalendarUtils";
 
 export const APPOINTMENT_END_BEFORE_START = "La hora de fin tiene que ser posterior a la de inicio.";
@@ -38,19 +44,22 @@ export function appointmentEnd(startTime: string, minutes: number): string | nul
     return `${String(Math.floor(end / 60)).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}`;
 }
 
-/** Errores de fecha y horas, con el nombre del campo. Vacío si se puede guardar. */
-export function appointmentTimeErrors(date: string, startTime: string, endTime: string): FormFieldErrors {
+/** Qué falta para guardar la cita, por campo. Vacío si se puede guardar. */
+export function appointmentDraftErrors(draft: AppointmentDraft): FormFieldErrors {
     const errors: FormFieldErrors = {};
-    if (!date) errors.scheduledDate = "Se requiere una fecha";
-    if (!startTime) errors.startTime = "Se requiere hora de inicio";
-    if (!endTime) errors.endTime = "Se requiere hora de fin";
-    if (Object.keys(errors).length > 0) return errors;
+    if (!draft.date) errors.date = "Elige un día.";
+    if (draft.minutes < 1) errors.minutes = "Escribe cuántos minutos dura.";
+    if (!draft.startTime) errors.startTime = "Elige una hora.";
+    const linkIssue = draft.location === SESSION_LOCATION.ONLINE ? appointmentLinkError(draft.meetingLink) : null;
+    if (linkIssue) errors.meetingLink = linkIssue;
+    if (errors.date || errors.minutes || errors.startTime) return errors;
 
-    const startIssue = madridTrainerTimeError(date, startTime);
-    const endIssue = madridTrainerTimeError(date, endTime);
-    if (startIssue) errors.startTime = startIssue;
-    if (endIssue) errors.endTime = endIssue;
-    if (!endIssue && appointmentMinutes(startTime, endTime) === 0) errors.endTime = APPOINTMENT_END_BEFORE_START;
+    const endTime = appointmentEnd(draft.startTime, draft.minutes);
+    const timeIssue =
+        endTime == null
+            ? "La cita tiene que terminar el mismo día."
+            : madridTrainerTimeError(draft.date, draft.startTime) ?? madridTrainerTimeError(draft.date, endTime);
+    if (timeIssue) errors.startTime = timeIssue;
     return errors;
 }
 
@@ -63,6 +72,8 @@ export function appointmentLinkError(link: string | null | undefined): string | 
 export interface FreeHoursRead {
     /** `YYYY-MM-DD`. */
     date: string;
+    /** Hoy en España, `YYYY-MM-DD`. */
+    today: string;
     /** Lo que dura la cita que se quiere poner. */
     minutes: number;
     /** `null`: no se pudo leer. */
@@ -72,7 +83,7 @@ export interface FreeHoursRead {
 }
 
 /** Por qué no hay horas que ofrecer. `null` si las hay. Un fallo nunca se cuenta como un día lleno. */
-export function freeHoursNotice({ date, minutes, slots, availability }: FreeHoursRead): string | null {
+export function freeHoursNotice({ date, today, minutes, slots, availability }: FreeHoursRead): string | null {
     if (slots && slots.length > 0) return null;
     if (!slots || !availability) return "No se han podido leer tus horas libres. Puedes poner la hora a mano.";
 
@@ -80,12 +91,23 @@ export function freeHoursNotice({ date, minutes, slots, availability }: FreeHour
     if (active.length === 0) {
         return "Aún no has indicado a qué horas trabajas. Hazlo en la agenda y aquí verás tus horas libres.";
     }
+    if (date < today) return "Ese día ya ha pasado. Puedes poner la hora a mano.";
     const [year, month, day] = date.split("-").map(Number);
     const weekday = (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7;
     const works = active.some((row) =>
         row.is_recurring ? row.day_of_week === weekday : row.specific_date === date,
     );
-    return works
-        ? `Ese día ya no te quedan huecos de ${minutes} minutos. Puedes poner la hora a mano.`
-        : "Ese día no trabajas, según tu disponibilidad. Puedes poner la hora a mano.";
+    if (!works) return "Ese día no trabajas, según tu disponibilidad. Puedes poner la hora a mano.";
+    const when = date === today ? "Hoy" : "Ese día";
+    return `${when} ya no te quedan huecos de ${minutes} minutos. Puedes poner la hora a mano.`;
+}
+
+/** Desde esta hora es «por la tarde». */
+const AFTERNOON_STARTS = "14:00";
+
+export function splitFreeHours(slots: readonly AvailableSlot[]): { morning: AvailableSlot[]; afternoon: AvailableSlot[] } {
+    return {
+        morning: slots.filter((slot) => slot.start_time < AFTERNOON_STARTS),
+        afternoon: slots.filter((slot) => slot.start_time >= AFTERNOON_STARTS),
+    };
 }

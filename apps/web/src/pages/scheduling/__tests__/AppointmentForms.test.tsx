@@ -1,27 +1,69 @@
 /**
- * AppointmentForms.test.tsx — Nueva y Editar cita: horas que cuadran y un formulario que no se va.
- * Contexto: la regla de horas está en shared; aquí se comprueba que las dos pantallas la aplican.
+ * AppointmentForms.test.tsx — Nueva y Editar cita: elegir hora, avisar del choque y cambiar el estado.
+ * Contexto: las reglas están en shared; aquí se comprueba que las dos pantallas las aplican.
  * @author Frontend Team
  * @since 9.2.0
  */
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { clients, createSession, updateSession, freeSlots, availability } = vi.hoisted(() => ({
+const api = vi.hoisted(() => ({
     clients: vi.fn(),
-    createSession: vi.fn(),
-    updateSession: vi.fn(),
-    freeSlots: vi.fn(),
+    client: vi.fn(),
+    session: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    slots: vi.fn(),
+    clash: vi.fn(),
     availability: vi.fn(),
+    navigate: vi.fn(),
+    success: vi.fn(),
+    profile: vi.fn(),
 }));
 
+vi.mock("react-router-dom", async (original) => ({
+    ...(await original<typeof import("react-router-dom")>()),
+    useNavigate: () => api.navigate,
+    useParams: () => ({ id: "7" }),
+}));
+vi.mock("react-redux", () => ({ useSelector: () => ({ user: { role: "trainer" } }) }));
+vi.mock("@/hooks/athlete/useIsLgViewport", () => ({ useIsLgViewport: () => true }));
+vi.mock("@/components/ui/feedback", async (original) => ({
+    ...(await original<typeof import("@/components/ui/feedback")>()),
+    useToast: () => ({ showSuccess: api.success, showError: vi.fn() }),
+}));
+vi.mock("@nexia/shared/api/trainerApi", async (original) => ({
+    ...(await original<object>()),
+    useGetCurrentTrainerProfileQuery: api.profile,
+}));
+vi.mock("@nexia/shared/api/clientsApi", async (original) => ({
+    ...(await original<object>()),
+    useGetTrainerClientsQuery: api.clients,
+    useGetClientQuery: api.client,
+}));
+vi.mock("@nexia/shared/api/schedulingApi", async (original) => ({
+    ...(await original<object>()),
+    useGetScheduledSessionQuery: api.session,
+    useGetTrainerAvailabilityQuery: api.availability,
+    useCreateScheduledSessionMutation: () => [api.create, {}],
+    useUpdateScheduledSessionMutation: () => [api.update, {}],
+    useGetAvailableSlotsMutation: () => [api.slots],
+    useCheckSchedulingConflictMutation: () => [api.clash],
+}));
+
+import { EditScheduledSessionPage } from "../EditScheduledSessionPage";
+import { NewScheduledSessionPage } from "../NewScheduledSessionPage";
+
+const DAY = "2099-12-28";
+const LIA = { id: 5, nombre: "Lia", apellidos: "Costa", mail: "lia@example.com" };
 const APPOINTMENT = {
     id: 7,
     trainer_id: 34,
     client_id: 5,
-    scheduled_date: "2026-12-28",
+    client_name: "Lia Costa",
+    scheduled_date: DAY,
     start_time: "10:00:00",
     end_time: "11:00:00",
     duration_minutes: 60,
@@ -31,141 +73,267 @@ const APPOINTMENT = {
     location: null,
     meeting_link: null,
 };
+const CLASH = { ...APPOINTMENT, id: 9, client_name: "Lucía Gómez", start_time: "12:00:00", end_time: "13:00:00" };
 
-vi.mock("react-router-dom", async (original) => ({
-    ...(await original<typeof import("react-router-dom")>()),
-    useNavigate: () => vi.fn(),
-    useParams: () => ({ id: "7" }),
-}));
-vi.mock("react-redux", () => ({ useSelector: () => ({ user: { role: "trainer" } }) }));
-vi.mock("@/components/ui/feedback", async (original) => ({
-    ...(await original<typeof import("@/components/ui/feedback")>()),
-    useToast: () => ({ showSuccess: vi.fn(), showError: vi.fn() }),
-}));
-vi.mock("@nexia/shared/api/trainerApi", () => ({
-    useGetCurrentTrainerProfileQuery: () => ({ data: { id: 34 }, isLoading: false }),
-}));
-vi.mock("@nexia/shared/api/clientsApi", () => ({
-    useGetTrainerClientsQuery: clients,
-    useGetClientQuery: () => ({ data: { nombre: "Lia", apellidos: "Costa" } }),
-}));
-vi.mock("@nexia/shared/api/schedulingApi", () => ({
-    useGetScheduledSessionQuery: () => ({ data: APPOINTMENT, isLoading: false, isError: false }),
-}));
-vi.mock("@nexia/shared", async (original) => ({
-    ...(await original<typeof import("@nexia/shared")>()),
-    useScheduleSession: () => ({
-        createSession,
-        checkConflict: vi.fn(),
-        getAvailableSlots: freeSlots,
-        isLoading: false,
-        isError: false,
-        error: null,
-    }),
-    useUpdateScheduledSession: () => ({ updateSession, isUpdating: false, isError: false, error: null }),
-    useTrainerFreeHours: availability,
-}));
+const answers = (value: unknown) => ({ unwrap: () => Promise.resolve(value) });
+const fails = (error: unknown) => ({ unwrap: () => Promise.reject(error) });
+const slotsAt = (...hours: string[]) => ({
+    available_slots: hours.map((hour) => ({ start_time: `${hour}:00`, end_time: `${hour}:59`, duration_minutes: 60 })),
+});
+const button = (name: string) => screen.getByRole("button", { name });
 
-import { EditScheduledSessionPage } from "../EditScheduledSessionPage";
-import { NewScheduledSessionPage } from "../NewScheduledSessionPage";
-
-const LIA = { items: [{ id: 5, nombre: "Lia", apellidos: "Costa" }] };
-const END_FIRST = "La hora de fin tiene que ser posterior a la de inicio.";
-
-const openNew = () =>
-    render(<NewScheduledSessionPage />, {
-        wrapper: ({ children }) => (
-            <MemoryRouter initialEntries={["/dashboard/scheduling/new?date=2026-12-28&clientId=5"]}>{children}</MemoryRouter>
-        ),
-    });
-
-function pickTime(label: string, clock: string) {
-    fireEvent.click(screen.getByRole("button", { name: label }));
-    fireEvent.click(screen.getByRole("option", { name: clock }));
-}
+/** Las horas y el choque contestan al momento: la pantalla se mira ya asentada. */
+const settled = async (view: ReturnType<typeof render>) => {
+    await act(async () => undefined);
+    return view;
+};
+const openNew = (query = `date=${DAY}&clientId=5`) =>
+    settled(render(
+        <MemoryRouter initialEntries={[`/dashboard/scheduling/new?${query}`]}>
+            <NewScheduledSessionPage />
+        </MemoryRouter>,
+    ));
+const openEdit = (changes: object = {}) => {
+    api.session.mockReturnValue({ data: { ...APPOINTMENT, ...changes }, isFetching: false, isError: false });
+    return settled(render(<EditScheduledSessionPage />));
+};
+const sent = () => api.update.mock.calls[0][0] as { sessionId: number; data: Record<string, unknown> };
 
 beforeEach(() => {
-    // jsdom no lo tiene y la lista de horas lo usa al abrirse.
+    // jsdom no lo tiene.
     Element.prototype.scrollIntoView = vi.fn();
-    clients.mockReset().mockReturnValue({ data: LIA, isLoading: false, isFetching: false, isError: false });
-    createSession.mockReset().mockResolvedValue({});
-    updateSession.mockReset().mockResolvedValue({});
-    freeSlots.mockReset().mockResolvedValue({ available_slots: [] });
-    availability.mockReset().mockReturnValue({ slots: [], notice: "Aún no has indicado a qué horas trabajas.", isLoading: false });
+    Object.values(api).forEach((mock) => mock.mockReset());
+    api.clients.mockReturnValue({ data: { items: [LIA], has_more: false }, isFetching: false, isError: false });
+    api.client.mockImplementation((_id: number, options?: { skip?: boolean }) => ({ data: options?.skip ? undefined : LIA }));
+    api.availability.mockReturnValue({ data: [{ is_recurring: true }], isLoading: false });
+    api.profile.mockReturnValue({ data: { id: 34 }, isLoading: false });
+    api.create.mockReturnValue(answers({}));
+    api.update.mockReturnValue(answers({}));
+    api.slots.mockReturnValue(answers(slotsAt("09:00", "10:00", "17:00")));
+    api.clash.mockReturnValue(answers({ has_conflict: false, conflicts: [], available: true }));
 });
 
 describe("Nueva cita", () => {
-    it("no guarda una cita que acaba antes de empezar", async () => {
-        openNew();
-        pickTime("Hora de fin", "08:00");
-        fireEvent.click(screen.getByRole("button", { name: "Crear cita" }));
-        expect(await screen.findByText(END_FIRST)).toBeInTheDocument();
-        expect(createSession).not.toHaveBeenCalled();
+    it("no trae hora puesta ni lugar, y dice qué falta sin crear nada", async () => {
+        await openNew(`date=${DAY}`);
+        await screen.findByRole("button", { name: "09:00" });
+        expect(screen.getByLabelText("Lugar")).toHaveTextContent("Sin indicar");
+        fireEvent.click(button("Crear cita"));
+        expect(screen.getByText("Elige una hora.")).toBeInTheDocument();
+        expect(screen.getByText("Elige un cliente.")).toBeInTheDocument();
+        expect(api.create).not.toHaveBeenCalled();
     });
 
-    it("la duración mueve el fin, y cambiar el inicio respeta la duración", async () => {
-        openNew();
-        fireEvent.change(screen.getByLabelText("Duración (min)"), { target: { value: "90" } });
-        pickTime("Hora de inicio", "11:00");
-        fireEvent.click(screen.getByRole("button", { name: "Crear cita" }));
-        await waitFor(() => expect(createSession).toHaveBeenCalled());
-        expect(createSession.mock.calls[0][0]).toMatchObject({
-            startTime: "11:00",
-            endTime: "12:30",
-            durationMinutes: 90,
+    it("crea la cita con la hora tocada y la duración elegida", async () => {
+        await openNew();
+        fireEvent.click(button("90 minutos"));
+        fireEvent.click(await screen.findByRole("button", { name: "17:00" }));
+        expect(await screen.findByText("Estás libre de 17:00 a 18:30.")).toBeInTheDocument();
+        fireEvent.click(button("Crear cita"));
+        await waitFor(() => expect(api.create).toHaveBeenCalled());
+        expect(api.create.mock.calls[0][0]).toMatchObject({
+            trainer_id: 34,
+            client_id: 5,
+            scheduled_date: DAY,
+            start_time: "17:00",
+            end_time: "18:30",
+            duration_minutes: 90,
+            location: null,
         });
+        await waitFor(() => expect(api.navigate).toHaveBeenCalledWith("/dashboard/scheduling"));
     });
 
-    it("las horas libres se piden para la duración puesta", () => {
-        openNew();
-        expect(availability).toHaveBeenLastCalledWith(34, "2026-12-28", 60);
-        fireEvent.change(screen.getByLabelText("Duración (min)"), { target: { value: "90" } });
-        expect(availability).toHaveBeenLastCalledWith(34, "2026-12-28", 90);
+    it("dice con quién y a qué horas se solapa, y no deja crearla", async () => {
+        api.clash.mockReturnValue(answers({ has_conflict: true, conflicts: [CLASH], available: false }));
+        await openNew();
+        fireEvent.click(await screen.findByRole("button", { name: "17:00" }));
+        expect(await screen.findByText("Se solapa con tu cita de 12:00 a 13:00 con Lucía Gómez.")).toBeInTheDocument();
+        expect(button("Crear cita")).toBeDisabled();
     });
 
-    it("buscar sin resultados no quita el formulario ni lo escrito", () => {
-        const { rerender } = openNew();
+    it("si no se puede comprobar lo dice, no la da por libre y se puede reintentar", async () => {
+        api.clash.mockReturnValueOnce(fails({ status: 500 }));
+        await openNew();
+        fireEvent.click(await screen.findByRole("button", { name: "17:00" }));
+        expect(await screen.findByText("No se ha podido comprobar si estás libre.")).toBeInTheDocument();
+        expect(screen.queryByText(/^Estás libre/)).not.toBeInTheDocument();
+        fireEvent.click(button("Reintentar"));
+        expect(await screen.findByText("Estás libre de 17:00 a 18:00.")).toBeInTheDocument();
+    });
+
+    it("sin horario puesto lo dice y deja poner la hora a mano", async () => {
+        api.availability.mockReturnValue({ data: [], isLoading: false });
+        api.slots.mockReturnValue(answers(slotsAt()));
+        await openNew();
+        expect(await screen.findByText(/Aún no has indicado a qué horas trabajas/)).toBeInTheDocument();
+        fireEvent.click(button("Hora de inicio"));
+        fireEvent.click(screen.getByRole("option", { name: "11:00" }));
+        fireEvent.click(button("Crear cita"));
+        await waitFor(() => expect(api.create).toHaveBeenCalled());
+        expect(api.create.mock.calls[0][0]).toMatchObject({ start_time: "11:00", end_time: "12:00" });
+    });
+
+    it("«Otra duración» acepta los minutos escritos y vacía no se guarda", async () => {
+        await openNew();
+        fireEvent.click(await screen.findByRole("button", { name: "17:00" }));
+        fireEvent.click(button("Otra duración"));
+        fireEvent.change(screen.getByLabelText("Minutos que dura"), { target: { value: "" } });
+        fireEvent.click(button("Crear cita"));
+        expect(screen.getByText("Escribe cuántos minutos dura.")).toBeInTheDocument();
+        expect(api.create).not.toHaveBeenCalled();
+        fireEvent.change(screen.getByLabelText("Minutos que dura"), { target: { value: "75" } });
+        expect(await screen.findByText("Estás libre de 17:00 a 18:15.")).toBeInTheDocument();
+    });
+
+    it("si falla la búsqueda de clientes lo dice sin quitar lo escrito", async () => {
+        const view = await openNew();
         fireEvent.change(screen.getByLabelText("Notas"), { target: { value: "Rodilla" } });
-        clients.mockReturnValue({ data: { items: [] }, isLoading: false, isFetching: true, isError: false });
-        rerender(<NewScheduledSessionPage />);
-        expect(screen.getByLabelText("Buscar cliente")).toBeInTheDocument();
+        api.clients.mockReturnValue({ data: undefined, isFetching: false, isError: true, error: { status: 500 } });
+        view.rerender(
+            <MemoryRouter>
+                <NewScheduledSessionPage />
+            </MemoryRouter>,
+        );
+        expect((await screen.findAllByRole("alert")).length).toBeGreaterThan(0);
         expect(screen.getByLabelText("Notas")).toHaveValue("Rodilla");
     });
 
-    it("si falla la búsqueda lo dice sin quitar el formulario", () => {
-        clients.mockReturnValue({ data: LIA, isLoading: false, isFetching: false, isError: true, error: { status: 500 } });
-        openNew();
-        expect(screen.getByLabelText("Buscar cliente")).toBeInTheDocument();
-        expect(screen.getByRole("alert")).toBeInTheDocument();
+    it("sin ficha de entrenador lo dice en español, y editar una cita ajena sigue abriendo", async () => {
+        api.profile.mockReturnValue({ isError: true, error: { status: 404, data: { detail: "Trainer not found" } } });
+        const view = await openNew();
+        expect(screen.getByRole("alert")).toHaveTextContent(/ficha de entrenador/);
+        view.unmount();
+        await openEdit();
+        expect(screen.getByText(/Es la agenda de otro entrenador/)).toBeInTheDocument();
     });
 
-    it("la lupa queda por encima del campo", () => {
-        const { container } = openNew();
-        const icon = container.querySelector("svg.lucide-search");
-        expect(icon).toHaveClass("z-10");
+    it("«Cancelar» es neutro: no borra nada", async () => {
+        await openNew();
+        expect(button("Cancelar").className).not.toMatch(/destructive/);
     });
 
-    it("sin horario puesto no dice que no queden horas", () => {
-        openNew();
-        expect(screen.getByText(/Aún no has indicado a qué horas trabajas/)).toBeInTheDocument();
-        expect(screen.queryByText(/No hay horas libres/)).not.toBeInTheDocument();
+    it("un rechazo del servidor se enseña y la cita sigue escrita", async () => {
+        api.create.mockReturnValue(fails({ status: 409, data: { detail: "Ya hay una cita a esa hora." } }));
+        await openNew();
+        fireEvent.click(await screen.findByRole("button", { name: "17:00" }));
+        fireEvent.click(button("Crear cita"));
+        expect(await screen.findByText("Ya hay una cita a esa hora.")).toBeInTheDocument();
+        expect(api.navigate).not.toHaveBeenCalled();
     });
 });
 
 describe("Editar cita", () => {
-    it("no guarda una cita que acaba antes de empezar", async () => {
-        render(<EditScheduledSessionPage />);
-        pickTime("Hora de fin", "09:00");
-        fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
-        expect(await screen.findByText(END_FIRST)).toBeInTheDocument();
-        expect(updateSession).not.toHaveBeenCalled();
+    it("no repite el cliente en el subtítulo ni lo deja cambiar", async () => {
+        await openEdit();
+        const who = screen.getByRole("region", { name: "Con quién" });
+        expect(within(who).getByText("Lia Costa")).toBeInTheDocument();
+        expect(within(who).queryByRole("button")).not.toBeInTheDocument();
+        expect(screen.queryByText(/^Con Lia/)).not.toBeInTheDocument();
     });
 
-    it("la duración mueve el fin", async () => {
-        render(<EditScheduledSessionPage />);
-        fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "45" } });
-        fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
-        await waitFor(() => expect(updateSession).toHaveBeenCalled());
-        expect(updateSession.mock.calls[0][1]).toMatchObject({ end_time: "10:45", duration_minutes: 45 });
+    it.each([
+        ["scheduled", ["Marcar como completada", "Confirmar", "Cancelar cita"]],
+        ["confirmed", ["Marcar como completada", "Quitar confirmación", "Cancelar cita"]],
+        ["completed", ["Volver a agendada", "Cancelar cita"]],
+        ["cancelled", ["Volver a agendar"]],
+    ])("una cita %s ofrece sus acciones", async (status, labels) => {
+        await openEdit({ status });
+        const area = screen.getByRole("region", { name: "Estado" });
+        expect(within(area).getAllByRole("button").map((item) => item.textContent)).toEqual(labels);
+    });
+
+    it("completarla guarda también lo escrito y se queda para poder deshacer", async () => {
+        await openEdit();
+        fireEvent.change(screen.getByLabelText("Notas"), { target: { value: "Buen ritmo" } });
+        fireEvent.click(button("Marcar como completada"));
+        await waitFor(() => expect(api.success).toHaveBeenCalledWith("Cita completada."));
+        expect(sent()).toMatchObject({ sessionId: 7, data: { status: "completed", notes: "Buen ritmo" } });
+        expect(api.navigate).not.toHaveBeenCalled();
+    });
+
+    it("cancelar pide confirmación y solo cancela", async () => {
+        await openEdit();
+        fireEvent.click(button("Cancelar cita"));
+        expect(api.update).not.toHaveBeenCalled();
+        fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Cancelar cita" }));
+        await waitFor(() => expect(api.success).toHaveBeenCalledWith("Cita cancelada."));
+        expect(sent()).toEqual({ sessionId: 7, data: { status: "cancelled" } });
+    });
+
+    it("guardar no toca el estado y vuelve a la agenda", async () => {
+        await openEdit();
+        fireEvent.click(button("45 minutos"));
+        fireEvent.click(button("Guardar cambios"));
+        await waitFor(() => expect(api.navigate).toHaveBeenCalledWith("/dashboard/scheduling"));
+        expect(sent().data).toMatchObject({ end_time: "10:45", duration_minutes: 45 });
+        expect(sent().data).not.toHaveProperty("status");
+    });
+
+    it("la propia cita no cuenta como choque ni ocupa su hora", async () => {
+        await openEdit();
+        await waitFor(() => expect(api.clash).toHaveBeenCalled());
+        expect(api.clash.mock.calls[0][0]).toMatchObject({ exclude_session_id: 7 });
+        expect(api.slots.mock.calls[0][0]).toMatchObject({ exclude_session_id: 7 });
+    });
+
+    it("si ya chocaba avisa, pero deja guardar las notas; al moverla a otra ocupada, no", async () => {
+        api.clash.mockReturnValue(answers({ has_conflict: true, conflicts: [CLASH], available: false }));
+        await openEdit();
+        expect(await screen.findByText(/^Se solapa con tu cita/)).toBeInTheDocument();
+        expect(button("Guardar cambios")).toBeEnabled();
+        fireEvent.click(await screen.findByRole("button", { name: "17:00" }));
+        await waitFor(() => expect(api.clash).toHaveBeenCalledTimes(2));
+        await waitFor(() => expect(button("Guardar cambios")).toBeDisabled());
+    });
+
+    it("de su propia hora no dice que esté libre; al moverla, sí", async () => {
+        await openEdit();
+        expect(screen.queryByText(/^Estás libre/)).not.toBeInTheDocument();
+        fireEvent.click(await screen.findByRole("button", { name: "17:00" }));
+        expect(await screen.findByText("Estás libre de 17:00 a 18:00.")).toBeInTheDocument();
+    });
+
+    it("una cancelada cuya hora ya tiene otra cita dice cuál, y no se vuelve a agendar ahí", async () => {
+        api.clash.mockReturnValue(answers({ has_conflict: true, conflicts: [CLASH], available: false }));
+        await openEdit({ status: "cancelled" });
+        expect(screen.getByText("Se solapa con tu cita de 12:00 a 13:00 con Lucía Gómez.")).toBeInTheDocument();
+        expect(button("Volver a agendar")).toBeDisabled();
+        expect(screen.getByText(/Elige otra para poder agendarla/)).toBeInTheDocument();
+        expect(button("Guardar cambios")).toBeEnabled();
+    });
+
+    it("movida a una hora ocupada no se confirma, pero sí se completa", async () => {
+        api.clash.mockReturnValue(answers({ has_conflict: true, conflicts: [CLASH], available: false }));
+        await openEdit();
+        fireEvent.click(await screen.findByRole("button", { name: "17:00" }));
+        await waitFor(() => expect(button("Confirmar")).toBeDisabled());
+        fireEvent.click(button("Marcar como completada"));
+        await waitFor(() => expect(sent().data).toMatchObject({ status: "completed", start_time: "17:00" }));
+    });
+
+    it("una cita que no existe se dice en español", async () => {
+        api.session.mockReturnValue({ isError: true, error: { status: 404, data: { detail: "Scheduled session not found" } } });
+        await settled(render(<EditScheduledSessionPage />));
+        expect(screen.getByText("No encontramos esta cita.")).toBeInTheDocument();
+    });
+
+    it("una cita cancelada con su hora libre se puede volver a agendar", async () => {
+        await openEdit({ status: "cancelled" });
+        fireEvent.click(button("Volver a agendar"));
+        await waitFor(() => expect(sent().data).toMatchObject({ status: "scheduled" }));
+    });
+
+    it("de otro entrenador no se piden sus horas, y se dice", async () => {
+        await openEdit({ trainer_id: 99 });
+        expect(screen.getByText(/Es la agenda de otro entrenador/)).toBeInTheDocument();
+        expect(api.slots).not.toHaveBeenCalled();
+        expect(api.clash).not.toHaveBeenCalled();
+    });
+
+    it("un lugar escrito a mano se enseña y no se pierde al guardar", async () => {
+        await openEdit({ location: "Sala 2" });
+        expect(screen.getByLabelText("Lugar")).toHaveTextContent("Sala 2");
+        fireEvent.click(button("Guardar cambios"));
+        await waitFor(() => expect(sent().data).toMatchObject({ location: "Sala 2" }));
     });
 });
