@@ -16,7 +16,7 @@ import { AppointmentHandoverBlock } from "./AppointmentHandoverBlock";
 import { OrgTrainerPickerField } from "./OrgTrainerPickerField";
 import { APPOINTMENTS_FAILED, releasedBody, releasedTitle, type HandoverPurpose } from "./appointmentHandoverCopy";
 import { orgDestinationPrompt, orgReleaseLabel } from "./organizationPortalPresentation";
-import { ORG_TRAINER_CLIENT_GOES_TO } from "./orgTrainerPresentation";
+import { clientsGoToLabel } from "./orgTrainerPresentation";
 
 interface OrgClientDestinationFieldsProps {
     destination: ClientDestination;
@@ -56,7 +56,7 @@ export const OrgClientDestinationFields: React.FC<OrgClientDestinationFieldsProp
             ) : (
                 <>
                     <OrgTrainerPickerField
-                        legend={ORG_TRAINER_CLIENT_GOES_TO}
+                        legend={clientsGoToLabel(clientCount)}
                         options={options}
                         unavailable={unavailable}
                         trainerId={destination.trainerId}

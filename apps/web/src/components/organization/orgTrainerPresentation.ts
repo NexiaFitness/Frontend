@@ -20,7 +20,7 @@ export const ORG_TRAINER_ACTION = "min-h-touch";
 
 /** Con muchos entrenadores se desplaza la lista y no la ventana: las citas quedan a la vista. */
 export const ORG_TRAINER_CHOICE_LIST =
-    "-m-1 flex max-h-[min(22rem,45dvh)] flex-col gap-2 overflow-y-auto overscroll-contain p-1 scrollbar-primary";
+    "-mx-1 -mb-1 flex max-h-[min(22rem,45dvh)] flex-col gap-2 overflow-y-auto overscroll-contain p-1 scrollbar-primary";
 
 export const ORG_TRAINER_CHOICE = cn(
     "group relative flex min-h-[3.75rem] cursor-pointer items-center gap-3 rounded-xl border border-border/70 bg-surface/50 px-3.5 py-2",
@@ -32,11 +32,18 @@ export const ORG_TRAINER_CHOICE_OFF = "cursor-not-allowed opacity-60 hover:borde
 export const ORG_TRAINER_CHOICE_DOT =
     "size-[1.125rem] shrink-0 rounded-full border-2 border-muted-foreground/50 peer-checked:border-[5px] peer-checked:border-primary";
 
+export const ORG_TRAINERS_READING = "Buscando entrenadores…";
+export const ORG_TRAINERS_NOBODY =
+    "No hay otro entrenador disponible. Invita a uno o dale acceso desde Equipo.";
+
 export const ORG_TRAINER_NEW = "Nuevo entrenador";
-export const ORG_TRAINER_CLIENT_GOES_TO = "Pasan a";
 
 export const ORG_RELEASE_ACTION = "Dejar sin entrenador";
 export const ORG_RELEASE_FAILED = "No se pudo dejar sin entrenador.";
+
+export function clientsGoToLabel(clients: number): string {
+    return clients === 1 ? "Pasa a" : "Pasan a";
+}
 
 export function trainerInitials(name: string): string {
     const [first = "", second = ""] = name.trim().split(/\s+/);

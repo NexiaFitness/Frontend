@@ -79,6 +79,7 @@ export default function OrgClientsPage() {
             currentTrainerName={responsible.currentTrainerName}
             options={responsible.options}
             unavailable={responsible.unavailable}
+            reading={responsible.reading}
             sending={responsible.sending}
             error={responsible.error}
             trainerId={responsible.trainerId}

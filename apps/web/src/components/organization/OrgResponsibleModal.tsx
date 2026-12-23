@@ -32,6 +32,8 @@ export interface OrgResponsibleModalProps {
     currentTrainerName: string | null;
     options: readonly SearchOption<number>[];
     unavailable: ReadonlyMap<number, string>;
+    /** Los entrenadores aún se están leyendo. */
+    reading?: boolean;
     sending: boolean;
     error: string | null;
     /** El elegido. */
@@ -50,6 +52,7 @@ export const OrgResponsibleModal: React.FC<OrgResponsibleModalProps> = ({
     currentTrainerName,
     options,
     unavailable,
+    reading,
     sending,
     error,
     trainerId,
@@ -96,6 +99,7 @@ export const OrgResponsibleModal: React.FC<OrgResponsibleModalProps> = ({
                     trainerId={trainerId}
                     prompt={ORG_RESPONSIBLE_REQUIRED}
                     disabled={sending}
+                    reading={reading}
                     onChoose={onChoose}
                 />
                 <AppointmentHandoverBlock

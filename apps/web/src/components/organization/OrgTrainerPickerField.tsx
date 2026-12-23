@@ -20,6 +20,8 @@ import {
     ORG_TRAINER_CHOICE_ON,
     ORG_TRAINER_INITIALS,
     ORG_TRAINER_LEGEND,
+    ORG_TRAINERS_NOBODY,
+    ORG_TRAINERS_READING,
     trainerInitials,
 } from "./orgTrainerPresentation";
 import { ORG_PORTAL_META, ORG_RESPONSIBLE_EMPTY, ORG_RESPONSIBLE_SEARCH } from "./organizationPortalPresentation";
@@ -36,6 +38,8 @@ interface OrgTrainerPickerFieldProps {
     /** Qué falta por hacer mientras no hay nadie elegido. */
     prompt: string;
     disabled: boolean;
+    /** La lista aún se está leyendo. */
+    reading?: boolean;
     onChoose: (trainerId: number) => void;
 }
 
@@ -46,6 +50,7 @@ export const OrgTrainerPickerField: React.FC<OrgTrainerPickerFieldProps> = ({
     trainerId,
     prompt,
     disabled,
+    reading = false,
     onChoose,
 }) => {
     const group = useId();
@@ -53,10 +58,16 @@ export const OrgTrainerPickerField: React.FC<OrgTrainerPickerFieldProps> = ({
     const ordered = useMemo(() => availableOptionsFirst(options, unavailable), [options, unavailable]);
     const shown = useMemo(() => filterSearchOptions(ordered, query, unavailable), [ordered, query, unavailable]);
 
+    const someone = options.some((option) => !unavailable.has(option.value));
+    const hint = reading ? ORG_TRAINERS_READING : someone ? prompt : ORG_TRAINERS_NOBODY;
+
     return (
-        <fieldset className="flex min-w-0 flex-col gap-3" disabled={disabled}>
+        <fieldset className="flex min-w-0 flex-col gap-2" disabled={disabled}>
             <legend className={ORG_TRAINER_LEGEND}>{legend}</legend>
-            {trainerId == null ? <p className={ORG_PORTAL_META}>{prompt}</p> : null}
+            {/* Al elegir se oculta, pero guarda su sitio: la lista no salta bajo el dedo. */}
+            <p className={cn(ORG_PORTAL_META, trainerId != null && "invisible")} role={reading ? "status" : undefined}>
+                {hint}
+            </p>
             {options.length >= SEARCH_FROM ? (
                 <Input
                     type="search"
@@ -67,7 +78,7 @@ export const OrgTrainerPickerField: React.FC<OrgTrainerPickerFieldProps> = ({
                     aria-label={ORG_RESPONSIBLE_SEARCH}
                 />
             ) : null}
-            {shown.length === 0 ? (
+            {options.length === 0 ? null : shown.length === 0 ? (
                 <p className={ORG_PORTAL_META} role="status">
                     {ORG_RESPONSIBLE_EMPTY}
                 </p>

@@ -79,13 +79,14 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
     const header = useOrgPortalPageHeader(
         history == null ? "Cliente" : personLabel(history.nombre, history.apellidos),
     );
-    const subtitle = [
+    const facts = [
         header.subtitle,
         showSite ? history?.home_gym_name : null,
         history == null ? null : orgClientHistorySince(history.with_company_since),
     ]
         .filter((part) => part != null && part !== "")
         .join(" · ");
+    const subtitle = facts.charAt(0).toLocaleUpperCase("es") + facts.slice(1);
     const chip = history == null ? null : orgClientHistoryStatus(history);
 
     return (

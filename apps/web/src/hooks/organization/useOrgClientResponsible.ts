@@ -98,6 +98,7 @@ export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
         mode: responsibleAction(client?.trainer_id != null),
         options: choice.options,
         unavailable: choice.unavailable,
+        reading: !seatsRead.isSuccess && !seatsRead.isError,
         clientName,
         currentTrainerName:
             client?.trainer_id == null
