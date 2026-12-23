@@ -15,7 +15,7 @@ import type { ClientDestination } from "@/hooks/organization/useClientDestinatio
 import { AppointmentHandoverBlock } from "./AppointmentHandoverBlock";
 import { OrgTrainerPickerField } from "./OrgTrainerPickerField";
 import { APPOINTMENTS_FAILED, releasedBody, releasedTitle, type HandoverPurpose } from "./appointmentHandoverCopy";
-import { ORG_REMOVE_DESTINATION, ORG_REMOVE_RELEASE } from "./organizationPortalPresentation";
+import { orgDestinationPrompt, orgReleaseLabel } from "./organizationPortalPresentation";
 
 interface OrgClientDestinationFieldsProps {
     destination: ClientDestination;
@@ -36,7 +36,7 @@ export const OrgClientDestinationFields: React.FC<OrgClientDestinationFieldsProp
     return (
         <>
             <Checkbox
-                label={ORG_REMOVE_RELEASE}
+                label={orgReleaseLabel(clientCount)}
                 checked={release}
                 disabled={disabled}
                 onChange={(event) => destination.chooseRelease(event.target.checked)}
@@ -58,7 +58,7 @@ export const OrgClientDestinationFields: React.FC<OrgClientDestinationFieldsProp
                         options={options}
                         unavailable={unavailable}
                         trainerName={destination.trainerName}
-                        prompt={ORG_REMOVE_DESTINATION}
+                        prompt={orgDestinationPrompt(clientCount)}
                         missing={destination.missing}
                         disabled={disabled}
                         onChoose={destination.chooseTrainer}

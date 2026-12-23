@@ -19,7 +19,7 @@ import {
     ORG_COACHING_STOP_NONE,
     ORG_COACHING_STOP_TITLE,
     ORG_INVITE_CANCEL,
-    orgRemovalClientLabel,
+    orgOwnClientLabel,
 } from "./organizationPortalPresentation";
 
 export interface OrgStopCoachingModalProps {
@@ -49,7 +49,7 @@ export const OrgStopCoachingModal: React.FC<OrgStopCoachingModalProps> = ({
     const summary = loading
         ? undefined
         : destination.needed
-          ? orgRemovalClientLabel(destination.clientCount)
+          ? orgOwnClientLabel(destination.clientCount)
           : ORG_COACHING_STOP_NONE;
 
     const submit = (event: React.FormEvent) => {
@@ -69,7 +69,13 @@ export const OrgStopCoachingModal: React.FC<OrgStopCoachingModalProps> = ({
                     <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
                         {ORG_INVITE_CANCEL}
                     </Button>
-                    <Button type="submit" form="org-stop-coaching-form" isLoading={sending} disabled={loading || !destination.ready}>
+                    <Button
+                        type="submit"
+                        form="org-stop-coaching-form"
+                        variant="outline-destructive"
+                        isLoading={sending}
+                        disabled={loading || !destination.ready}
+                    >
                         {ORG_COACHING_STOP_CONFIRM}
                     </Button>
                 </div>

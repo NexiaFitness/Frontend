@@ -366,15 +366,24 @@ export const ORG_REMOVE = "Quitar";
 export const ORG_REMOVE_TITLE = "Quitar de la empresa";
 export const ORG_REMOVE_FAILED = "No se pudo quitar de la empresa.";
 export const ORG_REMOVE_NONE = "Se quita el puesto. Las sesiones hechas se conservan.";
-export const ORG_REMOVE_RELEASE =
-    "Dejarlos sin entrenador. Nadie edita su plan hasta que les asignes otro.";
+export function orgReleaseLabel(clients: number): string {
+    return clients === 1
+        ? "Dejarlo sin entrenador. Nadie edita su plan hasta que le asignes otro."
+        : "Dejarlos sin entrenador. Nadie edita su plan hasta que les asignes otro.";
+}
 export const ORG_NO_COMPANY = "No perteneces a ninguna empresa.";
-export const ORG_REMOVE_DESTINATION = "Elige quién se queda con sus clientes.";
+export function orgDestinationPrompt(clients: number): string {
+    return clients === 1 ? "Elige quién se queda con su cliente." : "Elige quién se queda con sus clientes.";
+}
 export const ORG_REMOVE_GYMS =
     "Estos centros se quedan sin responsable. No impide quitarlo.";
 
 export function orgRemovalClientLabel(count: number): string {
     return count === 1 ? "Lleva 1 cliente." : `Lleva ${count} clientes.`;
+}
+
+export function orgOwnClientLabel(count: number): string {
+    return count === 1 ? "Llevas 1 cliente." : `Llevas ${count} clientes.`;
 }
 
 export const ORG_PANEL_MISSING = "Este cliente no está en los centros que ves.";

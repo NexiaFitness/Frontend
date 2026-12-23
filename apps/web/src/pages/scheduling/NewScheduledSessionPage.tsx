@@ -15,7 +15,7 @@ import { useSelector } from "react-redux";
 import { Search } from "lucide-react";
 import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
 import { Button } from "@/components/ui/buttons";
-import { Alert, LoadingSpinner } from "@/components/ui/feedback";
+import { Alert, LoadingSpinner, useToast } from "@/components/ui/feedback";
 import { Input, FormCombobox, Textarea, DatePickerButton, TimePickerButton } from "@/components/ui/forms";
 import { PageTitle, DashboardFixedFooter } from "@/components/dashboard/shared";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
@@ -34,6 +34,7 @@ import type {
 } from "@nexia/shared/types/scheduling";
 import { SCHEDULED_SESSION_TYPE, SESSION_LOCATION, conflictCheckState } from "@nexia/shared/types/scheduling";
 import {
+    SCHEDULE_CREATED,
     SCHEDULE_NEW_BODY,
     SCHEDULE_NEW_CONFLICT_ERROR,
     SCHEDULE_NEW_CONFLICT_OK,
@@ -70,6 +71,7 @@ export const NewScheduledSessionPage: React.FC = () => {
     const dateParam = searchParams.get("date");
     const clientIdParam = searchParams.get("clientId");
 
+    const { showSuccess } = useToast();
     const { user } = useSelector((state: RootState) => state.auth);
     const { data: trainerProfile, isLoading: isLoadingProfile } = useGetCurrentTrainerProfileQuery(undefined, {
         skip: !user || user.role !== "trainer",
@@ -254,6 +256,7 @@ export const NewScheduledSessionPage: React.FC = () => {
 
         try {
             await createSession(formData);
+            showSuccess(SCHEDULE_CREATED);
             navigate("/dashboard/scheduling");
         } catch {
             // Error shown via isCreateError / createError
@@ -320,7 +323,13 @@ export const NewScheduledSessionPage: React.FC = () => {
                                                 setFormData({ ...formData, clientId: value ? Number(value) : 0 })
                                             }
                                             options={clientOptions}
-                                            placeholder="Seleccionar cliente"
+                                            placeholder={
+                                                clientOptions.length > 0
+                                                    ? "Seleccionar cliente"
+                                                    : debouncedClientSearch
+                                                      ? "Nadie coincide con la búsqueda"
+                                                      : "No llevas clientes en esta empresa"
+                                            }
                                             ariaLabel="Cliente"
                                             className="w-full"
                                         />

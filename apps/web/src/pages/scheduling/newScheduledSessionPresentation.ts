@@ -20,6 +20,10 @@ import {
     PLATFORM_SECTION_LABEL,
 } from "@/components/ui/surface/platformPremiumPresentation";
 
+export const SCHEDULE_CREATED = "Cita creada.";
+export const SCHEDULE_SAVED = "Cita guardada.";
+export const SCHEDULE_CANCELLED = "Cita cancelada.";
+
 export const SCHEDULE_NEW_PAGE = cn(PLATFORM_PAGE_WITH_FIXED_FOOTER, "px-4 lg:px-8");
 
 export const SCHEDULE_NEW_HEADER = PLATFORM_PAGE_HEADER;

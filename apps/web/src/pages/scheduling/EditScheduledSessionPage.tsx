@@ -12,7 +12,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
 import { Button } from "@/components/ui/buttons";
-import { Alert } from "@/components/ui/feedback";
+import { Alert, useToast } from "@/components/ui/feedback";
 import { Input, FormCombobox, FormField, Textarea, DatePickerButton, TimePickerButton } from "@/components/ui/forms";
 import { PageTitle, DashboardFixedFooter } from "@/components/dashboard/shared";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
@@ -32,12 +32,14 @@ import {
 import { NEXIA_PREMIUM_MODAL_PRIMARY_CTA_CLASS } from "@/components/ui/modals/nexiaPremiumModalPresentation";
 import { DASHBOARD_FIXED_FOOTER_PADDING_CLASS } from "@/lib/dashboardScroll";
 import {
+    SCHEDULE_CANCELLED,
     SCHEDULE_NEW_CONFLICT_ERROR,
     SCHEDULE_NEW_CONFLICT_OK,
     SCHEDULE_NEW_CONFLICT_TEXT_ERROR,
     SCHEDULE_NEW_CONFLICT_TEXT_OK,
     SCHEDULE_NEW_LOCATION_OPTIONS,
     SCHEDULE_NEW_SESSION_TYPE_OPTIONS,
+    SCHEDULE_SAVED,
 } from "./newScheduledSessionPresentation";
 
 const FORM_VARIANT = "premium" as const;
@@ -80,6 +82,7 @@ export const EditScheduledSessionPage: React.FC = () => {
         useGetScheduledSessionQuery(sessionId, { skip: !id || isNaN(sessionId) });
     const { updateSession, isUpdating, isError: isUpdateError, error: updateError } = useUpdateScheduledSession();
     const { checkConflict } = useScheduleSession();
+    const { showSuccess } = useToast();
     const { data: client } = useGetClientQuery(session?.client_id ?? 0, { skip: !session });
 
     const [scheduledDate, setScheduledDate] = useState("");
@@ -164,6 +167,7 @@ export const EditScheduledSessionPage: React.FC = () => {
 
         try {
             await updateSession(sessionId, data);
+            showSuccess(status === "cancelled" ? SCHEDULE_CANCELLED : SCHEDULE_SAVED);
             navigate("/dashboard/scheduling");
         } catch {
             // Error via isUpdateError / updateError
