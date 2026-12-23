@@ -78,6 +78,8 @@ export const NexiaPremiumModal: React.FC<NexiaPremiumModalProps> = ({
     useEffect(() => {
         if (!isOpen) return undefined;
         const handleEscapeKey = (event: KeyboardEvent) => {
+            // Una lista o un calendario abierto dentro ya usó este Escape para cerrarse.
+            if (event.defaultPrevented) return;
             if (event.key === "Escape" && closeOnEsc && !blockClose) {
                 onCloseRef.current();
             }

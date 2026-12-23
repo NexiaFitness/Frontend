@@ -83,6 +83,7 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
     const [coords, setCoords] = useState<PopoverCoords>({ top: 0, left: 0, width: CALENDAR_MIN_WIDTH });
     const containerRef = useRef<HTMLDivElement>(null);
     const popoverRef = useRef<HTMLDivElement>(null);
+    const triggerRef = useRef<HTMLButtonElement>(null);
 
     const selectedDate = toDate(value);
     const maxDate = toDate(max ?? "");
@@ -131,6 +132,19 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
         };
         document.addEventListener("pointerdown", handlePointerDown);
         return () => document.removeEventListener("pointerdown", handlePointerDown);
+    }, [open]);
+
+    // Escape cierra el calendario y nada más: en captura, antes de que lo lea el modal.
+    useEffect(() => {
+        if (!open) return undefined;
+        const handleEscapeKey = (event: KeyboardEvent) => {
+            if (event.key !== "Escape") return;
+            event.preventDefault();
+            setOpen(false);
+            triggerRef.current?.focus();
+        };
+        document.addEventListener("keydown", handleEscapeKey, true);
+        return () => document.removeEventListener("keydown", handleEscapeKey, true);
     }, [open]);
 
     useEffect(() => {
@@ -192,6 +206,7 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
     return (
         <div ref={containerRef} className={cn("relative", isFormVariant ? "w-full" : "inline-flex")}>
             <button
+                ref={triggerRef}
                 type="button"
                 id={id}
                 onClick={() => !disabled && setOpen(!open)}

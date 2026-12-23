@@ -5,6 +5,8 @@
  * - NexiaSwitch: es un interruptor accesible y la etiqueta lo cambia.
  * - NexiaSearchPicker: busca sin acentos, enseña lo no elegible con su motivo, elige con
  *   teclado y devuelve el foco al botón al cerrar.
+ *   Dentro de un modal no abre otro encima y Escape cierra solo la lista.
+ * - DatePickerButton: Escape cierra el calendario, no el modal.
  * - LineListInput: Intro crea línea, Borrar en vacía la quita, pegar varias líneas reparte,
  *   no supera el máximo.
  * - NexiaSectionCard: en móvil se pliega con resumen y contador de errores.
@@ -20,6 +22,8 @@ import userEvent from "@testing-library/user-event";
 import { splitPastedLines } from "@nexia/shared";
 import { NexiaSwitch } from "../NexiaSwitch";
 import { NexiaSearchPicker } from "../NexiaSearchPicker";
+import { DatePickerButton } from "../DatePickerButton";
+import { NexiaPremiumModal } from "@/components/ui/modals";
 import { LineListInput } from "../LineListInput";
 import { NexiaSectionCard } from "@/components/ui/surface/NexiaSectionCard";
 
@@ -86,6 +90,56 @@ describe("NexiaSearchPicker", () => {
         await user.click(screen.getByRole("button", { name: "Añadir" }));
         await user.type(screen.getByRole("combobox", { name: "Buscar" }), "zzz");
         expect(screen.getByText("Ningún músculo con ese nombre")).toBeInTheDocument();
+    });
+
+    it("dentro de un modal no apila otro, y Escape cierra solo la lista", async () => {
+        const user = userEvent.setup();
+        const onClose = vi.fn();
+        const onSelect = vi.fn();
+        render(
+            <NexiaPremiumModal isOpen onClose={onClose} title="Reasignar">
+                <NexiaSearchPicker
+                    insideModal
+                    title="Elegir entrenador"
+                    triggerLabel="Elegir entrenador"
+                    options={options}
+                    onSelect={onSelect}
+                    searchPlaceholder="Buscar"
+                    emptyText="Nada"
+                />
+            </NexiaPremiumModal>
+        );
+        await user.click(screen.getByRole("button", { name: "Elegir entrenador" }));
+        expect(screen.getByRole("combobox", { name: "Buscar" })).toHaveFocus();
+        expect(screen.getAllByRole("dialog")).toHaveLength(1);
+        await user.keyboard("{Escape}");
+        expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+        expect(onClose).not.toHaveBeenCalled();
+        expect(screen.getByRole("button", { name: "Elegir entrenador" })).toHaveFocus();
+        await user.click(screen.getByRole("button", { name: "Elegir entrenador" }));
+        await user.click(screen.getByRole("option", { name: "Tríceps" }));
+        expect(onSelect).toHaveBeenCalledWith(3);
+        await user.keyboard("{Escape}");
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("DatePickerButton", () => {
+    it("Escape cierra el calendario y no el modal que lo contiene", async () => {
+        const user = userEvent.setup();
+        const onClose = vi.fn();
+        render(
+            <NexiaPremiumModal isOpen onClose={onClose} title="Cambiar hora">
+                <DatePickerButton variant="form" label="Día" value="2026-12-28" onChange={vi.fn()} />
+            </NexiaPremiumModal>
+        );
+        const trigger = screen.getByRole("button", { name: /28/ });
+        await user.click(trigger);
+        expect(screen.getByRole("dialog", { name: "Seleccionar fecha" })).toBeInTheDocument();
+        await user.keyboard("{Escape}");
+        expect(screen.queryByRole("dialog", { name: "Seleccionar fecha" })).not.toBeInTheDocument();
+        expect(onClose).not.toHaveBeenCalled();
+        expect(trigger).toHaveFocus();
     });
 });
 

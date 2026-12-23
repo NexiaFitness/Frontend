@@ -34,9 +34,9 @@ const SCHEDULED_SESSION_TYPE_LABELS: Record<string, string> = {
     [SCHEDULED_SESSION_TYPE.ASSESSMENT]: "Evaluación",
 };
 
-/** Un tipo que no se conoce se enseña como llega. */
+/** Un tipo que no se conoce es una cita: el código interno no se enseña. */
 export function scheduledSessionTypeLabel(type: string): string {
-    return SCHEDULED_SESSION_TYPE_LABELS[type] ?? type;
+    return SCHEDULED_SESSION_TYPE_LABELS[type] ?? "Cita";
 }
 
 export const SESSION_STATUS = {

@@ -11,6 +11,8 @@
  *   no se puede elegir se enseña desactivado con su motivo, no se esconde.
  * - Teclado: ↑ ↓ mueven, Intro elige, Esc cierra; al cerrar, el foco vuelve al botón
  *   (agent.md §9.1). Sin `triggerLabel` es controlado y se ancla a `anchorRef`.
+ * - `insideModal`: por debajo de lg la lista se abre en el propio hueco, porque una hoja
+ *   encima serían dos modales apilados (agent.md §9.1).
  * - El `style` del panel solo lleva coordenadas calculadas del ancla (top, left, width),
  *   como FormCombobox y DatePickerButton; el aspecto va en clases.
  *
@@ -33,6 +35,7 @@ import {
     NEXIA_SEARCH_PICKER_EMPTY,
     NEXIA_SEARCH_PICKER_GAP_PX,
     NEXIA_SEARCH_PICKER_HINT,
+    NEXIA_SEARCH_PICKER_INLINE,
     NEXIA_SEARCH_PICKER_INPUT,
     NEXIA_SEARCH_PICKER_LIST,
     NEXIA_SEARCH_PICKER_LIST_SHEET,
@@ -62,6 +65,8 @@ export interface NexiaSearchPickerProps<T extends string | number> {
     /** Ancla del panel cuando no hay botón propio. */
     anchorRef?: React.RefObject<HTMLElement | null>;
     disabled?: boolean;
+    /** El selector ya vive en un modal: no se abre otra hoja encima. */
+    insideModal?: boolean;
 }
 
 interface PanelProps<T extends string | number> {
@@ -153,7 +158,7 @@ function SearchPanel<T extends string | number>({
                             })}
                             onClick={() => (disabled ? undefined : onSelect(option.value))}
                         >
-                            <span>{option.label}</span>
+                            <span className={disabled ? "shrink-0" : undefined}>{option.label}</span>
                             {disabled ? (
                                 <span className={NEXIA_SEARCH_PICKER_OPTION_REASON}>
                                     {option.disabledReason}
@@ -204,6 +209,7 @@ export function NexiaSearchPicker<T extends string | number>({
     onOpenChange,
     anchorRef,
     disabled = false,
+    insideModal = false,
 }: NexiaSearchPickerProps<T>) {
     const isLg = useIsLgViewport();
     const listId = useId();
@@ -293,7 +299,8 @@ export function NexiaSearchPicker<T extends string | number>({
                       document.body
                   )
                 : null}
-            {!isLg ? (
+            {!isLg && insideModal && open ? <div className={NEXIA_SEARCH_PICKER_INLINE}>{panel}</div> : null}
+            {!isLg && !insideModal ? (
                 <NexiaPremiumModal
                     isOpen={open}
                     onClose={() => setOpen(false)}

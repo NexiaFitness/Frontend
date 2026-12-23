@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { filterSearchOptions, foldSearchText, sentenceCaseLabel } from "./searchText";
+import { availableOptionsFirst, filterSearchOptions, foldSearchText, sentenceCaseLabel } from "./searchText";
 
 const muscles = [
     { value: 1, label: "bíceps braquial" },
@@ -41,5 +41,15 @@ describe("searchText", () => {
     it("busca también en el texto secundario", () => {
         const options = [{ value: "a", label: "Codo", hint: "flexión" }];
         expect(filterSearchOptions(options, "flex")).toHaveLength(1);
+    });
+
+    it("ordena por nombre con las elegibles primero, sin tocar la lista recibida", () => {
+        const people = [
+            { value: 1, label: "Gema" },
+            { value: 2, label: "Álex" },
+            { value: 3, label: "Bruno" },
+        ];
+        expect(availableOptionsFirst(people, new Map([[2, "Ya es el responsable."]])).map((o) => o.value)).toEqual([3, 1, 2]);
+        expect(people[0].value).toBe(1);
     });
 });

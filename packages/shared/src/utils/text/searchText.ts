@@ -56,3 +56,15 @@ export function filterSearchOptions<T extends string | number>(
         })
         .map((option) => ({ ...option, disabledReason: unavailable.get(option.value) ?? null }));
 }
+
+/** Por nombre, y primero las que se pueden elegir. */
+export function availableOptionsFirst<T extends string | number>(
+    options: readonly SearchOption<T>[],
+    unavailable: ReadonlyMap<T, string> = new Map()
+): SearchOption<T>[] {
+    return [...options].sort(
+        (a, b) =>
+            Number(unavailable.has(a.value)) - Number(unavailable.has(b.value)) ||
+            a.label.localeCompare(b.label, "es")
+    );
+}
