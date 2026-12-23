@@ -429,6 +429,10 @@ export function orgResponsibleSaved(clientName: string, trainerName: string): st
     return `${clientName} entrena ahora con ${trainerName}.`;
 }
 
+export function orgAccessSaved(personName: string): string {
+    return `Acceso de ${personName} guardado.`;
+}
+
 export function orgRemovedLabel(personName: string): string {
     return `${personName} ya no está en el equipo.`;
 }

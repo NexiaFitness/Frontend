@@ -165,7 +165,8 @@ export const ClientHeader: React.FC<ClientHeaderProps> = ({
 
     const headerActions = (
         <>
-            <ClientInboxBell clientId={clientId} />
+            {/* De baja la ficha es de lectura: su bandeja no admite acciones y el servidor no la da. */}
+            {serviceStatus !== "left" && <ClientInboxBell clientId={clientId} />}
             {CLIENT_HEADER_SHOW_GENERATE_REPORT && (
                 <Button variant="outline" size="sm" disabled>
                     Generar Reporte

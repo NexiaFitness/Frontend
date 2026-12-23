@@ -15,8 +15,9 @@ import {
     type SupervisionTrainer,
 } from "@nexia/shared";
 import type { OrgAccessValues } from "@/components/organization/OrgAccessModal";
-import { roleLabel } from "@/components/organization/orgSupervisionCopy";
-import { ORG_ACCESS_FAILED } from "@/components/organization/organizationPortalPresentation";
+import { personLabel, roleLabel } from "@/components/organization/orgSupervisionCopy";
+import { useToast } from "@/components/ui/feedback";
+import { ORG_ACCESS_FAILED, orgAccessSaved } from "@/components/organization/organizationPortalPresentation";
 import { readOrgApiError } from "./useOrgGymForm";
 import { useOrgCompany } from "./useOrgCompany";
 
@@ -24,6 +25,7 @@ export function useOrgMemberAccess() {
     const { activeOrgId, orgRole, gymsQuery } = useOrgCompany();
     const [person, setPerson] = useState<SupervisionTrainer | null>(null);
     const [saveAccess, saveState] = useSaveOrgMemberAccessMutation();
+    const { showSuccess } = useToast();
     const gyms = gymsQuery.data ?? [];
 
     const close = () => {
@@ -42,6 +44,7 @@ export function useOrgMemberAccess() {
                 access_all_gyms: values.role === "org_owner" || (choosing && values.allGyms),
                 gym_ids: choosing && !values.allGyms ? values.gymIds : [],
             }).unwrap();
+            showSuccess(orgAccessSaved(personLabel(person.nombre, person.apellidos)));
             close();
         } catch {
             // The modal keeps the form and shows the request error.

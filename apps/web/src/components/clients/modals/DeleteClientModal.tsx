@@ -13,18 +13,20 @@ import type { Client } from "@nexia/shared/types/client";
 import type { RootState } from "@nexia/shared/store";
 
 import { APPOINTMENTS_FAILED, releasedTitle, unlinkedBody } from "@/components/organization/appointmentHandoverCopy";
-import { Alert } from "@/components/ui/feedback";
+import { Alert, useToast } from "@/components/ui/feedback";
 import {
     NexiaPremiumConfirmModal,
     NEXIA_PREMIUM_CONFIRM_AUXILIARY_CLASS,
     NEXIA_PREMIUM_MODAL_ENTITY_EMPHASIS_CLASS,
 } from "@/components/ui/modals";
+import { useForgetUnlinkedClient } from "@/hooks/clients/useForgetUnlinkedClient";
 import { useAppointmentsAhead } from "@/hooks/organization/useAppointmentsAhead";
 import {
     UNLINK_BODY,
     UNLINK_CONFIRM,
     UNLINK_RECOVERY_HINT,
     UNLINK_TITLE,
+    unlinkedLabel,
 } from "../clientLeavePresentation";
 
 interface DeleteClientModalProps {
@@ -45,6 +47,8 @@ export const DeleteClientModal: React.FC<DeleteClientModalProps> = ({
         skip: user?.role !== "trainer",
     });
     const [unlinkClient, { isLoading }] = useUnlinkClientMutation();
+    const forget = useForgetUnlinkedClient();
+    const { showSuccess } = useToast();
     const [error, setError] = useState<string | null>(null);
     const orgId = useSelector(selectActiveOrgId);
     const ahead = useAppointmentsAhead(orgId, client == null ? [] : [client.id], isOpen);
@@ -54,6 +58,8 @@ export const DeleteClientModal: React.FC<DeleteClientModalProps> = ({
         setError(null);
         try {
             await unlinkClient({ trainerId: trainerProfile.id, clientId: client.id }).unwrap();
+            forget(client.id);
+            showSuccess(unlinkedLabel(`${client.nombre} ${client.apellidos}`));
             onDeleteSuccess?.();
             onClose();
         } catch (caught) {

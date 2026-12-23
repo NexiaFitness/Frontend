@@ -19,6 +19,11 @@ export const LEAVE_UNDO_ACTION = "Deshacer";
 
 export const UNLINK_TITLE = "Desvincular cliente";
 export const UNLINK_CONFIRM = "Desvincular";
+
+export function unlinkedLabel(clientName: string): string {
+    return `Ya no entrenas a ${clientName}.`;
+}
+
 export const UNLINK_BODY =
     "El cliente sigue en la empresa. Dejas de ser su responsable y deja de salir en tu lista.";
 export const UNLINK_RECOVERY_HINT =

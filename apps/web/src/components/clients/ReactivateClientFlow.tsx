@@ -14,6 +14,7 @@ import { ORG_REACTIVATE_ASK } from "@/components/organization/orgClientTransferC
 import { Button } from "@/components/ui/buttons";
 import { ResourceQueryState } from "@/components/ui/feedback";
 import { NexiaPremiumModal } from "@/components/ui/modals";
+import { NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS } from "@/components/ui/modals/nexiaPremiumConfirmPresentation";
 import { REACTIVATE_CLOSE, REACTIVATE_READING, REACTIVATE_TITLE } from "./clientLeavePresentation";
 import { ReactivateConfirm } from "./ReactivateConfirm";
 
@@ -37,9 +38,11 @@ export const ReactivateClientFlow: React.FC<ReactivateClientFlowProps> = ({ orgI
                 title={REACTIVATE_TITLE}
                 description={client.name}
                 footer={
-                    <Button type="button" variant="ghost" onClick={onClose}>
-                        {REACTIVATE_CLOSE}
-                    </Button>
+                    <div className={NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS}>
+                        <Button type="button" variant="ghost-primary" onClick={onClose}>
+                            {REACTIVATE_CLOSE}
+                        </Button>
+                    </div>
                 }
             >
                 {isError ? (

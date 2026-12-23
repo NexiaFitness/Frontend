@@ -58,8 +58,9 @@ export const trainerApi = baseApi.injectEndpoints({
                 url: `/trainers/${trainerId}/clients/${clientId}`,
                 method: "DELETE",
             }),
-            invalidatesTags: (result, error, { clientId }) => [
-                { type: "Client", id: clientId },
+            // La ficha no se vuelve a pedir: quien desvincula ya no puede leerla (403) y su pantalla
+            // sigue abierta un instante. La olvida useForgetUnlinkedClient al cerrarse.
+            invalidatesTags: () => [
                 { type: "Client", id: "LIST" },
                 { type: "Client", id: "LIST_WITH_METRICS" },
                 { type: "Client", id: "STATS" },
