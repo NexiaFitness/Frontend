@@ -63,7 +63,7 @@ vi.mock("@nexia/shared", async (original) => ({
         error: null,
     }),
     useUpdateScheduledSession: () => ({ updateSession, isUpdating: false, isError: false, error: null }),
-    useTrainerFreeHours: () => availability(),
+    useTrainerFreeHours: availability,
 }));
 
 import { EditScheduledSessionPage } from "../EditScheduledSessionPage";
@@ -114,6 +114,13 @@ describe("Nueva cita", () => {
             endTime: "12:30",
             durationMinutes: 90,
         });
+    });
+
+    it("las horas libres se piden para la duración puesta", () => {
+        openNew();
+        expect(availability).toHaveBeenLastCalledWith(34, "2026-12-28", 60);
+        fireEvent.change(screen.getByLabelText("Duración (min)"), { target: { value: "90" } });
+        expect(availability).toHaveBeenLastCalledWith(34, "2026-12-28", 90);
     });
 
     it("buscar sin resultados no quita el formulario ni lo escrito", () => {

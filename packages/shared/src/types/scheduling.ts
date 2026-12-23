@@ -153,6 +153,10 @@ export interface ConflictCheckResponse {
 export interface AvailableSlotsRequest {
     trainer_id: number;
     date: string; // ISO date
+    /** De 1 a 1439. Sin ella, 60. */
+    duration_minutes?: number;
+    /** La cita que se edita: no ocupa su propia hora. */
+    exclude_session_id?: number | null;
 }
 
 export interface AvailableSlot {

@@ -79,6 +79,7 @@ export interface OrgClientHistory {
     reason: OrgClientReason | null;
     with_company_since: string | null;
     first_session_on: string | null;
+    /** Lo más reciente primero. */
     events: OrgClientHistoryEvent[];
     compliance_weeks: OrgClientHistoryWeek[];
     ratings: OrgClientHistoryRating[];

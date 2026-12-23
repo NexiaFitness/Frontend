@@ -12,6 +12,9 @@ import { madridTrainerTimeError } from "../athlete/athleteCalendarUtils";
 
 export const APPOINTMENT_END_BEFORE_START = "La hora de fin tiene que ser posterior a la de inicio.";
 
+/** Lo que dura una cita mientras no se diga otra cosa. Igual que en el servidor. */
+export const DEFAULT_APPOINTMENT_MINUTES = 60;
+
 const DAY_MINUTES = 24 * 60;
 
 function minutesOfDay(clock: string): number | null {
@@ -60,6 +63,8 @@ export function appointmentLinkError(link: string | null | undefined): string | 
 export interface FreeHoursRead {
     /** `YYYY-MM-DD`. */
     date: string;
+    /** Lo que dura la cita que se quiere poner. */
+    minutes: number;
     /** `null`: no se pudo leer. */
     slots: readonly AvailableSlot[] | null;
     /** `null`: no se pudo leer. */
@@ -67,7 +72,7 @@ export interface FreeHoursRead {
 }
 
 /** Por qué no hay horas que ofrecer. `null` si las hay. Un fallo nunca se cuenta como un día lleno. */
-export function freeHoursNotice({ date, slots, availability }: FreeHoursRead): string | null {
+export function freeHoursNotice({ date, minutes, slots, availability }: FreeHoursRead): string | null {
     if (slots && slots.length > 0) return null;
     if (!slots || !availability) return "No se han podido leer tus horas libres. Puedes poner la hora a mano.";
 
@@ -81,6 +86,6 @@ export function freeHoursNotice({ date, slots, availability }: FreeHoursRead): s
         row.is_recurring ? row.day_of_week === weekday : row.specific_date === date,
     );
     return works
-        ? "Ese día ya no te quedan horas libres."
+        ? `Ese día ya no te quedan huecos de ${minutes} minutos. Puedes poner la hora a mano.`
         : "Ese día no trabajas, según tu disponibilidad. Puedes poner la hora a mano.";
 }

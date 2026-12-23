@@ -157,8 +157,8 @@ export const NewScheduledSessionPage: React.FC = () => {
         }
     }, [clientIdParam, clientsData]);
 
-    const freeHours = useTrainerFreeHours(trainerId, formData.scheduledDate);
     const durationMinutes = appointmentMinutes(formData.startTime, formData.endTime);
+    const freeHours = useTrainerFreeHours(trainerId, formData.scheduledDate, durationMinutes);
 
     const handleTimes = (startTime: string, endTime: string | null) => {
         if (endTime == null) return;

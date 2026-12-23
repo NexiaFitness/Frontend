@@ -57,27 +57,33 @@ describe("enlace de una cita online", () => {
 
 describe("por qué no hay horas libres", () => {
     it("con horas no dice nada", () => {
-        expect(freeHoursNotice({ date: DATE, slots: [SLOT], availability: null })).toBeNull();
+        expect(freeHoursNotice({ date: DATE, minutes: 60, slots: [SLOT], availability: null })).toBeNull();
     });
 
     it("sin horario puesto no dice que el día esté lleno", () => {
-        expect(freeHoursNotice({ date: DATE, slots: [], availability: [] })).toMatch(/^Aún no has indicado/);
-        expect(freeHoursNotice({ date: DATE, slots: [], availability: [works({ is_active: false })] })).toMatch(
+        expect(freeHoursNotice({ date: DATE, minutes: 60, slots: [], availability: [] })).toMatch(/^Aún no has indicado/);
+        expect(freeHoursNotice({ date: DATE, minutes: 60, slots: [], availability: [works({ is_active: false })] })).toMatch(
             /^Aún no has indicado/,
         );
     });
 
     it("separa el día que no trabaja del día lleno", () => {
-        expect(freeHoursNotice({ date: DATE, slots: [], availability: [works({ day_of_week: 1 })] })).toMatch(
+        expect(freeHoursNotice({ date: DATE, minutes: 60, slots: [], availability: [works({ day_of_week: 1 })] })).toMatch(
             /^Ese día no trabajas/,
         );
-        expect(freeHoursNotice({ date: DATE, slots: [], availability: [works({})] })).toMatch(/^Ese día ya no te quedan/);
+        expect(freeHoursNotice({ date: DATE, minutes: 60, slots: [], availability: [works({})] })).toMatch(/^Ese día ya no te quedan/);
         const once = works({ is_recurring: false, day_of_week: 4, specific_date: DATE });
-        expect(freeHoursNotice({ date: DATE, slots: [], availability: [once] })).toMatch(/^Ese día ya no te quedan/);
+        expect(freeHoursNotice({ date: DATE, minutes: 60, slots: [], availability: [once] })).toMatch(/^Ese día ya no te quedan/);
+    });
+
+    it("un día lleno dice para cuánto tiempo", () => {
+        expect(freeHoursNotice({ date: DATE, minutes: 90, slots: [], availability: [works({})] })).toBe(
+            "Ese día ya no te quedan huecos de 90 minutos. Puedes poner la hora a mano.",
+        );
     });
 
     it("un fallo de lectura se dice", () => {
-        expect(freeHoursNotice({ date: DATE, slots: null, availability: [works({})] })).toMatch(/^No se han podido leer/);
-        expect(freeHoursNotice({ date: DATE, slots: [], availability: null })).toMatch(/^No se han podido leer/);
+        expect(freeHoursNotice({ date: DATE, minutes: 60, slots: null, availability: [works({})] })).toMatch(/^No se han podido leer/);
+        expect(freeHoursNotice({ date: DATE, minutes: 60, slots: [], availability: null })).toMatch(/^No se han podido leer/);
     });
 });

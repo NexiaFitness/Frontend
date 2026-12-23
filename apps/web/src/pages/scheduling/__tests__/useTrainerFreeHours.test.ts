@@ -30,7 +30,7 @@ describe("useTrainerFreeHours", () => {
         read.mockImplementation(({ date }: { date: string }) => ({
             unwrap: () => new Promise((resolve) => (answer[date] = resolve)),
         }));
-        const { result, rerender } = renderHook(({ date }) => useTrainerFreeHours(34, date), {
+        const { result, rerender } = renderHook(({ date }) => useTrainerFreeHours(34, date, 60), {
             initialProps: { date: "2026-12-28" },
         });
         rerender({ date: "2026-12-29" });
@@ -40,9 +40,29 @@ describe("useTrainerFreeHours", () => {
         expect(result.current.notice).toBeNull();
     });
 
+    it("pide las horas según la duración, y otra vez si cambia", async () => {
+        read.mockReturnValue({ unwrap: () => Promise.resolve(slotsAt("09")) });
+        const { result, rerender } = renderHook(({ minutes }) => useTrainerFreeHours(34, "2026-12-28", minutes), {
+            initialProps: { minutes: 90 },
+        });
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+        expect(read).toHaveBeenLastCalledWith({ trainer_id: 34, date: "2026-12-28", duration_minutes: 90 });
+        rerender({ minutes: 45 });
+        expect(result.current.isLoading).toBe(true);
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+        expect(read).toHaveBeenLastCalledWith({ trainer_id: 34, date: "2026-12-28", duration_minutes: 45 });
+    });
+
+    it("sin duración todavía, pide las de una hora", async () => {
+        read.mockReturnValue({ unwrap: () => Promise.resolve(slotsAt("09")) });
+        const { result } = renderHook(() => useTrainerFreeHours(34, "2026-12-28", 0));
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+        expect(read).toHaveBeenLastCalledWith({ trainer_id: 34, date: "2026-12-28", duration_minutes: 60 });
+    });
+
     it("un fallo se dice, y no como un día sin horas", async () => {
         read.mockReturnValue({ unwrap: () => Promise.reject(new Error("500")) });
-        const { result } = renderHook(() => useTrainerFreeHours(34, "2026-12-28"));
+        const { result } = renderHook(() => useTrainerFreeHours(34, "2026-12-28", 60));
         expect(result.current.isLoading).toBe(true);
         await waitFor(() => expect(result.current.notice).toMatch(/^No se han podido leer/));
     });
