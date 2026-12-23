@@ -7,13 +7,22 @@
  * @since 2026-10-06
  */
 
-import React, { useEffect, useId, useRef } from "react";
+import React, { useId, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { useDialogLayer } from "@/hooks/ui/useDialogLayer";
 import { NEXIA_SCROLLBAR } from "@/components/ui/layout/scrollPresentation";
 import {
     NEXIA_DIVIDER_GLOW,
     NEXIA_DIVIDER_GLOW_BAND,
 } from "@/components/ui/surface/nexiaDividerPresentation";
+import {
+    NEXIA_LAYER_BACKDROP,
+    NEXIA_LAYER_FOOTER,
+    NEXIA_LAYER_HANDLE,
+    NEXIA_LAYER_SHEET_RADIUS,
+    NEXIA_LAYER_SHEET_SHADOW,
+    NEXIA_LAYER_SURFACE,
+} from "@/components/ui/surface/layerPresentation";
 
 export interface BottomSheetProps {
     isOpen: boolean;
@@ -33,15 +42,6 @@ const SHEET_MOTION =
 const BACKDROP_MOTION =
     "animate-in fade-in duration-300 motion-reduce:animate-none";
 
-const FOCUSABLE_SELECTOR =
-    'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-function getFocusable(container: HTMLElement): HTMLElement[] {
-    return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-        (el) => el.tabIndex !== -1 && !el.hasAttribute("disabled")
-    );
-}
-
 export const BottomSheet: React.FC<BottomSheetProps> = ({
     isOpen,
     onClose,
@@ -55,61 +55,14 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
     const autoSubtitleId = useId();
     const subtitleId = subtitleIdProp ?? autoSubtitleId;
     const sheetRef = useRef<HTMLDivElement>(null);
-    const previouslyFocusedRef = useRef<HTMLElement | null>(null);
-
-    useEffect(() => {
-        if (!isOpen) return undefined;
-
-        previouslyFocusedRef.current = document.activeElement as HTMLElement | null;
-        document.body.style.overflow = "hidden";
-        sheetRef.current?.focus();
-
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
-                event.preventDefault();
-                onClose();
-                return;
-            }
-            if (event.key !== "Tab") return;
-            const sheet = sheetRef.current;
-            if (!sheet) return;
-            const focusable = getFocusable(sheet);
-            if (focusable.length === 0) {
-                event.preventDefault();
-                sheet.focus();
-                return;
-            }
-            const first = focusable[0];
-            const last = focusable[focusable.length - 1];
-            const active = document.activeElement;
-            if (event.shiftKey && (active === first || active === sheet)) {
-                event.preventDefault();
-                last.focus();
-                return;
-            }
-            if (!event.shiftKey && active === last) {
-                event.preventDefault();
-                first.focus();
-            }
-        };
-
-        document.addEventListener("keydown", handleKeyDown);
-        return () => {
-            document.removeEventListener("keydown", handleKeyDown);
-            document.body.style.overflow = "unset";
-            previouslyFocusedRef.current?.focus?.();
-        };
-    }, [isOpen, onClose]);
+    useDialogLayer(sheetRef, { isOpen, onClose });
 
     if (!isOpen) return null;
 
     return (
         <>
             <div
-                className={cn(
-                    "fixed inset-0 z-40 bg-black/65 backdrop-blur-[3px]",
-                    BACKDROP_MOTION
-                )}
+                className={cn("fixed inset-0 z-40", NEXIA_LAYER_BACKDROP, BACKDROP_MOTION)}
                 onClick={onClose}
                 aria-hidden="true"
             />
@@ -118,9 +71,10 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
                 tabIndex={-1}
                 className={cn(
                     "fixed inset-x-0 bottom-0 z-50 flex max-h-[88vh] flex-col",
-                    "rounded-t-[1.35rem] border-t border-border/70",
-                    "bg-gradient-to-b from-card/98 via-card/94 to-background/95 backdrop-blur-xl",
-                    "shadow-[0_-20px_60px_-16px] shadow-black/55",
+                    "border-t",
+                    NEXIA_LAYER_SHEET_RADIUS,
+                    NEXIA_LAYER_SURFACE,
+                    NEXIA_LAYER_SHEET_SHADOW,
                     SHEET_MOTION
                 )}
                 role="dialog"
@@ -134,10 +88,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
                 </div>
 
                 <div className="flex shrink-0 flex-col items-center px-5 pb-3 pt-3">
-                    <div
-                        className="mb-3 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/35"
-                        aria-hidden
-                    />
+                    <div className={cn(NEXIA_LAYER_HANDLE, "mb-3")} aria-hidden />
                     <div className="w-full space-y-1">
                         <h2
                             id={titleId}
@@ -166,10 +117,9 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
                 {footer && (
                     <div
                         className={cn(
-                            "relative shrink-0 border-t border-border/50 px-5 pt-4",
-                            "pb-[calc(1.25rem+env(safe-area-inset-bottom))]",
-                            "bg-background/75 backdrop-blur-md supports-[backdrop-filter]:bg-background/55",
-                            "shadow-[0_-12px_32px_-12px] shadow-black/35"
+                            NEXIA_LAYER_FOOTER,
+                            "relative px-5 pt-4",
+                            "pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
                         )}
                     >
                         <div

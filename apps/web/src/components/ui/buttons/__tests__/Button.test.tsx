@@ -118,11 +118,10 @@ describe("Button", () => {
             expect(button).toHaveClass("disabled:pointer-events-none")
         })
 
-        it("primary deshabilitado se ve atenuado (no parece activo)", () => {
+        it("primary deshabilitado es gris, sin degradado ni brillo", () => {
             render(<Button variant="primary" disabled>Replicar</Button>)
             const button = screen.getByRole("button")
-            expect(button).toHaveClass("disabled:opacity-50")
-            expect(button).not.toHaveClass("disabled:opacity-100")
+            expect(button).toHaveClass("disabled:bg-muted", "disabled:bg-none", "disabled:shadow-none")
         })
 
         it("primary cargando conserva la opacidad completa", () => {
@@ -130,6 +129,7 @@ describe("Button", () => {
             const button = screen.getByRole("button")
             expect(button).toHaveClass("disabled:opacity-100")
             expect(button).not.toHaveClass("disabled:opacity-50")
+            expect(button).not.toHaveClass("disabled:bg-muted")
         })
 
         it("prioritizes loading over disabled prop", () => {

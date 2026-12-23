@@ -21,7 +21,12 @@
  */
 
 import React, { forwardRef } from "react";
-import { buttonClass, type ButtonSize, type ButtonVariant } from "./buttonPresentation";
+import {
+    buttonClass,
+    NEXIA_BUTTON_PRIMARY_DISABLED,
+    type ButtonSize,
+    type ButtonVariant,
+} from "./buttonPresentation";
 
 export type { ButtonVariant, ButtonSize } from "./buttonPresentation";
 
@@ -56,6 +61,7 @@ export const Button = forwardRef<
                     variant,
                     size,
                     isLoading && "disabled:opacity-100",
+                    variant === "primary" && !isLoading && NEXIA_BUTTON_PRIMARY_DISABLED,
                     className
                 )}
                 disabled={isDisabled}

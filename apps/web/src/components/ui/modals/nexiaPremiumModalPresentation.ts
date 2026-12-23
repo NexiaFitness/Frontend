@@ -1,5 +1,5 @@
 /**
- * nexiaPremiumModalPresentation.ts — Shell modal premium NEXIA (negro intenso + rim cyan).
+ * nexiaPremiumModalPresentation.ts — Marco de la ventana premium (superficie de layerPresentation + rim cyan).
  *
  * Referencia canónica: BlockPatternPickerSheet (wizard D-PAP patrones).
  * Migración prevista: sustituir BaseModal en flujos entrenador/admin premium.
@@ -13,6 +13,14 @@ import {
     NEXIA_PORTAL_CARD_TITLE,
 } from "@/components/athlete/account/athleteSettingsPresentation";
 import { NEXIA_DIVIDER_GLOW } from "@/components/ui/surface/nexiaDividerPresentation";
+import {
+    NEXIA_LAYER_BACKDROP,
+    NEXIA_LAYER_CLOSE,
+    NEXIA_LAYER_FOOTER,
+    NEXIA_LAYER_HANDLE,
+    NEXIA_LAYER_SHEET_RADIUS,
+    NEXIA_LAYER_SURFACE,
+} from "@/components/ui/surface/layerPresentation";
 
 export type NexiaPremiumModalMaxWidth =
     | "sm"
@@ -41,8 +49,10 @@ export function nexiaPremiumModalShellClass(
         "relative flex w-full flex-col overflow-hidden",
         "max-h-[min(92vh,44rem)]",
         NEXIA_PREMIUM_MODAL_MAX_WIDTH_CLASS[maxWidth],
-        "rounded-t-[1.35rem] border border-primary/30 bg-black sm:rounded-xl",
-        "shadow-[0_28px_90px_-18px] shadow-black/90 shadow-primary/20",
+        "border focus:outline-none sm:rounded-xl",
+        NEXIA_LAYER_SHEET_RADIUS,
+        NEXIA_LAYER_SURFACE,
+        "shadow-[0_28px_90px_-18px] shadow-black/90",
         "before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:z-[2] before:h-px",
         "before:bg-gradient-to-r before:from-transparent before:via-white/12 before:to-transparent",
         "animate-in slide-in-from-bottom fade-in duration-300 motion-reduce:animate-none sm:zoom-in-95 sm:slide-in-from-bottom-0",
@@ -53,7 +63,10 @@ export const NEXIA_PREMIUM_MODAL_OVERLAY_CLASS =
     "fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-4";
 
 export const NEXIA_PREMIUM_MODAL_BACKDROP_CLASS =
-    "absolute inset-0 bg-black/65 backdrop-blur-sm animate-in fade-in duration-200 motion-reduce:animate-none";
+    cn("absolute inset-0 animate-in fade-in duration-200 motion-reduce:animate-none", NEXIA_LAYER_BACKDROP);
+
+/** Asa: solo cuando la ventana sube como hoja. */
+export const NEXIA_PREMIUM_MODAL_HANDLE_CLASS = cn(NEXIA_LAYER_HANDLE, "mt-3 sm:hidden");
 
 export const NEXIA_PREMIUM_MODAL_HEADER_CLASS = cn(
     "relative z-[1] shrink-0 px-5 pb-3 pt-4 sm:px-6 sm:pt-5",
@@ -76,7 +89,7 @@ export const NEXIA_PREMIUM_MODAL_DESCRIPTION_CLASS = cn(
 );
 
 export const NEXIA_PREMIUM_MODAL_HEADER_DIVIDER_WRAP_CLASS =
-    "relative z-[1] shrink-0 bg-black px-5 py-0.5 sm:px-6";
+    "relative z-[1] shrink-0 px-5 py-0.5 sm:px-6";
 
 export const NEXIA_PREMIUM_MODAL_HEADER_DIVIDER_LINE_CLASS = NEXIA_DIVIDER_GLOW;
 
@@ -86,21 +99,15 @@ export const NEXIA_PREMIUM_MODAL_BODY_CLASS = cn(
 );
 
 export const NEXIA_PREMIUM_MODAL_FOOTER_CLASS = cn(
-    "relative z-[1] shrink-0 border-t border-border/40 px-5 py-4 sm:px-6",
-    "bg-black",
-    "shadow-[0_-12px_32px_-12px] shadow-black/50",
+    NEXIA_LAYER_FOOTER,
+    "relative z-[1] px-5 py-4 sm:px-6",
     "pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4",
 );
 
 export const NEXIA_PREMIUM_MODAL_FOOTER_ROW_CLASS =
     "flex items-center justify-between gap-3";
 
-export const NEXIA_PREMIUM_MODAL_CLOSE_BTN_CLASS = cn(
-    "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-colors",
-    "border-primary/25 bg-primary/8 text-primary",
-    "hover:border-primary/40 hover:bg-primary/15",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-);
+export const NEXIA_PREMIUM_MODAL_CLOSE_BTN_CLASS = NEXIA_LAYER_CLOSE;
 
 /** CTA principal del pie — paridad footer atleta / wizard D-PAP. */
 export const NEXIA_PREMIUM_MODAL_PRIMARY_CTA_CLASS = cn(

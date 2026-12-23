@@ -52,6 +52,10 @@ const variantStyles: Record<ButtonVariant, string> = {
         "border border-transparent text-primary underline-offset-4 hover:underline",
 };
 
+/** El primario sin poder pulsarse es gris: un degradado apagado parece activo. Cargando, no se usa. */
+export const NEXIA_BUTTON_PRIMARY_DISABLED =
+    "disabled:border-border disabled:bg-muted disabled:bg-none disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-none";
+
 const sizeStyles: Record<ButtonSize, string> = {
     sm: "h-9 rounded-md px-3",
     md: "h-9 rounded-md px-4",

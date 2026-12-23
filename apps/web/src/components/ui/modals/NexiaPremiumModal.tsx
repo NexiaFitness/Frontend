@@ -1,15 +1,16 @@
 /**
- * NexiaPremiumModal.tsx — Modal premium reutilizable (portal, negro intenso, divider glow).
+ * NexiaPremiumModal.tsx — Ventana premium: centrada desde 640 px, hoja inferior en móvil.
  *
  * Usar en flujos entrenador/admin donde BaseModal resulta genérico o poco premium.
  * Referencia: BlockPatternPickerSheet.
  */
 
-import React, { useEffect, useId, useRef } from "react";
+import React, { useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useDialogLayer } from "@/hooks/ui/useDialogLayer";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 
 import {
@@ -18,6 +19,7 @@ import {
     NEXIA_PREMIUM_MODAL_CLOSE_BTN_CLASS,
     NEXIA_PREMIUM_MODAL_DESCRIPTION_CLASS,
     NEXIA_PREMIUM_MODAL_FOOTER_CLASS,
+    NEXIA_PREMIUM_MODAL_HANDLE_CLASS,
     NEXIA_PREMIUM_MODAL_HEADER_CLASS,
     NEXIA_PREMIUM_MODAL_HEADER_DIVIDER_LINE_CLASS,
     NEXIA_PREMIUM_MODAL_HEADER_DIVIDER_WRAP_CLASS,
@@ -69,38 +71,7 @@ export const NexiaPremiumModal: React.FC<NexiaPremiumModalProps> = ({
     const descriptionId = useId();
 
     const blockClose = isLoading;
-    // H10: el último onClose sin repetir el efecto. Antes el efecto dependía de onClose y,
-    // con un onClose en línea, cada render del padre volvía a enfocar el marco y le quitaba
-    // el foco al campo que se estaba escribiendo.
-    const onCloseRef = useRef(onClose);
-    onCloseRef.current = onClose;
-
-    useEffect(() => {
-        if (!isOpen) return undefined;
-        const handleEscapeKey = (event: KeyboardEvent) => {
-            // Una lista o un calendario abierto dentro ya usó este Escape para cerrarse.
-            if (event.defaultPrevented) return;
-            if (event.key === "Escape" && closeOnEsc && !blockClose) {
-                onCloseRef.current();
-            }
-        };
-        document.addEventListener("keydown", handleEscapeKey);
-        return () => document.removeEventListener("keydown", handleEscapeKey);
-    }, [isOpen, closeOnEsc, blockClose]);
-
-    useEffect(() => {
-        if (!isOpen) return undefined;
-        document.body.style.overflow = "hidden";
-        // Foco inicial al abrir, salvo que un hijo ya lo tenga (p. ej. un buscador con autoFocus).
-        const timer = setTimeout(() => {
-            const shell = shellRef.current;
-            if (shell && !shell.contains(document.activeElement)) shell.focus();
-        }, 100);
-        return () => {
-            clearTimeout(timer);
-            document.body.style.overflow = "unset";
-        };
-    }, [isOpen]);
+    useDialogLayer(shellRef, { isOpen, onClose, closeOnEsc: closeOnEsc && !blockClose });
 
     if (!isOpen) return null;
 
@@ -131,7 +102,8 @@ export const NexiaPremiumModal: React.FC<NexiaPremiumModalProps> = ({
                 aria-describedby={description ? descriptionId : undefined}
                 tabIndex={-1}
             >
-                <NexiaGlassAccentRim />
+                <NexiaGlassAccentRim className="rounded-t-[1.35rem] sm:rounded-t-xl" />
+                <div className={NEXIA_PREMIUM_MODAL_HANDLE_CLASS} aria-hidden />
 
                 <header className={NEXIA_PREMIUM_MODAL_HEADER_CLASS}>
                     <div className={NEXIA_PREMIUM_MODAL_HEADER_ROW_CLASS}>
@@ -158,10 +130,11 @@ export const NexiaPremiumModal: React.FC<NexiaPremiumModalProps> = ({
                             <button
                                 type="button"
                                 onClick={onClose}
+                                disabled={blockClose}
                                 aria-label="Cerrar"
                                 className={NEXIA_PREMIUM_MODAL_CLOSE_BTN_CLASS}
                             >
-                                <X className="h-3.5 w-3.5" aria-hidden />
+                                <X className="size-4" aria-hidden />
                             </button>
                         ) : null}
                     </div>
