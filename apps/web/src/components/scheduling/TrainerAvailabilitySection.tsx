@@ -236,7 +236,7 @@ const AvailabilitySlotCard: React.FC<AvailabilitySlotCardProps> = ({
             <div>
                 <span className="font-medium text-foreground">{dayName}</span>
                 <span className="text-muted-foreground text-sm ml-2">
-                    {slot.start_time} – {slot.end_time}
+                    {slot.start_time.slice(0, 5)} – {slot.end_time.slice(0, 5)}
                 </span>
                 {slot.specific_date && !slot.is_recurring && (
                     <span className="text-xs text-muted-foreground block">{slot.specific_date}</span>

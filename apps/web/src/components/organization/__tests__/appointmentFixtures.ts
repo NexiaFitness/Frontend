@@ -15,7 +15,7 @@ export function appointment(over: Partial<FutureAppointment> = {}): FutureAppoin
         starts_at: "2026-12-29T10:00:00+01:00",
         ends_at: "2026-12-29T11:00:00+01:00",
         has_time: true,
-        place: "Sala 2",
+        place: "gym",
         session_type: "training",
         title: null,
         action: null,

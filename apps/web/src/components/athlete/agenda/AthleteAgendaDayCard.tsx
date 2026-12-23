@@ -7,6 +7,7 @@ import { ChevronRight, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatAthleteDateLong } from "@nexia/shared/utils/athlete/athleteSessionUtils";
 import { madridTodayDateKey } from "@nexia/shared/utils/athlete/athleteCalendarUtils";
+import { sessionLocationLabel } from "@nexia/shared/types/scheduling";
 import type { CalendarEvent } from "@nexia/shared/types/calendar";
 import type { TrainingSession } from "@nexia/shared/types/trainingSessions";
 import type { AthleteRunSessionRegistrationMetaRow } from "@nexia/shared/types/athleteRunProgress";
@@ -146,7 +147,7 @@ function AppointmentRow({
                     <div className="min-w-0 flex-1 space-y-0.5 text-left">
                         <p className="text-sm font-semibold text-foreground">{title}</p>
                         {event.location ? (
-                            <p className="truncate text-xs text-muted-foreground">{event.location}</p>
+                            <p className="truncate text-xs text-muted-foreground">{sessionLocationLabel(event.location)}</p>
                         ) : null}
                     </div>
                     {clock ? (

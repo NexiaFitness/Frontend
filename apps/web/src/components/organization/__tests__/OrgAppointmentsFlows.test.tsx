@@ -90,7 +90,7 @@ describe("citas en las pantallas de empresa", () => {
 
     it("en la ficha se cancela una con una sola confirmación", async () => {
         render(<Card />);
-        expect(screen.getByText("Entrenamiento · Sala 2")).toBeInTheDocument();
+        expect(screen.getByText("Entrenamiento · Gimnasio")).toBeInTheDocument();
         expect(screen.getByText("Revisión")).toBeInTheDocument();
         fireEvent.click(screen.getAllByRole("button", { name: /^Cancelar cita/ })[1]);
         const dialog = screen.getByRole("dialog");

@@ -114,7 +114,7 @@ describe("OrgClientTransferModal", () => {
         );
         expect(screen.getByText("Pasan a Alba (1)")).toBeInTheDocument();
         expect(screen.getByText("Mar 29 dic, 10:00 a 11:00")).toBeInTheDocument();
-        expect(screen.getByText("Entrenamiento · Sala 2")).toBeInTheDocument();
+        expect(screen.getByText("Entrenamiento · Gimnasio")).toBeInTheDocument();
         expect(save()).toBeEnabled();
     });
 

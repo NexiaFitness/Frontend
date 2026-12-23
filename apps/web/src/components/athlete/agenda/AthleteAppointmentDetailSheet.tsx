@@ -4,6 +4,7 @@
 
 import React from "react";
 import { ExternalLink } from "lucide-react";
+import { sessionLocationLabel } from "@nexia/shared/types/scheduling";
 import type { CalendarEvent } from "@nexia/shared/types/calendar";
 import {
     formatCalendarEventClockMadrid,
@@ -40,7 +41,7 @@ export const AthleteAppointmentDetailSheet: React.FC<AthleteAppointmentDetailShe
                 {event.location ? (
                     <p>
                         <span className="text-muted-foreground">Lugar: </span>
-                        <span className="font-medium text-foreground">{event.location}</span>
+                        <span className="font-medium text-foreground">{sessionLocationLabel(event.location)}</span>
                     </p>
                 ) : null}
                 {event.notes ? (

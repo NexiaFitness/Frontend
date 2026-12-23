@@ -47,7 +47,7 @@ export const ScheduledSessionCard: React.FC<ScheduledSessionCardProps> = ({
             <div className="flex items-start justify-between gap-1">
                 <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-foreground truncate">
-                        {session.start_time}
+                        {session.start_time.slice(0, 5)}
                     </p>
                     <p className="text-[10px] text-muted-foreground truncate">
                         {scheduledSessionTypeLabel(session.session_type)}

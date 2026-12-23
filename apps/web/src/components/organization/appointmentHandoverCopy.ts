@@ -11,6 +11,7 @@ import {
     appointmentDay,
     appointmentHour,
     scheduledSessionTypeLabel,
+    sessionLocationLabel,
     type AppointmentClash,
     type FutureAppointment,
 } from "@nexia/shared";
@@ -77,7 +78,7 @@ export function whenLabel(item: FutureAppointment): string {
 /** «Lia Costa · Entrenamiento · Sala 2». El nombre solo hace falta si hay varios clientes. */
 export function detailLabel(item: FutureAppointment, withName: boolean): string {
     const what = item.session_type == null ? (item.title ?? "Cita") : scheduledSessionTypeLabel(item.session_type);
-    return [withName ? item.client_name : null, what, item.place].filter((part) => part != null).join(" · ");
+    return [withName ? item.client_name : null, what, item.place == null ? null : sessionLocationLabel(item.place)].filter((part) => part != null).join(" · ");
 }
 
 /** Sin nombre es la agenda de quien lo está haciendo. */

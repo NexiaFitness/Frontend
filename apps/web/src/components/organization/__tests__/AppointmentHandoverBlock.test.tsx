@@ -174,7 +174,7 @@ describe("AppointmentHandoverBlock", () => {
             appointment({ id: index, client_id: index % 2, client_name: index % 2 ? "Lia Costa" : "Ana Ruiz" }),
         );
         render(<Screen />);
-        expect(screen.getAllByText("Ana Ruiz · Entrenamiento · Sala 2")).toHaveLength(3);
+        expect(screen.getAllByText("Ana Ruiz · Entrenamiento · Gimnasio")).toHaveLength(3);
         expect(screen.getAllByRole("listitem")).toHaveLength(5);
         fireEvent.click(screen.getByRole("button", { name: "Ver las 7" }));
         expect(screen.getAllByRole("listitem")).toHaveLength(7);

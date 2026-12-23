@@ -57,6 +57,18 @@ export const SESSION_LOCATION = {
 
 export type SessionLocation = (typeof SESSION_LOCATION)[keyof typeof SESSION_LOCATION];
 
+const SESSION_LOCATION_LABELS: Record<string, string> = {
+    [SESSION_LOCATION.GYM]: "Gimnasio",
+    [SESSION_LOCATION.ONLINE]: "Online",
+    [SESSION_LOCATION.CLIENT_HOME]: "Casa del cliente",
+    [SESSION_LOCATION.OTHER]: "Otro lugar",
+};
+
+/** La agenda guarda un código; el calendario, lo que se escribió a mano, que se enseña igual. */
+export function sessionLocationLabel(location: string): string {
+    return SESSION_LOCATION_LABELS[location] ?? location;
+}
+
 // ========================================
 // ENTITY TYPES
 // ========================================
