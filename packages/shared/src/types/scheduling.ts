@@ -161,6 +161,16 @@ export interface ConflictCheckState {
     message: string;
 }
 
+/** Qué se dice al comprobar una hora. `null` es que no se pudo comprobar: nunca se da por libre. */
+export function conflictCheckState(clashes: number | null): ConflictCheckState {
+    if (clashes == null) return { hasConflict: true, message: "No se ha podido comprobar. Inténtalo otra vez." };
+    if (clashes === 0) return { hasConflict: false, message: "Tienes esa hora libre." };
+    return {
+        hasConflict: true,
+        message: clashes === 1 ? "Ya tienes otra cita a esa hora." : `Ya tienes ${clashes} citas a esa hora.`,
+    };
+}
+
 /** Errores de validación por campo (nombre de campo → mensaje). */
 export type FormFieldErrors = Record<string, string>;
 

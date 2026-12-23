@@ -1,64 +1,53 @@
 /**
- * ScheduledSessionCard.tsx — Mini-card para mostrar sesión agendada en calendario
+ * ScheduledSessionCard.tsx — Una cita dentro de un día del calendario de la agenda.
+ *
+ * Contexto: ScheduledSessionCalendar. A 375 px la celda mide unos 44 px: solo cabe la hora.
+ * Notas: el estado va por color, con la leyenda del calendario; el lector de pantalla lo oye entero.
  *
  * @author NEXIA Frontend Team
  * @since v1.0.0
- * @updated v8.1.0 — Migrado a design tokens
+ * @updated v9.2.0 — Botón propio, hora completa y estado por color
  */
 
 import React from "react";
 import type { ScheduledSession } from "@nexia/shared/types/scheduling";
 import { SESSION_STATUS, scheduledSessionTypeLabel } from "@nexia/shared/types/scheduling";
+import { cn } from "@/lib/utils";
 
 interface ScheduledSessionCardProps {
     session: ScheduledSession;
     onClick: () => void;
 }
 
-const getStatusClasses = (status: string): string => {
-    const classes: Record<string, string> = {
-        [SESSION_STATUS.SCHEDULED]: "bg-primary/15 text-primary",
-        [SESSION_STATUS.CONFIRMED]: "bg-success/15 text-success",
-        [SESSION_STATUS.COMPLETED]: "bg-muted text-muted-foreground",
-        [SESSION_STATUS.CANCELLED]: "bg-destructive/15 text-destructive",
-    };
-    return classes[status] || "bg-muted text-muted-foreground";
+const STATUS: Record<string, { label: string; className: string }> = {
+    [SESSION_STATUS.SCHEDULED]: { label: "Agendada", className: "border-primary/40 bg-primary/15 text-primary" },
+    [SESSION_STATUS.CONFIRMED]: { label: "Confirmada", className: "border-success/40 bg-success/15 text-success" },
+    [SESSION_STATUS.COMPLETED]: { label: "Completada", className: "border-border bg-muted text-muted-foreground" },
+    [SESSION_STATUS.CANCELLED]: {
+        label: "Cancelada",
+        className: "border-destructive/40 bg-destructive/10 text-destructive line-through",
+    },
 };
 
-const getStatusLabel = (status: string): string => {
-    const labels: Record<string, string> = {
-        [SESSION_STATUS.SCHEDULED]: "Agendada",
-        [SESSION_STATUS.CONFIRMED]: "Confirmada",
-        [SESSION_STATUS.COMPLETED]: "Completada",
-        [SESSION_STATUS.CANCELLED]: "Cancelada",
-    };
-    return labels[status] || status;
-};
+export const ScheduledSessionCard: React.FC<ScheduledSessionCardProps> = ({ session, onClick }) => {
+    const hour = session.start_time.slice(0, 5);
+    const type = scheduledSessionTypeLabel(session.session_type);
+    const status = STATUS[session.status] ?? STATUS[SESSION_STATUS.SCHEDULED];
 
-export const ScheduledSessionCard: React.FC<ScheduledSessionCardProps> = ({
-    session,
-    onClick,
-}) => {
     return (
-        <div
+        <button
+            type="button"
             onClick={onClick}
-            className="w-full p-1.5 bg-card border border-border/50 rounded-md hover:border-primary/30 hover:shadow-sm transition-all cursor-pointer text-left"
+            aria-label={`Editar cita: ${hour}, ${type}, ${status.label}`}
+            className={cn(
+                "pointer-events-auto block w-full rounded border px-0.5 py-1 text-center transition-colors",
+                "hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                "md:px-1.5 md:text-left",
+                status.className
+            )}
         >
-            <div className="flex items-start justify-between gap-1">
-                <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-foreground truncate">
-                        {session.start_time.slice(0, 5)}
-                    </p>
-                    <p className="text-[10px] text-muted-foreground truncate">
-                        {scheduledSessionTypeLabel(session.session_type)}
-                    </p>
-                </div>
-                <span
-                    className={`text-[9px] px-1 py-0.5 rounded font-medium flex-shrink-0 ${getStatusClasses(session.status)}`}
-                >
-                    {getStatusLabel(session.status)}
-                </span>
-            </div>
-        </div>
+            <span className="block text-[10px] font-semibold leading-tight tabular-nums md:text-xs">{hour}</span>
+            <span className="hidden truncate text-[10px] leading-tight text-muted-foreground md:block">{type}</span>
+        </button>
     );
 };

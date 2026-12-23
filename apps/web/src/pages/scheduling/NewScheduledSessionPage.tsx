@@ -32,7 +32,7 @@ import type {
     FormFieldErrors,
     AvailableSlot,
 } from "@nexia/shared/types/scheduling";
-import { SCHEDULED_SESSION_TYPE, SESSION_LOCATION } from "@nexia/shared/types/scheduling";
+import { SCHEDULED_SESSION_TYPE, SESSION_LOCATION, conflictCheckState } from "@nexia/shared/types/scheduling";
 import {
     SCHEDULE_NEW_BODY,
     SCHEDULE_NEW_CONFLICT_ERROR,
@@ -222,16 +222,9 @@ export const NewScheduledSessionPage: React.FC = () => {
                 formData.endTime,
                 null
             );
-            if (result.has_conflict) {
-                setConflictCheck({
-                    hasConflict: true,
-                    message: `Conflicto detectado: ${result.conflicts.length} sesión(es) existente(s) en este horario`,
-                });
-            } else {
-                setConflictCheck({ hasConflict: false, message: "Horario disponible" });
-            }
+            setConflictCheck(conflictCheckState(result.has_conflict ? result.conflicts.length : 0));
         } catch {
-            setConflictCheck({ hasConflict: false, message: "No se pudo verificar conflictos" });
+            setConflictCheck(conflictCheckState(null));
         }
     };
 
@@ -348,14 +341,14 @@ export const NewScheduledSessionPage: React.FC = () => {
                                                 setConflictCheck(null);
                                             }}
                                             variant="form"
-                                            aria-label="Fecha de la sesión"
+                                            aria-label="Fecha de la cita"
                                         />
                                         {formErrors.scheduledDate && (
                                             <p className={SCHEDULE_NEW_FIELD_ERROR}>{formErrors.scheduledDate}</p>
                                         )}
                                     </div>
                                     <div className={SCHEDULE_NEW_FIELD_WRAP}>
-                                        <span className={SCHEDULE_NEW_FIELD_LABEL}>Tipo de sesión *</span>
+                                        <span className={SCHEDULE_NEW_FIELD_LABEL}>Tipo de cita *</span>
                                         <FormCombobox
                                             value={formData.sessionType}
                                             onChange={(value) =>
@@ -365,7 +358,7 @@ export const NewScheduledSessionPage: React.FC = () => {
                                                 })
                                             }
                                             options={sessionTypeOptions}
-                                            ariaLabel="Tipo de sesión"
+                                            ariaLabel="Tipo de cita"
                                             className="w-full"
                                         />
                                     </div>
@@ -460,14 +453,14 @@ export const NewScheduledSessionPage: React.FC = () => {
 
                                 {formData.scheduledDate && trainerId > 0 && (
                                     <div className={SCHEDULE_NEW_FIELD_WRAP}>
-                                        <span className={SCHEDULE_NEW_FIELD_LABEL}>Slots disponibles</span>
+                                        <span className={SCHEDULE_NEW_FIELD_LABEL}>Horas libres</span>
                                         {isLoadingSlots ? (
                                             <p className={SCHEDULE_NEW_HINT}>
-                                                Cargando slots según tu disponibilidad...
+                                                Buscando tus horas libres...
                                             </p>
                                         ) : availableSlots.length === 0 ? (
                                             <p className={SCHEDULE_NEW_HINT}>
-                                                No hay slots configurados. Añade tu disponibilidad en el calendario.
+                                                No hay horas libres ese día según tu disponibilidad. Puedes cambiarla en la agenda.
                                             </p>
                                         ) : (
                                             <div className={SCHEDULE_NEW_SLOTS_ROW}>
@@ -507,7 +500,7 @@ export const NewScheduledSessionPage: React.FC = () => {
                                             setFormData({ ...formData, notes: e.target.value || null })
                                         }
                                         rows={3}
-                                        placeholder="Notas adicionales sobre la sesión..."
+                                        placeholder="Notas sobre la cita..."
                                     />
                                 </div>
 
@@ -520,7 +513,7 @@ export const NewScheduledSessionPage: React.FC = () => {
                                             onClick={handleCheckConflict}
                                             disabled={isCreating}
                                         >
-                                            Verificar disponibilidad
+                                            Comprobar si estoy libre
                                         </Button>
                                         {conflictCheck && (
                                             <div
@@ -571,7 +564,7 @@ export const NewScheduledSessionPage: React.FC = () => {
                         size="sm"
                         disabled={isCreating || isClientsPending}
                     >
-                        {isCreating ? "Agendando..." : "Agendar sesión"}
+                        {isCreating ? "Guardando..." : "Crear cita"}
                     </Button>
                 </div>
             </DashboardFixedFooter>

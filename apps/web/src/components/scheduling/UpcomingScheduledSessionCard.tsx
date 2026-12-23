@@ -50,10 +50,10 @@ export const UpcomingScheduledSessionCard: React.FC<UpcomingScheduledSessionCard
         return (
             <div className="rounded-lg bg-surface border border-border/50 p-5">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                    Próxima Sesión
+                    Próxima cita
                 </h3>
                 <p className="text-sm text-muted-foreground italic">
-                    No hay sesiones próximas
+                    No tienes citas próximas
                 </p>
             </div>
         );
@@ -67,7 +67,7 @@ export const UpcomingScheduledSessionCard: React.FC<UpcomingScheduledSessionCard
             onClick={onSessionClick}
         >
             <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                Próxima Sesión
+                Próxima cita
             </h3>
 
             <div className="space-y-2">

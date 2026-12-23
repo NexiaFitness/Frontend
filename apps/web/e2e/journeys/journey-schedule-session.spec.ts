@@ -148,10 +148,10 @@ test.describe("Journey — Schedule session (scheduling → create scheduled ses
     await page.getByLabel(/hora de fin/i).fill(FIXED_END_TIME);
 
     await page
-      .getByRole("button", { name: /verificar disponibilidad/i })
+      .getByRole("button", { name: /comprobar si estoy libre/i })
       .click();
 
-    const availabilityResult = page.getByText(/horario disponible|conflicto detectado/i);
+    const availabilityResult = page.getByText(/tienes esa hora libre|ya tienes/i);
     await expect(availabilityResult).toBeVisible({ timeout: 8_000 });
 
     const resultText = await availabilityResult.textContent();
@@ -163,7 +163,7 @@ test.describe("Journey — Schedule session (scheduling → create scheduled ses
       );
     }
 
-    await page.getByRole("button", { name: /agendar sesión/i }).click();
+    await page.getByRole("button", { name: /crear cita/i }).click();
 
     const errorAlert = page.getByRole("alert");
     try {

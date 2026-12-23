@@ -110,7 +110,7 @@ export const TrainerAvailabilitySection: React.FC<TrainerAvailabilitySectionProp
                     <div className="space-y-3">
                         {activeSlots.length === 0 ? (
                             <p className="text-sm text-muted-foreground italic">
-                                No hay slots de disponibilidad
+                                Aún no has indicado a qué horas trabajas.
                             </p>
                         ) : (
                             activeSlots.map((slot) => (
@@ -141,7 +141,7 @@ export const TrainerAvailabilitySection: React.FC<TrainerAvailabilitySectionProp
                             onClick={() => setShowAddForm(true)}
                             className="w-full mt-4"
                         >
-                            + Añadir slot
+                            Añadir horario
                         </Button>
                     )}
                 </>
@@ -155,8 +155,8 @@ export const TrainerAvailabilitySection: React.FC<TrainerAvailabilitySectionProp
                         if (deleteConfirmId) handleDelete(deleteConfirmId);
                     }}
                     isLoading={isDeleting}
-                    title="Eliminar slot"
-                    description="¿Estás seguro de que deseas eliminar este slot de disponibilidad?"
+                    title="Eliminar horario"
+                    description="Dejará de contar como hora disponible. Tus citas no cambian."
                     confirmLabel="Eliminar"
                 />
             ) : null}
@@ -212,7 +212,7 @@ const AvailabilitySlotCard: React.FC<AvailabilitySlotCardProps> = ({
                     <Input variant={FORM_VARIANT} label="Desde" type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} size="sm" />
                     <Input variant={FORM_VARIANT} label="Hasta" type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} size="sm" />
                 </div>
-                <Checkbox label="Recurrente (semanal)" checked={isRecurring} onChange={(e) => setIsRecurring(e.target.checked)} />
+                <Checkbox label="Se repite cada semana" checked={isRecurring} onChange={(e) => setIsRecurring(e.target.checked)} />
                 <div className="flex gap-2">
                     <Button variant="outline" size="sm" onClick={onCancelEdit} disabled={isSaving}>
                         Cancelar
@@ -299,7 +299,7 @@ const AddSlotForm: React.FC<AddSlotFormProps> = ({ onCancel, onSubmit, isLoading
                 <Input variant={FORM_VARIANT} label="Desde" type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} size="sm" />
                 <Input variant={FORM_VARIANT} label="Hasta" type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} size="sm" />
             </div>
-            <Checkbox label="Recurrente (semanal)" checked={isRecurring} onChange={(e) => setIsRecurring(e.target.checked)} />
+            <Checkbox label="Se repite cada semana" checked={isRecurring} onChange={(e) => setIsRecurring(e.target.checked)} />
             <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={onCancel} disabled={isLoading}>
                     Cancelar

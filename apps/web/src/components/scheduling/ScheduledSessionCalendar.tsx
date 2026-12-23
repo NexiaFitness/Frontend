@@ -1,8 +1,8 @@
 /**
- * ScheduledSessionCalendar.tsx — Calendario mensual de sesiones agendadas
+ * ScheduledSessionCalendar.tsx — Calendario mensual de citas
  *
  * Usa BaseMonthCalendar como base reutilizable.
- * Renderiza mini-cards de sesiones agendadas dentro de cada celda.
+ * El fondo del día crea una cita y cada cita se abre con su propio botón; se enseñan todas.
  *
  * @author NEXIA Frontend Team
  * @since v1.0.0
@@ -12,6 +12,7 @@
 import React, { useMemo } from "react";
 import type { ScheduledSession } from "@nexia/shared/types/scheduling";
 import { BaseMonthCalendar, type CalendarDayInfo } from "@/components/ui/calendar";
+import { cn } from "@/lib/utils";
 import { ScheduledSessionCard } from "./ScheduledSessionCard";
 
 export interface ScheduledSessionCalendarProps {
@@ -51,61 +52,40 @@ export const ScheduledSessionCalendar: React.FC<ScheduledSessionCalendarProps> =
 
     const totalSessions = sessionsInMonth.length;
 
-    const handleDateClick = (day: CalendarDayInfo) => {
-        onDateClick?.(day.date);
-    };
-
-    const handleSessionClick = (session: ScheduledSession, e: React.MouseEvent) => {
-        e.stopPropagation();
-        onSessionClick?.(session);
-    };
-
     const renderCell = (day: CalendarDayInfo) => {
-        const daySessions = sessionsByDay.get(day.dayOfMonth) || [];
-        const hasSessions = daySessions.length > 0;
+        const daySessions = sessionsByDay.get(day.dayOfMonth) ?? [];
+        const dayLabel = day.date.toLocaleDateString("es-ES", { day: "numeric", month: "long" });
 
         return (
-            <button
-                type="button"
-                onClick={() => handleDateClick(day)}
-                className={`
-                    relative flex flex-col items-start justify-start p-1.5 md:p-2
-                    min-h-[80px] md:min-h-[100px]
-                    text-left transition-all cursor-pointer
-                    ${hasSessions
-                        ? "bg-surface hover:bg-surface-2"
-                        : "bg-surface hover:bg-surface-2"
-                    }
-                    ${day.isToday ? "ring-1 ring-primary ring-inset" : ""}
-                `}
+            <div
+                className={cn(
+                    "relative min-h-[80px] bg-surface p-1 transition-colors hover:bg-surface-2 md:min-h-[100px] md:p-2",
+                    day.isToday && "ring-1 ring-inset ring-primary"
+                )}
             >
-                <span
-                    className={`
-                        text-xs md:text-sm font-medium mb-1
-                        ${day.isToday
-                            ? "text-primary font-bold"
-                            : hasSessions
-                                ? "text-foreground"
-                                : "text-muted-foreground"
-                        }
-                    `}
+                <button
+                    type="button"
+                    onClick={() => onDateClick?.(day.date)}
+                    aria-label={`Nueva cita el ${dayLabel}`}
+                    className={cn(
+                        "absolute inset-0 flex items-start justify-start p-1.5 text-left text-xs font-medium md:p-2 md:text-sm",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
+                        day.isToday && "font-bold text-primary",
+                        !day.isToday && (daySessions.length > 0 ? "text-foreground" : "text-muted-foreground")
+                    )}
                 >
                     {day.dayOfMonth}
-                </span>
-
-                <div className="w-full space-y-1 flex-1 overflow-y-auto">
-                    {daySessions.slice(0, 3).map((session) => (
-                        <div key={session.id} onClick={(e) => handleSessionClick(session, e)}>
-                            <ScheduledSessionCard session={session} onClick={() => {}} />
-                        </div>
+                </button>
+                <div className="pointer-events-none relative mt-5 space-y-1 md:mt-6">
+                    {daySessions.map((session) => (
+                        <ScheduledSessionCard
+                            key={session.id}
+                            session={session}
+                            onClick={() => onSessionClick?.(session)}
+                        />
                     ))}
-                    {daySessions.length > 3 && (
-                        <p className="text-[9px] text-muted-foreground px-1">
-                            +{daySessions.length - 3} más
-                        </p>
-                    )}
                 </div>
-            </button>
+            </div>
         );
     };
 
@@ -117,7 +97,7 @@ export const ScheduledSessionCalendar: React.FC<ScheduledSessionCalendarProps> =
             subtitle={
                 <p className="text-xs text-muted-foreground">
                     <span className="font-semibold text-foreground">{totalSessions}</span>{" "}
-                    {totalSessions === 1 ? "sesión agendada" : "sesiones agendadas"} este mes
+                    {totalSessions === 1 ? "cita" : "citas"} este mes
                 </p>
             }
             footer={

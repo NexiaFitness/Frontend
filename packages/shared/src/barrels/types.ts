@@ -118,6 +118,7 @@ export {
     SESSION_LOCATION,
     scheduledSessionTypeLabel,
     sessionLocationLabel,
+    conflictCheckState,
 } from "../types/scheduling";
 export type {
     ChartView,

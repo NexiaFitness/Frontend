@@ -99,6 +99,6 @@ export const SCHEDULE_NEW_LOCATION_OPTIONS = [
     { value: "", label: "Ubicación..." },
     { value: "gym", label: "Gimnasio" },
     { value: "online", label: "Online" },
-    { value: "client_home", label: "Casa del Cliente" },
-    { value: "other", label: "Otra" },
+    { value: "client_home", label: "Casa del cliente" },
+    { value: "other", label: "Otro lugar" },
 ] as const;

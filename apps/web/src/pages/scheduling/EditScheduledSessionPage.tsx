@@ -1,8 +1,8 @@
 /**
- * EditScheduledSessionPage — Vista dedicada para editar sesión agendada
+ * EditScheduledSessionPage — Vista dedicada para editar una cita.
  *
- * Ruta: /dashboard/scheduling/:id/edit
- * Carga sesión por id; cliente no editable.
+ * Contexto: /dashboard/scheduling/:id/edit. Carga la cita por id; el cliente no se cambia.
+ * Notas: mismos campos y tokens que Nueva cita (newScheduledSessionPresentation.ts).
  *
  * @author NEXIA Frontend Team
  * @since v1.0.0 (refactor desde modal)
@@ -13,7 +13,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
 import { Button } from "@/components/ui/buttons";
 import { Alert } from "@/components/ui/feedback";
-import { Input, FormCombobox, FormField, Textarea } from "@/components/ui/forms";
+import { Input, FormCombobox, FormField, Textarea, DatePickerButton, TimePickerButton } from "@/components/ui/forms";
 import { PageTitle, DashboardFixedFooter } from "@/components/dashboard/shared";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { cn } from "@/lib/utils";
@@ -31,6 +31,14 @@ import {
 } from "@/components/ui/forms/platformFormPresentation";
 import { NEXIA_PREMIUM_MODAL_PRIMARY_CTA_CLASS } from "@/components/ui/modals/nexiaPremiumModalPresentation";
 import { DASHBOARD_FIXED_FOOTER_PADDING_CLASS } from "@/lib/dashboardScroll";
+import {
+    SCHEDULE_NEW_CONFLICT_ERROR,
+    SCHEDULE_NEW_CONFLICT_OK,
+    SCHEDULE_NEW_CONFLICT_TEXT_ERROR,
+    SCHEDULE_NEW_CONFLICT_TEXT_OK,
+    SCHEDULE_NEW_LOCATION_OPTIONS,
+    SCHEDULE_NEW_SESSION_TYPE_OPTIONS,
+} from "./newScheduledSessionPresentation";
 
 const FORM_VARIANT = "premium" as const;
 
@@ -51,6 +59,7 @@ import {
     useScheduleSession,
     getMutationErrorMessage,
 } from "@nexia/shared";
+import { useGetClientQuery } from "@nexia/shared/api/clientsApi";
 import { useGetScheduledSessionQuery } from "@nexia/shared/api/schedulingApi";
 import type {
     ScheduledSessionUpdate,
@@ -60,7 +69,7 @@ import type {
     ConflictCheckState,
     FormFieldErrors,
 } from "@nexia/shared/types/scheduling";
-import { SCHEDULED_SESSION_TYPE, SESSION_LOCATION } from "@nexia/shared/types/scheduling";
+import { SCHEDULED_SESSION_TYPE, SESSION_LOCATION, conflictCheckState } from "@nexia/shared/types/scheduling";
 
 export const EditScheduledSessionPage: React.FC = () => {
     const navigate = useNavigate();
@@ -71,6 +80,7 @@ export const EditScheduledSessionPage: React.FC = () => {
         useGetScheduledSessionQuery(sessionId, { skip: !id || isNaN(sessionId) });
     const { updateSession, isUpdating, isError: isUpdateError, error: updateError } = useUpdateScheduledSession();
     const { checkConflict } = useScheduleSession();
+    const { data: client } = useGetClientQuery(session?.client_id ?? 0, { skip: !session });
 
     const [scheduledDate, setScheduledDate] = useState("");
     const [startTime, setStartTime] = useState("");
@@ -88,8 +98,8 @@ export const EditScheduledSessionPage: React.FC = () => {
     useEffect(() => {
         if (session) {
             setScheduledDate(session.scheduled_date);
-            setStartTime(session.start_time);
-            setEndTime(session.end_time);
+            setStartTime(session.start_time.slice(0, 5));
+            setEndTime(session.end_time.slice(0, 5));
             setDurationMinutes(session.duration_minutes);
             setSessionType(session.session_type as ScheduledSessionType);
             setStatus(session.status);
@@ -118,16 +128,9 @@ export const EditScheduledSessionPage: React.FC = () => {
                 endTime,
                 session.id
             );
-            if (result.has_conflict) {
-                setConflictCheck({
-                    hasConflict: true,
-                    message: `Conflicto detectado: ${result.conflicts.length} sesión(es) existente(s) en este horario`,
-                });
-            } else {
-                setConflictCheck({ hasConflict: false, message: "Horario disponible" });
-            }
+            setConflictCheck(conflictCheckState(result.has_conflict ? result.conflicts.length : 0));
         } catch {
-            setConflictCheck({ hasConflict: false, message: "No se pudo verificar conflictos" });
+            setConflictCheck(conflictCheckState(null));
         }
     };
 
@@ -169,7 +172,7 @@ export const EditScheduledSessionPage: React.FC = () => {
 
     if (isLoadingSession) {
         return (
-            <div className="px-4 lg:px-8 py-12 text-muted-foreground">Cargando sesión...</div>
+            <div className="px-4 lg:px-8 py-12 text-muted-foreground">Cargando cita...</div>
         );
     }
 
@@ -177,22 +180,16 @@ export const EditScheduledSessionPage: React.FC = () => {
         return (
             <div className="px-4 lg:px-8 py-12">
                 <Alert variant="error">
-                    {sessionError ? getMutationErrorMessage(sessionError) : "Sesión no encontrada"}
+                    {sessionError ? getMutationErrorMessage(sessionError) : "No encontramos esta cita."}
                 </Alert>
                 <Button variant="outline" className="mt-4" onClick={() => navigate("/dashboard/scheduling")}>
-                    Volver al calendario
+                    Volver a la agenda
                 </Button>
             </div>
         );
     }
 
     const goCalendar = () => navigate("/dashboard/scheduling");
-
-    const SESSION_TYPE_OPTIONS = [
-        { value: SCHEDULED_SESSION_TYPE.TRAINING, label: "Entrenamiento" },
-        { value: SCHEDULED_SESSION_TYPE.CONSULTATION, label: "Consulta" },
-        { value: SCHEDULED_SESSION_TYPE.ASSESSMENT, label: "Evaluación" },
-    ];
 
     const STATUS_OPTIONS = [
         { value: "scheduled", label: "Programada" },
@@ -201,22 +198,14 @@ export const EditScheduledSessionPage: React.FC = () => {
         { value: "cancelled", label: "Cancelada" },
     ];
 
-    const LOCATION_OPTIONS = [
-        { value: "", label: "Seleccionar ubicación" },
-        { value: SESSION_LOCATION.GYM, label: "Gimnasio" },
-        { value: SESSION_LOCATION.ONLINE, label: "Online" },
-        { value: SESSION_LOCATION.CLIENT_HOME, label: "Casa del Cliente" },
-        { value: SESSION_LOCATION.OTHER, label: "Otra" },
-    ];
-
     return (
         <div className={EDIT_SCHEDULE_PAGE}>
             <div className={EDIT_SCHEDULE_GLOW} aria-hidden />
 
             <div className={PLATFORM_PAGE_HEADER}>
                 <PageTitle
-                    title="Editar sesión agendada"
-                    subtitle={`Cliente ID: ${session.client_id} (no editable)`}
+                    title="Editar cita"
+                    subtitle={client ? `Con ${client.nombre} ${client.apellidos}` : undefined}
                     className={PLATFORM_PAGE_TITLE_WRAP}
                 />
                 <PlatformHeaderBackButton onClick={goCalendar} />
@@ -227,14 +216,15 @@ export const EditScheduledSessionPage: React.FC = () => {
                     <NexiaGlassAccentRim />
                     <div className={PLATFORM_FORM_BODY}>
                         <FormField label="Fecha" required variant={FORM_VARIANT}>
-                            <Input
-                                variant={FORM_VARIANT}
-                                type="date"
+                            <DatePickerButton
+                                label="Fecha de la cita"
                                 value={scheduledDate}
-                                onChange={(e) => {
-                                    setScheduledDate(e.target.value);
+                                onChange={(next) => {
+                                    setScheduledDate(next);
                                     setConflictCheck(null);
                                 }}
+                                variant="form"
+                                aria-label="Fecha de la cita"
                             />
                             {formErrors.scheduledDate ? (
                                 <p className="text-sm text-destructive">{formErrors.scheduledDate}</p>
@@ -243,28 +233,28 @@ export const EditScheduledSessionPage: React.FC = () => {
 
                         <div className={EDIT_SCHEDULE_GRID}>
                             <FormField label="Hora de inicio" required variant={FORM_VARIANT}>
-                                <Input
-                                    variant={FORM_VARIANT}
-                                    type="time"
+                                <TimePickerButton
+                                    label="Hora de inicio"
                                     value={startTime}
-                                    onChange={(e) => {
-                                        setStartTime(e.target.value);
+                                    onChange={(next) => {
+                                        setStartTime(next);
                                         setConflictCheck(null);
                                     }}
+                                    aria-label="Hora de inicio"
                                 />
                                 {formErrors.startTime ? (
                                     <p className="text-sm text-destructive">{formErrors.startTime}</p>
                                 ) : null}
                             </FormField>
                             <FormField label="Hora de fin" required variant={FORM_VARIANT}>
-                                <Input
-                                    variant={FORM_VARIANT}
-                                    type="time"
+                                <TimePickerButton
+                                    label="Hora de fin"
                                     value={endTime}
-                                    onChange={(e) => {
-                                        setEndTime(e.target.value);
+                                    onChange={(next) => {
+                                        setEndTime(next);
                                         setConflictCheck(null);
                                     }}
+                                    aria-label="Hora de fin"
                                 />
                                 {formErrors.endTime ? (
                                     <p className="text-sm text-destructive">{formErrors.endTime}</p>
@@ -286,14 +276,14 @@ export const EditScheduledSessionPage: React.FC = () => {
                             ) : null}
                         </FormField>
 
-                        <FormField label="Tipo de sesión" required variant={FORM_VARIANT}>
+                        <FormField label="Tipo de cita" required variant={FORM_VARIANT}>
                             <FormCombobox
                                 size="sm"
                                 variant={FORM_VARIANT}
                                 value={sessionType}
                                 onChange={(next) => setSessionType(next as ScheduledSessionType)}
-                                options={SESSION_TYPE_OPTIONS}
-                                ariaLabel="Tipo de sesión"
+                                options={[...SCHEDULE_NEW_SESSION_TYPE_OPTIONS]}
+                                ariaLabel="Tipo de cita"
                             />
                         </FormField>
 
@@ -316,7 +306,7 @@ export const EditScheduledSessionPage: React.FC = () => {
                                 onChange={(next) =>
                                     setLocation(next ? (next as SessionLocation) : null)
                                 }
-                                options={LOCATION_OPTIONS}
+                                options={[...SCHEDULE_NEW_LOCATION_OPTIONS]}
                                 ariaLabel="Ubicación"
                             />
                         </FormField>
@@ -339,7 +329,7 @@ export const EditScheduledSessionPage: React.FC = () => {
                                 value={notes ?? ""}
                                 onChange={(e) => setNotes(e.target.value || null)}
                                 rows={3}
-                                placeholder="Notas adicionales..."
+                                placeholder="Notas sobre la cita..."
                             />
                         </FormField>
 
@@ -352,18 +342,22 @@ export const EditScheduledSessionPage: React.FC = () => {
                                     onClick={handleCheckConflict}
                                     disabled={isUpdating}
                                 >
-                                    Verificar disponibilidad
+                                    Comprobar si estoy libre
                                 </Button>
                                 {conflictCheck ? (
                                     <div
-                                        className={cn(
-                                            "mt-2 rounded-lg p-3 text-sm font-medium",
-                                            conflictCheck.hasConflict
-                                                ? "bg-destructive/10 text-destructive"
-                                                : "bg-primary/10 text-primary",
-                                        )}
+                                        role="status"
+                                        className={conflictCheck.hasConflict ? SCHEDULE_NEW_CONFLICT_ERROR : SCHEDULE_NEW_CONFLICT_OK}
                                     >
-                                        {conflictCheck.message}
+                                        <p
+                                            className={
+                                                conflictCheck.hasConflict
+                                                    ? SCHEDULE_NEW_CONFLICT_TEXT_ERROR
+                                                    : SCHEDULE_NEW_CONFLICT_TEXT_OK
+                                            }
+                                        >
+                                            {conflictCheck.message}
+                                        </p>
                                     </div>
                                 ) : null}
                             </div>
