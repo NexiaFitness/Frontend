@@ -17,6 +17,8 @@ import { useSelector } from "react-redux";
 import { PageTitle } from "@/components/dashboard/shared";
 import { LoadingSpinner, Alert } from "@/components/ui/feedback";
 import {
+    localMonthRange,
+    toLocalISO,
     useGetScheduledSessions,
     useUpcomingScheduledSession,
 } from "@nexia/shared";
@@ -42,16 +44,7 @@ export const SchedulingPage: React.FC = () => {
     const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
 
     // Calcular rango de fechas del mes actual
-    const monthRange = useMemo(() => {
-        const year = currentMonth.getFullYear();
-        const month = currentMonth.getMonth();
-        const firstDay = new Date(year, month, 1);
-        const lastDay = new Date(year, month + 1, 0);
-        return {
-            start_date: firstDay.toISOString().split("T")[0],
-            end_date: lastDay.toISOString().split("T")[0],
-        };
-    }, [currentMonth]);
+    const monthRange = useMemo(() => localMonthRange(currentMonth), [currentMonth]);
 
     // Obtener sesiones del mes actual
     const {
@@ -74,8 +67,7 @@ export const SchedulingPage: React.FC = () => {
     });
 
     const handleDateClick = (date: Date) => {
-        const dateStr = date.toISOString().split("T")[0];
-        navigate(`/dashboard/scheduling/new?date=${dateStr}`);
+        navigate(`/dashboard/scheduling/new?date=${toLocalISO(date)}`);
     };
 
     const handleSessionClick = (session: ScheduledSession) => {

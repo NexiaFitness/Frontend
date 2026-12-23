@@ -16,6 +16,7 @@ import React from "react";
 import type { TrainingGoalsStepProps } from "@nexia/shared/types/clientOnboarding";
 import { TRAINING_GOAL_ENUM } from "@nexia/shared";
 import { inputClass, selectClass, textareaClass, labelClass, errorClass, helperClass, sectionHeadingClass, sectionDividerClass } from "./formFieldStyles";
+import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 
 interface TrainingGoalsProps extends TrainingGoalsStepProps {
     hideHeading?: boolean;
@@ -67,7 +68,7 @@ export const TrainingGoals: React.FC<TrainingGoalsProps> = ({
                             value={formData.fecha_definicion_objetivo || ""}
                             onChange={(e) => updateField("fecha_definicion_objetivo", e.target.value)}
                             className={inputClass}
-                            max={new Date().toISOString().split("T")[0]}
+                            max={toLocalISO(new Date())}
                         />
                         {errors.fecha_definicion_objetivo && <p className={errorClass}>{errors.fecha_definicion_objetivo}</p>}
                     </div>

@@ -77,11 +77,25 @@ export default tseslint.config(
       // General rules
       'no-console': ['warn', { allow: ['warn', 'error'] }],
       'no-debugger': 'error',
+      // En España la medianoche local es el día anterior en hora universal.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.property.name=/^(split|slice|substring)$/][callee.object.callee.property.name='toISOString']",
+          message: 'Pierde un día en España. Usa toLocalISO (@nexia/shared/utils/periodBlockOverlap).',
+        },
+      ],
     },
     settings: {
       react: {
         version: 'detect',
       },
     },
+  },
+  {
+    // Datos de prueba: su día exacto no se comprueba.
+    files: ['src/test-utils/**/*.{ts,tsx}', '**/*.test.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': 'off' },
   }
 );

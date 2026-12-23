@@ -8,6 +8,7 @@
  */
 
 import type { OrgEvolution, OrgEvolutionRange, OrgSeriesPoint } from "@nexia/shared";
+import { addCalendarDaysKey } from "@nexia/shared/utils/athlete/athleteAgendaViewUtils";
 import type { OrgFigureTone } from "./orgSupervisionCopy";
 import { windowDayLabel, windowRangeShort } from "./orgWindowCopy";
 
@@ -51,8 +52,7 @@ export interface EvolutionFigure {
 /** Ayer en Madrid. El rango no puede acabar hoy: el día no está cerrado. */
 export function madridYesterdayIso(now = new Date()): string {
     const iso = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(now);
-    const [year, month, day] = iso.split("-").map(Number);
-    return new Date(Date.UTC(year, month - 1, day - 1)).toISOString().slice(0, 10);
+    return addCalendarDaysKey(iso, -1);
 }
 
 /** Con menos de 28 días registrados, «Desde el principio» no añade nada. */

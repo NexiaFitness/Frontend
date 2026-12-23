@@ -11,6 +11,7 @@ import type {
     ClientSetExecutionRow,
     ClientTimedBlockResultRow,
 } from "../../types/trainerSetExecutions";
+import { toLocalISO } from "../../utils/periodBlockOverlap";
 
 export type SetHistoryDateRangeWeeks = 4 | 8 | 12;
 
@@ -35,10 +36,6 @@ export interface UseClientSetHistoryOptions {
 }
 
 const TIMED_GROUP_KINDS = new Set(["amrap", "emom", "for_time"]);
-
-function toIsoDate(d: Date): string {
-    return d.toISOString().split("T")[0];
-}
 
 function compareSets(a: ClientSetExecutionRow, b: ClientSetExecutionRow): number {
     const setA = a.set_index ?? 0;
@@ -137,7 +134,7 @@ export function useClientSetHistory({
         const to = new Date();
         const from = new Date();
         from.setDate(from.getDate() - dateRangeWeeks * 7);
-        return { fromDate: toIsoDate(from), toDate: toIsoDate(to) };
+        return { fromDate: toLocalISO(from), toDate: toLocalISO(to) };
     }, [dateRangeWeeks]);
 
     const queryArg = useMemo(

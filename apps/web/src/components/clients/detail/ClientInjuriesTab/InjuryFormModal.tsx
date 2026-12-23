@@ -39,6 +39,7 @@ import {
     AXIAL_CAP_UNSET,
     injuryPainChipClassName,
 } from "./injuryPresentation";
+import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 
 /** Capitaliza cada palabra y deduplica nombres que solo difieren en casing. */
 function dedupeAndCapitalize(
@@ -88,7 +89,8 @@ function painLevelToSeverity(level: PainLevel): "mild" | "moderate" | "severe" {
     return "severe";
 }
 
-const INITIAL_STATE: FormState = {
+/** Se calcula al abrir: una pestaña abierta desde ayer no propone la fecha de ayer. */
+const initialState = (): FormState => ({
     joint_id: "",
     painful_movement_id: "",
     affected_muscle_id: "",
@@ -96,9 +98,9 @@ const INITIAL_STATE: FormState = {
     severity: "moderate",
     restrictions: "",
     notes: "",
-    injury_date: new Date().toISOString().split("T")[0],
+    injury_date: toLocalISO(new Date()),
     max_axial_load: AXIAL_CAP_UNSET,
-};
+});
 
 export const InjuryFormModal: React.FC<InjuryFormModalProps> = ({
     isOpen,
@@ -108,7 +110,7 @@ export const InjuryFormModal: React.FC<InjuryFormModalProps> = ({
 }) => {
     const isEdit = Boolean(injury);
 
-    const [form, setForm] = useState<FormState>(INITIAL_STATE);
+    const [form, setForm] = useState<FormState>(initialState);
 
     const { data: joints = [], isLoading: isLoadingJoints } = useGetJointsQuery();
     const { data: muscles = [] } = useGetMusclesQuery(
@@ -147,7 +149,7 @@ export const InjuryFormModal: React.FC<InjuryFormModalProps> = ({
                 max_axial_load: injury.max_axial_load || AXIAL_CAP_UNSET,
             });
         } else {
-            setForm(INITIAL_STATE);
+            setForm(initialState());
         }
         setSubmitError(null);
     }, [injury, isOpen]);

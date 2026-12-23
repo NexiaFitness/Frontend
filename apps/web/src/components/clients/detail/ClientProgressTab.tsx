@@ -36,6 +36,7 @@ import {
     Tooltip,
     ResponsiveContainer,
 } from "recharts";
+import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 
 // ========================================
 // CHART TOKENS (alineados con ClientDailyCoherenceTab)
@@ -246,8 +247,8 @@ const ClientProgressTabComponent: React.FC<ClientProgressTabProps> = ({
         else if (metricsPeriod === "monthly") start.setMonth(start.getMonth() - 12);
         else start.setFullYear(start.getFullYear() - 3);
         return {
-            startDate: start.toISOString().split("T")[0],
-            endDate: end.toISOString().split("T")[0],
+            startDate: toLocalISO(start),
+            endDate: toLocalISO(end),
         };
     }, [metricsPeriod]);
 

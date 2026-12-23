@@ -13,6 +13,7 @@
 
 import type { ChartDataPoint } from '../../types/charts';
 import type { CycleAlignmentPoint } from '../../types/trainingAnalytics';
+import { toLocalISO } from '../periodBlockOverlap';
 
 /**
  * Opciones para agregación
@@ -37,10 +38,6 @@ function getStartOfYear(date: Date): Date {
     return new Date(date.getFullYear(), 0, 1);
 }
 
-function formatDateISO(date: Date): string {
-    return date.toISOString().split('T')[0];
-}
-
 function parseDate(dateStr: string): Date {
     return new Date(dateStr);
 }
@@ -61,7 +58,7 @@ function getValueForDate(
     const d = parseDate(dateStr);
     const monthKey = dateStr.slice(0, 7);
     const monday = getMonday(d);
-    const weekStartStr = formatDateISO(monday);
+    const weekStartStr = toLocalISO(monday);
 
     let dayPoint: CycleAlignmentPoint | null = null;
     let weekPoint: CycleAlignmentPoint | null = null;
@@ -107,7 +104,7 @@ export function aggregateDataByWeek(
     for (let i = 0; i < 7; i++) {
         const currentDate = new Date(monday);
         currentDate.setDate(monday.getDate() + i);
-        const dateStr = formatDateISO(currentDate);
+        const dateStr = toLocalISO(currentDate);
         const { volume, intensity } = getValueForDate(alignmentGraph, dateStr);
         dataPoints.push({
             date: dateStr,
@@ -139,7 +136,7 @@ export function aggregateDataByMonth(
     for (let weekNum = 0; weekNum < weeksInMonth; weekNum++) {
         const weekStart = new Date(startOfMonth);
         weekStart.setDate(startOfMonth.getDate() + weekNum * 7);
-        const dateStr = formatDateISO(weekStart);
+        const dateStr = toLocalISO(weekStart);
         const { volume, intensity } = getValueForDate(alignmentGraph, dateStr);
         dataPoints.push({
             date: dateStr,
@@ -168,7 +165,7 @@ export function aggregateDataByYear(
     for (let monthNum = 0; monthNum < 12; monthNum++) {
         const monthStart = new Date(startOfYear);
         monthStart.setMonth(monthNum);
-        const dateStr = formatDateISO(monthStart);
+        const dateStr = toLocalISO(monthStart);
         const { volume, intensity } = getValueForDate(alignmentGraph, dateStr);
         dataPoints.push({
             date: dateStr,

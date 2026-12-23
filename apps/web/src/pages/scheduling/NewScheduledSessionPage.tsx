@@ -61,6 +61,7 @@ import {
     SCHEDULE_NEW_SLOTS_ROW,
     SCHEDULE_NEW_TITLE_WRAP,
 } from "./newScheduledSessionPresentation";
+import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 
 const PAGE_SIZE = 30;
 const CLIENT_SEARCH_DEBOUNCE_MS = 500;
@@ -121,7 +122,7 @@ export const NewScheduledSessionPage: React.FC = () => {
     const [formData, setFormData] = useState<ScheduleSessionFormData>({
         trainerId,
         clientId: 0,
-        scheduledDate: dateParam || new Date().toISOString().split("T")[0],
+        scheduledDate: dateParam || toLocalISO(new Date()),
         startTime: "09:00",
         endTime: "10:00",
         durationMinutes: 60,

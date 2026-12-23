@@ -21,6 +21,7 @@ import React from "react";
 import type { UniversalMetricsFormData } from "@nexia/shared/types/forms";
 import { TYPOGRAPHY } from "@/utils/typography";
 import { Input } from "@/components/ui/forms";
+import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 
 interface ClientMetricsFieldsProps {
     formData: UniversalMetricsFormData;
@@ -156,7 +157,7 @@ export const ClientMetricsFields: React.FC<ClientMetricsFieldsProps> = ({
                             </label>
                             <input
                                 type="date"
-                                value={formData.fecha_registro ?? new Date().toISOString().split("T")[0]}
+                                value={formData.fecha_registro ?? toLocalISO(new Date())}
                                 onChange={(e) => updateField("fecha_registro", e.target.value)}
                                 className="w-full border rounded-lg p-2 bg-white text-slate-800"
                             />

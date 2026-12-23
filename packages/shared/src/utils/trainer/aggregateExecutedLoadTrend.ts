@@ -3,6 +3,7 @@
  */
 
 import type { SessionExecutedLoadRow } from "../../types/trainerSetExecutions";
+import { toLocalISO } from "../periodBlockOverlap";
 
 export type ExecutedLoadTrendPeriod = "weekly" | "monthly" | "annual";
 
@@ -52,7 +53,7 @@ function formatWeekLabel(weekStart: Date): string {
 
 function bucketKeyWeekly(d: Date): string {
     const mon = startOfWeekMonday(d);
-    return mon.toISOString().split("T")[0];
+    return toLocalISO(mon);
 }
 
 function bucketKeyMonthly(d: Date): string {

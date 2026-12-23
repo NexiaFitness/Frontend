@@ -168,6 +168,7 @@ import {
     PROGRAM_PLAN_NOT_ACTIVE_COPY,
     PROGRAM_PLAN_NO_ACTIVE_FOR_DATE_COPY,
 } from "@nexia/shared";
+import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 
 export interface CreateSessionProps {
     /** Cuando se usa desde clients/:id/sessions/new; prioridad sobre query. */
@@ -257,7 +258,7 @@ export const CreateSession: React.FC<CreateSessionProps> = ({
 
     const [formData, setFormData] = useState({
         sessionName: "",
-        sessionDate: dateFromQuery || new Date().toISOString().split("T")[0],
+        sessionDate: dateFromQuery || toLocalISO(new Date()),
         sessionType: "strength",
         plannedDuration: "60",
         plannedIntensity: "5",

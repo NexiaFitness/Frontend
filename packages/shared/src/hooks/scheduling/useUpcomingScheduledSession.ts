@@ -22,6 +22,7 @@ import { useMemo } from "react";
 import { useGetScheduledSessionsQuery } from "../../api/schedulingApi";
 import type { ScheduledSession } from "../../types/scheduling";
 import { SESSION_STATUS } from "../../types/scheduling";
+import { toLocalISO } from "../../utils/periodBlockOverlap";
 
 interface UseUpcomingScheduledSessionParams {
     trainer_id?: number | null;
@@ -39,11 +40,7 @@ export const useUpcomingScheduledSession = (
     params?: UseUpcomingScheduledSessionParams
 ): UseUpcomingScheduledSessionResult => {
     // Calcular fecha de hoy en formato ISO (YYYY-MM-DD)
-    const today = useMemo(() => {
-        const date = new Date();
-        date.setHours(0, 0, 0, 0);
-        return date.toISOString().split("T")[0];
-    }, []);
+    const today = useMemo(() => toLocalISO(new Date()), []);
 
     const {
         data: sessions = [],

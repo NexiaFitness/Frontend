@@ -78,6 +78,7 @@ import { useReplicateSessionFlow } from "@/components/sessions/useReplicateSessi
 import { ClientSessionsWriteBar } from "./ClientSessionsWriteBar";
 import { ReplicateSessionModal } from "@/components/sessions/ReplicateSessionModal";
 import { ReplicateSessionConflictModal } from "@/components/sessions/ReplicateSessionConflictModal";
+import { localMonthRange } from "@nexia/shared";
 
 interface ClientSessionsTabProps {
     clientId: number;
@@ -97,18 +98,6 @@ const LIST_FILTER_OPTIONS: { value: ListFilter; label: string }[] = [
     { value: "cancelled", label: "Canceladas" },
     { value: "appointment", label: "Citas" },
 ];
-
-/** Fecha del mes en formato YYYY-MM-DD para el rango de scheduled */
-function monthToStartEnd(date: Date): { start_date: string; end_date: string } {
-    const y = date.getFullYear();
-    const m = date.getMonth();
-    const start = new Date(y, m, 1);
-    const end = new Date(y, m + 1, 0);
-    return {
-        start_date: start.toISOString().slice(0, 10),
-        end_date: end.toISOString().slice(0, 10),
-    };
-}
 
 export const ClientSessionsTab: React.FC<ClientSessionsTabProps> = ({
     clientId,
@@ -185,7 +174,7 @@ export const ClientSessionsTab: React.FC<ClientSessionsTabProps> = ({
     const activeCalMonth = activePlanForClient ? periodCalMonth : currentMonth;
 
     const { start_date: startDate, end_date: endDate } = useMemo(
-        () => monthToStartEnd(activeCalMonth),
+        () => localMonthRange(activeCalMonth),
         [activeCalMonth]
     );
 

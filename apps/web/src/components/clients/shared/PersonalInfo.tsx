@@ -22,6 +22,7 @@ import {
     sectionHeadingClass,
     sectionDividerClass,
 } from "./formFieldStyles";
+import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 
 interface PersonalInfoProps extends PersonalInfoStepProps {
     isEditMode?: boolean;
@@ -102,7 +103,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({
                                     value={formData.birthdate || ""}
                                     onChange={(e) => updateField("birthdate", e.target.value)}
                                     className={inputClass}
-                                    max={new Date().toISOString().split("T")[0]}
+                                    max={toLocalISO(new Date())}
                                 />
                                 {errors.birthdate && <p className={errorClass}>{errors.birthdate}</p>}
                             </div>

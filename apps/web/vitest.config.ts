@@ -11,6 +11,10 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
+// La app se usa en España. En hora universal (la de CI) un día local nunca cae en el
+// anterior y los fallos de fecha no salen. Va antes de crear los workers.
+process.env.TZ = 'Europe/Madrid'
+
 export default defineConfig({
     plugins: [react()],
     test: {

@@ -56,7 +56,7 @@ export function findActivePlanPeriodBlock(
     options?: FindActivePlanPeriodBlockOptions
 ): PlanPeriodBlock | undefined {
     const requireRowActive = options?.requireBlockRowActive !== false;
-    const day = toDateOnlyString(referenceDate.toISOString());
+    const day = formatLocalDateOnly(referenceDate);
     if (!day) return undefined;
 
     const candidates = blocks.filter((b) => {

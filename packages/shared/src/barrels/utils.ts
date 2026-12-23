@@ -159,6 +159,7 @@ export {
   getBlockOverlapHint,
   type DateRange,
 } from "../utils/periodBlockOverlap";
+export { localMonthRange, type LocalMonthRange } from "../utils/localMonthRange";
 export {
     isoLocalDateToTrainingDayValue,
     parseHabitualTrainingDaySet,

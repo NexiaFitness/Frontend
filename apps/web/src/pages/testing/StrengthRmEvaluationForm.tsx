@@ -66,6 +66,7 @@ import {
     CREATE_EVAL_VALUE_PLACEHOLDER,
     parseEvaluationValue,
 } from "./createTestEvaluationPresentation";
+import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 
 const FORM_VARIANT = "premium" as const;
 
@@ -79,7 +80,7 @@ interface StrengthRmEvaluationFormProps {
 }
 
 function todayIsoDate(): string {
-    return new Date().toISOString().slice(0, 10);
+    return toLocalISO(new Date());
 }
 
 export const StrengthRmEvaluationForm: React.FC<StrengthRmEvaluationFormProps> = ({

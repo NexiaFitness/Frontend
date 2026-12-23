@@ -15,6 +15,7 @@ import {
     type TrainingPlanUpdate,
 } from "../types/training";
 import { businessTodayYmd } from "../utils/businessCalendar";
+import { toLocalISO } from "../utils/periodBlockOverlap";
 
 /** Valores del formulario compartidos entre create y edit (capa UI). */
 export interface TrainingPlanEditorDraft {
@@ -145,7 +146,7 @@ export function classifyOverlapConflictPhase(
     _instanceEndDate: string,
     referenceDate?: string
 ): OverlapConflictPhase {
-    const today = (referenceDate ?? new Date().toISOString()).slice(0, 10);
+    const today = referenceDate?.slice(0, 10) ?? toLocalISO(new Date());
     const start = instanceStartDate.slice(0, 10);
     if (today < start) return "future";
     return "current";

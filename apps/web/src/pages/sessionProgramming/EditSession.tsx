@@ -143,6 +143,7 @@ import type { TrainingPlanRecommendationsComplete } from "@nexia/shared/types/tr
 import { SESSION_TYPES } from "./sessionFormConstants";
 import { useConstructorValidation } from "@/hooks/useConstructorValidation";
 import { useScrollToConstructorValidationIssue } from "@/hooks/useScrollToConstructorValidationIssue";
+import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 
 /** Escala 1–10 del slider; el API a veces devuelve floats o valores fuera de rango. */
 function clampIntSlider1to10(value: unknown, fallback: number): string {
@@ -209,7 +210,7 @@ export const EditSession: React.FC = () => {
     // Estado del formulario
     const [formData, setFormData] = useState({
         sessionName: "",
-        sessionDate: new Date().toISOString().split("T")[0],
+        sessionDate: toLocalISO(new Date()),
         sessionType: "training",
         plannedDuration: "",
         plannedIntensity: "",
@@ -515,7 +516,7 @@ export const EditSession: React.FC = () => {
         if (session) {
             const sessionDateYmd = session.session_date
                 ? session.session_date.split("T")[0]
-                : new Date().toISOString().split("T")[0];
+                : toLocalISO(new Date());
             setOriginalSessionDate(sessionDateYmd);
             setVolumeIntensityTouched(false);
             nameTouchedRef.current = false;

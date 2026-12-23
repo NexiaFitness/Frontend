@@ -27,6 +27,7 @@ import {
     textareaClass,
 } from "@/components/clients/shared/formFieldStyles";
 import { Input } from "@/components/ui/forms";
+import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 
 interface ProgressFormProps {
     clientId: number;
@@ -34,7 +35,7 @@ interface ProgressFormProps {
 
 export const ProgressForm: React.FC<ProgressFormProps> = ({ clientId }) => {
     const [formData, setFormData] = useState<Partial<CreateClientProgressData>>({
-        fecha_registro: new Date().toISOString().split("T")[0],
+        fecha_registro: toLocalISO(new Date()),
         unidad: "metric" as "metric" | "imperial",
     });
 
@@ -126,7 +127,7 @@ export const ProgressForm: React.FC<ProgressFormProps> = ({ clientId }) => {
 
             setSuccess(true);
             setFormData({
-                fecha_registro: new Date().toISOString().split("T")[0],
+                fecha_registro: toLocalISO(new Date()),
                 unidad: "metric" as "metric" | "imperial",
             });
             setErrors({});
@@ -202,7 +203,7 @@ export const ProgressForm: React.FC<ProgressFormProps> = ({ clientId }) => {
                             </label>
                             <input
                                 type="date"
-                                value={formData.fecha_registro ?? new Date().toISOString().split("T")[0]}
+                                value={formData.fecha_registro ?? toLocalISO(new Date())}
                                 onChange={(e) => {
                                     updateField("fecha_registro", e.target.value);
                                     if (e.target.value) {
@@ -228,10 +229,10 @@ export const ProgressForm: React.FC<ProgressFormProps> = ({ clientId }) => {
                                         }
                                     }
                                 }}
-                                max={new Date().toISOString().split("T")[0]}
+                                max={toLocalISO(new Date())}
                                 min={
                                     client?.fecha_alta
-                                        ? new Date(client.fecha_alta).toISOString().split("T")[0]
+                                        ? toLocalISO(new Date(client.fecha_alta))
                                         : undefined
                                 }
                                 className={inputClass}

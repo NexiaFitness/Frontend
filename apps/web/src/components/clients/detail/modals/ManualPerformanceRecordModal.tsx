@@ -10,6 +10,7 @@ import { Input, FormCombobox, FormField } from "@/components/ui/forms";
 import { BUTTON_PRESETS } from "@/utils/buttonStyles";
 import { useCreateClientExercisePerformanceRecord } from "@nexia/shared/hooks/clients/useCreateClientExercisePerformanceRecord";
 import type { PerformanceMetric } from "@nexia/shared/types/exercisePerformance";
+import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 
 const FORM_VARIANT = "premium" as const;
 
@@ -45,7 +46,7 @@ export const ManualPerformanceRecordModal: React.FC<
         setMetric("best_weight_kg");
         setValueKg("");
         setReps("");
-        setAchievedAt(new Date().toISOString().slice(0, 10));
+        setAchievedAt(toLocalISO(new Date()));
         setNotes("");
         setErrors({});
     }, [isOpen]);

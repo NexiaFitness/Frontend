@@ -99,6 +99,7 @@ import {
     parseEvaluationValue,
     unitSelectOptions,
 } from "./createTestEvaluationPresentation";
+import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 
 const VALID_CATEGORIES = new Set<string>([
     "strength",
@@ -117,7 +118,7 @@ function parseCategory(value: string | null): TestCategory {
 }
 
 function todayIsoDate(): string {
-    return new Date().toISOString().slice(0, 10);
+    return toLocalISO(new Date());
 }
 
 export const CreateTestEvaluationCatalog: React.FC = () => {
