@@ -13,9 +13,9 @@ import { OrgClientTransferModal } from "@/components/organization/OrgClientTrans
 import { ORG_REACTIVATE_ASK } from "@/components/organization/orgClientTransferCopy";
 import { Button } from "@/components/ui/buttons";
 import { ResourceQueryState } from "@/components/ui/feedback";
-import { NexiaPremiumConfirmModal, NexiaPremiumModal } from "@/components/ui/modals";
-import { useClientServiceChange } from "@/hooks/clients/useClientServiceChange";
-import { REACTIVATE_BODY, REACTIVATE_CLOSE, REACTIVATE_READING, REACTIVATE_TITLE } from "./clientLeavePresentation";
+import { NexiaPremiumModal } from "@/components/ui/modals";
+import { REACTIVATE_CLOSE, REACTIVATE_READING, REACTIVATE_TITLE } from "./clientLeavePresentation";
+import { ReactivateConfirm } from "./ReactivateConfirm";
 
 interface ReactivateClientFlowProps {
     orgId: number;
@@ -24,12 +24,10 @@ interface ReactivateClientFlowProps {
 }
 
 export const ReactivateClientFlow: React.FC<ReactivateClientFlowProps> = ({ orgId, client, onClose }) => {
-    const service = useClientServiceChange(orgId);
     const { data, isFetching, isError, error, refetch } = useGetClientServiceQuery(
         { orgId, clientId: client.id },
         { refetchOnMountOrArgChange: true },
     );
-    const busy = service.pending != null;
 
     if (isError || isFetching || data == null || data.placement === "ask_manager") {
         return (
@@ -73,28 +71,12 @@ export const ReactivateClientFlow: React.FC<ReactivateClientFlowProps> = ({ orgI
         );
     }
 
-    const confirm = async () => {
-        if (await service.run("reactivate", client.id)) onClose();
-    };
-
     return (
-        <NexiaPremiumConfirmModal
-            isOpen
-            onClose={() => {
-                if (!busy) onClose();
-            }}
-            onConfirm={() => void confirm()}
-            isLoading={busy}
-            title={REACTIVATE_TITLE}
-            confirmLabel={REACTIVATE_TITLE}
-            description={`${client.name}. ${REACTIVATE_BODY}`}
-            bodyContent={
-                service.error ? (
-                    <p role="alert" className="text-sm text-destructive">
-                        {service.error}
-                    </p>
-                ) : null
-            }
+        <ReactivateConfirm
+            orgId={orgId}
+            client={client}
+            previousTrainerId={data.previous_trainer_id}
+            onClose={onClose}
         />
     );
 };

@@ -1,6 +1,7 @@
 /**
  * LeftClientsSection.test.tsx — Reactivar desde «De baja» con el flujo real.
  * Contexto: un clic si todo sigue valiendo; si no, se elige; quien no puede elegir lo pide.
+ * Desde 9.2.0 antes se leen sus citas, y lo decidido sobre ellas viaja en el mismo envío.
  */
 
 import { fireEvent, screen, waitFor } from "@testing-library/react";
@@ -15,6 +16,12 @@ vi.mock("@nexia/shared", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@nexia/shared")>()),
     useReactivateClientMutation: () => [net.reactivate, { isLoading: false }],
     getMutationErrorMessage: () => "Error",
+    useGetFutureAppointmentsQuery: () => ({
+        currentData: [],
+        isError: false,
+        isFetching: false,
+        refetch: vi.fn(),
+    }),
 }));
 
 vi.mock("@nexia/shared/api/relationshipApi", async (importOriginal) => ({
@@ -60,6 +67,7 @@ describe("LeftClientsSection", () => {
                 orgId: 42,
                 clientId: 7,
                 requestId: expect.any(String),
+                appointments: [],
             }),
         );
     });

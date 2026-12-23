@@ -10,6 +10,7 @@ import {
     usePauseClientMutation,
     useReactivateClientMutation,
     useResumeClientMutation,
+    type AppointmentDecision,
 } from "@nexia/shared";
 
 export type ServiceAction = "pause" | "resume" | "reactivate";
@@ -22,13 +23,19 @@ export function useClientServiceChange(orgId: number | null) {
     const [error, setError] = useState<string | null>(null);
 
     const run = useCallback(
-        async (action: ServiceAction, clientId: number): Promise<boolean> => {
+        async (
+            action: ServiceAction,
+            clientId: number,
+            /** Solo al volver a dar de alta: qué se hace con las citas que coinciden. */
+            appointments: AppointmentDecision[] = [],
+        ): Promise<boolean> => {
             if (orgId == null || pending != null) return false;
-            const send = action === "pause" ? pause : action === "resume" ? resume : reactivate;
+            const sent = { orgId, clientId, requestId: crypto.randomUUID() };
             setPending(action);
             setError(null);
             try {
-                await send({ orgId, clientId, requestId: crypto.randomUUID() }).unwrap();
+                if (action === "reactivate") await reactivate({ ...sent, appointments }).unwrap();
+                else await (action === "pause" ? pause : resume)(sent).unwrap();
                 return true;
             } catch (caught) {
                 setError(getMutationErrorMessage(caught));

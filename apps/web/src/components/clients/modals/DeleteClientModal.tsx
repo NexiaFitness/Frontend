@@ -1,19 +1,25 @@
 /**
  * DeleteClientModal.tsx — Confirmación desvincular cliente (NexiaPremiumConfirmModal).
+ * Avisa de las citas que quedan sin entrenador. Si no se puede desvincular, lo dice aquí.
  */
 
-import React from "react";
+import React, { useState } from "react";
 import { useSelector } from "react-redux";
+
+import { getMutationErrorMessage, selectActiveOrgId } from "@nexia/shared";
 
 import { useUnlinkClientMutation, useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
 import type { Client } from "@nexia/shared/types/client";
 import type { RootState } from "@nexia/shared/store";
 
+import { APPOINTMENTS_FAILED, releasedTitle, unlinkedBody } from "@/components/organization/appointmentHandoverCopy";
+import { Alert } from "@/components/ui/feedback";
 import {
     NexiaPremiumConfirmModal,
     NEXIA_PREMIUM_CONFIRM_AUXILIARY_CLASS,
     NEXIA_PREMIUM_MODAL_ENTITY_EMPHASIS_CLASS,
 } from "@/components/ui/modals";
+import { useAppointmentsAhead } from "@/hooks/organization/useAppointmentsAhead";
 import {
     UNLINK_BODY,
     UNLINK_CONFIRM,
@@ -39,15 +45,19 @@ export const DeleteClientModal: React.FC<DeleteClientModalProps> = ({
         skip: user?.role !== "trainer",
     });
     const [unlinkClient, { isLoading }] = useUnlinkClientMutation();
+    const [error, setError] = useState<string | null>(null);
+    const orgId = useSelector(selectActiveOrgId);
+    const ahead = useAppointmentsAhead(orgId, client == null ? [] : [client.id], isOpen);
 
     const handleUnlink = async () => {
         if (!client || !trainerProfile) return;
+        setError(null);
         try {
             await unlinkClient({ trainerId: trainerProfile.id, clientId: client.id }).unwrap();
             onDeleteSuccess?.();
             onClose();
-        } catch (error) {
-            console.error("[DeleteClientModal] Error desvinculando cliente:", error);
+        } catch (caught) {
+            setError(getMutationErrorMessage(caught));
         }
     };
 
@@ -58,7 +68,10 @@ export const DeleteClientModal: React.FC<DeleteClientModalProps> = ({
     return (
         <NexiaPremiumConfirmModal
             isOpen={isOpen}
-            onClose={onClose}
+            onClose={() => {
+                setError(null);
+                onClose();
+            }}
             onConfirm={handleUnlink}
             isLoading={isLoading}
             loadingConfirmLabel="Desvinculando…"
@@ -70,6 +83,16 @@ export const DeleteClientModal: React.FC<DeleteClientModalProps> = ({
             }
             bodyContent={
                 <div className="space-y-3">
+                    {error != null ? <Alert variant="error" compact title={error} /> : null}
+                    {ahead.items.length > 0 ? (
+                        <Alert
+                            variant="warning"
+                            compact
+                            title={releasedTitle(ahead.items.length, 1)}
+                            description={unlinkedBody(ahead.items.length)}
+                        />
+                    ) : null}
+                    {ahead.failed ? <Alert variant="warning" compact title={APPOINTMENTS_FAILED} /> : null}
                     <p className={NEXIA_PREMIUM_CONFIRM_AUXILIARY_CLASS}>{UNLINK_BODY}</p>
                     <p className="text-sm leading-relaxed text-muted-foreground">
                         {UNLINK_RECOVERY_HINT}
