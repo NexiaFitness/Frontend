@@ -4,6 +4,7 @@
 
 import { ATHLETE_SECTION_LABEL } from "@/components/athlete/account/athleteSettingsPresentation";
 import { cn } from "@/lib/utils";
+import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 import type { TrainingSession } from "@nexia/shared/types/trainingSessions";
 import {
     isPartiallyClosedSession,
@@ -295,7 +296,7 @@ export const ATHLETE_SESSION_EXERCISE_ITEM = cn(
 
 export const ATHLETE_SESSION_EXERCISE_ITEM_CAUTION = cn(
     ATHLETE_SESSION_EXERCISE_ITEM,
-    "border-warning/28 bg-warning/8"
+    WARNING_NOTICE_SURFACE_CLASS
 );
 
 export const ATHLETE_SESSION_SERIES_TOGGLE = cn(

@@ -5,6 +5,7 @@
  */
 
 import { cn } from "@/lib/utils";
+import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 import { PLATFORM_PAGE_WITH_FIXED_FOOTER } from "@/components/ui/surface/platformPremiumPresentation";
 import {
     NEXIA_GLASS_CARD,
@@ -163,7 +164,7 @@ export function sessionReviewConclusionItemClass(tone: "neutral" | "info" | "cau
         case "positive":
             return cn(SESSION_REVIEW_CONCLUSION_ITEM, "border-success/25 bg-success/[0.06]");
         case "caution":
-            return cn(SESSION_REVIEW_CONCLUSION_ITEM, "border-warning/25 bg-warning/[0.06]");
+            return cn(SESSION_REVIEW_CONCLUSION_ITEM, WARNING_NOTICE_SURFACE_CLASS);
         case "info":
             return cn(SESSION_REVIEW_CONCLUSION_ITEM, "border-primary/25 bg-primary/[0.06]");
         default:

@@ -6,6 +6,7 @@
  */
 
 import { cn } from "@/lib/utils";
+import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 import {
     ATHLETE_PRIMARY_CTA,
     NEXIA_PORTAL_CARD_DESCRIPTION,
@@ -252,10 +253,11 @@ export const TRAINER_DASHBOARD_ERROR_TEXT = "text-sm text-destructive";
 
 export const TRAINER_DASHBOARD_BANNER = cn(
     NEXIA_GLASS_CARD,
-    "relative flex flex-col gap-3 border-warning/25 bg-warning/8 p-4 sm:flex-row sm:items-center sm:justify-between",
+    WARNING_NOTICE_SURFACE_CLASS,
+    "relative flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between",
 );
 
-export const TRAINER_DASHBOARD_BANNER_TEXT = "text-sm text-warning";
+export const TRAINER_DASHBOARD_BANNER_TEXT = "text-sm text-foreground";
 
 export const TRAINER_DASHBOARD_BANNER_SUCCESS = cn(
     NEXIA_GLASS_CARD,

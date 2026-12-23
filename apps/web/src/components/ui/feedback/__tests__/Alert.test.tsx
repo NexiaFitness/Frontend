@@ -14,7 +14,7 @@ import userEvent from "@testing-library/user-event";
 import { render } from "@/test-utils/render";
 import { Alert } from "../Alert";
 import { alertAriaLive, alertAriaRole, type AlertVariant } from "../alertContract";
-import { ALERT_ACTION_BUTTON_VARIANT } from "../alertPresentation";
+import { ALERT_ACTION_BUTTON_VARIANT, alertRootClass } from "../alertPresentation";
 
 const VARIANTS: AlertVariant[] = ["info", "success", "warning", "error"];
 
@@ -26,6 +26,15 @@ describe("alertContract ARIA", () => {
             expect(alertAriaRole(v)).toBe("status");
             expect(alertAriaLive(v)).toBe("polite");
         }
+    });
+});
+
+describe("Aviso ámbar", () => {
+    it.each([false, true])("lleva fondo neutro y borde ámbar (compacto: %s)", (compact) => {
+        const classes = alertRootClass("warning", undefined, compact).split(" ");
+        expect(classes).toContain("bg-surface");
+        expect(classes).toContain("border-warning/50");
+        expect(classes.some((name) => name.startsWith("bg-warning"))).toBe(false);
     });
 });
 

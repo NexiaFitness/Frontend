@@ -4,11 +4,13 @@
 
 import { STRUCTURE_DRIFT_WARNING_COPY } from "@nexia/shared";
 import { cn } from "@/lib/utils";
+import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 import { NEXIA_GLASS_CARD } from "@/components/ui/surface/glassSurfacePresentation";
 
 export const STRUCTURE_DRIFT_CALLOUT_SHELL = cn(
     NEXIA_GLASS_CARD,
-    "relative border-warning/30 bg-warning/5 p-4 pt-5",
+    WARNING_NOTICE_SURFACE_CLASS,
+    "relative p-4 pt-5",
 );
 
 export const STRUCTURE_DRIFT_CALLOUT_TITLE = "Deriva estructura ↔ sesiones";

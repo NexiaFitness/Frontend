@@ -14,6 +14,8 @@
 
 import React, { useState, useCallback } from "react";
 import type { FatigueAlert } from "@nexia/shared/types/training";
+import { NexiaSemanticIcon } from "@/components/ui/feedback";
+import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 import {
     labelFatigueAlertBody,
     labelFatigueAlertSeverity,
@@ -42,9 +44,8 @@ const getSeverityColor = (severity: string): string => {
         case "critical":
             return "border-destructive/50 bg-destructive/20 text-destructive";
         case "high":
-            return "border-warning/50 bg-warning/20 text-warning";
         case "medium":
-            return "border-warning/40 bg-warning/10 text-warning";
+            return `border ${WARNING_NOTICE_SURFACE_CLASS} border-l-warning text-foreground`;
         case "low":
             return "border-primary/50 bg-primary/20 text-primary";
         default:
@@ -119,6 +120,9 @@ export const FatigueAlertCard: React.FC<FatigueAlertCardProps> = ({
                 <div className="flex justify-between items-start mb-2">
                     <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
+                            {alert.severity === "high" || alert.severity === "medium" ? (
+                                <NexiaSemanticIcon tone="warning" size="sm" />
+                            ) : null}
                             <span className="font-semibold text-sm uppercase">
                                 {getAlertTypeLabel(alert.alert_type)}
                             </span>
@@ -141,13 +145,13 @@ export const FatigueAlertCard: React.FC<FatigueAlertCardProps> = ({
                         </h4>
                         <p className="text-sm mb-2">{labelFatigueAlertBody(alert.message)}</p>
                         {alert.recommendations && (
-                            <div className="mt-2 p-2 bg-white/50 rounded text-sm">
+                            <div className="mt-2 p-2 bg-background/50 rounded text-sm">
                                 <strong>Recomendaciones:</strong>{" "}
                                 {labelFatigueAlertBody(alert.recommendations)}
                             </div>
                         )}
                         {alert.resolution_notes && (
-                            <div className="mt-2 p-2 bg-green-50 rounded text-sm">
+                            <div className="mt-2 p-2 bg-success/10 rounded text-sm">
                                 <strong>Notas de resolución:</strong> {alert.resolution_notes}
                             </div>
                         )}

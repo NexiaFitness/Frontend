@@ -112,7 +112,7 @@ export const OVERVIEW_ACTION_CARD =
     "flex min-h-[280px] flex-col rounded-lg border border-border bg-surface p-5";
 
 export const OVERVIEW_COMMS_PENDING =
-    "border-l-[3px] border-l-warning bg-warning/10";
+    "border-l-[3px] border-l-warning";
 
 export const OVERVIEW_COMMS_OK =
     "border-l-[3px] border-l-success bg-success/10";

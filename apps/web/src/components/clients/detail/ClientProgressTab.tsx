@@ -18,7 +18,8 @@ import { useClientProgress } from "@nexia/shared/hooks/clients/useClientProgress
 import { useClientFatigue } from "@nexia/shared/hooks/clients/useClientFatigue";
 import { useClientExecutedLoadTrend } from "@nexia/shared/hooks/clients/useClientExecutedLoadTrend";
 import { useWeeklyMetricsV2, useMetricsAlertsV2, useMonthlyMetricsV2 } from "@nexia/shared/hooks/metrics";
-import { LoadingSpinner, Alert } from "@/components/ui/feedback";
+import { LoadingSpinner, Alert, NexiaSemanticIcon } from "@/components/ui/feedback";
+import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 import { PageTitle } from "@/components/dashboard/shared";
 import { SegmentButton } from "@/components/ui/buttons";
 import { ClientProgressRecordsSection } from "./ClientProgressRecordsSection";
@@ -972,13 +973,14 @@ const ClientProgressTabComponent: React.FC<ClientProgressTabProps> = ({
                             {metricsAlerts.activeAlerts.map((alert, i) => {
                                 const sev =
                                     alert.severity === "critical"
-                                        ? { bg: "bg-destructive/10", border: "border-destructive/30", badge: "bg-destructive/10 text-destructive", label: "Crítica" }
+                                        ? { tone: "error" as const, shell: "border-destructive/30 bg-destructive/10", badge: "bg-destructive/10 text-destructive", label: "Crítica" }
                                         : alert.severity === "high"
-                                          ? { bg: "bg-warning/10", border: "border-warning/30", badge: "bg-warning/10 text-warning", label: "Alta" }
-                                          : { bg: "bg-warning/5", border: "border-warning/20", badge: "bg-warning/10 text-warning", label: "Media" };
+                                          ? { tone: "warning" as const, shell: WARNING_NOTICE_SURFACE_CLASS, badge: "bg-warning/10 text-warning", label: "Alta" }
+                                          : { tone: "warning" as const, shell: WARNING_NOTICE_SURFACE_CLASS, badge: "bg-warning/10 text-warning", label: "Media" };
                                 return (
-                                    <div key={i} className={`rounded-lg border p-4 ${sev.bg} ${sev.border}`}>
+                                    <div key={i} className={`rounded-lg border p-4 ${sev.shell}`}>
                                         <div className="flex items-start justify-between gap-3">
+                                            <NexiaSemanticIcon tone={sev.tone} size="sm" />
                                             <div className="min-w-0 flex-1">
                                                 <p className="text-sm font-semibold text-foreground">
                                                     {alert.type === "daily_high"

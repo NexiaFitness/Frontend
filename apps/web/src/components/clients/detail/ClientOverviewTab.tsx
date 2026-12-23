@@ -10,6 +10,7 @@ import { useSearchParams } from "react-router-dom";
 import type { Client } from "@nexia/shared/types/client";
 import type { TrainingPlan } from "@nexia/shared/types/training";
 import { LoadingSpinner } from "@/components/ui/feedback/LoadingSpinner";
+import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 import { useClientOverviewPulse } from "@/hooks/clients/useClientOverviewPulse";
 import { ClientAthleteCommsSection } from "./ClientAthleteCommsSection";
 import { ClientOverviewKpiRow } from "./ClientOverviewKpiRow";
@@ -124,7 +125,7 @@ export const ClientOverviewTab: React.FC<ClientOverviewTabProps> = ({
             </div>
 
             {vm.recommendationsMode === "incomplete" && (
-                <div className="rounded-lg border border-warning/30 bg-warning/10 p-5">
+                <div className={`rounded-lg border p-5 ${WARNING_NOTICE_SURFACE_CLASS}`}>
                     <RecommendationsCards clientId={vm.recommendationsClientId} />
                 </div>
             )}

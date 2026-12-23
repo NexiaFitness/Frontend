@@ -18,6 +18,7 @@
 import React, { useMemo, useState } from "react";
 import { Info } from "lucide-react";
 import { NexiaSemanticIcon } from "@/components/ui/feedback";
+import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 import type { NexiaSemanticTone } from "@/components/ui/feedback/nexiaSemanticIconPresentation";
 
 import {
@@ -95,7 +96,7 @@ const STATUS_CONFIG: Record<
     slight_deviation: {
         label: "Desviación leve",
         tone: "warning",
-        container: "bg-warning/10 border-warning/30",
+        container: WARNING_NOTICE_SURFACE_CLASS,
         text: "text-warning",
     },
     misaligned: {

@@ -5,6 +5,7 @@
  */
 
 import { cn } from "@/lib/utils";
+import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 import { NEXIA_GLASS_CARD, NEXIA_GLASS_CARD_DESKTOP } from "@/components/ui/surface/glassSurfacePresentation";
 import {
     PLATFORM_PAGE_HEADER,
@@ -106,7 +107,8 @@ export const TESTING_TAB_GLOW =
 export const TESTING_UPCOMING_BANNER = cn(
     NEXIA_GLASS_CARD,
     NEXIA_GLASS_CARD_DESKTOP,
-    "relative border-warning/30 bg-warning/5 p-4 space-y-3"
+    WARNING_NOTICE_SURFACE_CLASS,
+    "relative p-4 space-y-3 lg:bg-surface lg:border-warning/50"
 );
 
 export const TESTING_INSIGHT_CARD = cn(

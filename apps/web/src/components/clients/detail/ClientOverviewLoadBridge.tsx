@@ -138,7 +138,7 @@ export const ClientOverviewLoadBridge: React.FC<ClientOverviewLoadBridgeProps> =
                         className={cn(
                             "flex items-start gap-2 rounded-md border border-border bg-muted/30 p-3",
                             signal.severity === "warning" &&
-                                "border-l-[3px] border-l-warning bg-warning/10",
+                                "border-l-[3px] border-l-warning",
                             signal.severity !== "warning" &&
                                 "border-l-[3px] border-l-primary bg-primary/10",
                         )}

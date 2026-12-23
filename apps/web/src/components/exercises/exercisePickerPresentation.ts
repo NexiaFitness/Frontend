@@ -14,6 +14,7 @@
 
 import type { AlternativesEmptyReason } from "@nexia/shared/types/engineSafety";
 import { cn } from "@/lib/utils";
+import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 
 export const EXERCISE_PICKER_COPY = {
     unsafeBadge: "LESIÓN",
@@ -38,8 +39,10 @@ export const EXERCISE_PICKER_COPY = {
     injuryBanner: "Ejercicios con hallazgo marcados.",
 } as const;
 
-export const EXERCISE_PICKER_INJURY_BANNER =
-    "mx-3 mt-3 flex items-start gap-2 rounded-md bg-warning/10 p-2 text-xs text-warning";
+export const EXERCISE_PICKER_INJURY_BANNER = cn(
+    "mx-3 mt-3 flex items-start gap-2 rounded-md border p-2 text-xs text-foreground",
+    WARNING_NOTICE_SURFACE_CLASS
+);
 
 export const EXERCISE_PICKER_ROW =
     "flex min-h-touch w-full items-center gap-2 rounded-md px-2 text-left transition-colors hover:bg-surface-2";
@@ -94,7 +97,8 @@ export const EXERCISE_PICKER_DETAIL_UNSAFE = cn(
 
 export const EXERCISE_PICKER_DETAIL_UNVERIFIABLE = cn(
     DETAIL,
-    "border-warning/30 bg-warning/10 text-warning"
+    WARNING_NOTICE_SURFACE_CLASS,
+    "text-foreground [&_svg]:text-warning"
 );
 
 export const EXERCISE_PICKER_DETAIL_HEAD = "flex items-start gap-2";

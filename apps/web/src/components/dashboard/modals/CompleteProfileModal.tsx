@@ -16,6 +16,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NexiaPremiumModal } from '@/components/ui/modals';
 import { Button } from '@/components/ui/buttons';
+import { Alert } from '@/components/ui/feedback';
 import { useCompleteProfileModal } from '@nexia/shared';
 
 interface CompleteProfileModalProps {
@@ -60,11 +61,9 @@ export const CompleteProfileModal: React.FC<CompleteProfileModalProps> = ({
             </div>
 
             {/* Info adicional */}
-            <div className="mb-6 rounded-lg border border-warning/20 bg-warning/10 p-4 sm:mb-8">
-                <p className="text-sm text-warning">
-                    Completar tu perfil te tomará solo 2 minutos.
-                </p>
-            </div>
+            <Alert variant="info" className="mb-6 sm:mb-8">
+                Completar tu perfil te tomará solo 2 minutos.
+            </Alert>
 
             {/* Botones */}
             <div className="flex flex-col sm:flex-row gap-3">

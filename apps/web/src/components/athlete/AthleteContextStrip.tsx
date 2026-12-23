@@ -11,6 +11,7 @@ import { AthleteInjuryConsultSheet } from "@/components/athlete/AthleteInjuryCon
 import { ATHLETE_INJURY_CONSULT_COPY } from "@/components/athlete/athleteInjuryConsultPresentation";
 import type { InjuryWithDetails } from "@nexia/shared/types/injuries";
 import { cn } from "@/lib/utils";
+import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 
 export interface AthleteContextStripProps {
     isOnline: boolean;
@@ -67,9 +68,7 @@ export const AthleteContextStrip: React.FC<AthleteContextStripProps> = ({
             <div
                 className={cn(
                     "mb-3 flex items-center gap-2 rounded-lg border px-3 py-2 text-sm lg:hidden",
-                    kind === "injury"
-                        ? "border-warning/40 bg-warning/10"
-                        : "border-warning/40 bg-warning/10",
+                    WARNING_NOTICE_SURFACE_CLASS,
                     className
                 )}
                 role="status"

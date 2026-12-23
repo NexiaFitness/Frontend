@@ -51,10 +51,16 @@ export const ALERT_ACTION_ICON_CLASS = "size-4 shrink-0";
  */
 export const ALERT_ACTION_BUTTON_VARIANT = "ghost-primary" as const;
 
+/**
+ * Superficie de todo aviso ámbar, sea `Alert` o un bloque propio: fondo neutro, borde e icono
+ * ámbar, texto en `foreground`. Las etiquetas y métricas (chips, estados, KPI) no son avisos.
+ */
+export const WARNING_NOTICE_SURFACE_CLASS = "border-warning/50 bg-surface";
+
 const VARIANT_CONTAINER: Record<AlertVariant, string> = {
     info: "bg-primary/10 border-primary/30",
     success: "bg-success/10 border-success/30",
-    warning: "bg-warning/10 border-warning/30",
+    warning: WARNING_NOTICE_SURFACE_CLASS,
     error: "bg-destructive/10 border-destructive/30",
 };
 

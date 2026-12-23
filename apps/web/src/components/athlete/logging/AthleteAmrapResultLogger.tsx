@@ -18,6 +18,8 @@ import {
 } from "@nexia/shared/utils/athlete/athleteLoggingUtils";
 import { AthleteLoggingNumericField } from "./AthleteLoggingNumericField";
 import { cn } from "@/lib/utils";
+import { NexiaSemanticIcon } from "@/components/ui/feedback";
+import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 import {
     ATHLETE_RUN_AMRAP_HINT,
     ATHLETE_RUN_AMRAP_ROUNDS_CARD,
@@ -144,8 +146,9 @@ export const AthleteAmrapResultLogger: React.FC<AthleteAmrapResultLoggerProps> =
                     ) : null}
 
                     {suggestsExtraFullRound ? (
-                        <div className="space-y-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2">
-                            <p className="text-sm text-warning" role="status">
+                        <div className={cn("space-y-2 rounded-lg border px-3 py-2", WARNING_NOTICE_SURFACE_CLASS)}>
+                            <p className="flex items-start gap-2 text-sm text-foreground" role="status">
+                                <NexiaSemanticIcon tone="warning" size="sm" />
                                 Eso es una ronda más. Convierte esas reps en una ronda completa.
                             </p>
                             {onConvertPartialToFullRound ? (

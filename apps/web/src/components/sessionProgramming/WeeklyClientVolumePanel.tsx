@@ -7,7 +7,7 @@
 import React, { useMemo, useState } from "react";
 import { ChevronDown, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { LoadingSpinner } from "@/components/ui/feedback";
+import { Alert, LoadingSpinner } from "@/components/ui/feedback";
 import type {
     MissingDayPatternOut,
     VolumeNotesOut,
@@ -237,13 +237,11 @@ export const WeeklyClientVolumePanel: React.FC<WeeklyClientVolumePanelProps> = (
                             <VolumeNotesBlock notes={volumeNotes} />
 
                             {noBlockMode ? (
-                                <div
-                                    role="status"
-                                    className="rounded-md border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs font-medium leading-snug text-amber-800 dark:text-amber-300"
-                                >
-                                    El plan no tiene una fase activa para esta fecha. Se muestra el volumen
-                                    semanal de referencia, no el reparto por sesión.
-                                </div>
+                                <Alert
+                                    variant="warning"
+                                    compact
+                                    description="El plan no tiene una fase activa para esta fecha. Se muestra el volumen semanal de referencia, no el reparto por sesión."
+                                />
                             ) : null}
 
                             {showDaySurface ? (

@@ -3,6 +3,7 @@
  */
 
 import { cn } from "@/lib/utils";
+import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 import { NEXIA_GLASS_CARD } from "@/components/ui/surface/glassSurfacePresentation";
 import { PLATFORM_SECTION_LABEL } from "@/components/ui/surface/platformPremiumPresentation";
 
@@ -31,7 +32,8 @@ export const WEEKLY_LOAD_SHELL = cn(
 export const WEEKLY_LOAD_SECTION_LABEL = PLATFORM_SECTION_LABEL;
 
 export const WEEKLY_LOAD_EXCESS_BANNER = cn(
-    "rounded-lg border border-warning/40 bg-warning/10 px-4 py-3",
+    "rounded-lg border px-4 py-3",
+    WARNING_NOTICE_SURFACE_CLASS,
 );
 
 export const WEEKLY_LOAD_METRIC_ROW = cn(

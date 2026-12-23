@@ -18,6 +18,7 @@ import {
     NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS,
 } from "@/components/ui/modals";
 import { cn } from "@/lib/utils";
+import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 
 import {
     REPLICATE_CONFLICT_KEEP_LABEL,
@@ -46,8 +47,8 @@ const ConflictRow: React.FC<{
 }> = ({ item, isProtected, reasonHint }) => (
     <li
         className={cn(
-            "flex items-center gap-2 rounded-md px-2 py-1.5",
-            isProtected ? "bg-muted/40" : "bg-warning/5",
+            "flex items-center gap-2 rounded-md border px-2 py-1.5",
+            isProtected ? "border-transparent bg-muted/40" : WARNING_NOTICE_SURFACE_CLASS,
         )}
     >
         {isProtected ? (

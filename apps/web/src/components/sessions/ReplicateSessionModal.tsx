@@ -15,6 +15,7 @@ import {
     NEXIA_PREMIUM_MODAL_TITLE_ACCENT_CLASS,
 } from "@/components/ui/modals";
 import { cn } from "@/lib/utils";
+import { Alert } from "@/components/ui/feedback";
 import { replicateEmptyWeeksMessage } from "./replicateSessionPresentation";
 
 interface WeekOption {
@@ -114,9 +115,7 @@ export const ReplicateSessionModal: React.FC<ReplicateSessionModalProps> = ({
         >
             <div className="space-y-4">
                 {!hasBlock && !isBlockLoading && (
-                    <div className="rounded-lg bg-warning/10 p-3 text-sm text-warning">
-                        No se pudo cargar el bloque de periodización asociado.
-                    </div>
+                    <Alert variant="warning" compact title="No se pudo cargar el bloque de periodización asociado." />
                 )}
 
                 {isBlockLoading && (

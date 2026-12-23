@@ -16,6 +16,7 @@ import type {
 } from "@nexia/shared/types/coherenceReport";
 import type { SessionCoherence } from "@nexia/shared/types/trainingSessions";
 import { cn } from "@/lib/utils";
+import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 
 export type CoherenceHeroStatus = "ok" | "review" | "limited_data";
 
@@ -645,7 +646,7 @@ export function conclusionToneClasses(tone: ConclusionTone): {
             };
         case "caution":
             return {
-                container: "border-warning/25 bg-warning/5",
+                container: WARNING_NOTICE_SURFACE_CLASS,
                 icon: "text-warning",
             };
         case "info":

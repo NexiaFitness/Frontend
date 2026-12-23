@@ -38,7 +38,7 @@ function rowIcon(kind: OverviewPulseRow["kind"]) {
 
 function rowAccentClass(row: OverviewPulseRow): string {
     if (row.kind === "signal" && row.severity === "warning") {
-        return "border-l-[3px] border-l-warning bg-warning/10";
+        return "border-l-[3px] border-l-warning";
     }
     if (row.kind === "signal") {
         return "border-l-[3px] border-l-primary bg-primary/10";
