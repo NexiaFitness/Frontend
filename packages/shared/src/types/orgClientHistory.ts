@@ -3,7 +3,13 @@
  */
 
 import { readServiceStatus, type ServiceStatus } from "./clientRelationship";
-import type { SupervisionAdherenceStatus, SupervisionComplianceStatus } from "./orgSupervision";
+import {
+    SUPERVISION_REASON_CODES,
+    type SupervisionAdherenceStatus,
+    type SupervisionComplianceStatus,
+    type SupervisionReasonCode,
+    type SupervisionSeverity,
+} from "./orgSupervision";
 
 export type OrgClientHistoryEventType =
     | "joined"
@@ -44,6 +50,12 @@ export interface OrgClientHistoryUpcomingSession {
     kind: "training" | "standalone";
 }
 
+/** El mismo motivo que enseña la lista de clientes. */
+export interface OrgClientReason {
+    code: SupervisionReasonCode;
+    severity: SupervisionSeverity;
+}
+
 export interface OrgClientHistory {
     client_id: number;
     nombre: string;
@@ -64,6 +76,7 @@ export interface OrgClientHistory {
     satisfaction_rating: number | null;
     satisfaction_on: string | null;
     inactive_14d: boolean;
+    reason: OrgClientReason | null;
     with_company_since: string | null;
     first_session_on: string | null;
     events: OrgClientHistoryEvent[];
@@ -99,6 +112,14 @@ function readIso(value: unknown): string | null {
 function readCount(value: unknown): number | undefined {
     if (typeof value !== "number" || !Number.isInteger(value) || value < 0) return undefined;
     return value;
+}
+
+function readReason(value: unknown): OrgClientReason | null {
+    if (!isRecord(value)) return null;
+    const code = SUPERVISION_REASON_CODES.find((item) => item === value.code);
+    const severity = value.severity;
+    if (code == null || (severity !== "urgent" && severity !== "attention")) return null;
+    return { code, severity };
 }
 
 function readEvent(value: unknown): OrgClientHistoryEvent | null {
@@ -253,6 +274,7 @@ export function parseOrgClientHistory(value: unknown): OrgClientHistory | null {
         satisfaction_rating: satisfactionRating,
         satisfaction_on: readOptionalDayField("satisfaction_on"),
         inactive_14d: value.inactive_14d === true,
+        reason: readReason(value.reason),
         with_company_since: readOptionalDayField("with_company_since"),
         first_session_on: readOptionalDayField("first_session_on"),
         events,

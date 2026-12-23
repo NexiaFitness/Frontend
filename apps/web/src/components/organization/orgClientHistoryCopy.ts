@@ -2,8 +2,10 @@
  * orgClientHistoryCopy.ts — Etiquetas de hechos de relación (F5).
  */
 
-import type { LeaveReason, OrgClientHistoryEventType } from "@nexia/shared";
-import { LEAVE_REASON_OPTIONS } from "@/components/clients/clientLeavePresentation";
+import type { LeaveReason, OrgClientHistory, OrgClientHistoryEventType } from "@nexia/shared";
+import { LEAVE_REASON_OPTIONS, SERVICE_PAUSED_LABEL } from "@/components/clients/clientLeavePresentation";
+import type { NexiaTone } from "@/components/ui/tone/tonePresentation";
+import { reasonLabel, severityTone } from "./orgSupervisionCopy";
 
 const EVENT_LABELS: Record<OrgClientHistoryEventType, string> = {
     joined: "Alta en la empresa",
@@ -50,6 +52,20 @@ export function orgClientHistoryEventDetail(event: {
         default:
             return "";
     }
+}
+
+/** Lo que hay que saber antes de leer nada más. El motivo y su color son los de la lista. */
+export function orgClientHistoryStatus(
+    history: Pick<OrgClientHistory, "service_status" | "reason">,
+): { label: string; tone: NexiaTone } | null {
+    if (history.service_status === "left") return { label: "De baja", tone: "neutral" };
+    if (history.service_status === "paused") return { label: SERVICE_PAUSED_LABEL, tone: "warning" };
+    const { reason } = history;
+    return reason == null ? null : { label: reasonLabel(reason.code), tone: severityTone(reason.severity) };
+}
+
+export function orgClientHistorySince(since: string | null): string | null {
+    return since == null ? null : `desde el ${orgClientHistoryEventDate(since)}`;
 }
 
 export function orgClientHistoryEventDate(iso: string, locale: string = "es-ES"): string {

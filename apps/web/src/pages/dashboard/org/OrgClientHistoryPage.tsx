@@ -1,5 +1,7 @@
 /**
  * OrgClientHistoryPage.tsx — Ficha cliente portal empresa (F5).
+ * Contexto: único sitio de la empresa donde se pausa, se da de baja y se deja sin entrenador.
+ * Notas de mantenimiento: el error de servicio se limpia al cambiar de cliente, no en cada render.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -8,11 +10,13 @@ import { responsibleAction } from "@nexia/shared";
 import { ClientLeaveHost } from "@/components/clients/ClientLeaveHost";
 import { ReactivateClientFlow } from "@/components/clients/ReactivateClientFlow";
 import { OrgClientHistoryView } from "@/components/organization/OrgClientHistoryView";
+import { OrgReleaseClientModal } from "@/components/organization/OrgReleaseClientModal";
 import { OrgResponsibleModal } from "@/components/organization/OrgResponsibleModal";
 import { useClientServiceChange, type ServiceAction } from "@/hooks/clients/useClientServiceChange";
 import { useLeaveNotice } from "@/hooks/clients/useLeaveNotice";
 import { useOrgClientHistory } from "@/hooks/organization/useOrgClientHistory";
 import { useOrgClientAppointments } from "@/hooks/organization/useOrgClientAppointments";
+import { useOrgClientRelease } from "@/hooks/organization/useOrgClientRelease";
 import { useOrgClientResponsible } from "@/hooks/organization/useOrgClientResponsible";
 
 function rosterFromHistory(
@@ -53,9 +57,14 @@ export default function OrgClientHistoryPage() {
     const clientId = detail.clientId;
     const appointments = useOrgClientAppointments(detail.activeOrgId, detail.history?.client_id ?? null);
     const [returning, setReturning] = useState(false);
+    const release = useOrgClientRelease(
+        detail.activeOrgId,
+        rosterClient == null ? null : { clientId: rosterClient.client_id, name: responsible.clientName },
+    );
+    const { clearError } = service;
     useEffect(() => {
-        service.clearError();
-    }, [clientId, service]);
+        clearError();
+    }, [clientId, clearError]);
     const runService = (action: ServiceAction) => {
         if (!detail.validId) return;
         void service.run(action, clientId);
@@ -66,12 +75,12 @@ export default function OrgClientHistoryPage() {
             <OrgClientHistoryView
                 history={detail.history}
                 status={detail.status}
-                error={detail.error}
                 backHref={detail.backHref}
                 showSite={detail.showSite}
                 onRetry={detail.onRetry}
                 assignLabel={responsibleAction(rosterClient?.trainer_id != null)}
                 onAssign={responsible.openModal}
+                onRelease={release.openModal}
                 onLeave={() => {
                     if (detail.history == null) return;
                     notice.open({
@@ -92,16 +101,21 @@ export default function OrgClientHistoryPage() {
                 mode={responsible.mode}
                 clientName={responsible.clientName}
                 currentTrainerName={responsible.currentTrainerName}
-                trainerId={responsible.trainerId}
                 options={responsible.options}
                 unavailable={responsible.unavailable}
                 sending={responsible.sending}
                 error={responsible.error}
+                trainerId={responsible.trainerId}
                 trainerName={responsible.trainerName}
                 handover={responsible.handover}
                 onChoose={responsible.chooseTrainer}
                 onClose={responsible.close}
                 onSubmit={() => void responsible.submit()}
+            />
+            <OrgReleaseClientModal
+                release={release}
+                clientName={responsible.clientName}
+                trainerName={responsible.currentTrainerName ?? ""}
             />
             {returning && detail.history != null && detail.activeOrgId != null ? (
                 <ReactivateClientFlow

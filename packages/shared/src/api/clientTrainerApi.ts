@@ -76,6 +76,16 @@ export const clientTrainerApi = baseApi.injectEndpoints({
                 read(data, parseResponsibleSaved, "Respuesta de responsable incompleta"),
             invalidatesTags: (_result, _error, { orgId }) => changedTags(orgId),
         }),
+        /** El cliente sigue en la empresa. Sus citas quedan a la espera de quien le asignen. */
+        releaseOrgClient: builder.mutation<{ detail: string }, { orgId: number; clientId: number }>({
+            query: ({ orgId, clientId }) => ({
+                url: `/organizations/${orgId}/clients/${clientId}/release`,
+                method: "POST",
+            }),
+            transformResponse: (data: unknown) =>
+                read(data, parseResponsibleSaved, "Respuesta de responsable incompleta"),
+            invalidatesTags: (_result, _error, { orgId }) => changedTags(orgId),
+        }),
         getMemberRemoval: builder.query<MemberRemovalPreview, { orgId: number; userId: number }>({
             query: ({ orgId, userId }) => ({
                 url: `/organizations/${orgId}/members/${userId}/removal`,
@@ -125,6 +135,7 @@ export const clientTrainerApi = baseApi.injectEndpoints({
 export const {
     useAssignOrgClientMutation,
     useReassignOrgClientMutation,
+    useReleaseOrgClientMutation,
     useGetMemberRemovalQuery,
     useRemoveOrgMemberMutation,
     useGetFutureAppointmentsQuery,

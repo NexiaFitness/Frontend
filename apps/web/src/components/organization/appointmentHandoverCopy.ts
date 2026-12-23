@@ -124,10 +124,6 @@ function citas(count: number): string {
     return count === 1 ? "1 cita" : `${count} citas`;
 }
 
-export function noTrainerTitle(clientName: string): string {
-    return `${clientName} no tiene entrenador`;
-}
-
 export function noTrainerBody(count: number): string {
     if (count === 0) return "Nadie puede editar su plan hasta que le asignes uno.";
     return count === 1 ? "Su cita pasará a quien le asignes." : `Sus ${count} citas pasarán a quien le asignes.`;
