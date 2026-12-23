@@ -71,7 +71,18 @@ import type {
     ConflictCheckState,
     FormFieldErrors,
 } from "@nexia/shared/types/scheduling";
-import { SCHEDULED_SESSION_TYPE, SESSION_LOCATION, conflictCheckState } from "@nexia/shared/types/scheduling";
+import {
+    SCHEDULED_SESSION_TYPE,
+    SESSION_LOCATION,
+    SESSION_STATUS,
+    conflictCheckState,
+} from "@nexia/shared/types/scheduling";
+import { scheduledSessionStatus } from "@/components/scheduling/scheduledSessionPresentation";
+
+const STATUS_OPTIONS = Object.values(SESSION_STATUS).map((value) => ({
+    value,
+    label: scheduledSessionStatus(value).label,
+}));
 
 export const EditScheduledSessionPage: React.FC = () => {
     const navigate = useNavigate();
@@ -194,13 +205,6 @@ export const EditScheduledSessionPage: React.FC = () => {
     }
 
     const goCalendar = () => navigate("/dashboard/scheduling");
-
-    const STATUS_OPTIONS = [
-        { value: "scheduled", label: "Programada" },
-        { value: "confirmed", label: "Confirmada" },
-        { value: "completed", label: "Completada" },
-        { value: "cancelled", label: "Cancelada" },
-    ];
 
     return (
         <div className={EDIT_SCHEDULE_PAGE}>

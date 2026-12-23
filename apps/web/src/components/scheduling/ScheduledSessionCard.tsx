@@ -35,7 +35,6 @@ export const ScheduledSessionCard: React.FC<ScheduledSessionCardProps> = ({ sess
             type="button"
             onClick={onClick}
             aria-label={scheduledSessionAriaLabel(session)}
-            title={client}
             className={cn(
                 "pointer-events-auto block w-full rounded border px-0.5 py-1 text-center transition-colors",
                 "hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
@@ -46,7 +45,9 @@ export const ScheduledSessionCard: React.FC<ScheduledSessionCardProps> = ({ sess
             <span className="block text-[10px] font-semibold leading-tight tabular-nums md:text-xs">
                 {scheduledSessionHour(session)}
             </span>
-            <span className="hidden truncate text-xs font-medium leading-tight text-foreground md:block">{client}</span>
+            <span className="hidden text-xs font-medium leading-tight text-foreground [overflow-wrap:anywhere] md:block">
+                {client}
+            </span>
             <span className="hidden truncate text-[10px] leading-tight text-muted-foreground md:block">
                 {scheduledSessionTypeLabel(session.session_type)}
             </span>

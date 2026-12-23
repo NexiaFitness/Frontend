@@ -37,7 +37,7 @@ export const ScheduledSessionMonthList: React.FC<ScheduledSessionMonthListProps>
                             type="button"
                             onClick={() => onSessionClick?.(session)}
                             className={cn(
-                                "flex min-h-touch w-full items-center gap-3 py-3 text-left",
+                                "flex min-h-touch w-full items-start gap-3 py-3 text-left",
                                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                             )}
                         >
@@ -48,15 +48,15 @@ export const ScheduledSessionMonthList: React.FC<ScheduledSessionMonthListProps>
                                 {scheduledSessionDay(session, { weekday: "short", day: "numeric", month: "short" })}
                             </span>
                             <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-medium text-foreground">
+                                <span className="block text-sm font-medium text-foreground">
                                     {appointmentClientLabel(session)}
                                 </span>
-                                <span className="block truncate text-xs text-muted-foreground">
+                                <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                                     {scheduledSessionTypeLabel(session.session_type)}
+                                    <span className={cn("rounded-full px-2 py-0.5 font-medium", status.tag)}>
+                                        {status.label}
+                                    </span>
                                 </span>
-                            </span>
-                            <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", status.tag)}>
-                                {status.label}
                             </span>
                         </button>
                     </li>
