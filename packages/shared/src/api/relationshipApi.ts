@@ -5,6 +5,8 @@
  */
 
 import { baseApi } from "./baseApi";
+import { AGENDA_TAGS } from "./clientTrainerApi";
+import { appointmentsBody, type AppointmentDecision } from "../organization/appointmentHandover";
 import type { LeaveReason } from "../types/clientRelationship";
 import {
     parseClientService,
@@ -28,6 +30,7 @@ function serviceTags(orgId: number, clientId: number) {
         { type: "Client" as const, id: "LIST_WITH_METRICS" },
         { type: "Client" as const, id: "LEFT" },
         { type: "Organization" as const, id: orgId },
+        ...AGENDA_TAGS,
     ];
 }
 
@@ -49,6 +52,8 @@ export interface ServiceChangeArg {
 export interface ReactivateClientArg extends ServiceChangeArg {
     gymId?: number;
     trainerId?: number | null;
+    /** Qué se hace con las citas que coinciden con otras. */
+    appointments?: AppointmentDecision[];
 }
 
 export const relationshipApi = baseApi.injectEndpoints({
@@ -100,12 +105,13 @@ export const relationshipApi = baseApi.injectEndpoints({
             invalidatesTags: (_result, _error, arg) => serviceTags(arg.orgId, arg.clientId),
         }),
         reactivateClient: builder.mutation<ServiceChange, ReactivateClientArg>({
-            query: ({ orgId, clientId, requestId, gymId, trainerId }) => ({
+            query: ({ orgId, clientId, requestId, gymId, trainerId, appointments }) => ({
                 url: `/organizations/${orgId}/clients/${clientId}/reactivate`,
                 method: "POST",
                 body: {
                     ...(gymId == null ? {} : { gym_id: gymId }),
                     ...(trainerId == null ? {} : { trainer_id: trainerId }),
+                    ...appointmentsBody(appointments),
                 },
                 headers: { "X-Request-ID": requestId },
             }),

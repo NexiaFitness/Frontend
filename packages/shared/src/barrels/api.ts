@@ -45,6 +45,7 @@ export * from "../types/orgProfessionalInvite";
 export * from "../types/orgBusiness";
 export * from "../types/orgCoaching";
 export * from "../organization/responsibleSeat";
+export * from "../organization/appointmentHandover";
 export * from "../organization/clientTransfer";
 export * from "../organization/orgRecordStart";
 export * from "../organization/centerScopeCount";
@@ -75,6 +76,7 @@ export * from "../api/accountApi";
 export * from "../api/trainerApi";
 export * from "../api/relationshipApi";
 export * from "../api/clientTransferApi";
+export * from "../api/clientTrainerApi";
 export {
     parseClientService,
     parseLeftClients,

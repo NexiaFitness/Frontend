@@ -28,6 +28,17 @@ export const SCHEDULED_SESSION_TYPE = {
 
 export type ScheduledSessionType = (typeof SCHEDULED_SESSION_TYPE)[keyof typeof SCHEDULED_SESSION_TYPE];
 
+const SCHEDULED_SESSION_TYPE_LABELS: Record<string, string> = {
+    [SCHEDULED_SESSION_TYPE.TRAINING]: "Entrenamiento",
+    [SCHEDULED_SESSION_TYPE.CONSULTATION]: "Consulta",
+    [SCHEDULED_SESSION_TYPE.ASSESSMENT]: "Evaluación",
+};
+
+/** Un tipo que no se conoce se enseña como llega. */
+export function scheduledSessionTypeLabel(type: string): string {
+    return SCHEDULED_SESSION_TYPE_LABELS[type] ?? type;
+}
+
 export const SESSION_STATUS = {
     SCHEDULED: "scheduled",
     CONFIRMED: "confirmed",

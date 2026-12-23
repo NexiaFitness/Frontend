@@ -65,11 +65,13 @@ describe("parseMemberRemovalPreview", () => {
         expect(
             parseMemberRemovalPreview({
                 client_count: 2,
+                client_ids: [4, 5],
                 home_gym_ids: [3, null],
                 gyms_without_center_lead: ["Norte"],
             }),
         ).toEqual({
             clientCount: 2,
+            clientIds: [4, 5],
             homeGymIds: [3, null],
             gymsWithoutCenterLead: ["Norte"],
         });

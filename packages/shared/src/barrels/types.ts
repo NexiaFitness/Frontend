@@ -116,6 +116,7 @@ export {
     SCHEDULED_SESSION_TYPE,
     SESSION_STATUS,
     SESSION_LOCATION,
+    scheduledSessionTypeLabel,
 } from "../types/scheduling";
 export type {
     ChartView,

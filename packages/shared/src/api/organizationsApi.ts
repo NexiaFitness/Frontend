@@ -7,13 +7,14 @@
  * Las lecturas del portal (dashboard, clientes, actividad, centros) usan el
  * tag Organization y se invalidan al cambiar de empresa.
  * Supera 400 líneas: las mutaciones del portal comparten ese tag. Partir
- * reenviar, cancelar, asignar, reasignar o dejar de entrenar escondería
- * la misma caché.
+ * reenviar, cancelar o dejar de entrenar escondería la misma caché.
+ * Asignar, reasignar y quitar a quien lleva clientes están en clientTrainerApi.ts.
  * @author Frontend
  * @since v6.3.0
  */
 
 import { baseApi } from "./baseApi";
+import { AGENDA_TAGS } from "./clientTrainerApi";
 import { orgSwitched } from "../store/authSlice";
 import {
     parseOrgCompanySaved,
@@ -24,8 +25,8 @@ import {
     type SwitchOrgResponse,
 } from "../types/organization";
 import { parseCoachingContext, type CoachingContext } from "../types/orgCoaching";
+import { appointmentsBody, type AppointmentDecision } from "../organization/appointmentHandover";
 import { parseMemberRemovalPreview, type MemberRemovalPreview } from "../organization/memberRemoval";
-import { parseResponsibleSaved } from "../organization/responsibleSeat";
 import {
     parseOrgClients,
     parseOrgDashboardMetrics,
@@ -309,64 +310,6 @@ export const organizationsApi = baseApi.injectEndpoints({
                 { type: "Organization", id: supervisionTrainersRequest(arg).orgId },
             ],
         }),
-        assignOrgClient: builder.mutation<
-            { detail: string },
-            { orgId: number; clientId: number; trainerId: number }
-        >({
-            query: ({ orgId, clientId, trainerId }) => ({
-                url: `/organizations/${orgId}/clients/${clientId}/assign`,
-                method: "POST",
-                body: { trainer_id: trainerId },
-            }),
-            transformResponse: (data: unknown) =>
-                readPortalPayload(data, parseResponsibleSaved, "Respuesta de responsable incompleta"),
-            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
-        }),
-        reassignOrgClient: builder.mutation<
-            { detail: string },
-            { orgId: number; clientId: number; trainerId: number; previousTrainerId: number }
-        >({
-            query: ({ orgId, clientId, trainerId, previousTrainerId }) => ({
-                url: `/organizations/${orgId}/clients/${clientId}/reassign`,
-                method: "POST",
-                body: { new_trainer_id: trainerId, old_trainer_id: previousTrainerId },
-            }),
-            transformResponse: (data: unknown) =>
-                readPortalPayload(data, parseResponsibleSaved, "Respuesta de responsable incompleta"),
-            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
-        }),
-        getMemberRemoval: builder.query<
-            MemberRemovalPreview,
-            { orgId: number; userId: number }
-        >({
-            query: ({ orgId, userId }) => ({
-                url: `/organizations/${orgId}/members/${userId}/removal`,
-                method: "GET",
-            }),
-            transformResponse: (data: unknown) =>
-                readPortalPayload(data, parseMemberRemovalPreview, "Respuesta de baja incompleta"),
-        }),
-        removeOrgMember: builder.mutation<
-            { detail: string },
-            {
-                orgId: number;
-                userId: number;
-                destinationTrainerId?: number;
-                releaseClients?: boolean;
-            }
-        >({
-            query: ({ orgId, userId, destinationTrainerId, releaseClients }) => ({
-                url: `/organizations/${orgId}/members/${userId}/remove`,
-                method: "POST",
-                body: {
-                    destination_trainer_id: destinationTrainerId ?? null,
-                    release_clients: releaseClients === true,
-                },
-            }),
-            transformResponse: (data: unknown) =>
-                readPortalPayload(data, parseResponsibleSaved, "Respuesta de baja incompleta"),
-            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
-        }),
         sendOrgAthleteInvitation: builder.mutation<
             OrgAthleteInvitation,
             { orgId: number; body: OrgAthleteInvitationCreate }
@@ -555,19 +498,25 @@ export const organizationsApi = baseApi.injectEndpoints({
         }),
         stopOrgCoaching: builder.mutation<
             CoachingContext,
-            { orgId: number; destinationTrainerId?: number; releaseClients?: boolean }
+            {
+                orgId: number;
+                destinationTrainerId?: number;
+                releaseClients?: boolean;
+                appointments?: AppointmentDecision[];
+            }
         >({
-            query: ({ orgId, destinationTrainerId, releaseClients }) => ({
+            query: ({ orgId, destinationTrainerId, releaseClients, appointments }) => ({
                 url: `/organizations/${orgId}/coaching/stop`,
                 method: "POST",
                 body: {
                     destination_trainer_id: destinationTrainerId ?? null,
                     release_clients: releaseClients === true,
+                    ...appointmentsBody(appointments),
                 },
             }),
             transformResponse: (data: unknown) =>
                 readPortalPayload(data, parseCoachingContext, "Respuesta de entrenamiento incompleta"),
-            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }],
+            invalidatesTags: (_result, _error, arg) => [{ type: "Organization", id: arg.orgId }, ...AGENDA_TAGS],
             async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
                 await rememberCoaching(dispatch, queryFulfilled);
             },
@@ -618,10 +567,6 @@ export const {
     useCreateOrgGymMutation,
     useUpdateOrgGymMutation,
     useArchiveOrgGymMutation,
-    useAssignOrgClientMutation,
-    useReassignOrgClientMutation,
-    useGetMemberRemovalQuery,
-    useRemoveOrgMemberMutation,
     useSendOrgAthleteInvitationMutation,
     useUpdateOrgMemberRoleMutation,
     useSetOrgMemberGymsMutation,

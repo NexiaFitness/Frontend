@@ -16,6 +16,8 @@ export const COACHING_STOP_SELF = "Es quien deja de entrenar.";
 
 export interface MemberRemovalPreview {
     clientCount: number;
+    /** Quiénes son: sus citas pasan con ellos. */
+    clientIds: number[];
     homeGymIds: (number | null)[];
     gymsWithoutCenterLead: string[];
 }
@@ -68,6 +70,9 @@ export function parseMemberRemovalPreview(data: unknown): MemberRemovalPreview |
     const row = data as Record<string, unknown>;
     if (typeof row.client_count !== "number" || !Number.isInteger(row.client_count)) return null;
     if (!Array.isArray(row.home_gym_ids) || !Array.isArray(row.gyms_without_center_lead)) return null;
+    if (!Array.isArray(row.client_ids)) return null;
+    const clientIds = row.client_ids.filter((id): id is number => Number.isInteger(id));
+    if (clientIds.length !== row.client_ids.length) return null;
     const homeGymIds: (number | null)[] = [];
     for (const gymId of row.home_gym_ids) {
         if (gymId == null) {
@@ -82,5 +87,5 @@ export function parseMemberRemovalPreview(data: unknown): MemberRemovalPreview |
         if (typeof name !== "string") return null;
         gymsWithoutCenterLead.push(name);
     }
-    return { clientCount: row.client_count, homeGymIds, gymsWithoutCenterLead };
+    return { clientCount: row.client_count, clientIds, homeGymIds, gymsWithoutCenterLead };
 }
