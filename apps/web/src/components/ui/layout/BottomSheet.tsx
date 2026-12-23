@@ -1,6 +1,7 @@
 /**
  * BottomSheet.tsx — Panel deslizante desde abajo (portal atleta móvil).
  * Contexto: UX-FE-01, patrón SidePanel (backdrop, ESC, a11y).
+ * Notas de mantenimiento: se pinta en el body: un padre que desenfoca o se transforma la encerraría.
  * Contratos: DESIGN_MOBILE §3.5, §6.7, agent.md
  *
  * @author Frontend Team
@@ -8,6 +9,7 @@
  */
 
 import React, { useId, useRef } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { useDialogLayer } from "@/hooks/ui/useDialogLayer";
 import { NEXIA_SCROLLBAR } from "@/components/ui/layout/scrollPresentation";
@@ -59,10 +61,10 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
 
     if (!isOpen) return null;
 
-    return (
+    return createPortal(
         <>
             <div
-                className={cn("fixed inset-0 z-40", NEXIA_LAYER_BACKDROP, BACKDROP_MOTION)}
+                className={cn("fixed inset-0 z-50", NEXIA_LAYER_BACKDROP, BACKDROP_MOTION)}
                 onClick={onClose}
                 aria-hidden="true"
             />
@@ -130,6 +132,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
                     </div>
                 )}
             </div>
-        </>
+        </>,
+        document.body,
     );
 };

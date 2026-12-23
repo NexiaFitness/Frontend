@@ -3,13 +3,15 @@
  * Contexto: detalle de algo sin salir de la lista. Con `header` pinta título, cerrar y pie fijo:
  * sube desde abajo en móvil y mide 420 px desde 768. Sin `header`, el contenido trae los suyos y
  * ocupa toda la pantalla hasta 1024.
- * Notas de mantenimiento: la superficie está en layerPresentation; teclado y foco, en
+ * Notas de mantenimiento: se pinta en el body: dentro de la barra superior, que desenfoca, quedaría
+ * encerrado en ella. La superficie está en layerPresentation; teclado y foco, en
  * useDialogLayer. Un panel nuevo usa `header`.
  * @author Frontend Team
  * @since U4 paso 1.5
  */
 
 import React, { useRef } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDialogLayer } from "@/hooks/ui/useDialogLayer";
@@ -58,9 +60,9 @@ export const SidePanel: React.FC<SidePanelProps> = ({ isOpen, onClose, children,
 
     if (!isOpen) return null;
 
-    return (
+    return createPortal(
         <>
-            <div className={cn("fixed inset-0 z-40", NEXIA_LAYER_BACKDROP)} onClick={onClose} aria-hidden="true" />
+            <div className={cn("fixed inset-0 z-50", NEXIA_LAYER_BACKDROP)} onClick={onClose} aria-hidden="true" />
             <div
                 ref={panelRef}
                 tabIndex={-1}
@@ -107,6 +109,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({ isOpen, onClose, children,
                     children
                 )}
             </div>
-        </>
+        </>,
+        document.body,
     );
 };
