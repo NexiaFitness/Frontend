@@ -2,7 +2,8 @@
  * OrgPortalCenterOnlyRedirect.tsx — Entrada por defecto al único centro visible (N2B).
  *
  * Contexto: cuentas center-only (Rita) no usan shell empresa.
- * Notas de mantenimiento: no redirige Ajustes ni rutas ya en /centros/.
+ * Notas de mantenimiento: no redirige Ajustes ni rutas ya en /centros/. Conserva al cliente y
+ * los filtros: un enlace que comparte el dueño abre lo mismo.
  *
  * @author Frontend Team
  * @since 2026-12-10
@@ -33,7 +34,7 @@ export const OrgPortalCenterOnlyRedirect: React.FC<{ children: React.ReactNode }
     });
 
     if (target != null && target !== location.pathname) {
-        return <Navigate to={target} replace />;
+        return <Navigate to={{ pathname: target, search: location.search }} replace />;
     }
 
     return children;

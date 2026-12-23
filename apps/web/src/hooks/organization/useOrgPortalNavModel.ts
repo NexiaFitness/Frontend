@@ -25,6 +25,7 @@ import {
     orgCompanyHomePath,
     orgCompanyTeamPath,
     orgCompanyStatisticsPath,
+    orgCenterClientPath,
     orgCenterClientsPath,
     orgCenterHomePath,
     orgCenterTeamPath,
@@ -99,8 +100,9 @@ export function resolveCenterOnlyRedirectPathname(
     if (parseOrgCenterGymId(pathname) != null) return null;
     if (!pathname.startsWith("/dashboard/org")) return null;
     if (pathname.startsWith("/dashboard/org/settings")) return null;
-    const section = pathSection(pathname);
-    return centerPathForSection(visibleGymId, section);
+    const client = /\/clients\/(\d+)\/?$/.exec(pathname);
+    if (client != null) return orgCenterClientPath(visibleGymId, Number(client[1]));
+    return centerPathForSection(visibleGymId, pathSection(pathname));
 }
 
 export function isOrgCompanyNavItemActive(
