@@ -87,6 +87,11 @@ export function clashLabel(clash: AppointmentClash, trainerName: string | null):
     return `${trainerName == null ? "Tienes" : `${trainerName} tiene`} otra cita ${span}`;
 }
 
+/** La hora que se acaba de probar tampoco vale. */
+export function stillClashingLabel(clash: AppointmentClash, trainerName: string | null): string {
+    return `A esa hora tampoco. ${clashLabel(clash, trainerName)}`;
+}
+
 export function changeLabel(item: FutureAppointment, purpose: HandoverPurpose): string | null {
     if (item.action === "cancel") return `Se cancela al ${purpose}`;
     if (item.before == null || item.before_ends == null) return null;

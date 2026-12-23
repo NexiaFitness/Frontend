@@ -121,14 +121,14 @@ export const ORG_GYM_ARCHIVE = "Archivar";
 export const ORG_GYM_ARCHIVE_TITLE = "Archivar centro";
 
 export const ORG_GYM_ARCHIVE_BODY =
-    "El centro dejará de aparecer en listados operativos. El histórico se conserva. Solo puedes archivarlo si no quedan clientes activos en esa sede.";
+    "El centro dejará de aparecer en listados operativos. El histórico se conserva. Solo puedes archivarlo si no quedan clientes activos en él.";
 
 export const ORG_GYM_ARCHIVE_CONFIRM = "Archivar centro";
 
 export const ORG_GYM_ARCHIVE_FAILED = "No se pudo archivar el centro.";
 
 export const ORG_GYM_ARCHIVE_BLOCKED_CLIENTS =
-    "Aún hay clientes en este centro. Muévelos a otra sede antes de archivar.";
+    "Aún hay clientes en este centro. Muévelos a otro centro antes de archivar.";
 
 export const ORG_GYM_ONE_SITE =
     "Si abres otro centro, añádelo aquí: los clientes y el equipo se podrán filtrar por centro.";
@@ -356,6 +356,7 @@ export const ORG_CELL_EMPTY = "—";
 
 export const ORG_PANEL_CLOSE = "Cerrar";
 export const ORG_RESPONSIBLE_PICK = "Elegir entrenador";
+export const ORG_RESPONSIBLE_CHANGE = "Elegir otro entrenador";
 export const ORG_RESPONSIBLE_SEARCH = "Nombre del entrenador";
 export const ORG_RESPONSIBLE_EMPTY = "No hay entrenadores con ese nombre.";
 export const ORG_RESPONSIBLE_REQUIRED = "Elige un entrenador.";
@@ -370,7 +371,7 @@ export const ORG_REMOVE_RELEASE =
 export const ORG_NO_COMPANY = "No perteneces a ninguna empresa.";
 export const ORG_REMOVE_DESTINATION = "Elige quién se queda con sus clientes.";
 export const ORG_REMOVE_GYMS =
-    "Estas sedes se quedan sin responsable de centro. No impide quitarlo.";
+    "Estos centros se quedan sin responsable. No impide quitarlo.";
 
 export function orgRemovalClientLabel(count: number): string {
     return count === 1 ? "Lleva 1 cliente." : `Lleva ${count} clientes.`;

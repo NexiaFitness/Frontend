@@ -29,6 +29,7 @@ import {
     clashingTitle,
     passingTitle,
     showAllLabel,
+    stillClashingLabel,
     whenLabel,
     type HandoverPurpose,
 } from "./appointmentHandoverCopy";
@@ -90,8 +91,11 @@ export const AppointmentHandoverBlock: React.FC<AppointmentHandoverBlockProps> =
         setEditing(null);
         requestAnimationFrame(() => firstTitle.current?.focus());
     };
-    const errorOf = (item: FutureAppointment) =>
-        handover.rowError?.key === appointmentKey(item) ? handover.rowError.message : null;
+    const errorOf = (item: FutureAppointment): string | null => {
+        const failed = handover.rowError;
+        if (failed?.key !== appointmentKey(item)) return null;
+        return failed.clash == null ? failed.message : stillClashingLabel(failed.clash, trainerName);
+    };
     const shown = showAll ? passing : passing.slice(0, APPOINTMENTS_SHOWN);
 
     return (
@@ -112,7 +116,11 @@ export const AppointmentHandoverBlock: React.FC<AppointmentHandoverBlockProps> =
                                     item={item}
                                     withName={withName}
                                     change={item.action === "move" ? changeLabel(item, purpose) : null}
-                                    clash={item.clash == null ? null : clashLabel(item.clash, trainerName)}
+                                    clash={
+                                        item.clash == null || errorOf(item) != null
+                                            ? null
+                                            : clashLabel(item.clash, trainerName)
+                                    }
                                     error={errorOf(item)}
                                     actions={
                                         open ? null : (

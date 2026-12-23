@@ -38,7 +38,6 @@ import {
 import {
     ORG_COLUMN_ADHERENCE,
     ORG_COLUMN_LAST_SESSION,
-    ORG_COLUMN_NEXT_SESSION,
     ORG_COLUMN_TRAINER,
     ORG_NO_TRAINER,
     ORG_PORTAL_SECTION,
@@ -53,7 +52,9 @@ import {
     ORG_CLIENT_HISTORY_MISSING,
     ORG_CLIENT_HISTORY_META,
     ORG_CLIENT_HISTORY_NOT_FOLLOWED,
+    ORG_CLIENT_HISTORY_NEXT_TRAINING,
     ORG_CLIENT_HISTORY_NO_UPCOMING,
+    orgClientHistorySessionStatus,
     ORG_CLIENT_HISTORY_RATINGS,
     ORG_CLIENT_HISTORY_SECTION_TITLE,
     ORG_CLIENT_HISTORY_SINCE,
@@ -229,7 +230,7 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
                                     <dd>{lastSessionLabel(history.last_completed_on, today)}</dd>
                                 </div>
                                 <div>
-                                    <dt className={ORG_CLIENT_HISTORY_META}>{ORG_COLUMN_NEXT_SESSION}</dt>
+                                    <dt className={ORG_CLIENT_HISTORY_META}>{ORG_CLIENT_HISTORY_NEXT_TRAINING}</dt>
                                     <dd>{nextSessionLabel(history.next_session_on, today)}</dd>
                                 </div>
                                 {paused && isMd ? (
@@ -394,7 +395,7 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
                                                 {session.kind === "training" ? "Entreno" : "Sesión"}
                                             </span>
                                             <span className={ORG_CLIENT_HISTORY_META}>
-                                                {session.status}
+                                                {orgClientHistorySessionStatus(session.status)}
                                             </span>
                                         </li>
                                     ))}

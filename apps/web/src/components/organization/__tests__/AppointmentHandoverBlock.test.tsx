@@ -21,6 +21,8 @@ interface Asked {
 const net = vi.hoisted(() => ({
     rows: [] as unknown[],
     reject: null as unknown,
+    /** Hora a la que el entrenador nuevo tampoco está libre. */
+    taken: null as string | null,
     asked: vi.fn(),
 }));
 
@@ -35,7 +37,7 @@ function answer(asked: Asked): FutureAppointment[] {
         return {
             ...row,
             action: "move",
-            clash: null,
+            clash: decision.start === net.taken ? CLASH : null,
             before: row.starts_at,
             before_ends: row.ends_at,
             starts_at: `${decision.day}T${decision.start}:00+01:00`,
@@ -82,6 +84,7 @@ describe("AppointmentHandoverBlock", () => {
     beforeEach(() => {
         vi.clearAllMocks();
         net.reject = null;
+        net.taken = null;
         net.rows = [appointment({ id: 7, clash: CLASH }), appointment({ id: 8, starts_at: "2027-01-04T09:00:00+01:00", ends_at: "2027-01-04T10:00:00+01:00" })];
     });
 
@@ -130,6 +133,24 @@ describe("AppointmentHandoverBlock", () => {
         expect(screen.getByLabelText("Hora de inicio")).toHaveValue("08:00");
         expect(sent()).toEqual([]);
         expect(save()).toBeDisabled();
+    });
+
+    it("una hora que también choca deja el editor abierto y no cuenta como resuelta", async () => {
+        net.taken = "10:45";
+        render(<Screen />);
+        fireEvent.click(screen.getByRole("button", { name: /^Cambiar hora/ }));
+        fireEvent.change(screen.getByLabelText("Hora de inicio"), { target: { value: "10:45" } });
+        fireEvent.click(screen.getByRole("button", { name: "Usar esta hora" }));
+        expect(await screen.findByRole("alert")).toHaveTextContent(
+            "A esa hora tampoco. Bruno Gil tiene otra cita de 10:30 a 11:30",
+        );
+        expect(screen.getByLabelText("Hora de inicio")).toHaveValue("10:45");
+        expect(screen.queryByText("Bruno Gil tiene otra cita de 10:30 a 11:30")).not.toBeInTheDocument();
+        expect(sent()).toEqual([]);
+        fireEvent.change(screen.getByLabelText("Hora de inicio"), { target: { value: "12:15" } });
+        fireEvent.click(screen.getByRole("button", { name: "Usar esta hora" }));
+        expect(await screen.findByText("Citas que cambian (1)")).toBeInTheDocument();
+        expect(save()).toBeEnabled();
     });
 
     it("con otro entrenador se empieza de cero", async () => {

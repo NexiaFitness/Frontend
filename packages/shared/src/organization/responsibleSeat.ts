@@ -14,8 +14,8 @@ export interface ResponsibleSeat {
     gymIds: readonly number[];
 }
 
-export const RESPONSIBLE_ALREADY = "Ya es el responsable.";
-export const RESPONSIBLE_OTHER_SITE = "No tiene acceso a la sede de este cliente.";
+export const RESPONSIBLE_ALREADY = "Ya es su entrenador.";
+export const RESPONSIBLE_OTHER_SITE = "No trabaja en su centro.";
 
 export function coversClientGym(
     seat: Pick<ResponsibleSeat, "accessAllGyms" | "gymIds">,

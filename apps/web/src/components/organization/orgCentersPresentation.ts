@@ -14,7 +14,7 @@ export const ORG_CENTERS_UNASSIGNED_LABEL = "Sin centro asignado";
 export const ORG_CENTERS_EMPTY_TITLE = "Sin centros todavía";
 
 export const ORG_CENTERS_EMPTY_BODY =
-    "Añade al menos un centro en Ajustes para comparar sedes y ver quién requiere atención.";
+    "Añade al menos un centro en Ajustes para compararlos y ver quién requiere atención.";
 
 export const ORG_CENTERS_EMPTY_SETTINGS = "Ir a Ajustes";
 

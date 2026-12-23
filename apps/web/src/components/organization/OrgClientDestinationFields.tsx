@@ -10,19 +10,12 @@
 import React from "react";
 import type { SearchOption } from "@nexia/shared/utils/text/searchText";
 import { Alert } from "@/components/ui/feedback";
-import { Checkbox, NexiaSearchPicker } from "@/components/ui/forms";
+import { Checkbox } from "@/components/ui/forms";
 import type { ClientDestination } from "@/hooks/organization/useClientDestination";
 import { AppointmentHandoverBlock } from "./AppointmentHandoverBlock";
+import { OrgTrainerPickerField } from "./OrgTrainerPickerField";
 import { APPOINTMENTS_FAILED, releasedBody, releasedTitle, type HandoverPurpose } from "./appointmentHandoverCopy";
-import {
-    ORG_PORTAL_META,
-    ORG_REMOVE_DESTINATION,
-    ORG_REMOVE_RELEASE,
-    ORG_RESPONSIBLE_CHOSEN,
-    ORG_RESPONSIBLE_EMPTY,
-    ORG_RESPONSIBLE_PICK,
-    ORG_RESPONSIBLE_SEARCH,
-} from "./organizationPortalPresentation";
+import { ORG_REMOVE_DESTINATION, ORG_REMOVE_RELEASE } from "./organizationPortalPresentation";
 
 interface OrgClientDestinationFieldsProps {
     destination: ClientDestination;
@@ -61,25 +54,15 @@ export const OrgClientDestinationFields: React.FC<OrgClientDestinationFieldsProp
                 ) : null
             ) : (
                 <>
-                    <div className="flex flex-col gap-2">
-                        <p className="text-sm font-medium text-foreground">{ORG_RESPONSIBLE_CHOSEN}</p>
-                        <p
-                            className={destination.missing ? "text-sm text-destructive" : ORG_PORTAL_META}
-                            role={destination.missing ? "alert" : undefined}
-                        >
-                            {destination.trainerName ?? ORG_REMOVE_DESTINATION}
-                        </p>
-                        <NexiaSearchPicker
-                            title={ORG_RESPONSIBLE_PICK}
-                            options={options}
-                            unavailable={unavailable}
-                            onSelect={destination.chooseTrainer}
-                            searchPlaceholder={ORG_RESPONSIBLE_SEARCH}
-                            emptyText={ORG_RESPONSIBLE_EMPTY}
-                            triggerLabel={ORG_RESPONSIBLE_PICK}
-                            disabled={disabled}
-                        />
-                    </div>
+                    <OrgTrainerPickerField
+                        options={options}
+                        unavailable={unavailable}
+                        trainerName={destination.trainerName}
+                        prompt={ORG_REMOVE_DESTINATION}
+                        missing={destination.missing}
+                        disabled={disabled}
+                        onChoose={destination.chooseTrainer}
+                    />
                     <AppointmentHandoverBlock
                         handover={destination.handover}
                         purpose={purpose}

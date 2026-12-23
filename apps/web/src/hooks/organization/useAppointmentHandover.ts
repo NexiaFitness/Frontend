@@ -4,7 +4,8 @@
  * equipo y dejar de entrenar. Las que coinciden con otra se cambian de hora o se cancelan aquí.
  * Notas de mantenimiento: cada decisión se pregunta al servidor antes de darla por buena, así que
  * una hora pasada u ocupada se dice en su fila. Las decisiones son de un destino: con otro
- * entrenador, otro centro u otros clientes se empieza de cero.
+ * entrenador, otro centro u otros clientes se empieza de cero. Una hora nueva que también choca
+ * no se guarda como decisión: se dice en la fila y se sigue eligiendo.
  * @author Frontend Team
  * @since 9.2.0
  */
@@ -18,6 +19,7 @@ import {
     putDecision,
     useGetFutureAppointmentsQuery,
     useLazyGetFutureAppointmentsQuery,
+    type AppointmentClash,
     type AppointmentDecision,
     type AppointmentGroups,
     type AppointmentRef,
@@ -42,7 +44,8 @@ export interface AppointmentHandover {
     ready: boolean;
     decisions: AppointmentDecision[];
     checkingKey: string | null;
-    rowError: { key: string; message: string } | null;
+    /** Por qué no vale lo último que se probó: lo dice el servidor o la hora también está ocupada. */
+    rowError: { key: string; message: string | null; clash: AppointmentClash | null } | null;
     /** Devuelven si se ha aceptado. */
     move: (item: AppointmentRef, day: string, start: string) => Promise<boolean>;
     cancel: (item: AppointmentRef) => Promise<boolean>;
@@ -84,11 +87,17 @@ export function useAppointmentHandover({
         setCheckingKey(key);
         setRowError(null);
         try {
-            await ask({ ...arg, appointments: next }).unwrap();
+            const rows = await ask({ ...arg, appointments: next }).unwrap();
+            const tried = next.find((decision) => appointmentKey(decision) === key);
+            const clash = rows.find((row) => appointmentKey(row) === key)?.clash ?? null;
+            if (tried?.action === "move" && clash != null) {
+                setRowError({ key, message: null, clash });
+                return false;
+            }
             setChosen({ scope, decisions: next });
             return true;
         } catch (caught) {
-            setRowError({ key, message: getMutationErrorMessage(caught) });
+            setRowError({ key, message: getMutationErrorMessage(caught), clash: null });
             return false;
         } finally {
             setCheckingKey(null);
