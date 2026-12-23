@@ -61,7 +61,7 @@ export const ClientList: React.FC = () => {
     const navigate = useNavigate();
     const { user } = useSelector((state: RootState) => state.auth);
     const activeOrgId = useSelector(selectActiveOrgId);
-    const { shouldBlock } = useCompleteProfileModal();
+    const { shouldBlock, isProfileComplete } = useCompleteProfileModal();
     const [showCompleteProfileModal, setShowCompleteProfileModal] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
     const [searchInput, setSearchInput] = useState("");
@@ -124,7 +124,7 @@ export const ClientList: React.FC = () => {
         isError: invitationsError,
         error: invitationsQueryError,
     } = usePendingInvitationsForList({
-        skip: !isTrainerOrAdmin || !showInvitations || shouldBlock,
+        skip: !isTrainerOrAdmin || !showInvitations || !isProfileComplete,
         search: searchDebounced.trim() || null,
         rosterEmails,
     });
