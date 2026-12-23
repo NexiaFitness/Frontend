@@ -21,7 +21,7 @@ import {
     movedLabel,
 } from "@/components/organization/orgClientTransferCopy";
 import { useToast } from "@/components/ui/feedback";
-import { useAppointmentNote } from "./useAppointmentNote";
+import { useAppointmentHandover } from "./useAppointmentHandover";
 import { readInvitationError } from "./useOrgAthleteInvite";
 import { useOrgCompany } from "./useOrgCompany";
 import { useOrgTrainerSeats } from "./useOrgTrainerSeats";
@@ -83,10 +83,20 @@ export function useOrgClientTransfer({ kind, people, onDone }: TransferArg) {
         ? (pickedTrainer ?? (trainers.length === 1 ? trainers[0].trainerId : null))
         : null;
     const moving = plan == null ? 0 : people.length - plan.already.length;
-    const ready = moving > 0 && (!needsTrainer || trainerId != null);
+    const placed = moving > 0 && (!needsTrainer || trainerId != null);
 
-    const changing = useMemo(() => plan?.needTrainer.map((person) => person.clientId) ?? [], [plan]);
-    const note = useAppointmentNote(activeOrgId, changing);
+    /** Al volver de una baja, también las citas de quien vuelve con su entrenador de antes. */
+    const changing = comesBack ? people : (plan?.needTrainer ?? []);
+    const handover = useAppointmentHandover({
+        orgId: activeOrgId,
+        clientIds: changing.map((person) => person.clientId),
+        gymId,
+        trainerId,
+        active: placed,
+    });
+    const handoverName =
+        trainers.find((seat) => seat.trainerId === trainerId)?.label ?? plan?.keep[0]?.trainerName ?? null;
+    const ready = placed && handover.ready;
 
     const choose = (gym: number | null, trainer: number | null) => {
         setPickedGym(gym);
@@ -97,7 +107,7 @@ export function useOrgClientTransfer({ kind, people, onDone }: TransferArg) {
 
     const submit = async () => {
         if (!ready || sending || activeOrgId == null || gymId == null) return;
-        const sent = { orgId: activeOrgId, gymId, trainerId, requestId };
+        const sent = { orgId: activeOrgId, gymId, trainerId, requestId, appointments: handover.decisions };
         setError(null);
         try {
             if (comesBack) {
@@ -112,6 +122,7 @@ export function useOrgClientTransfer({ kind, people, onDone }: TransferArg) {
             onDone();
         } catch (caught) {
             setError(readInvitationError(caught, comesBack ? ORG_REACTIVATE_FAILED : ORG_TRANSFER_FAILED));
+            handover.refresh();
         }
     };
 
@@ -124,7 +135,8 @@ export function useOrgClientTransfer({ kind, people, onDone }: TransferArg) {
         reading: gymId != null && !seatsRead.isSuccess && !seatsRead.isError,
         trainers: trainers.map((seat) => ({ value: String(seat.trainerId), label: seat.label })),
         trainerId,
-        note,
+        handover,
+        handoverName,
         ready,
         sending,
         error: error ?? (seatsRead.isError ? ORG_TRANSFER_SEATS_FAILED : null),

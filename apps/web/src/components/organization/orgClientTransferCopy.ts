@@ -1,7 +1,7 @@
 /**
- * orgClientTransferCopy.ts — Textos del cambio de centro y del aviso de citas.
+ * orgClientTransferCopy.ts — Textos del cambio de centro.
  * Contexto: con un cliente se habla de él; con varios, de grupos con su número y sus nombres.
- * Notas de mantenimiento: las citas de agenda no pasan al entrenador nuevo. Se avisa, no se promete.
+ * Notas de mantenimiento: los textos de las citas que pasan están en appointmentHandoverCopy.ts.
  * @author Frontend Team
  * @since 9.1.0
  */
@@ -17,7 +17,6 @@ export const ORG_TRANSFER_UNCHANGED = "Sus planes y sesiones no cambian.";
 export const ORG_TRANSFER_FAILED = "No se pudo cambiar de centro.";
 export const ORG_TRANSFER_SEATS_FAILED = "No se pudieron leer los entrenadores. Cierra y vuelve a abrir.";
 export const ORG_TRANSFER_LOADING = "Buscando quién trabaja en ese centro";
-export const ORG_APPOINTMENTS_FAILED = "No se pudo comprobar si hay citas de agenda con su entrenador anterior.";
 export const ORG_PICK_CANCEL = "Cancelar";
 
 export const ORG_REACTIVATE_FAILED = "No se pudo volver a dar de alta.";
@@ -81,12 +80,6 @@ export function sameGroup(plan: TransferPlan, gymName: string): TransferGroup | 
 
 export function nobodyWorksThere(gymName: string): string {
     return `Ningún entrenador trabaja en ${gymName}. Elige otro centro o da acceso a uno desde Equipo.`;
-}
-
-export function appointmentsNote(count: number): string {
-    return count === 1
-        ? "Hay 1 cita de agenda con su entrenador anterior. No pasa al nuevo."
-        : `Hay ${count} citas de agenda con su entrenador anterior. No pasan al nuevo.`;
 }
 
 export function movedLabel(count: number, gymName: string): string {

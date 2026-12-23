@@ -71,6 +71,9 @@ import {
 } from "./orgClientHistoryCopy";
 import { OrgClientComplianceWeeks } from "./OrgClientComplianceWeeks";
 import { OrgClientHistorySection } from "./OrgClientHistorySection";
+import { OrgClientAppointments } from "./OrgClientAppointments";
+import { clientAppointmentsTitle, noTrainerBody, noTrainerTitle } from "./appointmentHandoverCopy";
+import type { OrgClientAppointmentsState } from "@/hooks/organization/useOrgClientAppointments";
 import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
@@ -89,6 +92,7 @@ export type OrgClientHistoryViewProps = {
     onResume?: () => void;
     servicePending?: ServiceAction | null;
     serviceError?: string | null;
+    appointments: OrgClientAppointmentsState;
     today?: Date;
 };
 
@@ -113,6 +117,7 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
     onResume,
     servicePending = null,
     serviceError = null,
+    appointments,
     today = new Date(),
 }) => {
     const header = useOrgPortalPageHeader(
@@ -123,6 +128,7 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
     const collapsible = !isMd;
     const [sectionOpen, setSectionOpen] = React.useState({
         company: true,
+        appointments: true,
         weeks: false,
         ratings: false,
         upcoming: false,
@@ -130,6 +136,8 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
     const left = history?.service_status === "left";
     const paused = history?.service_status === "paused";
     const busy = servicePending != null;
+    const alone = history != null && history.trainer_id == null && !left && !paused;
+    const ahead = appointments.items.length;
     const pauseToggle = paused ? onResume : onPause;
 
     return (
@@ -173,6 +181,20 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
                         ) : null}
                         {!isMd && serviceError ? (
                             <Alert variant="error" className="md:hidden" description={serviceError} />
+                        ) : null}
+                        {alone ? (
+                            <Alert
+                                variant="warning"
+                                title={noTrainerTitle(personLabel(history.nombre, history.apellidos))}
+                                description={
+                                    appointments.reading || appointments.failed ? undefined : noTrainerBody(ahead)
+                                }
+                                action={
+                                    <Button type="button" variant="ghost-primary" onClick={onAssign} disabled={busy}>
+                                        {assignLabel}
+                                    </Button>
+                                }
+                            />
                         ) : null}
                         <section className={ORG_PORTAL_SECTION}>
                             <h2 className={ORG_CLIENT_HISTORY_SECTION_TITLE}>{ORG_COLUMN_ADHERENCE}</h2>
@@ -221,6 +243,18 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
                                 ) : null}
                             </dl>
                         </section>
+
+                        <OrgClientHistorySection
+                            id="org-client-appointments"
+                            title={clientAppointmentsTitle(ahead)}
+                            collapsible={collapsible}
+                            open={sectionOpen.appointments}
+                            onOpenChange={(open) =>
+                                setSectionOpen((prev) => ({ ...prev, appointments: open }))
+                            }
+                        >
+                            <OrgClientAppointments appointments={appointments} />
+                        </OrgClientHistorySection>
 
                         <OrgClientHistorySection
                             id="org-client-company"
@@ -410,9 +444,11 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
                                                 {LEAVE_TITLE}
                                             </Button>
                                         ) : null}
-                                        <Button type="button" onClick={onAssign} disabled={busy}>
-                                            {assignLabel}
-                                        </Button>
+                                        {alone ? null : (
+                                            <Button type="button" onClick={onAssign} disabled={busy}>
+                                                {assignLabel}
+                                            </Button>
+                                        )}
                                     </>
                                 )}
                             </div>

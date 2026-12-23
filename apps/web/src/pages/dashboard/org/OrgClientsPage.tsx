@@ -112,9 +112,12 @@ export default function OrgClientsPage() {
             unavailable={responsible.unavailable}
             sending={responsible.sending}
             error={responsible.error}
-            note={responsible.note}
+            trainerName={responsible.trainerName}
+                missing={responsible.missing}
+                handover={responsible.handover}
+                onChoose={responsible.chooseTrainer}
             onClose={responsible.close}
-            onSubmit={(trainerId) => void responsible.submit(trainerId)}
+            onSubmit={() => void responsible.submit()}
         />
         {moving != null ? (
             <OrgClientTransferModal

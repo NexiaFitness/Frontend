@@ -104,7 +104,7 @@ export default function OrgTeamPage() {
         <OrgRemoveMemberModal
             open={removal.open}
             personName={removal.personName}
-            clientCount={removal.clientCount}
+            destination={removal.destination}
             gymNames={removal.gymNames}
             options={removal.options}
             unavailable={removal.unavailable}
@@ -112,22 +112,18 @@ export default function OrgTeamPage() {
             sending={removal.sending}
             error={removal.error}
             onClose={removal.close}
-            onSubmit={(picked) => {
-                void removal.submit(picked);
-            }}
+            onSubmit={() => void removal.submit()}
         />
         <OrgStopCoachingModal
             open={stopCoaching.open}
-            clientCount={stopCoaching.clientCount}
+            destination={stopCoaching.destination}
             options={stopCoaching.options}
             unavailable={stopCoaching.unavailable}
             loading={stopCoaching.loading}
             sending={stopCoaching.sending}
             error={stopCoaching.error}
             onClose={stopCoaching.close}
-            onSubmit={(picked) => {
-                void stopCoaching.submit(picked);
-            }}
+            onSubmit={() => void stopCoaching.submit()}
         />
         <OrgInviteTeamModal
             open={invite.open}

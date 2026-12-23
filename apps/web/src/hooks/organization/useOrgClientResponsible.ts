@@ -17,7 +17,7 @@ import {
 import { ORG_RESPONSIBLE_FAILED } from "@/components/organization/organizationPortalPresentation";
 import { personLabel } from "@/components/organization/orgSupervisionCopy";
 import { readInvitationError } from "./useOrgAthleteInvite";
-import { useAppointmentNote } from "./useAppointmentNote";
+import { useAppointmentHandover } from "./useAppointmentHandover";
 import { useOrgTrainerSeats } from "./useOrgTrainerSeats";
 
 export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
@@ -25,12 +25,14 @@ export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
     const [open, setOpen] = useState(false);
     const [assign, assignState] = useAssignOrgClientMutation();
     const [reassign, reassignState] = useReassignOrgClientMutation();
-    /** Solo al reasignar hay un entrenador anterior que se quede con las citas. */
-    const changing = useMemo(
-        () => (open && client?.trainer_id != null ? [client.client_id] : []),
-        [client?.client_id, client?.trainer_id, open],
-    );
-    const note = useAppointmentNote(activeOrgId, changing);
+    const [trainerId, setTrainerId] = useState<number | null>(null);
+    const [missing, setMissing] = useState(false);
+    const handover = useAppointmentHandover({
+        orgId: activeOrgId,
+        clientIds: client == null ? [] : [client.client_id],
+        trainerId,
+        active: open && trainerId != null,
+    });
     const choice = useMemo(
         () =>
             responsibleChoices(
@@ -44,38 +46,53 @@ export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
     const sending = assignState.isLoading || reassignState.isLoading;
     const failed = assignState.isError ? assignState.error : reassignState.isError ? reassignState.error : null;
 
-    const close = () => {
-        setOpen(false);
+    const start = (opened: boolean) => {
+        setOpen(opened);
+        setTrainerId(null);
+        setMissing(false);
         assignState.reset();
         reassignState.reset();
     };
 
-    const submit = async (trainerId: number) => {
-        if (activeOrgId == null || client == null) return;
-        const body = { orgId: activeOrgId, clientId: client.client_id, trainerId };
+    const submit = async () => {
+        if (activeOrgId == null || client == null || sending) return;
+        if (trainerId == null) {
+            setMissing(true);
+            return;
+        }
+        if (!handover.ready) return;
+        const body = {
+            orgId: activeOrgId,
+            clientId: client.client_id,
+            trainerId,
+            appointments: handover.decisions,
+        };
         try {
             if (client.trainer_id == null) {
                 await assign(body).unwrap();
             } else {
                 await reassign({ ...body, previousTrainerId: client.trainer_id }).unwrap();
             }
-            close();
+            start(false);
         } catch {
-            // The modal shows the API text.
+            // The modal shows the API text, and the list what has been taken meanwhile.
+            handover.refresh();
         }
     };
 
     return {
         open: open && client != null,
-        openModal: () => {
-            assignState.reset();
-            reassignState.reset();
-            setOpen(true);
-        },
-        close,
+        openModal: () => start(true),
+        close: () => start(false),
         submit,
         sending,
-        note,
+        handover,
+        missing,
+        trainerName: choice.options.find((option) => option.value === trainerId)?.label ?? null,
+        chooseTrainer: (id: number) => {
+            setTrainerId(id);
+            setMissing(false);
+        },
         error:
             failed != null
                 ? readInvitationError(failed, ORG_RESPONSIBLE_FAILED)

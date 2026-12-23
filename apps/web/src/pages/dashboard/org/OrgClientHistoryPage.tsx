@@ -12,6 +12,7 @@ import { OrgResponsibleModal } from "@/components/organization/OrgResponsibleMod
 import { useClientServiceChange, type ServiceAction } from "@/hooks/clients/useClientServiceChange";
 import { useLeaveNotice } from "@/hooks/clients/useLeaveNotice";
 import { useOrgClientHistory } from "@/hooks/organization/useOrgClientHistory";
+import { useOrgClientAppointments } from "@/hooks/organization/useOrgClientAppointments";
 import { useOrgClientResponsible } from "@/hooks/organization/useOrgClientResponsible";
 
 function rosterFromHistory(
@@ -50,6 +51,7 @@ export default function OrgClientHistoryPage() {
     const notice = useLeaveNotice(detail.activeOrgId);
     const service = useClientServiceChange(detail.activeOrgId);
     const clientId = detail.clientId;
+    const appointments = useOrgClientAppointments(detail.activeOrgId, detail.history?.client_id ?? null);
     const [returning, setReturning] = useState(false);
     useEffect(() => {
         service.clearError();
@@ -83,6 +85,7 @@ export default function OrgClientHistoryPage() {
                 onResume={() => runService("resume")}
                 servicePending={service.pending}
                 serviceError={service.error}
+                appointments={appointments}
             />
             <OrgResponsibleModal
                 open={responsible.open}
@@ -92,9 +95,12 @@ export default function OrgClientHistoryPage() {
                 unavailable={responsible.unavailable}
                 sending={responsible.sending}
                 error={responsible.error}
-                note={responsible.note}
+                trainerName={responsible.trainerName}
+                missing={responsible.missing}
+                handover={responsible.handover}
+                onChoose={responsible.chooseTrainer}
                 onClose={responsible.close}
-                onSubmit={(trainerId) => void responsible.submit(trainerId)}
+                onSubmit={() => void responsible.submit()}
             />
             {returning && detail.history != null && detail.activeOrgId != null ? (
                 <ReactivateClientFlow

@@ -21,6 +21,7 @@ import { assignableTrainers } from "@/components/organization/orgSupervisionList
 import { ORG_REMOVE_FAILED } from "@/components/organization/organizationPortalPresentation";
 import { personLabel } from "@/components/organization/orgSupervisionCopy";
 import { readOrgApiError } from "./useOrgGymForm";
+import { useClientDestination } from "./useClientDestination";
 import { useOrgCompany } from "./useOrgCompany";
 
 function seatOf(trainer: SupervisionTrainer & { trainer_id: number }) {
@@ -60,23 +61,28 @@ export function useOrgRemoveMember() {
         return { options, unavailable };
     }, [preview.data, removedTrainerId, soleGymId, trainersQuery.data]);
 
+    const destination = useClientDestination(activeOrgId, preview.data?.clientIds, destinations.options);
+
     const close = () => {
+        destination.reset();
         setPerson(null);
         removeState.reset();
     };
 
-    const submit = async (picked: { release: boolean; trainerId: number | null }) => {
-        if (activeOrgId == null || person?.user_id == null || removeState.isLoading) return;
+    const submit = async () => {
+        if (activeOrgId == null || person?.user_id == null || removeState.isLoading || !destination.ready) return;
+        const chosen = destination.read();
+        if (chosen == null) return;
         try {
             await remove({
                 orgId: activeOrgId,
                 userId: person.user_id,
-                destinationTrainerId: picked.trainerId ?? undefined,
-                releaseClients: picked.release,
+                ...chosen,
             }).unwrap();
             close();
         } catch {
-            // The modal shows the API text.
+            // The modal shows the API text, and the list what has been taken meanwhile.
+            destination.handover.refresh();
         }
     };
 
@@ -106,7 +112,7 @@ export function useOrgRemoveMember() {
         canRemoveRow,
         open: person != null,
         personName: person == null ? "" : personLabel(person.nombre, person.apellidos),
-        clientCount: preview.data?.clientCount ?? 0,
+        destination,
         gymNames: preview.data?.gymsWithoutCenterLead ?? [],
         options: destinations.options,
         unavailable: destinations.unavailable,
@@ -116,6 +122,7 @@ export function useOrgRemoveMember() {
         openRemove: (trainer: SupervisionTrainer) => {
             if (trainer.user_id == null) return;
             removeState.reset();
+            destination.reset();
             setPerson(trainer);
         },
         close,

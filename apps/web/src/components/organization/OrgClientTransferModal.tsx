@@ -16,6 +16,7 @@ import { FormSelect } from "@/components/ui/forms";
 import { NexiaPremiumModal } from "@/components/ui/modals";
 import { NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS } from "@/components/ui/modals/nexiaPremiumConfirmPresentation";
 import { useOrgClientTransfer, type OrgTransferKind } from "@/hooks/organization/useOrgClientTransfer";
+import { AppointmentHandoverBlock } from "./AppointmentHandoverBlock";
 import {
     ORG_REACTIVATE_CHOOSE,
     ORG_TRANSFER_GYM,
@@ -111,11 +112,14 @@ export const OrgClientTransferModal: React.FC<OrgClientTransferModalProps> = ({
                                 disabled={sending}
                             />
                         )}
-                        {transfer.note != null && transfer.trainers.length > 0 ? (
-                            <Alert variant="warning" title={transfer.note} compact />
-                        ) : null}
                     </Group>
                 ) : null}
+                <AppointmentHandoverBlock
+                    handover={transfer.handover}
+                    purpose={kind === "reactivate" ? "volver a dar de alta" : "cambiar de centro"}
+                    trainerName={transfer.handoverName}
+                    disabled={sending}
+                />
                 {same != null ? <Group group={same} /> : null}
                 {plan != null ? <p className={ORG_PORTAL_META}>{ORG_TRANSFER_UNCHANGED}</p> : null}
             </form>

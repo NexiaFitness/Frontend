@@ -22,6 +22,7 @@ import { assignableTrainers } from "@/components/organization/orgSupervisionList
 import { ORG_COACHING_STOP_FAILED } from "@/components/organization/organizationPortalPresentation";
 import { personLabel } from "@/components/organization/orgSupervisionCopy";
 import { readOrgApiError } from "./useOrgGymForm";
+import { useClientDestination } from "./useClientDestination";
 import { useOrgCompany } from "./useOrgCompany";
 
 function seatOf(trainer: SupervisionTrainer & { trainer_id: number }) {
@@ -65,22 +66,27 @@ export function useOrgStopCoaching() {
         return { options, unavailable };
     }, [ownTrainerId, preview.data, soleGymId, trainersQuery.data]);
 
+    const destination = useClientDestination(activeOrgId, preview.data?.clientIds, destinations.options);
+
     const close = () => {
+        destination.reset();
         setOpen(false);
         stopState.reset();
     };
 
-    const submit = async (picked: { release: boolean; trainerId: number | null }) => {
-        if (activeOrgId == null || stopState.isLoading) return;
+    const submit = async () => {
+        if (activeOrgId == null || stopState.isLoading || !destination.ready) return;
+        const chosen = destination.read();
+        if (chosen == null) return;
         try {
             await stop({
                 orgId: activeOrgId,
-                destinationTrainerId: picked.trainerId ?? undefined,
-                releaseClients: picked.release,
+                ...chosen,
             }).unwrap();
             close();
         } catch {
-            // The modal shows the API text.
+            // The modal shows the API text, and the list what has been taken meanwhile.
+            destination.handover.refresh();
         }
     };
 
@@ -88,7 +94,7 @@ export function useOrgStopCoaching() {
 
     return {
         open,
-        clientCount: preview.data?.clientCount ?? 0,
+        destination,
         options: destinations.options,
         unavailable: destinations.unavailable,
         loading: open && (preview.isLoading || preview.isFetching),
@@ -96,6 +102,7 @@ export function useOrgStopCoaching() {
         error: failed != null ? readOrgApiError(failed, ORG_COACHING_STOP_FAILED) : null,
         openStop: () => {
             stopState.reset();
+            destination.reset();
             setOpen(true);
         },
         close,

@@ -9,13 +9,19 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SupervisionTrainer, TransferPerson } from "@nexia/shared";
 import { render } from "@/test-utils/render";
+import { appointment } from "./appointmentFixtures";
 import { OrgClientTransferModal } from "../OrgClientTransferModal";
 
 const net = vi.hoisted(() => ({
     transfer: vi.fn(),
     reactivate: vi.fn(),
     success: vi.fn(),
-    appointments: { currentData: [] as { client_id: number; count: number }[] | undefined, isError: false },
+    appointments: {
+        currentData: [] as unknown[] | undefined,
+        isError: false,
+        isFetching: false,
+        refetch: vi.fn(),
+    },
     asked: vi.fn(),
     trainers: [] as unknown[],
     gyms: [] as unknown[],
@@ -26,11 +32,12 @@ vi.mock("@nexia/shared", async (importOriginal) => ({
     useTransferClientsMutation: () => [net.transfer, { isLoading: false }],
     useReactivateClientMutation: () => [net.reactivate, { isLoading: false }],
     useGetOrgSupervisionTrainersQuery: () => ({ data: net.trainers, isSuccess: true, isError: false }),
-    useGetFutureAppointmentsQuery: (arg: { clientIds: number[] }, options: { skip: boolean }) => {
-        if (options.skip) return { currentData: undefined, isError: false };
-        net.asked(arg.clientIds);
+    useGetFutureAppointmentsQuery: (arg: unknown, options: { skip: boolean }) => {
+        if (options.skip) return { currentData: undefined, isError: false, isFetching: false, refetch: vi.fn() };
+        net.asked(arg);
         return net.appointments;
     },
+    useLazyGetFutureAppointmentsQuery: () => [vi.fn()],
 }));
 
 vi.mock("@/hooks/organization/useOrgCompany", () => ({
@@ -66,7 +73,7 @@ describe("OrgClientTransferModal", () => {
         vi.clearAllMocks();
         net.transfer.mockReturnValue({ unwrap: () => Promise.resolve({ moved: 2, trainer_changed: 1 }) });
         net.reactivate.mockReturnValue({ unwrap: () => Promise.resolve({ event_id: 1, service_status: "active" }) });
-        net.appointments = { currentData: [], isError: false };
+        net.appointments = { currentData: [], isError: false, isFetching: false, refetch: vi.fn() };
         net.trainers = [trainer(56, "Alba", [58]), trainer(57, "Bruno", [58]), trainer(58, "Diego", [59])];
         net.gyms = [
             { id: 58, name: "Centro Norte", is_default: true },
@@ -96,25 +103,36 @@ describe("OrgClientTransferModal", () => {
         expect(net.success).toHaveBeenCalledWith("2 clientes ahora en Centro Norte.");
     });
 
-    it("avisa de las citas solo de quien cambia de entrenador", () => {
-        net.appointments = { currentData: [{ client_id: 1, count: 3 }], isError: false };
+    it("enseña las citas solo de quien cambia de entrenador, cuando ya hay otro elegido", () => {
+        net.appointments = { ...net.appointments, currentData: [appointment({ id: 7 })] };
         render(<OrgClientTransferModal people={[adria, unai]} onClose={vi.fn()} />);
         pick("Nuevo centro", "58");
-        expect(net.asked).toHaveBeenLastCalledWith([1]);
-        expect(
-            screen.getByText("Hay 3 citas de agenda con su entrenador anterior. No pasan al nuevo."),
-        ).toBeInTheDocument();
+        expect(net.asked).not.toHaveBeenCalled();
+        pick("Nuevo entrenador", "56");
+        expect(net.asked).toHaveBeenLastCalledWith(
+            expect.objectContaining({ clientIds: [1], gymId: 58, trainerId: 56, appointments: [] }),
+        );
+        expect(screen.getByText("Pasan a Alba (1)")).toBeInTheDocument();
+        expect(screen.getByText("Mar 29 dic, 10:00 a 11:00")).toBeInTheDocument();
+        expect(screen.getByText("Entrenamiento · Sala 2")).toBeInTheDocument();
+        expect(save()).toBeEnabled();
     });
 
-    it("sin citas no hay aviso, y si no se pudo leer se dice", () => {
+    it("sin citas no hay bloque, y si no se pueden leer se dice y no deja guardar", () => {
         const view = render(<OrgClientTransferModal people={[adria]} onClose={vi.fn()} />);
         pick("Nuevo centro", "58");
-        expect(screen.queryByText(/citas de agenda/)).not.toBeInTheDocument();
+        pick("Nuevo entrenador", "56");
+        expect(screen.queryByText(/Pasan a/)).not.toBeInTheDocument();
+        expect(save()).toBeEnabled();
         view.unmount();
-        net.appointments = { currentData: undefined, isError: true };
+        net.appointments = { ...net.appointments, currentData: undefined, isError: true };
         render(<OrgClientTransferModal people={[adria]} onClose={vi.fn()} />);
         pick("Nuevo centro", "58");
-        expect(screen.getByText(/No se pudo comprobar si hay citas/)).toBeInTheDocument();
+        pick("Nuevo entrenador", "56");
+        expect(screen.getByText("No se pudieron leer las citas.")).toBeInTheDocument();
+        expect(save()).toBeDisabled();
+        fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+        expect(net.appointments.refetch).toHaveBeenCalled();
     });
 
     it("quien conserva a su entrenador no pide otro", async () => {
@@ -130,11 +148,11 @@ describe("OrgClientTransferModal", () => {
     });
 
     it("si nadie trabaja allí lo dice, no deja guardar y no habla de citas", () => {
-        net.appointments = { currentData: [{ client_id: 1, count: 2 }], isError: false };
+        net.appointments = { ...net.appointments, currentData: [appointment({ id: 7 })] };
         render(<OrgClientTransferModal people={[adria]} onClose={vi.fn()} />);
         pick("Nuevo centro", "60");
         expect(screen.getByText(/Ningún entrenador trabaja en Centro Este/)).toBeInTheDocument();
-        expect(screen.queryByText(/citas de agenda/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Pasan a/)).not.toBeInTheDocument();
         expect(save()).toBeDisabled();
     });
 

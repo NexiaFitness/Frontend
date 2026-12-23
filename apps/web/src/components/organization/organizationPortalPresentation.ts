@@ -366,9 +366,9 @@ export const ORG_REMOVE_TITLE = "Quitar de la empresa";
 export const ORG_REMOVE_FAILED = "No se pudo quitar de la empresa.";
 export const ORG_REMOVE_NONE = "Se quita el puesto. Las sesiones hechas se conservan.";
 export const ORG_REMOVE_RELEASE =
-    "Dejarlos sin responsable. Nadie edita el plan y el cliente pasa a la cola urgente.";
+    "Dejarlos sin entrenador. Nadie edita su plan hasta que les asignes otro.";
 export const ORG_NO_COMPANY = "No perteneces a ninguna empresa.";
-export const ORG_REMOVE_DESTINATION = "Elige un destino para sus clientes.";
+export const ORG_REMOVE_DESTINATION = "Elige quién se queda con sus clientes.";
 export const ORG_REMOVE_GYMS =
     "Estas sedes se quedan sin responsable de centro. No impide quitarlo.";
 
