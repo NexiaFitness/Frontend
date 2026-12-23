@@ -1,5 +1,7 @@
 /**
  * TrainerAvailabilitySection.tsx — Sección "Mi Disponibilidad" en sidebar de SchedulingPage
+ * Contexto: de este horario salen las horas libres de una cita.
+ * Notas de mantenimiento: si algo no se guarda, se dice aquí; nunca solo en la consola.
  *
  * @author NEXIA Frontend Team
  * @since v1.0.0
@@ -9,16 +11,22 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/buttons";
 import { Input, FormCombobox, FormField, Checkbox } from "@/components/ui/forms";
-
-const FORM_VARIANT = "premium" as const;
+import { Alert } from "@/components/ui/feedback";
 import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
+import { getMutationErrorMessage } from "@nexia/shared";
 import {
     useGetTrainerAvailabilityQuery,
     useCreateTrainerAvailabilityMutation,
     useUpdateTrainerAvailabilityMutation,
     useDeleteTrainerAvailabilityMutation,
 } from "@nexia/shared/api/schedulingApi";
+import {
+    APPOINTMENT_END_BEFORE_START,
+    appointmentMinutes,
+} from "@nexia/shared/utils/scheduling/appointmentTimes";
 import type { TrainerAvailabilityOut } from "@nexia/shared/types/scheduling";
+
+const FORM_VARIANT = "premium" as const;
 
 const DAY_NAMES = [
     "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo",
@@ -39,6 +47,7 @@ export const TrainerAvailabilitySection: React.FC<TrainerAvailabilitySectionProp
     const [showAddForm, setShowAddForm] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+    const [saveError, setSaveError] = useState<string | null>(null);
 
     const { data: slots = [], isLoading } = useGetTrainerAvailabilityQuery(
         { trainer_id: trainerId, skip: 0, limit: 100 },
@@ -51,12 +60,24 @@ export const TrainerAvailabilitySection: React.FC<TrainerAvailabilitySectionProp
 
     const activeSlots = slots.filter((s) => s.is_active);
 
-    const handleCreate = async (values: {
-        day_of_week: number;
-        start_time: string;
-        end_time: string;
-        is_recurring: boolean;
-    }) => {
+    const edit = (id: number | null) => {
+        setSaveError(null);
+        setEditingId(id);
+    };
+
+    const add = (open: boolean) => {
+        setSaveError(null);
+        setShowAddForm(open);
+    };
+
+    const endsAfterStart = ({ start_time, end_time }: AddSlotFormValues) => {
+        const ok = appointmentMinutes(start_time, end_time) > 0;
+        setSaveError(ok ? null : APPOINTMENT_END_BEFORE_START);
+        return ok;
+    };
+
+    const handleCreate = async (values: AddSlotFormValues) => {
+        if (!endsAfterStart(values)) return;
         try {
             await createSlot({
                 trainer_id: trainerId,
@@ -67,34 +88,28 @@ export const TrainerAvailabilitySection: React.FC<TrainerAvailabilitySectionProp
             }).unwrap();
             setShowAddForm(false);
         } catch (err) {
-            console.error("[TrainerAvailabilitySection] Error creando slot:", err);
+            setSaveError(getMutationErrorMessage(err));
         }
     };
 
-    const handleUpdate = async (
-        id: number,
-        values: Partial<{
-            day_of_week: number;
-            start_time: string;
-            end_time: string;
-            is_recurring: boolean;
-        }>
-    ) => {
+    const handleUpdate = async (id: number, values: AddSlotFormValues) => {
+        if (!endsAfterStart(values)) return;
         try {
             await updateSlot({ availabilityId: id, data: values }).unwrap();
             setEditingId(null);
         } catch (err) {
-            console.error("[TrainerAvailabilitySection] Error actualizando slot:", err);
+            setSaveError(getMutationErrorMessage(err));
         }
     };
 
     const handleDelete = async (id: number) => {
+        setSaveError(null);
         try {
             await deleteSlot(id).unwrap();
-            setDeleteConfirmId(null);
         } catch (err) {
-            console.error("[TrainerAvailabilitySection] Error eliminando slot:", err);
+            setSaveError(getMutationErrorMessage(err));
         }
+        setDeleteConfirmId(null);
     };
 
     return (
@@ -118,8 +133,8 @@ export const TrainerAvailabilitySection: React.FC<TrainerAvailabilitySectionProp
                                     key={slot.id}
                                     slot={slot}
                                     isEditing={editingId === slot.id}
-                                    onStartEdit={() => setEditingId(slot.id)}
-                                    onCancelEdit={() => setEditingId(null)}
+                                    onStartEdit={() => edit(slot.id)}
+                                    onCancelEdit={() => edit(null)}
                                     onSave={(values) => handleUpdate(slot.id, values)}
                                     onDeleteClick={() => setDeleteConfirmId(slot.id)}
                                     isSaving={isUpdating}
@@ -128,9 +143,15 @@ export const TrainerAvailabilitySection: React.FC<TrainerAvailabilitySectionProp
                         )}
                     </div>
 
+                    {saveError ? (
+                        <Alert variant="error" className="mt-3">
+                            {saveError}
+                        </Alert>
+                    ) : null}
+
                     {showAddForm ? (
                         <AddSlotForm
-                            onCancel={() => setShowAddForm(false)}
+                            onCancel={() => add(false)}
                             onSubmit={handleCreate}
                             isLoading={isCreating}
                         />
@@ -138,7 +159,7 @@ export const TrainerAvailabilitySection: React.FC<TrainerAvailabilitySectionProp
                         <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => setShowAddForm(true)}
+                            onClick={() => add(true)}
                             className="w-full mt-4"
                         >
                             Añadir horario
