@@ -61,6 +61,12 @@ import {
     useScheduleSession,
     getMutationErrorMessage,
 } from "@nexia/shared";
+import {
+    appointmentEnd,
+    appointmentLinkError,
+    appointmentMinutes,
+    appointmentTimeErrors,
+} from "@nexia/shared/utils/scheduling/appointmentTimes";
 import { useGetClientQuery } from "@nexia/shared/api/clientsApi";
 import { useGetScheduledSessionQuery } from "@nexia/shared/api/schedulingApi";
 import type {
@@ -99,7 +105,7 @@ export const EditScheduledSessionPage: React.FC = () => {
     const [scheduledDate, setScheduledDate] = useState("");
     const [startTime, setStartTime] = useState("");
     const [endTime, setEndTime] = useState("");
-    const [durationMinutes, setDurationMinutes] = useState(60);
+    const durationMinutes = appointmentMinutes(startTime, endTime);
     const [sessionType, setSessionType] = useState<ScheduledSessionType>(SCHEDULED_SESSION_TYPE.TRAINING);
     const [status, setStatus] = useState<SessionStatus>(session?.status ?? "scheduled");
     const [notes, setNotes] = useState<string | null>(null);
@@ -114,7 +120,6 @@ export const EditScheduledSessionPage: React.FC = () => {
             setScheduledDate(session.scheduled_date);
             setStartTime(session.start_time.slice(0, 5));
             setEndTime(session.end_time.slice(0, 5));
-            setDurationMinutes(session.duration_minutes);
             setSessionType(session.session_type as ScheduledSessionType);
             setStatus(session.status);
             setNotes(session.notes);
@@ -123,14 +128,12 @@ export const EditScheduledSessionPage: React.FC = () => {
         }
     }, [session]);
 
-    useEffect(() => {
-        if (startTime && endTime) {
-            const start = new Date(`2000-01-01T${startTime}`);
-            const end = new Date(`2000-01-01T${endTime}`);
-            const diffMinutes = (end.getTime() - start.getTime()) / (1000 * 60);
-            if (diffMinutes > 0) setDurationMinutes(diffMinutes);
-        }
-    }, [startTime, endTime]);
+    const handleTimes = (nextStart: string, nextEnd: string | null) => {
+        if (nextEnd == null) return;
+        setStartTime(nextStart);
+        setEndTime(nextEnd);
+        setConflictCheck(null);
+    };
 
     const handleCheckConflict = async () => {
         if (!session?.trainer_id || !scheduledDate || !startTime || !endTime) return;
@@ -154,11 +157,9 @@ export const EditScheduledSessionPage: React.FC = () => {
         setFormErrors({});
         setConflictCheck(null);
 
-        const errors: Record<string, string> = {};
-        if (!scheduledDate) errors.scheduledDate = "Se requiere una fecha";
-        if (!startTime) errors.startTime = "Se requiere hora de inicio";
-        if (!endTime) errors.endTime = "Se requiere hora de fin";
-        if (durationMinutes <= 0) errors.durationMinutes = "La duración debe ser mayor a 0";
+        const errors = appointmentTimeErrors(scheduledDate, startTime, endTime);
+        const linkError = location === SESSION_LOCATION.ONLINE ? appointmentLinkError(meetingLink) : null;
+        if (linkError) errors.meetingLink = linkError;
         if (Object.keys(errors).length > 0) {
             setFormErrors(errors);
             return;
@@ -219,7 +220,7 @@ export const EditScheduledSessionPage: React.FC = () => {
                 <PlatformHeaderBackButton onClick={goCalendar} />
             </div>
 
-            <form id="edit-scheduled-session" onSubmit={handleSubmit}>
+            <form id="edit-scheduled-session" onSubmit={handleSubmit} noValidate>
                 <article className={PLATFORM_FORM_SHELL}>
                     <NexiaGlassAccentRim />
                     <div className={PLATFORM_FORM_BODY}>
@@ -244,10 +245,9 @@ export const EditScheduledSessionPage: React.FC = () => {
                                 <TimePickerButton
                                     label="Hora de inicio"
                                     value={startTime}
-                                    onChange={(next) => {
-                                        setStartTime(next);
-                                        setConflictCheck(null);
-                                    }}
+                                    onChange={(next) =>
+                                        handleTimes(next, appointmentEnd(next, durationMinutes) ?? endTime)
+                                    }
                                     aria-label="Hora de inicio"
                                 />
                                 {formErrors.startTime ? (
@@ -258,10 +258,7 @@ export const EditScheduledSessionPage: React.FC = () => {
                                 <TimePickerButton
                                     label="Hora de fin"
                                     value={endTime}
-                                    onChange={(next) => {
-                                        setEndTime(next);
-                                        setConflictCheck(null);
-                                    }}
+                                    onChange={(next) => handleTimes(startTime, next)}
                                     aria-label="Hora de fin"
                                 />
                                 {formErrors.endTime ? (
@@ -275,13 +272,12 @@ export const EditScheduledSessionPage: React.FC = () => {
                                 variant={FORM_VARIANT}
                                 type="number"
                                 value={durationMinutes}
-                                onChange={(e) => setDurationMinutes(Number(e.target.value))}
+                                onChange={(e) =>
+                                    handleTimes(startTime, appointmentEnd(startTime, Number(e.target.value)))
+                                }
                                 min={15}
                                 step={15}
                             />
-                            {formErrors.durationMinutes ? (
-                                <p className="text-sm text-destructive">{formErrors.durationMinutes}</p>
-                            ) : null}
                         </FormField>
 
                         <FormField label="Tipo de cita" required variant={FORM_VARIANT}>
@@ -328,6 +324,9 @@ export const EditScheduledSessionPage: React.FC = () => {
                                     onChange={(e) => setMeetingLink(e.target.value || null)}
                                     placeholder="https://meet.google.com/..."
                                 />
+                                {formErrors.meetingLink ? (
+                                    <p className="text-sm text-destructive">{formErrors.meetingLink}</p>
+                                ) : null}
                             </FormField>
                         ) : null}
 

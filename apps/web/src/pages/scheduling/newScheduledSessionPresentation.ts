@@ -5,6 +5,7 @@
  */
 
 import { cn } from "@/lib/utils";
+import { NEXIA_FORM_CONTROL_SEARCH_ICON } from "@/components/ui/forms/formControlPresentation";
 import { PLATFORM_DASHBOARD_FOOTER_ROW } from "@/components/ui/forms/platformFormPresentation";
 import {
     NEXIA_GLASS_CARD,
@@ -60,9 +61,7 @@ export const SCHEDULE_NEW_FORM_GRID_4 = cn(
 
 export const SCHEDULE_NEW_SEARCH_WRAP = "relative";
 
-export const SCHEDULE_NEW_SEARCH_ICON = cn(
-    "pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-);
+export const SCHEDULE_NEW_SEARCH_ICON = NEXIA_FORM_CONTROL_SEARCH_ICON;
 
 export const SCHEDULE_NEW_SEARCH_INPUT = "h-9 w-full pl-9";
 

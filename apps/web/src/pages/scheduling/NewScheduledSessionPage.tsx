@@ -9,7 +9,7 @@
  * @since v1.0.0 (refactor desde modal)
  */
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { Search } from "lucide-react";
@@ -19,8 +19,13 @@ import { Alert, LoadingSpinner, useToast } from "@/components/ui/feedback";
 import { Input, FormCombobox, Textarea, DatePickerButton, TimePickerButton } from "@/components/ui/forms";
 import { PageTitle, DashboardFixedFooter } from "@/components/dashboard/shared";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
-import { useScheduleSession, getMutationErrorMessage } from "@nexia/shared";
-import { madridTrainerTimeError } from "@nexia/shared/utils/athlete/athleteCalendarUtils";
+import { useScheduleSession, useTrainerFreeHours, getMutationErrorMessage } from "@nexia/shared";
+import {
+    appointmentEnd,
+    appointmentLinkError,
+    appointmentMinutes,
+    appointmentTimeErrors,
+} from "@nexia/shared/utils/scheduling/appointmentTimes";
 import { useGetTrainerClientsQuery } from "@nexia/shared/api/clientsApi";
 import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
 import type { RootState } from "@nexia/shared/store";
@@ -30,7 +35,6 @@ import type {
     SessionLocation,
     ConflictCheckState,
     FormFieldErrors,
-    AvailableSlot,
 } from "@nexia/shared/types/scheduling";
 import { SCHEDULED_SESSION_TYPE, SESSION_LOCATION, conflictCheckState } from "@nexia/shared/types/scheduling";
 import {
@@ -82,7 +86,6 @@ export const NewScheduledSessionPage: React.FC = () => {
     const {
         createSession,
         checkConflict,
-        getAvailableSlots,
         isLoading: isCreating,
         isError: isCreateError,
         error: createError,
@@ -94,7 +97,6 @@ export const NewScheduledSessionPage: React.FC = () => {
     const {
         data: clientsData,
         isLoading: isLoadingClients,
-        isFetching: isFetchingClients,
         isError: isClientsError,
         error: clientsError,
     } = useGetTrainerClientsQuery(
@@ -107,10 +109,8 @@ export const NewScheduledSessionPage: React.FC = () => {
         { skip: !trainerId }
     );
 
-    const isClientsPending =
-        isLoadingProfile ||
-        isLoadingClients ||
-        (isFetchingClients && !clientsData?.items?.length);
+    // Solo la primera carga: una búsqueda, aunque no encuentre a nadie, no quita el formulario.
+    const isClientsPending = isLoadingProfile || isLoadingClients;
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -134,8 +134,6 @@ export const NewScheduledSessionPage: React.FC = () => {
 
     const [formErrors, setFormErrors] = useState<FormFieldErrors>({});
     const [conflictCheck, setConflictCheck] = useState<ConflictCheckState | null>(null);
-    const [availableSlots, setAvailableSlots] = useState<AvailableSlot[]>([]);
-    const [isLoadingSlots, setIsLoadingSlots] = useState(false);
 
     useEffect(() => {
         if (trainerId) {
@@ -159,42 +157,14 @@ export const NewScheduledSessionPage: React.FC = () => {
         }
     }, [clientIdParam, clientsData]);
 
-    const fetchAvailableSlots = useCallback(async () => {
-        if (!trainerId || !formData.scheduledDate) {
-            setAvailableSlots([]);
-            return;
-        }
-        setIsLoadingSlots(true);
-        setAvailableSlots([]);
-        try {
-            const res = await getAvailableSlots(trainerId, formData.scheduledDate);
-            const slots = (res.available_slots ?? []).map((s: AvailableSlot) => ({
-                ...s,
-                start_time: s.start_time.length > 5 ? s.start_time.slice(0, 5) : s.start_time,
-                end_time: s.end_time.length > 5 ? s.end_time.slice(0, 5) : s.end_time,
-            }));
-            setAvailableSlots(slots);
-        } catch {
-            setAvailableSlots([]);
-        } finally {
-            setIsLoadingSlots(false);
-        }
-    }, [trainerId, formData.scheduledDate, getAvailableSlots]);
+    const freeHours = useTrainerFreeHours(trainerId, formData.scheduledDate);
+    const durationMinutes = appointmentMinutes(formData.startTime, formData.endTime);
 
-    useEffect(() => {
-        fetchAvailableSlots();
-    }, [fetchAvailableSlots]);
-
-    useEffect(() => {
-        if (formData.startTime && formData.endTime) {
-            const start = new Date(`2000-01-01T${formData.startTime}`);
-            const end = new Date(`2000-01-01T${formData.endTime}`);
-            const diffMinutes = (end.getTime() - start.getTime()) / (1000 * 60);
-            if (diffMinutes > 0) {
-                setFormData((prev) => ({ ...prev, durationMinutes: diffMinutes }));
-            }
-        }
-    }, [formData.startTime, formData.endTime]);
+    const handleTimes = (startTime: string, endTime: string | null) => {
+        if (endTime == null) return;
+        setFormData((prev) => ({ ...prev, startTime, endTime }));
+        setConflictCheck(null);
+    };
 
     const clientOptions = useMemo(
         () =>
@@ -236,19 +206,11 @@ export const NewScheduledSessionPage: React.FC = () => {
         setFormErrors({});
         setConflictCheck(null);
 
-        const errors: Record<string, string> = {};
-        if (!formData.clientId || formData.clientId === 0) errors.clientId = "Se requiere seleccionar un cliente";
-        if (!formData.scheduledDate) errors.scheduledDate = "Se requiere una fecha";
-        if (!formData.startTime) errors.startTime = "Se requiere hora de inicio";
-        if (!formData.endTime) errors.endTime = "Se requiere hora de fin";
-        const startMadridError = madridTrainerTimeError(
-            formData.scheduledDate,
-            formData.startTime
-        );
-        const endMadridError = madridTrainerTimeError(formData.scheduledDate, formData.endTime);
-        if (startMadridError) errors.startTime = startMadridError;
-        if (endMadridError) errors.endTime = endMadridError;
-        if (formData.durationMinutes <= 0) errors.durationMinutes = "La duración debe ser mayor a 0";
+        const errors = appointmentTimeErrors(formData.scheduledDate, formData.startTime, formData.endTime);
+        if (!formData.clientId) errors.clientId = "Se requiere seleccionar un cliente";
+        const linkError =
+            formData.location === SESSION_LOCATION.ONLINE ? appointmentLinkError(formData.meetingLink) : null;
+        if (linkError) errors.meetingLink = linkError;
 
         if (Object.keys(errors).length > 0) {
             setFormErrors(errors);
@@ -256,7 +218,7 @@ export const NewScheduledSessionPage: React.FC = () => {
         }
 
         try {
-            await createSession(formData);
+            await createSession({ ...formData, durationMinutes });
             showSuccess(SCHEDULE_CREATED);
             navigate("/dashboard/scheduling");
         } catch {
@@ -287,13 +249,16 @@ export const NewScheduledSessionPage: React.FC = () => {
                                 <LoadingSpinner size="md" />
                                 <span className="ml-3 text-sm text-muted-foreground">Cargando clientes...</span>
                             </div>
-                        ) : isClientsError ? (
-                            <Alert variant="error">
-                                {getMutationErrorMessage(clientsError) ||
-                                    "No se pudieron cargar tus clientes. Recarga la página e inténtalo de nuevo."}
-                            </Alert>
                         ) : (
-                            <form id="new-scheduled-session-form" onSubmit={handleSubmit} className={SCHEDULE_NEW_FORM}>
+                            <form
+                                id="new-scheduled-session-form"
+                                onSubmit={handleSubmit}
+                                noValidate
+                                className={SCHEDULE_NEW_FORM}
+                            >
+                                {isClientsError ? (
+                                    <Alert variant="error">{getMutationErrorMessage(clientsError)}</Alert>
+                                ) : null}
                                 <div className={SCHEDULE_NEW_FORM_GRID_2}>
                                     <div className={SCHEDULE_NEW_FIELD_WRAP}>
                                         <label htmlFor="new-schedule-client-search" className={SCHEDULE_NEW_FIELD_LABEL}>
@@ -380,10 +345,9 @@ export const NewScheduledSessionPage: React.FC = () => {
                                         <TimePickerButton
                                             label="Hora inicio"
                                             value={formData.startTime}
-                                            onChange={(val) => {
-                                                setFormData({ ...formData, startTime: val });
-                                                setConflictCheck(null);
-                                            }}
+                                            onChange={(val) =>
+                                                handleTimes(val, appointmentEnd(val, durationMinutes) ?? formData.endTime)
+                                            }
                                             aria-label="Hora de inicio"
                                         />
                                         {formErrors.startTime && (
@@ -395,10 +359,7 @@ export const NewScheduledSessionPage: React.FC = () => {
                                         <TimePickerButton
                                             label="Hora fin"
                                             value={formData.endTime}
-                                            onChange={(val) => {
-                                                setFormData({ ...formData, endTime: val });
-                                                setConflictCheck(null);
-                                            }}
+                                            onChange={(val) => handleTimes(formData.startTime, val)}
                                             aria-label="Hora de fin"
                                         />
                                         {formErrors.endTime && (
@@ -413,17 +374,17 @@ export const NewScheduledSessionPage: React.FC = () => {
                                             id="new-schedule-duration"
                                             type="number"
                                             size="sm"
-                                            value={formData.durationMinutes}
+                                            value={durationMinutes}
                                             onChange={(e) =>
-                                                setFormData({ ...formData, durationMinutes: Number(e.target.value) })
+                                                handleTimes(
+                                                    formData.startTime,
+                                                    appointmentEnd(formData.startTime, Number(e.target.value)),
+                                                )
                                             }
                                             min={15}
                                             step={15}
                                             required
                                         />
-                                        {formErrors.durationMinutes && (
-                                            <p className={SCHEDULE_NEW_FIELD_ERROR}>{formErrors.durationMinutes}</p>
-                                        )}
                                     </div>
                                     <div className={SCHEDULE_NEW_FIELD_WRAP}>
                                         <span className={SCHEDULE_NEW_FIELD_LABEL}>Ubicación</span>
@@ -458,38 +419,31 @@ export const NewScheduledSessionPage: React.FC = () => {
                                             }
                                             placeholder="https://meet.google.com/..."
                                         />
+                                        {formErrors.meetingLink && (
+                                            <p className={SCHEDULE_NEW_FIELD_ERROR}>{formErrors.meetingLink}</p>
+                                        )}
                                     </div>
                                 )}
 
                                 {formData.scheduledDate && trainerId > 0 && (
                                     <div className={SCHEDULE_NEW_FIELD_WRAP}>
                                         <span className={SCHEDULE_NEW_FIELD_LABEL}>Horas libres</span>
-                                        {isLoadingSlots ? (
+                                        {freeHours.isLoading ? (
                                             <p className={SCHEDULE_NEW_HINT}>
                                                 Buscando tus horas libres...
                                             </p>
-                                        ) : availableSlots.length === 0 ? (
-                                            <p className={SCHEDULE_NEW_HINT}>
-                                                No hay horas libres ese día según tu disponibilidad. Puedes cambiarla en la agenda.
-                                            </p>
+                                        ) : freeHours.notice ? (
+                                            <p className={SCHEDULE_NEW_HINT}>{freeHours.notice}</p>
                                         ) : (
                                             <div className={SCHEDULE_NEW_SLOTS_ROW}>
-                                                {availableSlots.map((slot, idx) => (
+                                                {freeHours.slots.map((slot, idx) => (
                                                     <Button
                                                         key={`${slot.start_time}-${slot.end_time}-${idx}`}
                                                         type="button"
                                                         variant="outline"
                                                         size="sm"
                                                         className={SCHEDULE_NEW_SLOT_BUTTON}
-                                                        onClick={() => {
-                                                            setFormData((prev) => ({
-                                                                ...prev,
-                                                                startTime: slot.start_time,
-                                                                endTime: slot.end_time,
-                                                                durationMinutes: slot.duration_minutes ?? 60,
-                                                            }));
-                                                            setConflictCheck(null);
-                                                        }}
+                                                        onClick={() => handleTimes(slot.start_time, slot.end_time)}
                                                     >
                                                         {slot.start_time} – {slot.end_time}
                                                     </Button>
