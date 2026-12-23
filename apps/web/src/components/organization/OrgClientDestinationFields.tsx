@@ -59,7 +59,6 @@ export const OrgClientDestinationFields: React.FC<OrgClientDestinationFieldsProp
                         unavailable={unavailable}
                         trainerName={destination.trainerName}
                         prompt={orgDestinationPrompt(clientCount)}
-                        missing={destination.missing}
                         disabled={disabled}
                         onChoose={destination.chooseTrainer}
                     />

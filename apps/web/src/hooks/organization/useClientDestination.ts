@@ -2,7 +2,7 @@
  * useClientDestination.ts — A quién van los clientes de quien se quita o deja de entrenar.
  * Contexto: pasan a otro entrenador, con sus citas, o se quedan sin él hasta que se les asigne.
  * Notas de mantenimiento: lo comparten useOrgRemoveMember y useOrgStopCoaching. Sin clientes no
- * hay nada que elegir.
+ * hay nada que elegir; con ellos, no se puede confirmar hasta elegir (`ready`).
  * @author Frontend Team
  * @since 9.2.0
  */
@@ -29,7 +29,6 @@ export function useClientDestination(
     const ids = clientIds ?? NOBODY;
     const [release, setRelease] = useState(false);
     const [trainerId, setTrainerId] = useState<number | null>(null);
-    const [missing, setMissing] = useState(false);
     const needed = ids.length > 0;
     const handover = useAppointmentHandover({
         orgId,
@@ -42,7 +41,6 @@ export function useClientDestination(
     const reset = useCallback(() => {
         setRelease(false);
         setTrainerId(null);
-        setMissing(false);
     }, []);
 
     return {
@@ -51,27 +49,17 @@ export function useClientDestination(
         release,
         trainerId,
         trainerName: options.find((option) => option.value === trainerId)?.label ?? null,
-        missing,
         handover,
         ahead,
-        ready: release ? !ahead.reading : handover.ready,
-        chooseRelease: (value: boolean) => {
-            setRelease(value);
-            setMissing(false);
-        },
-        chooseTrainer: (id: number) => {
-            setTrainerId(id);
-            setMissing(false);
-        },
+        ready: !needed || (release ? !ahead.reading : trainerId != null && handover.ready),
+        chooseRelease: setRelease,
+        chooseTrainer: setTrainerId,
         reset,
         /** Lo que viaja, o nada si falta elegir. */
         read: (): ChosenDestination | null => {
             if (!needed) return { releaseClients: false, appointments: [] };
             if (release) return { releaseClients: true, appointments: [] };
-            if (trainerId == null) {
-                setMissing(true);
-                return null;
-            }
+            if (trainerId == null) return null;
             return { destinationTrainerId: trainerId, releaseClients: false, appointments: handover.decisions };
         },
     };

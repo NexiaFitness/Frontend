@@ -77,13 +77,15 @@ describe("citas en las pantallas de empresa", () => {
         const onSend = vi.fn();
         render(<Removal onSend={onSend} />);
         const remove = screen.getByRole("button", { name: "Quitar" });
+        expect(remove).toBeDisabled();
+        expect(screen.getByText("Elige quién se queda con sus clientes.")).toBeInTheDocument();
         fireEvent.click(remove);
-        expect(onSend).toHaveBeenLastCalledWith(null);
-        expect(screen.getByRole("alert")).toHaveTextContent("Elige quién se queda con sus clientes.");
+        expect(onSend).not.toHaveBeenCalled();
 
         fireEvent.click(screen.getByRole("checkbox"));
         expect(screen.getByText("Tienen 2 citas por delante")).toBeInTheDocument();
         expect(screen.getByText(/pasan a quien les asignes\. Mientras tanto puedes cancelarlas/)).toBeInTheDocument();
+        expect(remove).toBeEnabled();
         fireEvent.click(remove);
         expect(onSend).toHaveBeenLastCalledWith({ releaseClients: true, appointments: [] });
     });

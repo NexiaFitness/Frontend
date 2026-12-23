@@ -3,6 +3,7 @@
  * Contexto: F1-P4. El pie es Cancelar y el primario. Quien no cubre la sede
  * se ve desactivado, con el motivo.
  * Notas de mantenimiento: no apila otra decisión. Las citas que coinciden se resuelven dentro.
+ * El primario se activa al elegir entrenador y no quedar citas por resolver.
  * @author Frontend Team
  * @since 2026-12-04
  */
@@ -31,8 +32,6 @@ export interface OrgResponsibleModalProps {
     error: string | null;
     /** El elegido. */
     trainerName: string | null;
-    /** Se intentó guardar sin elegir. */
-    missing: boolean;
     handover: AppointmentHandover;
     onChoose: (trainerId: number) => void;
     onClose: () => void;
@@ -48,7 +47,6 @@ export const OrgResponsibleModal: React.FC<OrgResponsibleModalProps> = ({
     sending,
     error,
     trainerName,
-    missing,
     handover,
     onChoose,
     onClose,
@@ -71,7 +69,12 @@ export const OrgResponsibleModal: React.FC<OrgResponsibleModalProps> = ({
                     <Button type="button" variant="ghost" onClick={onClose} disabled={sending}>
                         {ORG_INVITE_CANCEL}
                     </Button>
-                    <Button type="submit" form="org-responsible-form" isLoading={sending} disabled={!handover.ready}>
+                    <Button
+                        type="submit"
+                        form="org-responsible-form"
+                        isLoading={sending}
+                        disabled={trainerName == null || !handover.ready}
+                    >
                         {mode}
                     </Button>
                 </div>
@@ -84,7 +87,6 @@ export const OrgResponsibleModal: React.FC<OrgResponsibleModalProps> = ({
                     unavailable={unavailable}
                     trainerName={trainerName}
                     prompt={ORG_RESPONSIBLE_REQUIRED}
-                    missing={missing}
                     disabled={sending}
                     onChoose={onChoose}
                 />

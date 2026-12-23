@@ -28,7 +28,6 @@ export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
     const [assign, assignState] = useAssignOrgClientMutation();
     const [reassign, reassignState] = useReassignOrgClientMutation();
     const [trainerId, setTrainerId] = useState<number | null>(null);
-    const [missing, setMissing] = useState(false);
     const handover = useAppointmentHandover({
         orgId: activeOrgId,
         clientIds: client == null ? [] : [client.client_id],
@@ -53,18 +52,13 @@ export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
     const start = (opened: boolean) => {
         setOpen(opened);
         setTrainerId(null);
-        setMissing(false);
         assignState.reset();
         reassignState.reset();
     };
 
     const submit = async () => {
         if (activeOrgId == null || client == null || sending) return;
-        if (trainerId == null) {
-            setMissing(true);
-            return;
-        }
-        if (!handover.ready) return;
+        if (trainerId == null || !handover.ready) return;
         const body = {
             orgId: activeOrgId,
             clientId: client.client_id,
@@ -92,12 +86,8 @@ export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
         submit,
         sending,
         handover,
-        missing,
         trainerName,
-        chooseTrainer: (id: number) => {
-            setTrainerId(id);
-            setMissing(false);
-        },
+        chooseTrainer: setTrainerId,
         error:
             failed != null
                 ? readInvitationError(failed, ORG_RESPONSIBLE_FAILED)

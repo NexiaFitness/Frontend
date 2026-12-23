@@ -26,8 +26,6 @@ interface OrgTrainerPickerFieldProps {
     trainerName: string | null;
     /** Qué falta por hacer mientras no hay nadie elegido. */
     prompt: string;
-    /** Se intentó guardar sin elegir. */
-    missing: boolean;
     disabled: boolean;
     onChoose: (trainerId: number) => void;
 }
@@ -37,7 +35,6 @@ export const OrgTrainerPickerField: React.FC<OrgTrainerPickerFieldProps> = ({
     unavailable,
     trainerName,
     prompt,
-    missing,
     disabled,
     onChoose,
 }) => {
@@ -48,12 +45,7 @@ export const OrgTrainerPickerField: React.FC<OrgTrainerPickerFieldProps> = ({
             {trainerName != null ? (
                 <p className="text-sm text-foreground">{trainerName}</p>
             ) : (
-                <p
-                    className={missing ? "text-sm text-destructive" : ORG_PORTAL_META}
-                    role={missing ? "alert" : undefined}
-                >
-                    {prompt}
-                </p>
+                <p className={ORG_PORTAL_META}>{prompt}</p>
             )}
             <NexiaSearchPicker
                 insideModal

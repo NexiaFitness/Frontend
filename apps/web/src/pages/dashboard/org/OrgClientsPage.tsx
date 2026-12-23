@@ -113,7 +113,6 @@ export default function OrgClientsPage() {
             sending={responsible.sending}
             error={responsible.error}
             trainerName={responsible.trainerName}
-                missing={responsible.missing}
                 handover={responsible.handover}
                 onChoose={responsible.chooseTrainer}
             onClose={responsible.close}
