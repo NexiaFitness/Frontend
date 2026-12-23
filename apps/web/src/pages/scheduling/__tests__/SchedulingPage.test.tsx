@@ -8,7 +8,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { navigate, list, upcoming } = vi.hoisted(() => ({
+const { navigate, list, upcoming, profile } = vi.hoisted(() => ({
+    profile: vi.fn(),
     navigate: vi.fn(),
     list: vi.fn(),
     upcoming: vi.fn(),
@@ -20,7 +21,7 @@ vi.mock("react-router-dom", async (original) => ({
 }));
 vi.mock("react-redux", () => ({ useSelector: () => ({ user: { role: "trainer" } }) }));
 vi.mock("@nexia/shared/api/trainerApi", () => ({
-    useGetCurrentTrainerProfileQuery: () => ({ data: { id: 34 } }),
+    useGetCurrentTrainerProfileQuery: profile,
 }));
 vi.mock("@nexia/shared", async (original) => ({
     ...(await original<typeof import("@nexia/shared")>()),
@@ -30,7 +31,8 @@ vi.mock("@nexia/shared", async (original) => ({
 vi.mock("@/components/scheduling", async () => ({
     ScheduledSessionCalendar: (await import("@/components/scheduling/ScheduledSessionCalendar"))
         .ScheduledSessionCalendar,
-    UpcomingScheduledSessionCard: () => null,
+    UpcomingScheduledSessionCard: (await import("@/components/scheduling/UpcomingScheduledSessionCard"))
+        .UpcomingScheduledSessionCard,
     TrainerAvailabilitySection: () => null,
 }));
 
@@ -41,6 +43,7 @@ describe("SchedulingPage", () => {
         vi.useFakeTimers({ toFake: ["Date"] });
         vi.setSystemTime(new Date(2026, 11, 23, 12));
         navigate.mockReset();
+        profile.mockReset().mockReturnValue({ data: { id: 34 }, isLoading: false });
         list.mockReset().mockReturnValue({ sessions: [], isLoading: false, isError: false });
         upcoming.mockReset().mockReturnValue({ upcomingSession: null, isLoading: false });
     });
@@ -50,6 +53,17 @@ describe("SchedulingPage", () => {
         render(<SchedulingPage />);
         fireEvent.click(screen.getByRole("button", { name: "Nueva cita el 28 de diciembre" }));
         expect(navigate).toHaveBeenCalledWith("/dashboard/scheduling/new?date=2026-12-28");
+    });
+
+    it("no dice que no haya citas mientras carga ni si no se han podido leer", () => {
+        profile.mockReturnValue({ data: undefined, isLoading: true });
+        const view = render(<SchedulingPage />);
+        expect(screen.queryByText("No tienes citas próximas")).not.toBeInTheDocument();
+        profile.mockReturnValue({ data: { id: 34 }, isLoading: false });
+        upcoming.mockReturnValue({ upcomingSession: null, isLoading: false, isError: true });
+        view.rerender(<SchedulingPage />);
+        expect(screen.queryByText("No tienes citas próximas")).not.toBeInTheDocument();
+        expect(screen.getByText("No se ha podido leer tu próxima cita.")).toBeInTheDocument();
     });
 
     it("pide el mes del 1 al 31", () => {

@@ -18,11 +18,14 @@ import { scheduledSessionDay, scheduledSessionHour, scheduledSessionStatus } fro
 
 interface UpcomingScheduledSessionCardProps {
     session: ScheduledSession | null;
+    /** No se ha podido leer: no es lo mismo que no tener ninguna. */
+    isError?: boolean;
     onSessionClick?: () => void;
 }
 
 export const UpcomingScheduledSessionCard: React.FC<UpcomingScheduledSessionCardProps> = ({
     session,
+    isError = false,
     onSessionClick,
 }) => {
     if (!session) {
@@ -32,7 +35,7 @@ export const UpcomingScheduledSessionCard: React.FC<UpcomingScheduledSessionCard
                     Próxima cita
                 </h3>
                 <p className="text-sm text-muted-foreground italic">
-                    No tienes citas próximas
+                    {isError ? "No se ha podido leer tu próxima cita." : "No tienes citas próximas"}
                 </p>
             </div>
         );

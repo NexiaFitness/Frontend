@@ -21,6 +21,7 @@ import {
     toLocalISO,
     useGetScheduledSessions,
     useUpcomingScheduledSession,
+    getMutationErrorMessage,
 } from "@nexia/shared";
 
 import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
@@ -35,7 +36,7 @@ import {
 export const SchedulingPage: React.FC = () => {
     const navigate = useNavigate();
     const { user } = useSelector((state: RootState) => state.auth);
-    const { data: trainerProfile } = useGetCurrentTrainerProfileQuery(undefined, {
+    const { data: trainerProfile, isLoading: isLoadingProfile } = useGetCurrentTrainerProfileQuery(undefined, {
         skip: !user || user.role !== "trainer",
     });
 
@@ -62,6 +63,7 @@ export const SchedulingPage: React.FC = () => {
     const {
         upcomingSession,
         isLoading: isLoadingUpcoming,
+        isError: isErrorUpcoming,
     } = useUpcomingScheduledSession({
         trainer_id: trainerId,
     });
@@ -78,7 +80,8 @@ export const SchedulingPage: React.FC = () => {
         setCurrentMonth(date);
     };
 
-    const isLoading = isLoadingSessions || isLoadingUpcoming;
+    // Sin la ficha no se han pedido las citas: aún no se puede decir que no haya.
+    const isLoading = isLoadingProfile || isLoadingSessions || isLoadingUpcoming;
 
     return (
         <>
@@ -96,9 +99,7 @@ export const SchedulingPage: React.FC = () => {
                     ) : isErrorSessions ? (
                         <div className="p-6">
                             <Alert variant="error">
-                                {sessionsError && typeof sessionsError === "object" && "data" in sessionsError
-                                    ? String((sessionsError as { data: unknown }).data)
-                                    : "Error al cargar las sesiones agendadas"}
+                                {getMutationErrorMessage(sessionsError)}
                             </Alert>
                         </div>
                     ) : (
@@ -124,6 +125,7 @@ export const SchedulingPage: React.FC = () => {
                                 {/* Próxima Sesión */}
                                 <UpcomingScheduledSessionCard
                                     session={upcomingSession}
+                                    isError={isErrorUpcoming}
                                     onSessionClick={upcomingSession ? () => handleSessionClick(upcomingSession) : undefined}
                                 />
 
