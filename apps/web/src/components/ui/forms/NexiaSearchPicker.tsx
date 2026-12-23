@@ -13,6 +13,8 @@
  *   (agent.md §9.1). Sin `triggerLabel` es controlado y se ancla a `anchorRef`.
  * - `insideModal`: por debajo de lg la lista se abre en el propio hueco, porque una hoja
  *   encima serían dos modales apilados (agent.md §9.1).
+ * - `remote`: busca el servidor. Aquí no se filtra, y mientras busca no se ofrece lo anterior,
+ *   para no elegir con Intro a quien ya no coincide.
  * - El `style` del panel solo lleva coordenadas calculadas del ancla (top, left, width),
  *   como FormCombobox y DatePickerButton; el aspecto va en clases.
  *
@@ -67,6 +69,16 @@ export interface NexiaSearchPickerProps<T extends string | number> {
     disabled?: boolean;
     /** El selector ya vive en un modal: no se abre otra hoja encima. */
     insideModal?: boolean;
+    /** Lista larga: la búsqueda la hace el servidor y `options` es su respuesta. */
+    remote?: NexiaSearchPickerRemote;
+}
+
+export interface NexiaSearchPickerRemote {
+    onSearch: (query: string) => void;
+    isSearching: boolean;
+    searchingText: string;
+    /** Aviso bajo la lista, por ejemplo que hay más resultados. */
+    note: string | null;
 }
 
 interface PanelProps<T extends string | number> {
@@ -79,6 +91,7 @@ interface PanelProps<T extends string | number> {
     searchPlaceholder: string;
     emptyText: string;
     touch: boolean;
+    note: string | null;
 }
 
 function SearchPanel<T extends string | number>({
@@ -91,6 +104,7 @@ function SearchPanel<T extends string | number>({
     searchPlaceholder,
     emptyText,
     touch,
+    note,
 }: PanelProps<T>) {
     const enabled = useMemo(() => results.filter((r) => !r.disabledReason), [results]);
     const [activeIndex, setActiveIndex] = useState(0);
@@ -168,6 +182,7 @@ function SearchPanel<T extends string | number>({
                     );
                 })}
             </div>
+            {note ? <p className={NEXIA_SEARCH_PICKER_HINT}>{note}</p> : null}
             {touch ? null : <p className={NEXIA_SEARCH_PICKER_HINT}>{NEXIA_SEARCH_PICKER_COPY.keyboardHint}</p>}
         </div>
     );
@@ -210,6 +225,7 @@ export function NexiaSearchPicker<T extends string | number>({
     anchorRef,
     disabled = false,
     insideModal = false,
+    remote,
 }: NexiaSearchPickerProps<T>) {
     const isLg = useIsLgViewport();
     const listId = useId();
@@ -220,21 +236,32 @@ export function NexiaSearchPicker<T extends string | number>({
     const open = controlledOpen ?? innerOpen;
     const anchor = anchorRef ?? triggerRef;
 
+    const onRemoteSearch = remote?.onSearch;
+    const search = useCallback(
+        (next: string) => {
+            setQuery(next);
+            onRemoteSearch?.(next);
+        },
+        [onRemoteSearch]
+    );
+
     const setOpen = useCallback(
         (next: boolean) => {
             if (controlledOpen === undefined) setInnerOpen(next);
             onOpenChange?.(next);
             if (!next) {
-                setQuery("");
+                search("");
                 anchor.current?.focus();
             }
         },
-        [anchor, controlledOpen, onOpenChange]
+        [anchor, controlledOpen, onOpenChange, search]
     );
 
+    const isRemote = remote != null;
+    const isSearching = remote?.isSearching ?? false;
     const results = useMemo(
-        () => filterSearchOptions(options, query, unavailable),
-        [options, query, unavailable]
+        () => (isSearching ? [] : filterSearchOptions(options, isRemote ? "" : query, unavailable)),
+        [isRemote, isSearching, options, query, unavailable]
     );
     const position = usePopoverPosition(open && isLg, anchor);
 
@@ -258,12 +285,13 @@ export function NexiaSearchPicker<T extends string | number>({
             listId={listId}
             results={results}
             query={query}
-            setQuery={setQuery}
+            setQuery={search}
             onSelect={choose}
             onClose={() => setOpen(false)}
             searchPlaceholder={searchPlaceholder}
-            emptyText={emptyText}
+            emptyText={isSearching && remote ? remote.searchingText : emptyText}
             touch={!isLg}
+            note={isSearching ? null : remote?.note ?? null}
         />
     );
 

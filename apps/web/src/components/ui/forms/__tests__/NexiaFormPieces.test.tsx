@@ -46,6 +46,33 @@ describe("NexiaSearchPicker", () => {
         { value: 3, label: "Tríceps" },
     ];
 
+    it("con búsqueda en el servidor no filtra aquí ni deja elegir lo anterior mientras busca", async () => {
+        const user = userEvent.setup();
+        const onSelect = vi.fn();
+        const onSearch = vi.fn();
+        const picker = (isSearching: boolean) => (
+            <NexiaSearchPicker
+                title="Elegir cliente"
+                triggerLabel="Elegir"
+                options={options}
+                onSelect={onSelect}
+                searchPlaceholder="Nombre"
+                emptyText="Nadie"
+                remote={{ onSearch, isSearching, searchingText: "Buscando...", note: "Hay más" }}
+            />
+        );
+        const view = render(picker(false));
+        await user.click(screen.getByRole("button", { name: "Elegir" }));
+        await user.type(await screen.findByRole("combobox", { name: "Nombre" }), "zoe");
+        expect(onSearch).toHaveBeenLastCalledWith("zoe");
+        expect(screen.getAllByRole("option")).toHaveLength(3);
+        expect(screen.getByText("Hay más")).toBeInTheDocument();
+        view.rerender(picker(true));
+        expect(screen.getByText("Buscando...")).toBeInTheDocument();
+        await user.keyboard("{Enter}");
+        expect(onSelect).not.toHaveBeenCalled();
+    });
+
     it("busca sin acentos, enseña lo no elegible y elige con teclado", async () => {
         const user = userEvent.setup();
         const onSelect = vi.fn();
