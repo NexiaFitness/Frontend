@@ -77,6 +77,8 @@ export interface ScheduledSession {
     id: number;
     trainer_id: number;
     client_id: number;
+    /** Sin nombre cuando quien lee ya no puede ver a ese cliente. */
+    client_name: string | null;
     scheduled_date: string; // ISO date
     start_time: string; // HH:mm format
     end_time: string; // HH:mm format
@@ -90,6 +92,19 @@ export interface ScheduledSession {
     created_at: string; // ISO datetime
     updated_at: string; // ISO datetime
     is_active: boolean;
+}
+
+/** Con quién es la cita. El servidor no da el nombre de quien ya no se puede ver. */
+export function appointmentClientLabel(session: Pick<ScheduledSession, "client_name">): string {
+    return session.client_name ?? "Cliente anterior";
+}
+
+/** Las citas de un mes (`YYYY-MM`), por día y hora. */
+export function appointmentsOfMonth(sessions: readonly ScheduledSession[], month: string): ScheduledSession[] {
+    const moment = (session: ScheduledSession) => `${session.scheduled_date.slice(0, 10)} ${session.start_time}`;
+    return sessions
+        .filter((session) => session.scheduled_date.startsWith(month))
+        .sort((a, b) => moment(a).localeCompare(moment(b)));
 }
 
 // ========================================

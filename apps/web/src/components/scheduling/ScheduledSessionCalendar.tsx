@@ -3,6 +3,7 @@
  *
  * Usa BaseMonthCalendar como base reutilizable.
  * El fondo del día crea una cita y cada cita se abre con su propio botón; se enseñan todas.
+ * En móvil, debajo va la lista del mes con el cliente, que en la celda no cabe.
  *
  * @author NEXIA Frontend Team
  * @since v1.0.0
@@ -10,10 +11,12 @@
  */
 
 import React, { useMemo } from "react";
-import type { ScheduledSession } from "@nexia/shared/types/scheduling";
+import { appointmentsOfMonth, type ScheduledSession } from "@nexia/shared/types/scheduling";
+import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 import { BaseMonthCalendar, type CalendarDayInfo } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { ScheduledSessionCard } from "./ScheduledSessionCard";
+import { ScheduledSessionMonthList } from "./ScheduledSessionMonthList";
 
 export interface ScheduledSessionCalendarProps {
     sessions: ScheduledSession[];
@@ -30,22 +33,14 @@ export const ScheduledSessionCalendar: React.FC<ScheduledSessionCalendarProps> =
     onDateClick,
     onSessionClick,
 }) => {
-    const year = currentMonth.getFullYear();
-    const month = currentMonth.getMonth();
-
-    const sessionsInMonth = useMemo(() => {
-        return sessions.filter((session) => {
-            const d = new Date(session.scheduled_date);
-            return d.getFullYear() === year && d.getMonth() === month;
-        });
-    }, [sessions, year, month]);
+    const month = toLocalISO(currentMonth).slice(0, 7);
+    const sessionsInMonth = useMemo(() => appointmentsOfMonth(sessions, month), [sessions, month]);
 
     const sessionsByDay = useMemo(() => {
-        const map = new Map<number, ScheduledSession[]>();
+        const map = new Map<string, ScheduledSession[]>();
         sessionsInMonth.forEach((session) => {
-            const day = new Date(session.scheduled_date).getDate();
-            if (!map.has(day)) map.set(day, []);
-            map.get(day)!.push(session);
+            const day = session.scheduled_date.slice(0, 10);
+            map.set(day, [...(map.get(day) ?? []), session]);
         });
         return map;
     }, [sessionsInMonth]);
@@ -53,7 +48,7 @@ export const ScheduledSessionCalendar: React.FC<ScheduledSessionCalendarProps> =
     const totalSessions = sessionsInMonth.length;
 
     const renderCell = (day: CalendarDayInfo) => {
-        const daySessions = sessionsByDay.get(day.dayOfMonth) ?? [];
+        const daySessions = sessionsByDay.get(day.dateISO) ?? [];
         const dayLabel = day.date.toLocaleDateString("es-ES", { day: "numeric", month: "long" });
 
         return (
@@ -101,20 +96,23 @@ export const ScheduledSessionCalendar: React.FC<ScheduledSessionCalendarProps> =
                 </p>
             }
             footer={
-                <div className="mt-4 pt-4 border-t border-border flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-                    <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded bg-primary/20 border border-primary/40" />
-                        <span>Agendada</span>
+                <>
+                    <div className="mt-4 pt-4 border-t border-border flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                        <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded bg-primary/20 border border-primary/40" />
+                            <span>Agendada</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded bg-success/20 border border-success/40" />
+                            <span>Confirmada</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded bg-muted border border-border" />
+                            <span>Completada</span>
+                        </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded bg-success/20 border border-success/40" />
-                        <span>Confirmada</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded bg-muted border border-border" />
-                        <span>Completada</span>
-                    </div>
-                </div>
+                    <ScheduledSessionMonthList sessions={sessionsInMonth} onSessionClick={onSessionClick} />
+                </>
             }
         />
     );

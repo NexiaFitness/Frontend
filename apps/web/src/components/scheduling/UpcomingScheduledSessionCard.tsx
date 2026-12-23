@@ -7,40 +7,19 @@
  */
 
 import React from "react";
-import type { ScheduledSession } from "@nexia/shared/types/scheduling";
-import { SESSION_STATUS, scheduledSessionTypeLabel, sessionLocationLabel } from "@nexia/shared/types/scheduling";
+import {
+    appointmentClientLabel,
+    scheduledSessionTypeLabel,
+    sessionLocationLabel,
+    type ScheduledSession,
+} from "@nexia/shared/types/scheduling";
+import { cn } from "@/lib/utils";
+import { scheduledSessionDay, scheduledSessionHour, scheduledSessionStatus } from "./scheduledSessionPresentation";
 
 interface UpcomingScheduledSessionCardProps {
     session: ScheduledSession | null;
     onSessionClick?: () => void;
 }
-
-const formatDate = (dateStr: string): string => {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString("es-ES", { month: "short", day: "numeric" });
-};
-
-const formatTime = (timeStr: string): string => timeStr.substring(0, 5);
-
-const getStatusClasses = (status: string): string => {
-    const classes: Record<string, string> = {
-        [SESSION_STATUS.SCHEDULED]: "bg-primary/15 text-primary",
-        [SESSION_STATUS.CONFIRMED]: "bg-success/15 text-success",
-        [SESSION_STATUS.COMPLETED]: "bg-muted text-muted-foreground",
-        [SESSION_STATUS.CANCELLED]: "bg-destructive/15 text-destructive",
-    };
-    return classes[status] || "bg-muted text-muted-foreground";
-};
-
-const getStatusLabel = (status: string): string => {
-    const labels: Record<string, string> = {
-        [SESSION_STATUS.SCHEDULED]: "Agendada",
-        [SESSION_STATUS.CONFIRMED]: "Confirmada",
-        [SESSION_STATUS.COMPLETED]: "Completada",
-        [SESSION_STATUS.CANCELLED]: "Cancelada",
-    };
-    return labels[status] || status;
-};
 
 export const UpcomingScheduledSessionCard: React.FC<UpcomingScheduledSessionCardProps> = ({
     session,
@@ -73,21 +52,26 @@ export const UpcomingScheduledSessionCard: React.FC<UpcomingScheduledSessionCard
             <div className="space-y-2">
                 <div>
                     <p className="text-2xl font-bold text-foreground mb-1">
-                        {formatDate(session.scheduled_date)}
+                        {scheduledSessionDay(session, { month: "short", day: "numeric" })}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                        {formatTime(session.start_time)} - {formatTime(session.end_time)}
+                        {scheduledSessionHour(session)} - {session.end_time.slice(0, 5)}
                     </p>
                 </div>
+
+                <p className="truncate text-sm font-medium text-foreground">{appointmentClientLabel(session)}</p>
 
                 <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-medium text-foreground">
                         {scheduledSessionTypeLabel(session.session_type)}
                     </span>
                     <span
-                        className={`text-xs px-2 py-1 rounded-full font-medium ${getStatusClasses(session.status)}`}
+                        className={cn(
+                            "text-xs px-2 py-1 rounded-full font-medium",
+                            scheduledSessionStatus(session.status).tag
+                        )}
                     >
-                        {getStatusLabel(session.status)}
+                        {scheduledSessionStatus(session.status).label}
                     </span>
                 </div>
 
