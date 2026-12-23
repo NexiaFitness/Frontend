@@ -8,7 +8,7 @@
 
 import React from "react";
 import type { ScheduledSession } from "@nexia/shared/types/scheduling";
-import { SCHEDULED_SESSION_TYPE, SESSION_STATUS } from "@nexia/shared/types/scheduling";
+import { SESSION_STATUS, scheduledSessionTypeLabel } from "@nexia/shared/types/scheduling";
 
 interface UpcomingScheduledSessionCardProps {
     session: ScheduledSession | null;
@@ -21,15 +21,6 @@ const formatDate = (dateStr: string): string => {
 };
 
 const formatTime = (timeStr: string): string => timeStr.substring(0, 5);
-
-const getSessionTypeLabel = (type: string): string => {
-    const labels: Record<string, string> = {
-        [SCHEDULED_SESSION_TYPE.TRAINING]: "Entrenamiento",
-        [SCHEDULED_SESSION_TYPE.CONSULTATION]: "Consulta",
-        [SCHEDULED_SESSION_TYPE.ASSESSMENT]: "Evaluación",
-    };
-    return labels[type] || type;
-};
 
 const getStatusClasses = (status: string): string => {
     const classes: Record<string, string> = {
@@ -91,7 +82,7 @@ export const UpcomingScheduledSessionCard: React.FC<UpcomingScheduledSessionCard
 
                 <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-medium text-foreground">
-                        {getSessionTypeLabel(session.session_type)}
+                        {scheduledSessionTypeLabel(session.session_type)}
                     </span>
                     <span
                         className={`text-xs px-2 py-1 rounded-full font-medium ${getStatusClasses(session.status)}`}
