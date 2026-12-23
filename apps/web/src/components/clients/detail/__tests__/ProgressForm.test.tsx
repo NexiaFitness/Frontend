@@ -14,6 +14,7 @@
  * @since v1.0.0
  */
 
+import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -89,7 +90,7 @@ describe("ProgressForm", () => {
             });
 
             // Buscar el input de fecha por su tipo y max attribute
-            const fechaInput = screen.getByDisplayValue(new Date().toISOString().split("T")[0]) as HTMLInputElement;
+            const fechaInput = screen.getByDisplayValue(toLocalISO(new Date())) as HTMLInputElement;
             expect(fechaInput.type).toBe("date");
         });
     });
@@ -238,9 +239,9 @@ describe("ProgressForm", () => {
             // Establecer fecha futura
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
-            const fechaInput = screen.getByDisplayValue(new Date().toISOString().split("T")[0]) as HTMLInputElement;
+            const fechaInput = screen.getByDisplayValue(toLocalISO(new Date())) as HTMLInputElement;
             await user.clear(fechaInput);
-            await user.type(fechaInput, tomorrow.toISOString().split("T")[0]);
+            await user.type(fechaInput, toLocalISO(tomorrow));
 
             // Llenar otros campos válidos
             const pesoInput = screen.getByPlaceholderText(/^20-300$/);
@@ -266,7 +267,7 @@ describe("ProgressForm", () => {
             });
 
             // Establecer fecha anterior a fecha_alta
-            const fechaInput = screen.getByDisplayValue(new Date().toISOString().split("T")[0]) as HTMLInputElement;
+            const fechaInput = screen.getByDisplayValue(toLocalISO(new Date())) as HTMLInputElement;
             await user.clear(fechaInput);
             await user.type(fechaInput, "2024-12-31"); // Antes de fecha_alta (2025-01-01)
 
@@ -460,9 +461,9 @@ describe("ProgressForm", () => {
             });
 
             // Buscar input de fecha por su tipo
-            const fechaInput = screen.getByDisplayValue(new Date().toISOString().split("T")[0]) as HTMLInputElement;
+            const fechaInput = screen.getByDisplayValue(toLocalISO(new Date())) as HTMLInputElement;
             expect(fechaInput.type).toBe("date");
-            const today = new Date().toISOString().split("T")[0];
+            const today = toLocalISO(new Date());
             expect(fechaInput.max).toBe(today);
         });
 
@@ -475,7 +476,7 @@ describe("ProgressForm", () => {
 
             // Esperar a que el cliente se cargue y el min se establezca
             await waitFor(() => {
-                const fechaInput = screen.getByDisplayValue(new Date().toISOString().split("T")[0]) as HTMLInputElement;
+                const fechaInput = screen.getByDisplayValue(toLocalISO(new Date())) as HTMLInputElement;
                 expect(fechaInput.type).toBe("date");
                 expect(fechaInput.min).toBe("2025-01-01");
             });
