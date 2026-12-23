@@ -36,6 +36,13 @@ export const LEFT_RECORD_BANNER_BODY =
     "Esta ficha está en solo lectura. Para volver a entrenar con este cliente, usa «Volver a dar de alta» al final de la página.";
 export const REACTIVATE_TITLE = "Volver a dar de alta";
 export const REACTIVATE_BODY = "Vuelve a entrenar con este cliente.";
+/** Mientras se lee el nombre. */
+export const REACTIVATE_SAME_TRAINER = "su entrenador";
+/** Quien lleva el centro no entrena: se le dice con quién vuelve. */
+export function reactivateBody(clientName: string, leads: boolean, trainerName: string | null): string {
+    if (!leads) return `Vuelves a entrenar a ${clientName}.`;
+    return trainerName == null ? `${clientName} vuelve sin entrenador.` : `${clientName} vuelve con ${trainerName}.`;
+}
 export const REACTIVATE_READING = "Comprobando su centro y su entrenador";
 export const REACTIVATE_CLOSE = "Cerrar";
 export const REASON_LABEL = "Motivo";

@@ -423,3 +423,14 @@ export const ORG_CONTEXT_SWITCH_FAILED = "No se ha podido cambiar de contexto.";
 export const ORG_CONTEXT_CREATE_FAILED = "No se ha podido crear la empresa.";
 
 export const ORG_CONTEXT_LIST_FAILED = "No se han podido cargar los contextos.";
+
+/** Lo que se dice al guardar: quién lleva ahora al cliente, y quién ya no está. */
+export function orgResponsibleSaved(clientName: string, trainerName: string): string {
+    return `${clientName} entrena ahora con ${trainerName}.`;
+}
+
+export function orgRemovedLabel(personName: string): string {
+    return `${personName} ya no está en el equipo.`;
+}
+
+export const ORG_COACHING_STOPPED = "Ya no entrenas en esta empresa.";

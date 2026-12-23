@@ -1,12 +1,14 @@
 /**
  * useLeaveNotice.ts — La baja se confirma con motivo y, ocho segundos, se puede deshacer.
  * El servidor acepta el deshacer dos minutos. La pantalla solo ofrece ocho.
+ * Antes de confirmar se leen las citas que tiene por delante: la baja no las cancela.
  * Si el deshacer falla, el aviso se queda con el error hasta que se cierra.
  */
 
 import { useEffect, useState } from "react";
 import { getMutationErrorMessage, useLeaveClientMutation, useUndoLeaveMutation } from "@nexia/shared";
 import type { LeaveReason } from "@nexia/shared";
+import { useAppointmentsAhead } from "@/hooks/organization/useAppointmentsAhead";
 import { LEAVE_UNDO_MS } from "@/components/clients/clientLeavePresentation";
 
 export interface LeaveTarget {
@@ -27,6 +29,8 @@ export function useLeaveNotice(orgId: number | null) {
     const [undoError, setUndoError] = useState<string | null>(null);
     const [leaveClient, leaveState] = useLeaveClientMutation();
     const [undoLeave, undoState] = useUndoLeaveMutation();
+
+    const ahead = useAppointmentsAhead(orgId, target == null ? [] : [target.clientId]);
 
     useEffect(() => {
         if (undo == null || undoError != null) return;
@@ -89,6 +93,7 @@ export function useLeaveNotice(orgId: number | null) {
 
     return {
         target,
+        ahead,
         open,
         close,
         confirm,

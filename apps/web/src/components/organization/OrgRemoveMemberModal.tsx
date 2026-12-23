@@ -69,7 +69,13 @@ export const OrgRemoveMemberModal: React.FC<OrgRemoveMemberModalProps> = ({
                     <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
                         {ORG_INVITE_CANCEL}
                     </Button>
-                    <Button type="submit" form="org-remove-member-form" isLoading={sending} disabled={loading || !destination.ready}>
+                    <Button
+                        type="submit"
+                        variant="outline-destructive"
+                        form="org-remove-member-form"
+                        isLoading={sending}
+                        disabled={loading || !destination.ready}
+                    >
                         {ORG_REMOVE}
                     </Button>
                 </div>

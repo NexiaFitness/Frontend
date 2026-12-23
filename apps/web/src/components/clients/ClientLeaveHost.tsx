@@ -18,6 +18,8 @@ export const ClientLeaveHost: React.FC<{ notice: LeaveNotice }> = ({ notice }) =
             isOpen={notice.target != null}
             name={notice.target?.name ?? ""}
             personal={notice.target?.personal === true}
+            appointments={notice.ahead.items.length}
+            appointmentsFailed={notice.ahead.failed}
             isLoading={notice.leaving}
             error={notice.error}
             onClose={notice.close}

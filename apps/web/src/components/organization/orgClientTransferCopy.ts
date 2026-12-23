@@ -86,6 +86,10 @@ export function movedLabel(count: number, gymName: string): string {
     return count === 1 ? `1 cliente ahora en ${gymName}.` : `${count} clientes ahora en ${gymName}.`;
 }
 
+export function reactivatedLabel(name: string): string {
+    return `${name} vuelve a estar de alta.`;
+}
+
 export function pickedLabel(count: number): string {
     if (count === 0) return "Elige a quién cambiar de centro";
     return count === 1 ? "1 elegido" : `${count} elegidos`;

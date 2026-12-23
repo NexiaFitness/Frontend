@@ -122,8 +122,10 @@ describe("citas en las pantallas de empresa", () => {
         );
         expect(net.asked).toHaveBeenCalledWith(expect.objectContaining({ clientIds: [1], gymId: null, trainerId: null }));
         expect(screen.getByText("Vuelven a tu agenda (2)")).toBeInTheDocument();
+        expect(screen.getByText("Vuelves a entrenar a Lia Costa.")).toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", { name: "Volver a dar de alta" }));
         await waitFor(() => expect(onClose).toHaveBeenCalled());
         expect(net.reactivate).toHaveBeenCalledWith(expect.objectContaining({ clientId: 1, appointments: [] }));
+        expect(net.success).toHaveBeenCalledWith("Lia Costa vuelve a estar de alta.");
     });
 });

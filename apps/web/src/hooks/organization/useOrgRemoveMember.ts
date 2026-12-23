@@ -18,8 +18,9 @@ import {
     type SupervisionTrainer,
 } from "@nexia/shared";
 import { assignableTrainers } from "@/components/organization/orgSupervisionList";
-import { ORG_REMOVE_FAILED } from "@/components/organization/organizationPortalPresentation";
+import { ORG_REMOVE_FAILED, orgRemovedLabel } from "@/components/organization/organizationPortalPresentation";
 import { personLabel } from "@/components/organization/orgSupervisionCopy";
+import { useToast } from "@/components/ui/feedback";
 import { readOrgApiError } from "./useOrgGymForm";
 import { useClientDestination } from "./useClientDestination";
 import { useOrgCompany } from "./useOrgCompany";
@@ -37,6 +38,7 @@ export function useOrgRemoveMember() {
     const { activeOrgId, org, orgRole, gymsQuery } = useOrgCompany();
     const actorUserId = useSelector(selectUser)?.id ?? null;
     const companyReady = activeOrgId != null && org != null && org.is_personal === false;
+    const { showSuccess } = useToast();
     const [person, setPerson] = useState<SupervisionTrainer | null>(null);
     const trainersQuery = useGetOrgSupervisionTrainersQuery(
         { orgId: activeOrgId ?? 0, includeWithoutClients: true },
@@ -80,6 +82,7 @@ export function useOrgRemoveMember() {
                 ...chosen,
             }).unwrap();
             close();
+            showSuccess(orgRemovedLabel(personLabel(person.nombre, person.apellidos)));
         } catch {
             // The modal shows the API text, and the list what has been taken meanwhile.
             destination.handover.refresh();

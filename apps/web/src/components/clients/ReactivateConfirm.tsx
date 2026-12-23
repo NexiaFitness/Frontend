@@ -12,11 +12,13 @@ import React from "react";
 import { useSelector } from "react-redux";
 import { selectOrgRole } from "@nexia/shared";
 import { AppointmentHandoverBlock } from "@/components/organization/AppointmentHandoverBlock";
+import { reactivatedLabel } from "@/components/organization/orgClientTransferCopy";
+import { useToast } from "@/components/ui/feedback";
 import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
 import { useClientServiceChange } from "@/hooks/clients/useClientServiceChange";
 import { useAppointmentHandover } from "@/hooks/organization/useAppointmentHandover";
 import { useOrgTrainerSeats } from "@/hooks/organization/useOrgTrainerSeats";
-import { REACTIVATE_BODY, REACTIVATE_TITLE } from "./clientLeavePresentation";
+import { REACTIVATE_SAME_TRAINER, REACTIVATE_TITLE, reactivateBody } from "./clientLeavePresentation";
 
 interface ReactivateConfirmProps {
     orgId: number;
@@ -28,22 +30,25 @@ interface ReactivateConfirmProps {
 export const ReactivateConfirm: React.FC<ReactivateConfirmProps> = (props) => {
     const orgRole = useSelector(selectOrgRole);
     const leads = orgRole === "org_owner" || orgRole === "org_manager";
-    return leads ? <ReactivateByLead {...props} /> : <ReactivateDialog {...props} trainerName={null} />;
+    return leads ? <ReactivateByLead {...props} /> : <ReactivateDialog {...props} leads={false} trainerName={null} />;
 };
 
 const ReactivateByLead: React.FC<ReactivateConfirmProps> = (props) => {
     const { seats } = useOrgTrainerSeats();
     const seat = seats.find((item) => item.trainerId === props.previousTrainerId);
-    return <ReactivateDialog {...props} trainerName={seat?.label ?? null} />;
+    const trainerName = props.previousTrainerId == null ? null : (seat?.label ?? REACTIVATE_SAME_TRAINER);
+    return <ReactivateDialog {...props} leads trainerName={trainerName} />;
 };
 
-const ReactivateDialog: React.FC<ReactivateConfirmProps & { trainerName: string | null }> = ({
+const ReactivateDialog: React.FC<ReactivateConfirmProps & { leads: boolean; trainerName: string | null }> = ({
     orgId,
     client,
     previousTrainerId,
+    leads,
     trainerName,
     onClose,
 }) => {
+    const { showSuccess } = useToast();
     const service = useClientServiceChange(orgId);
     const handover = useAppointmentHandover({
         orgId,
@@ -59,8 +64,12 @@ const ReactivateDialog: React.FC<ReactivateConfirmProps & { trainerName: string 
         clashing.length + changed.length + passing.length > 0;
 
     const confirm = async () => {
-        if (await service.run("reactivate", client.id, handover.decisions)) onClose();
-        else handover.refresh();
+        if (!(await service.run("reactivate", client.id, handover.decisions))) {
+            handover.refresh();
+            return;
+        }
+        onClose();
+        showSuccess(reactivatedLabel(client.name));
     };
 
     return (
@@ -75,7 +84,7 @@ const ReactivateDialog: React.FC<ReactivateConfirmProps & { trainerName: string 
             confirmVariant="primary"
             title={REACTIVATE_TITLE}
             confirmLabel={REACTIVATE_TITLE}
-            description={`${client.name}. ${REACTIVATE_BODY}`}
+            description={reactivateBody(client.name, leads, trainerName)}
             bodyContent={
                 hasBody ? (
                     <div className="flex flex-col gap-4">

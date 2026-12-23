@@ -19,8 +19,9 @@ import {
 } from "@nexia/shared";
 import type { RootState } from "@nexia/shared/store";
 import { assignableTrainers } from "@/components/organization/orgSupervisionList";
-import { ORG_COACHING_STOP_FAILED } from "@/components/organization/organizationPortalPresentation";
+import { ORG_COACHING_STOPPED, ORG_COACHING_STOP_FAILED } from "@/components/organization/organizationPortalPresentation";
 import { personLabel } from "@/components/organization/orgSupervisionCopy";
+import { useToast } from "@/components/ui/feedback";
 import { readOrgApiError } from "./useOrgGymForm";
 import { useClientDestination } from "./useClientDestination";
 import { useOrgCompany } from "./useOrgCompany";
@@ -38,6 +39,7 @@ export function useOrgStopCoaching() {
     const userId = useSelector((state: RootState) => selectUser(state)?.id ?? null);
     const { activeOrgId, org } = useOrgCompany();
     const companyReady = activeOrgId != null && org != null && org.is_personal === false;
+    const { showSuccess } = useToast();
     const [open, setOpen] = useState(false);
     const trainersQuery = useGetOrgSupervisionTrainersQuery(
         { orgId: activeOrgId ?? 0, includeWithoutClients: true },
@@ -84,6 +86,7 @@ export function useOrgStopCoaching() {
                 ...chosen,
             }).unwrap();
             close();
+            showSuccess(ORG_COACHING_STOPPED);
         } catch {
             // The modal shows the API text, and the list what has been taken meanwhile.
             destination.handover.refresh();

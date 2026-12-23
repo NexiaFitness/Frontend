@@ -144,6 +144,15 @@ export function releasedBody(count: number, clients: number): string {
     return `${verb} a quien ${clients === 1 ? "le" : "les"} asignes. Mientras tanto puedes ${cancel} en ${where}.`;
 }
 
+/** Dar de baja no cancela: la cita vuelve con el cliente si se le da de alta otra vez. */
+export function leavingBody(count: number, ownAgenda: boolean): string {
+    const agenda = ownAgenda ? "tu agenda" : "la agenda";
+    const where = ownAgenda ? "en tu agenda antes de seguir" : "en su ficha";
+    return count === 1
+        ? `No se cancela: sale de ${agenda} y vuelve si se le da de alta otra vez. Si no va a hacerse, cancélala ${where}.`
+        : `No se cancelan: salen de ${agenda} y vuelven si se le da de alta otra vez. Si no van a hacerse, cancélalas ${where}.`;
+}
+
 /** Lo lee el entrenador, que no asigna: lo hace un encargado. */
 export function unlinkedBody(count: number): string {
     const verb = count === 1 ? "Se queda sin entrenador y pasa" : "Se quedan sin entrenador y pasan";

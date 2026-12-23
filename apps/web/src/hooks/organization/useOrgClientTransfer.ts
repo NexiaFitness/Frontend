@@ -19,6 +19,7 @@ import {
     ORG_TRANSFER_FAILED,
     ORG_TRANSFER_SEATS_FAILED,
     movedLabel,
+    reactivatedLabel,
 } from "@/components/organization/orgClientTransferCopy";
 import { useToast } from "@/components/ui/feedback";
 import { useAppointmentHandover } from "./useAppointmentHandover";
@@ -112,6 +113,7 @@ export function useOrgClientTransfer({ kind, people, onDone }: TransferArg) {
         try {
             if (comesBack) {
                 await reactivate({ ...sent, clientId: people[0].clientId }).unwrap();
+                showSuccess(reactivatedLabel(people[0].name));
             } else {
                 const result = await transfer({
                     ...sent,

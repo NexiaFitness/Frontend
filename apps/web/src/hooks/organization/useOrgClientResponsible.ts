@@ -14,14 +14,16 @@ import {
     useReassignOrgClientMutation,
     type SupervisionRosterRow,
 } from "@nexia/shared";
-import { ORG_RESPONSIBLE_FAILED } from "@/components/organization/organizationPortalPresentation";
+import { ORG_RESPONSIBLE_FAILED, orgResponsibleSaved } from "@/components/organization/organizationPortalPresentation";
 import { personLabel } from "@/components/organization/orgSupervisionCopy";
+import { useToast } from "@/components/ui/feedback";
 import { readInvitationError } from "./useOrgAthleteInvite";
 import { useAppointmentHandover } from "./useAppointmentHandover";
 import { useOrgTrainerSeats } from "./useOrgTrainerSeats";
 
 export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
     const { activeOrgId, seats, soleGymId, ...seatsRead } = useOrgTrainerSeats();
+    const { showSuccess } = useToast();
     const [open, setOpen] = useState(false);
     const [assign, assignState] = useAssignOrgClientMutation();
     const [reassign, reassignState] = useReassignOrgClientMutation();
@@ -43,6 +45,8 @@ export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
             ),
         [client?.home_gym_id, client?.trainer_id, seats, soleGymId],
     );
+    const trainerName = choice.options.find((option) => option.value === trainerId)?.label ?? null;
+    const clientName = client == null ? "" : personLabel(client.nombre, client.apellidos);
     const sending = assignState.isLoading || reassignState.isLoading;
     const failed = assignState.isError ? assignState.error : reassignState.isError ? reassignState.error : null;
 
@@ -74,6 +78,7 @@ export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
                 await reassign({ ...body, previousTrainerId: client.trainer_id }).unwrap();
             }
             start(false);
+            if (trainerName != null) showSuccess(orgResponsibleSaved(clientName, trainerName));
         } catch {
             // The modal shows the API text, and the list what has been taken meanwhile.
             handover.refresh();
@@ -88,7 +93,7 @@ export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
         sending,
         handover,
         missing,
-        trainerName: choice.options.find((option) => option.value === trainerId)?.label ?? null,
+        trainerName,
         chooseTrainer: (id: number) => {
             setTrainerId(id);
             setMissing(false);
@@ -102,6 +107,6 @@ export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
         mode: responsibleAction(client?.trainer_id != null),
         options: choice.options,
         unavailable: choice.unavailable,
-        clientName: client == null ? "" : personLabel(client.nombre, client.apellidos),
+        clientName,
     };
 }
