@@ -29,7 +29,7 @@ export const ORG_CLIENT_HISTORY_NOT_FOLLOWED = "Sin seguimiento aún";
 export const ORG_CLIENT_HISTORY_LOADING = "Cargando ficha…";
 export const ORG_CLIENT_HISTORY_ERROR = "No se pudo cargar la ficha de este cliente.";
 export const ORG_CLIENT_HISTORY_MISSING = "Cliente no encontrado en esta empresa.";
-export const ORG_CLIENT_HISTORY_PANEL_LINK = "Ver ficha";
+export const ORG_CLIENT_HISTORY_PANEL_LINK = "Ver ficha completa";
 
 export const ORG_CLIENT_HISTORY_SECTION_TITLE = ORG_PORTAL_BLOCK_TITLE;
 export const ORG_CLIENT_HISTORY_META = ORG_PORTAL_META;

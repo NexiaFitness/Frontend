@@ -70,7 +70,7 @@ export const AppointmentHourEditor: React.FC<AppointmentHourEditorProps> = ({ it
                 />
             </div>
             <div className={APPOINTMENT_EDITOR_ACTIONS}>
-                <Button type="button" variant="ghost" onClick={onBack} disabled={checking}>
+                <Button type="button" variant="ghost-primary" onClick={onBack} disabled={checking}>
                     {APPOINTMENT_BACK}
                 </Button>
                 <Button

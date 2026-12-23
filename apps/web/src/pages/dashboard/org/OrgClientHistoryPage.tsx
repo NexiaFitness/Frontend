@@ -91,6 +91,8 @@ export default function OrgClientHistoryPage() {
                 open={responsible.open}
                 mode={responsible.mode}
                 clientName={responsible.clientName}
+                currentTrainerName={responsible.currentTrainerName}
+                trainerId={responsible.trainerId}
                 options={responsible.options}
                 unavailable={responsible.unavailable}
                 sending={responsible.sending}

@@ -18,7 +18,8 @@ export const NEXIA_PREMIUM_CONFIRM_AUXILIARY_CLASS = cn(
     "text-sm font-medium text-destructive",
 );
 
-/** Pie de formularios en modales premium (Cancelar + primary). */
+/** Pie de formularios en modales premium (Cancelar + primary). 44 px en móvil y tableta. */
 export const NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS = cn(
     "ml-auto flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:justify-end sm:gap-3",
+    "[&>button]:min-h-touch lg:[&>button]:min-h-0",
 );

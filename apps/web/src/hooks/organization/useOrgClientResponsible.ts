@@ -86,6 +86,7 @@ export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
         submit,
         sending,
         handover,
+        trainerId,
         trainerName,
         chooseTrainer: setTrainerId,
         error:
@@ -98,5 +99,9 @@ export function useOrgClientResponsible(client: SupervisionRosterRow | null) {
         options: choice.options,
         unavailable: choice.unavailable,
         clientName,
+        currentTrainerName:
+            client?.trainer_id == null
+                ? null
+                : personLabel(client.trainer_nombre ?? "", client.trainer_apellidos ?? ""),
     };
 }

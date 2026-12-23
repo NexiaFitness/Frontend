@@ -66,7 +66,7 @@ export const OrgStopCoachingModal: React.FC<OrgStopCoachingModalProps> = ({
             description={summary}
             footer={
                 <div className={NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS}>
-                    <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
+                    <Button type="button" variant="ghost-primary" onClick={onClose} disabled={busy}>
                         {ORG_INVITE_CANCEL}
                     </Button>
                     <Button

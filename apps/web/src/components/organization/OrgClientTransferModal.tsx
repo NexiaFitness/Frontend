@@ -66,7 +66,7 @@ export const OrgClientTransferModal: React.FC<OrgClientTransferModalProps> = ({
             description={transferSubject(people, transfer.originName)}
             footer={
                 <div className={NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS}>
-                    <Button type="button" variant="ghost" onClick={onClose} disabled={sending}>
+                    <Button type="button" variant="ghost-primary" onClick={onClose} disabled={sending}>
                         {ORG_INVITE_CANCEL}
                     </Button>
                     <Button type="submit" form={FORM_ID} disabled={!transfer.ready} isLoading={sending}>

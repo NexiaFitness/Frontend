@@ -24,7 +24,6 @@ import { ORG_TRANSFER_TITLE } from "./orgClientTransferCopy";
 import { orgClientsColumns } from "./orgClientsColumns";
 import { personLabel, unreadableRosterLabel } from "./orgSupervisionCopy";
 import { readClientView, type OrgClientView } from "./orgSupervisionList";
-import type { ServiceAction } from "@/hooks/clients/useClientServiceChange";
 import type { OrgClientPick } from "@/hooks/organization/useOrgClientPick";
 import {
     ORG_CLIENT_VIEW_ALL,
@@ -90,12 +89,7 @@ export interface OrgClientsViewProps {
     pick?: OrgClientPick | null;
     onMovePicked?: () => void;
     onMoveOpen?: () => void;
-    onLeave?: () => void;
     onReactivate?: () => void;
-    onPause?: () => void;
-    onResume?: () => void;
-    servicePending?: ServiceAction | null;
-    serviceError?: string | null;
     onRetry: () => void;
     onInvite: () => void;
     clientHref: (clientId: number) => string;
@@ -138,12 +132,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     pick = null,
     onMovePicked,
     onMoveOpen,
-    onLeave,
     onReactivate,
-    onPause,
-    onResume,
-    servicePending = null,
-    serviceError = null,
     onRetry,
     onInvite,
     clientHref,
@@ -305,12 +294,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
                 assignLabel={responsibleAction(openClient?.trainer_id != null)}
                 onAssign={onAssignResponsible}
                 onMove={pick == null ? undefined : onMoveOpen}
-                onLeave={onLeave}
                 onReactivate={onReactivate}
-                onPause={onPause}
-                onResume={onResume}
-                servicePending={servicePending}
-                serviceError={serviceError}
                 onClose={onCloseClient}
                 clientDetailHref={clientDetailHref}
                 today={today}

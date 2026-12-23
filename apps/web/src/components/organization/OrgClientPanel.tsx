@@ -1,37 +1,30 @@
 /**
- * OrgClientPanel.tsx — Resumen de un cliente sobre la lista.
- * Contexto: F1-P5b. La ficha es de lectura. F1-P4 añade Asignar o Reasignar.
- * Notas de mantenimiento: los datos son la fila del roster y, si existe, su motivo.
- * Pausar y Reanudar van junto a Dar de baja. El error de servicio se pinta aquí.
+ * OrgClientPanel.tsx — Resumen de un cliente sobre la lista: qué le pasa y quién lo lleva.
+ * Contexto: desde aquí se asigna o reasigna, se cambia de centro y se va a la ficha. Pausar y dar
+ * de baja solo están en la ficha.
+ * Notas de mantenimiento: los datos son la fila del roster y, si existe, su motivo. El marco, la
+ * cabecera y el pie son los de SidePanel.
  * @author Frontend Team
  * @since 2026-12-03
  */
 
-import React, { useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
-import { ORG_CLIENT_HISTORY_PANEL_LINK } from "./orgClientHistoryPresentation";
-import { ORG_TRANSFER_TITLE } from "./orgClientTransferCopy";
-import { ORG_COMPARE_ACTION } from "./orgComparePresentation";
 import type { SupervisionQueueItem, SupervisionRosterRow } from "@nexia/shared";
-import { Button } from "@/components/ui/buttons/Button";
-import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
 import {
-    LEAVE_TITLE,
-    PAUSE_ACTION,
-    PAUSE_CONFIRM_BODY,
-    PAUSE_LOADING,
     pausedBody,
     REACTIVATE_TITLE,
-    RESUME_ACTION,
-    RESUME_CONFIRM_BODY,
-    RESUME_LOADING,
     SERVICE_LABEL,
     SERVICE_PAUSED_LABEL,
 } from "@/components/clients/clientLeavePresentation";
-import type { ServiceAction } from "@/hooks/clients/useClientServiceChange";
 import { Badge } from "@/components/ui/Badge";
+import { ClientAvatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/buttons/Button";
+import { buttonClass } from "@/components/ui/buttons/buttonPresentation";
 import { SidePanel } from "@/components/ui/layout/SidePanel";
 import { NEXIA_TONE_BADGE_VARIANT } from "@/components/ui/tone/tonePresentation";
+import { ORG_CLIENT_HISTORY_PANEL_LINK } from "./orgClientHistoryPresentation";
+import { ORG_TRANSFER_TITLE } from "./orgClientTransferCopy";
 import {
     adherenceLabel,
     lastSessionLabel,
@@ -40,13 +33,14 @@ import {
     reasonLabel,
     severityTone,
 } from "./orgSupervisionCopy";
+import { ORG_TRAINER_ACTION } from "./orgTrainerPresentation";
 import {
     ORG_COLUMN_ADHERENCE,
     ORG_COLUMN_LAST_SESSION,
     ORG_COLUMN_NEXT_SESSION,
+    ORG_COLUMN_SITE,
     ORG_COLUMN_TRAINER,
     ORG_NO_TRAINER,
-    ORG_PANEL_CLOSE,
     ORG_PANEL_MISSING,
     ORG_PANEL_SATISFACTION,
     ORG_PORTAL_META,
@@ -62,194 +56,145 @@ export interface OrgClientPanelProps {
     onAssign: () => void;
     /** Cambiar de centro. Sin ella no hay más de un centro. */
     onMove?: () => void;
-    onLeave?: () => void;
     onReactivate?: () => void;
-    onPause?: () => void;
-    onResume?: () => void;
-    servicePending?: ServiceAction | null;
-    serviceError?: string | null;
     onClose: () => void;
     clientDetailHref: (clientId: number) => string;
     today?: Date;
 }
 
-function pauseToggleLabel(paused: boolean, pending: ServiceAction | null): string {
-    if (pending === "pause") return PAUSE_LOADING;
-    if (pending === "resume") return RESUME_LOADING;
-    return paused ? RESUME_ACTION : PAUSE_ACTION;
+const BLOCK = "flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-surface/50 px-3.5 py-3";
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+    return (
+        <div className="flex items-baseline justify-between gap-4 border-t border-border/60 py-3 first:border-t-0">
+            <dt className={ORG_PORTAL_META}>{label}</dt>
+            <dd className="text-right text-sm font-medium text-foreground">{children}</dd>
+        </div>
+    );
 }
 
 export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
     open,
-    client,
+    client: row,
     reason,
     missing,
     showSite,
     assignLabel,
     onAssign,
     onMove,
-    onLeave,
     onReactivate,
-    onPause,
-    onResume,
-    servicePending = null,
-    serviceError = null,
     onClose,
     clientDetailHref,
     today = new Date(),
 }) => {
-    const [confirmPause, setConfirmPause] = useState(false);
-    const left = client?.service_status === "left";
-    const paused = client?.service_status === "paused";
-    const busy = servicePending != null;
-    const pauseToggle = paused ? onResume : onPause;
+    const client = missing ? null : row;
+    if (client == null) {
+        return (
+            <SidePanel isOpen={open} onClose={onClose} ariaLabel={ORG_PANEL_MISSING} header={{ title: ORG_PANEL_MISSING }}>
+                {null}
+            </SidePanel>
+        );
+    }
+
+    const name = personLabel(client.nombre, client.apellidos);
+    const left = client.service_status === "left";
+    const paused = client.service_status === "paused";
+    const canMove = onMove != null && !left;
+    const site = client.home_gym_name != null && (showSite || canMove) ? client.home_gym_name : null;
+
     return (
-    <SidePanel
-        isOpen={open}
-        onClose={onClose}
-        ariaLabel={client == null ? ORG_PANEL_MISSING : personLabel(client.nombre, client.apellidos)}
-    >
-        <div className="flex h-full flex-col gap-4 p-5">
-            {missing || client == null ? (
-                <p className={ORG_PORTAL_META}>{ORG_PANEL_MISSING}</p>
-            ) : (
-                <>
-                    <div>
-                        <h2 className="text-lg font-medium">
-                            {personLabel(client.nombre, client.apellidos)}
-                        </h2>
-                        <Link
-                            to={clientDetailHref(client.client_id)}
-                            className={`${ORG_PORTAL_META} underline-offset-2 hover:underline`}
-                        >
-                            {ORG_CLIENT_HISTORY_PANEL_LINK}
-                        </Link>
-                        <div className="flex flex-wrap items-center gap-x-3">
-                            {client.home_gym_name && (showSite || onMove != null) ? (
-                                <p className={ORG_PORTAL_META}>{client.home_gym_name}</p>
-                            ) : null}
-                            {onMove != null && !left ? (
-                                <Button
-                                    type="button"
-                                    variant="ghost-primary"
-                                    size="sm"
-                                    className={ORG_COMPARE_ACTION}
-                                    onClick={onMove}
-                                    disabled={busy}
-                                >
-                                    {ORG_TRANSFER_TITLE}
-                                </Button>
-                            ) : null}
-                        </div>
-                    </div>
-                    {reason != null ? (
-                        <Badge variant={NEXIA_TONE_BADGE_VARIANT[severityTone(reason.severity)]}>
-                            {reasonLabel(reason.code)}
-                        </Badge>
-                    ) : null}
-                    <dl className="space-y-3 text-sm">
-                        {paused ? (
-                            <div>
-                                <dt className={ORG_PORTAL_META}>{SERVICE_LABEL}</dt>
-                                <dd className="font-medium">{SERVICE_PAUSED_LABEL}</dd>
-                                <dd className={ORG_PORTAL_META}>{pausedBody(client.trainer_id != null)}</dd>
-                            </div>
-                        ) : null}
-                        {reason?.code === "NO_PRIMARY" ? null : (
-                        <div>
-                            <dt className={ORG_PORTAL_META}>{ORG_COLUMN_TRAINER}</dt>
-                            <dd>
-                                {client.trainer_id == null
-                                    ? ORG_NO_TRAINER
-                                    : personLabel(client.trainer_nombre ?? "", client.trainer_apellidos ?? "")}
-                            </dd>
-                        </div>
-                        )}
-                        <div>
-                            <dt className={ORG_PORTAL_META}>{ORG_COLUMN_ADHERENCE}</dt>
-                            <dd>
-                                {adherenceLabel(
-                                    client.adherence_status,
-                                    client.adherence_completed,
-                                    client.adherence_due,
-                                    client.adherence_ratio,
-                                )}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className={ORG_PORTAL_META}>{ORG_COLUMN_LAST_SESSION}</dt>
-                            <dd>{lastSessionLabel(client.last_completed_on, today)}</dd>
-                        </div>
-                        <div>
-                            <dt className={ORG_PORTAL_META}>{ORG_COLUMN_NEXT_SESSION}</dt>
-                            <dd>{nextSessionLabel(client.next_session_on, today)}</dd>
-                        </div>
-                        {client.satisfaction_rating != null ? (
-                            <div>
-                                <dt className={ORG_PORTAL_META}>{ORG_PANEL_SATISFACTION}</dt>
-                                <dd>{`${client.satisfaction_rating} / 5`}</dd>
-                            </div>
-                        ) : null}
-                    </dl>
-                </>
-            )}
-            {serviceError ? (
-                <p role="alert" className="text-sm text-destructive">
-                    {serviceError}
-                </p>
-            ) : null}
-            <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
-                <Button type="button" variant="ghost" onClick={onClose}>
-                    {ORG_PANEL_CLOSE}
-                </Button>
-                {client == null ? null : left ? (
+        <SidePanel
+            isOpen={open}
+            onClose={onClose}
+            ariaLabel={name}
+            header={{
+                title: name,
+                subtitle: site ?? undefined,
+                leading: (
+                    <ClientAvatar
+                        clientId={client.client_id}
+                        nombre={client.nombre}
+                        apellidos={client.apellidos}
+                        size="lg"
+                    />
+                ),
+            }}
+            footer={
+                <div className="flex flex-col gap-1">
                     <Button
                         type="button"
-                        onClick={onReactivate}
-                        disabled={busy}
+                        className={`${ORG_TRAINER_ACTION} w-full`}
+                        onClick={left ? onReactivate : onAssign}
                     >
-                        {REACTIVATE_TITLE}
+                        {left ? REACTIVATE_TITLE : assignLabel}
                     </Button>
-                ) : (
-                    <div className="flex flex-wrap justify-end gap-2">
-                        {pauseToggle ? (
-                            <Button
-                                type="button"
-                                variant="ghost-primary"
-                                onClick={() => setConfirmPause(true)}
-                                disabled={busy}
-                                isLoading={servicePending === "pause" || servicePending === "resume"}
-                            >
-                                {pauseToggleLabel(paused, servicePending)}
-                            </Button>
-                        ) : null}
-                        {onLeave ? (
-                            <Button type="button" variant="danger" onClick={onLeave} disabled={busy}>
-                                {LEAVE_TITLE}
-                            </Button>
-                        ) : null}
-                        <Button type="button" onClick={onAssign} disabled={busy}>
-                            {assignLabel}
+                    <Link
+                        to={clientDetailHref(client.client_id)}
+                        className={buttonClass("ghost-primary", "sm", `${ORG_TRAINER_ACTION} w-full`)}
+                    >
+                        {ORG_CLIENT_HISTORY_PANEL_LINK}
+                    </Link>
+                </div>
+            }
+        >
+            <div className="flex flex-col gap-3">
+                {reason != null ? (
+                    <Badge variant={NEXIA_TONE_BADGE_VARIANT[severityTone(reason.severity)]} className="self-start">
+                        {reasonLabel(reason.code)}
+                    </Badge>
+                ) : null}
+                {paused ? (
+                    <div className={BLOCK}>
+                        <div>
+                            <p className={ORG_PORTAL_META}>{SERVICE_LABEL}</p>
+                            <p className="text-sm font-medium text-foreground">{SERVICE_PAUSED_LABEL}</p>
+                            <p className={ORG_PORTAL_META}>{pausedBody(client.trainer_id != null)}</p>
+                        </div>
+                    </div>
+                ) : null}
+                <div className={BLOCK}>
+                    <div className="min-w-0">
+                        <p className={ORG_PORTAL_META}>{ORG_COLUMN_TRAINER}</p>
+                        <p className="break-words text-sm font-medium text-foreground">
+                            {client.trainer_id == null
+                                ? ORG_NO_TRAINER
+                                : personLabel(client.trainer_nombre ?? "", client.trainer_apellidos ?? "")}
+                        </p>
+                    </div>
+                </div>
+                {canMove ? (
+                    <div className={BLOCK}>
+                        <div className="min-w-0">
+                            <p className={ORG_PORTAL_META}>{ORG_COLUMN_SITE}</p>
+                            <p className="break-words text-sm font-medium text-foreground">{site ?? "—"}</p>
+                        </div>
+                        <Button
+                            type="button"
+                            variant="ghost-primary"
+                            className={ORG_TRAINER_ACTION}
+                            onClick={onMove}
+                            aria-label={ORG_TRANSFER_TITLE}
+                        >
+                            Cambiar
                         </Button>
                     </div>
-                )}
+                ) : null}
+                <dl>
+                    <Fact label={ORG_COLUMN_ADHERENCE}>
+                        {adherenceLabel(
+                            client.adherence_status,
+                            client.adherence_completed,
+                            client.adherence_due,
+                            client.adherence_ratio,
+                        )}
+                    </Fact>
+                    <Fact label={ORG_COLUMN_LAST_SESSION}>{lastSessionLabel(client.last_completed_on, today)}</Fact>
+                    <Fact label={ORG_COLUMN_NEXT_SESSION}>{nextSessionLabel(client.next_session_on, today)}</Fact>
+                    {client.satisfaction_rating != null ? (
+                        <Fact label={ORG_PANEL_SATISFACTION}>{`${client.satisfaction_rating} / 5`}</Fact>
+                    ) : null}
+                </dl>
             </div>
-            <NexiaPremiumConfirmModal
-                isOpen={confirmPause}
-                onClose={() => {
-                    if (busy) return;
-                    setConfirmPause(false);
-                }}
-                onConfirm={() => {
-                    pauseToggle?.();
-                    setConfirmPause(false);
-                }}
-                title={paused ? RESUME_ACTION : PAUSE_ACTION}
-                confirmLabel={paused ? RESUME_ACTION : PAUSE_ACTION}
-                confirmVariant="primary"
-                description={paused ? RESUME_CONFIRM_BODY : PAUSE_CONFIRM_BODY}
-            />
-        </div>
-    </SidePanel>
+        </SidePanel>
     );
 };

@@ -71,7 +71,7 @@ export const OrgGymModal: React.FC<OrgGymModalProps> = ({
             title={creating ? ORG_GYM_CREATE_TITLE : ORG_GYM_EDIT_TITLE}
             footer={
                 <div className={NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS}>
-                    <Button type="button" variant="ghost" onClick={onClose} disabled={sending}>
+                    <Button type="button" variant="ghost-primary" onClick={onClose} disabled={sending}>
                         {ORG_INVITE_CANCEL}
                     </Button>
                     <Button type="submit" form="org-gym-form" isLoading={sending}>

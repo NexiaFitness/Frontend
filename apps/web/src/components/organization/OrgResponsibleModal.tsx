@@ -18,19 +18,24 @@ import type { AppointmentHandover } from "@/hooks/organization/useAppointmentHan
 import { AppointmentHandoverBlock } from "./AppointmentHandoverBlock";
 import { OrgTrainerPickerField } from "./OrgTrainerPickerField";
 import {
+    ORG_COLUMN_TRAINER,
     ORG_INVITE_CANCEL,
     ORG_RESPONSIBLE_REQUIRED,
 } from "./organizationPortalPresentation";
+import { currentTrainerLabel, ORG_TRAINER_NEW, responsibleTitle } from "./orgTrainerPresentation";
 
 export interface OrgResponsibleModalProps {
     open: boolean;
     mode: "Asignar" | "Reasignar";
     clientName: string;
+    /** Quien lo lleva ahora. */
+    currentTrainerName: string | null;
     options: readonly SearchOption<number>[];
     unavailable: ReadonlyMap<number, string>;
     sending: boolean;
     error: string | null;
     /** El elegido. */
+    trainerId: number | null;
     trainerName: string | null;
     handover: AppointmentHandover;
     onChoose: (trainerId: number) => void;
@@ -42,10 +47,12 @@ export const OrgResponsibleModal: React.FC<OrgResponsibleModalProps> = ({
     open,
     mode,
     clientName,
+    currentTrainerName,
     options,
     unavailable,
     sending,
     error,
+    trainerId,
     trainerName,
     handover,
     onChoose,
@@ -62,18 +69,18 @@ export const OrgResponsibleModal: React.FC<OrgResponsibleModalProps> = ({
             isOpen={open}
             onClose={onClose}
             isLoading={sending}
-            title={mode}
-            description={clientName}
+            title={responsibleTitle(mode, clientName)}
+            description={currentTrainerLabel(currentTrainerName)}
             footer={
                 <div className={NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS}>
-                    <Button type="button" variant="ghost" onClick={onClose} disabled={sending}>
+                    <Button type="button" variant="ghost-primary" onClick={onClose} disabled={sending}>
                         {ORG_INVITE_CANCEL}
                     </Button>
                     <Button
                         type="submit"
                         form="org-responsible-form"
                         isLoading={sending}
-                        disabled={trainerName == null || !handover.ready}
+                        disabled={trainerId == null || !handover.ready}
                     >
                         {mode}
                     </Button>
@@ -83,9 +90,10 @@ export const OrgResponsibleModal: React.FC<OrgResponsibleModalProps> = ({
             <form id="org-responsible-form" className="flex flex-col gap-4" onSubmit={submit}>
                 {error != null ? <Alert variant="error" title={error} /> : null}
                 <OrgTrainerPickerField
+                    legend={mode === "Asignar" ? ORG_COLUMN_TRAINER : ORG_TRAINER_NEW}
                     options={options}
                     unavailable={unavailable}
-                    trainerName={trainerName}
+                    trainerId={trainerId}
                     prompt={ORG_RESPONSIBLE_REQUIRED}
                     disabled={sending}
                     onChoose={onChoose}

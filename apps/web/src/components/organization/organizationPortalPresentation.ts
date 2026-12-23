@@ -355,13 +355,10 @@ export const ORG_CENTER_FILTER_ALL = "Todos los centros";
 export const ORG_CELL_EMPTY = "—";
 
 export const ORG_PANEL_CLOSE = "Cerrar";
-export const ORG_RESPONSIBLE_PICK = "Elegir entrenador";
-export const ORG_RESPONSIBLE_CHANGE = "Elegir otro entrenador";
 export const ORG_RESPONSIBLE_SEARCH = "Nombre del entrenador";
 export const ORG_RESPONSIBLE_EMPTY = "No hay entrenadores con ese nombre.";
 export const ORG_RESPONSIBLE_REQUIRED = "Elige un entrenador.";
 export const ORG_RESPONSIBLE_FAILED = "No se pudo cambiar el responsable.";
-export const ORG_RESPONSIBLE_CHOSEN = "Entrenador";
 export const ORG_REMOVE = "Quitar";
 export const ORG_REMOVE_TITLE = "Quitar de la empresa";
 export const ORG_REMOVE_FAILED = "No se pudo quitar de la empresa.";

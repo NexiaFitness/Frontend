@@ -64,7 +64,7 @@ export const OrgCreateCompanyModal: React.FC<OrgCreateCompanyModalProps> = ({
             title={ORG_CONTEXT_CREATE}
             footer={
                 <div className={NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS}>
-                    <Button type="button" variant="ghost" onClick={onClose} disabled={sending}>
+                    <Button type="button" variant="ghost-primary" onClick={onClose} disabled={sending}>
                         {ORG_CONTEXT_CANCEL}
                     </Button>
                     <Button type="submit" form="org-create-company" isLoading={sending}>

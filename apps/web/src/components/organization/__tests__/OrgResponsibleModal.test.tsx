@@ -30,10 +30,12 @@ function open(mode: "Asignar" | "Reasignar", trainerName: string | null, ready =
             open
             mode={mode}
             clientName="Lia Costa"
+            currentTrainerName={mode === "Asignar" ? null : "Bruno Gil"}
             options={[{ value: 34, label: "Leo Invitado" }]}
             unavailable={new Map()}
             sending={false}
             error={null}
+            trainerId={trainerName == null ? null : 34}
             trainerName={trainerName}
             handover={{ ...handover, ready }}
             onChoose={vi.fn()}
@@ -52,6 +54,13 @@ describe("OrgResponsibleModal", () => {
 
     it("con entrenador elegido se puede confirmar", () => {
         expect(open("Asignar", "Leo Invitado")).toBeEnabled();
+    });
+
+    it("dice de quién es el cliente y enseña a los entrenadores sin abrir otra lista", () => {
+        open("Reasignar", null);
+        expect(screen.getByRole("dialog", { name: "Reasignar a Lia Costa" })).toBeInTheDocument();
+        expect(screen.getByText("Entrenador actual: Bruno Gil")).toBeInTheDocument();
+        expect(screen.getByRole("radio", { name: /Leo Invitado/ })).not.toBeChecked();
     });
 
     it("con citas por resolver sigue desactivado", () => {

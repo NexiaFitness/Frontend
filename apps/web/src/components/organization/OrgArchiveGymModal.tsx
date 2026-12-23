@@ -55,7 +55,7 @@ export const OrgArchiveGymModal: React.FC<OrgArchiveGymModalProps> = ({
                 description={<span className="font-medium text-foreground">{gymName}</span>}
                 footer={
                     <div className={NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS}>
-                        <Button type="button" variant="ghost" onClick={onClose}>
+                        <Button type="button" variant="ghost-primary" onClick={onClose}>
                             {ORG_INVITE_CANCEL}
                         </Button>
                         <Button type="button" onClick={onMoveClients} isLoading={readingClients}>
@@ -87,10 +87,10 @@ export const OrgArchiveGymModal: React.FC<OrgArchiveGymModalProps> = ({
             }
             footer={
                 <div className={NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS}>
-                    <Button type="button" variant="ghost" onClick={onClose} disabled={sending}>
+                    <Button type="button" variant="ghost-primary" onClick={onClose} disabled={sending}>
                         {ORG_INVITE_CANCEL}
                     </Button>
-                    <Button type="button" variant="danger" onClick={onConfirm} isLoading={sending}>
+                    <Button type="button" variant="outline-destructive" onClick={onConfirm} isLoading={sending}>
                         {ORG_GYM_ARCHIVE_CONFIRM}
                     </Button>
                 </div>

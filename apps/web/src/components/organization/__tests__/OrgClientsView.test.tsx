@@ -6,11 +6,10 @@
  * @since 2026-12-02
  */
 
-import { act, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { SupervisionRosterRow } from "@nexia/shared";
 import { render } from "@/test-utils/render";
-import { RESUME_CONFIRM_BODY } from "@/components/clients/clientLeavePresentation";
 import { OrgClientsView, type OrgClientsViewProps } from "../OrgClientsView";
 import { filterRoster, readClientView } from "../orgSupervisionList";
 
@@ -129,36 +128,14 @@ describe("OrgClientsView", () => {
         expect(screen.queryByText(/no se pudo leer|no se pudieron leer/)).not.toBeInTheDocument();
     });
 
-    it("quien está en pausa lo dice en Estado y su ficha ofrece Reanudar", async () => {
+    it("quien está en pausa lo dice en Estado y en el panel, que no ofrece pausar ni dar de baja", () => {
         const paused = { ...ana, service_status: "paused" as const };
-        const onResume = vi.fn();
-        render(
-            <OrgClientsView
-                {...props({ clients: [paused], openClient: paused, onPause: vi.fn(), onResume })}
-            />,
-        );
+        render(<OrgClientsView {...props({ clients: [paused], openClient: paused })} />);
         expect(screen.getAllByText("En pausa").length).toBeGreaterThan(1);
-        expect(screen.queryByRole("button", { name: "Pausar" })).not.toBeInTheDocument();
-        act(() => {
-            screen.getByRole("button", { name: "Reanudar" }).click();
-        });
-        expect(onResume).not.toHaveBeenCalled();
-        expect(await screen.findByText(RESUME_CONFIRM_BODY)).toBeInTheDocument();
-        const confirmButtons = screen.getAllByRole("button", { name: "Reanudar" });
-        act(() => {
-            confirmButtons[confirmButtons.length - 1]?.click();
-        });
-        expect(onResume).toHaveBeenCalledOnce();
-    });
-
-    it("pinta el error de servicio en la ficha", () => {
-        render(
-            <OrgClientsView
-                {...props({ openClient: ana, onPause: vi.fn(), serviceError: "Este cliente no está en pausa." })}
-            />,
-        );
-        expect(screen.getByRole("alert")).toHaveTextContent("Este cliente no está en pausa.");
-        expect(screen.getByRole("button", { name: "Pausar" })).toBeInTheDocument();
+        for (const name of ["Pausar", "Reanudar", "Dar de baja"]) {
+            expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+        }
+        expect(screen.getByRole("link", { name: "Ver ficha completa" })).toBeInTheDocument();
     });
 });
 

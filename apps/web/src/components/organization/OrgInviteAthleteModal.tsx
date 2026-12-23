@@ -82,7 +82,7 @@ export const OrgInviteAthleteModal: React.FC<OrgInviteAthleteModalProps> = ({
             footer={
                 sent ? null : (
                     <div className={NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS}>
-                        <Button type="button" variant="ghost" onClick={onClose} disabled={sending}>
+                        <Button type="button" variant="ghost-primary" onClick={onClose} disabled={sending}>
                             {ORG_INVITE_CANCEL}
                         </Button>
                         <Button type="submit" form="org-invite-athlete" isLoading={sending}>

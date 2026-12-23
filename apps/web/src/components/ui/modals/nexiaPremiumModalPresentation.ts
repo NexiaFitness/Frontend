@@ -105,7 +105,7 @@ export const NEXIA_PREMIUM_MODAL_FOOTER_CLASS = cn(
 );
 
 export const NEXIA_PREMIUM_MODAL_FOOTER_ROW_CLASS =
-    "flex items-center justify-between gap-3";
+    "flex items-center justify-between gap-3 [&_button]:min-h-touch lg:[&_button]:min-h-0";
 
 export const NEXIA_PREMIUM_MODAL_CLOSE_BTN_CLASS = NEXIA_LAYER_CLOSE;
 
