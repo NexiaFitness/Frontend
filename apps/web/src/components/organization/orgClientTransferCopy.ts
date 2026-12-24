@@ -7,6 +7,7 @@
  */
 
 import type { TransferPerson, TransferPlan } from "@nexia/shared";
+import { actionTitle } from "@/components/clients/clientLeavePresentation";
 
 export const ORG_TRANSFER_TITLE = "Cambiar de centro";
 export const ORG_TRANSFER_GYM = "Nuevo centro";
@@ -43,10 +44,14 @@ function namesOf(people: readonly TransferPerson[]): string {
     return namesLabel(people.map((person) => person.name));
 }
 
-export function transferSubject(people: readonly TransferPerson[], originName: string | null): string {
-    const who = people.length === 1 ? people[0].name : `${people.length} clientes`;
-    if (originName == null) return who;
-    return people.length === 1 ? `${who} · ${originName}` : `${who} de ${originName}`;
+export function transferTitle(action: string, people: readonly TransferPerson[]): string {
+    return actionTitle(action, people.length === 1 ? people[0].name : `${people.length} clientes`);
+}
+
+/** Nada si salen de centros distintos o el suyo ya no existe. */
+export function originLabel(originName: string | null, comesBack: boolean): string | undefined {
+    if (originName == null) return undefined;
+    return `${comesBack ? "Centro anterior" : "Centro actual"}: ${originName}`;
 }
 
 function whyLabel(people: readonly TransferPerson[], gymName: string): string {

@@ -53,13 +53,13 @@ describe("DeleteClientModal", () => {
 
     it("no renderiza nada si isOpen=false", () => {
         render(<DeleteClientModal {...defaultProps} isOpen={false} />);
-        expect(screen.queryByRole("heading", { name: "Desvincular cliente" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
     it("renderiza título y descripción", () => {
         render(<DeleteClientModal {...defaultProps} />);
         expect(
-            screen.getByRole("heading", { name: "Desvincular cliente" })
+            screen.getByRole("heading", { name: `Desvincular a ${mockClient.nombre} ${mockClient.apellidos}` })
         ).toBeInTheDocument();
         expect(
             screen.getByText(/El cliente sigue en la empresa\. Dejas de ser su responsable/)
@@ -68,8 +68,8 @@ describe("DeleteClientModal", () => {
             screen.getByText(/No es dar de baja/)
         ).toBeInTheDocument();
         expect(
-            screen.getByText(`${mockClient.nombre} ${mockClient.apellidos}`)
-        ).toBeInTheDocument();
+            screen.getAllByText(new RegExp(`${mockClient.nombre} ${mockClient.apellidos}`))
+        ).toHaveLength(1);
     });
 
     it("muestra la descripción del modal con el nombre del cliente", () => {
@@ -78,8 +78,8 @@ describe("DeleteClientModal", () => {
             screen.getByText(/reasignarte el cliente/)
         ).toBeInTheDocument();
         expect(
-            screen.getByText(`${mockClient.nombre} ${mockClient.apellidos}`)
-        ).toBeInTheDocument();
+            screen.getAllByText(new RegExp(`${mockClient.nombre} ${mockClient.apellidos}`))
+        ).toHaveLength(1);
     });
 
     it("ejecuta onClose al pulsar 'Cancelar'", async () => {

@@ -28,11 +28,11 @@ test.describe("Clients — Delete (unlink)", () => {
       .getByRole("button", { name: /desvincular cliente/i })
       .click();
     await expect(
-      page.getByRole("dialog").getByRole("button", { name: /desvincular cliente/i })
+      page.getByRole("dialog").getByRole("button", { name: "Desvincular", exact: true })
     ).toBeVisible({ timeout: 5_000 });
     await page
       .getByRole("dialog")
-      .getByRole("button", { name: /desvincular cliente/i })
+      .getByRole("button", { name: "Desvincular", exact: true })
       .click();
 
     await expect(page).toHaveURL(/\/dashboard\/clients/, { timeout: 15_000 });

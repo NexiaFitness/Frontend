@@ -32,6 +32,7 @@ import {
     SERVICE_ZONE_TITLE,
     UNLINK_RECOVERY_HINT,
     UNLINK_TITLE,
+    actionTitle,
 } from "./clientLeavePresentation";
 import {
     CLIENT_SERVICE_ZONE_ACTIONS,
@@ -165,10 +166,10 @@ export const ClientServiceZone: React.FC<ClientServiceZoneProps> = ({ client, on
                 }}
                 onConfirm={() => void confirmPause()}
                 isLoading={service.pending === "pause"}
-                title={PAUSE_ACTION}
+                title={actionTitle(PAUSE_ACTION, name)}
                 confirmLabel={PAUSE_ACTION}
                 confirmVariant="primary"
-                description={`${name}. ${PAUSE_CONFIRM_BODY}`}
+                description={PAUSE_CONFIRM_BODY}
                 bodyContent={
                     service.error ? (
                         <p role="alert" className="text-sm text-destructive">
@@ -185,10 +186,10 @@ export const ClientServiceZone: React.FC<ClientServiceZoneProps> = ({ client, on
                 }}
                 onConfirm={() => void confirmResume()}
                 isLoading={service.pending === "resume"}
-                title={RESUME_ACTION}
+                title={actionTitle(RESUME_ACTION, name)}
                 confirmLabel={RESUME_ACTION}
                 confirmVariant="primary"
-                description={`${name}. ${RESUME_CONFIRM_BODY}`}
+                description={RESUME_CONFIRM_BODY}
                 bodyContent={
                     service.error ? (
                         <p role="alert" className="text-sm text-destructive">

@@ -22,6 +22,7 @@ import {
     SERVICE_ACTIVE_LABEL,
     SERVICE_LABEL,
     SERVICE_PAUSED_LABEL,
+    actionTitle,
     pausedBody,
 } from "@/components/clients/clientLeavePresentation";
 import { Button } from "@/components/ui/buttons/Button";
@@ -31,6 +32,7 @@ import { ORG_TRAINER_ACTION } from "./orgTrainerPresentation";
 import { ORG_PORTAL_META, ORG_PORTAL_SECTION, ORG_PORTAL_SECTION_TITLE } from "./organizationPortalPresentation";
 
 export interface OrgClientServiceCardProps {
+    clientName: string;
     status: ServiceStatus;
     hasTrainer: boolean;
     pending: ServiceAction | null;
@@ -42,6 +44,7 @@ export interface OrgClientServiceCardProps {
 }
 
 export const OrgClientServiceCard: React.FC<OrgClientServiceCardProps> = ({
+    clientName,
     status,
     hasTrainer,
     pending,
@@ -112,7 +115,7 @@ export const OrgClientServiceCard: React.FC<OrgClientServiceCardProps> = ({
                     if (paused) onResume();
                     else onPause();
                 }}
-                title={toggle}
+                title={actionTitle(toggle, clientName)}
                 confirmLabel={toggle}
                 confirmVariant="primary"
                 description={paused ? RESUME_CONFIRM_BODY : PAUSE_CONFIRM_BODY}

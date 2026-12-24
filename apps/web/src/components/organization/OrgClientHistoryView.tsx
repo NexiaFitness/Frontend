@@ -163,6 +163,7 @@ function ClientRecord({
     const empty = sections.filter((section) => section.empty != null);
     const service = (
         <OrgClientServiceCard
+            clientName={personLabel(history.nombre, history.apellidos)}
             status={history.service_status}
             hasTrainer={hasTrainer}
             pending={servicePending}

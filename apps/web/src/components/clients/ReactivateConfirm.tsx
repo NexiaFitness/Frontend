@@ -18,18 +18,20 @@ import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
 import { useClientServiceChange } from "@/hooks/clients/useClientServiceChange";
 import { useAppointmentHandover } from "@/hooks/organization/useAppointmentHandover";
 import { useOrgTrainerSeats } from "@/hooks/organization/useOrgTrainerSeats";
-import { REACTIVATE_SAME_TRAINER, REACTIVATE_TITLE, reactivateBody } from "./clientLeavePresentation";
+import { REACTIVATE_SAME_TRAINER, REACTIVATE_TITLE, actionTitle, reactivateBody } from "./clientLeavePresentation";
 
 interface ReactivateConfirmProps {
     orgId: number;
     client: { id: number; name: string };
     previousTrainerId: number | null;
+    /** Espacio propio de un entrenador: es dueño, pero quien vuelve es su cliente. */
+    personal: boolean;
     onClose: () => void;
 }
 
 export const ReactivateConfirm: React.FC<ReactivateConfirmProps> = (props) => {
     const orgRole = useSelector(selectOrgRole);
-    const leads = orgRole === "org_owner" || orgRole === "org_manager";
+    const leads = !props.personal && (orgRole === "org_owner" || orgRole === "org_manager");
     return leads ? <ReactivateByLead {...props} /> : <ReactivateDialog {...props} leads={false} trainerName={null} />;
 };
 
@@ -82,9 +84,9 @@ const ReactivateDialog: React.FC<ReactivateConfirmProps & { leads: boolean; trai
             isLoading={busy}
             confirmDisabled={!handover.ready}
             confirmVariant="primary"
-            title={REACTIVATE_TITLE}
+            title={actionTitle(REACTIVATE_TITLE, client.name)}
             confirmLabel={REACTIVATE_TITLE}
-            description={reactivateBody(client.name, leads, trainerName)}
+            description={reactivateBody(leads, trainerName)}
             bodyContent={
                 hasBody ? (
                     <div className="flex flex-col gap-4">

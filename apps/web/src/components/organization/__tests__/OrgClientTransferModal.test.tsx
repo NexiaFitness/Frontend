@@ -85,7 +85,8 @@ describe("OrgClientTransferModal", () => {
     it("no guarda hasta elegir entrenador para quien pierde el suyo", async () => {
         const onDone = vi.fn();
         render(<OrgClientTransferModal people={[adria, unai]} onClose={vi.fn()} onDone={onDone} />);
-        expect(screen.getByText("2 clientes de Centro Sur")).toBeInTheDocument();
+        expect(screen.getByRole("dialog")).toHaveAccessibleName("Cambiar de centro a 2 clientes");
+        expect(screen.getByText("Centro actual: Centro Sur")).toBeInTheDocument();
         expect(screen.queryByRole("option", { name: "Centro Sur" })).not.toBeInTheDocument();
 
         pick("Nuevo centro", "58");
@@ -177,6 +178,7 @@ describe("OrgClientTransferModal", () => {
                 onClose={onClose}
             />,
         );
+        expect(screen.getByRole("dialog")).toHaveAccessibleName("Volver a dar de alta a Ana Costa");
         expect(screen.getByLabelText("Nuevo centro")).toHaveValue("58");
         expect(net.reactivate).not.toHaveBeenCalled();
         expect(save("Volver a dar de alta")).toBeDisabled();

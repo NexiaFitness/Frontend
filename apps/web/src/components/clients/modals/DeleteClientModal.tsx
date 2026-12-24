@@ -14,18 +14,14 @@ import type { RootState } from "@nexia/shared/store";
 
 import { APPOINTMENTS_FAILED, releasedTitle, unlinkedBody } from "@/components/organization/appointmentHandoverCopy";
 import { Alert, useToast } from "@/components/ui/feedback";
-import {
-    NexiaPremiumConfirmModal,
-    NEXIA_PREMIUM_CONFIRM_AUXILIARY_CLASS,
-    NEXIA_PREMIUM_MODAL_ENTITY_EMPHASIS_CLASS,
-} from "@/components/ui/modals";
+import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
 import { useForgetUnlinkedClient } from "@/hooks/clients/useForgetUnlinkedClient";
 import { useAppointmentsAhead } from "@/hooks/organization/useAppointmentsAhead";
 import {
     UNLINK_BODY,
     UNLINK_CONFIRM,
     UNLINK_RECOVERY_HINT,
-    UNLINK_TITLE,
+    actionTitle,
     unlinkedLabel,
 } from "../clientLeavePresentation";
 
@@ -81,12 +77,8 @@ export const DeleteClientModal: React.FC<DeleteClientModalProps> = ({
             onConfirm={handleUnlink}
             isLoading={isLoading}
             loadingConfirmLabel="Desvinculando…"
-            title={UNLINK_TITLE}
-            description={
-                <>
-                    <span className={NEXIA_PREMIUM_MODAL_ENTITY_EMPHASIS_CLASS}>{clientName}</span>
-                </>
-            }
+            title={actionTitle(UNLINK_CONFIRM, clientName)}
+            description={UNLINK_BODY}
             bodyContent={
                 <div className="space-y-3">
                     {error != null ? <Alert variant="error" compact title={error} /> : null}
@@ -99,7 +91,6 @@ export const DeleteClientModal: React.FC<DeleteClientModalProps> = ({
                         />
                     ) : null}
                     {ahead.failed ? <Alert variant="warning" compact title={APPOINTMENTS_FAILED} /> : null}
-                    <p className={NEXIA_PREMIUM_CONFIRM_AUXILIARY_CLASS}>{UNLINK_BODY}</p>
                     <p className="text-sm leading-relaxed text-muted-foreground">
                         {UNLINK_RECOVERY_HINT}
                     </p>

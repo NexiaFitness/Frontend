@@ -149,7 +149,7 @@ describe("ClientSettingsTab", () => {
             );
 
             // Modal no debe estar visible inicialmente
-            expect(screen.queryByRole("heading", { name: /desvincular cliente/i })).not.toBeInTheDocument();
+            expect(screen.queryByRole("heading", { name: "Desvincular a Juan Pérez" })).not.toBeInTheDocument();
 
             // Click en botón de desvincular
             const unlinkButton = screen.getByRole("button", { name: /desvincular cliente/i });
@@ -157,7 +157,7 @@ describe("ClientSettingsTab", () => {
 
             // Modal debe estar visible
             await waitFor(() => {
-                expect(screen.getByRole("heading", { name: /desvincular cliente/i })).toBeInTheDocument();
+                expect(screen.getByRole("heading", { name: "Desvincular a Juan Pérez" })).toBeInTheDocument();
             });
         });
 
@@ -172,7 +172,7 @@ describe("ClientSettingsTab", () => {
             await user.click(unlinkButton);
 
             await waitFor(() => {
-                expect(screen.getByRole("heading", { name: /desvincular cliente/i })).toBeInTheDocument();
+                expect(screen.getByRole("heading", { name: "Desvincular a Juan Pérez" })).toBeInTheDocument();
             });
 
             // Cerrar modal con Cancelar
@@ -180,7 +180,7 @@ describe("ClientSettingsTab", () => {
             await user.click(cancelButton);
 
             await waitFor(() => {
-                expect(screen.queryByRole("heading", { name: /desvincular cliente/i })).not.toBeInTheDocument();
+                expect(screen.queryByRole("heading", { name: "Desvincular a Juan Pérez" })).not.toBeInTheDocument();
             });
         });
 
@@ -195,7 +195,7 @@ describe("ClientSettingsTab", () => {
             await user.click(unlinkButton);
 
             await waitFor(() => {
-                expect(screen.getByRole("heading", { name: /desvincular cliente/i })).toBeInTheDocument();
+                expect(screen.getByRole("heading", { name: "Desvincular a Juan Pérez" })).toBeInTheDocument();
             });
 
             // Confirmar eliminación (buscar el botón dentro del modal, no el del tab)
@@ -219,7 +219,7 @@ describe("ClientSettingsTab", () => {
 
             // Modal debe cerrarse
             await waitFor(() => {
-                expect(screen.queryByRole("heading", { name: /desvincular cliente/i })).not.toBeInTheDocument();
+                expect(screen.queryByRole("heading", { name: "Desvincular a Juan Pérez" })).not.toBeInTheDocument();
             });
         });
 
@@ -238,7 +238,7 @@ describe("ClientSettingsTab", () => {
                     screen.getByText(/El cliente sigue en la empresa\. Dejas de ser su responsable/)
                 ).toBeInTheDocument();
                 expect(
-                    screen.getByText(`${mockClient.nombre} ${mockClient.apellidos}`)
+                    screen.getByRole("dialog", { name: `Desvincular a ${mockClient.nombre} ${mockClient.apellidos}` })
                 ).toBeInTheDocument();
             });
         });

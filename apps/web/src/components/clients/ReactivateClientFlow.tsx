@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/buttons";
 import { ResourceQueryState } from "@/components/ui/feedback";
 import { NexiaPremiumModal } from "@/components/ui/modals";
 import { NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS } from "@/components/ui/modals/nexiaPremiumConfirmPresentation";
-import { REACTIVATE_CLOSE, REACTIVATE_READING, REACTIVATE_TITLE } from "./clientLeavePresentation";
+import { REACTIVATE_CLOSE, REACTIVATE_READING, REACTIVATE_TITLE, actionTitle } from "./clientLeavePresentation";
 import { ReactivateConfirm } from "./ReactivateConfirm";
 
 interface ReactivateClientFlowProps {
@@ -35,8 +35,7 @@ export const ReactivateClientFlow: React.FC<ReactivateClientFlowProps> = ({ orgI
             <NexiaPremiumModal
                 isOpen
                 onClose={onClose}
-                title={REACTIVATE_TITLE}
-                description={client.name}
+                title={actionTitle(REACTIVATE_TITLE, client.name)}
                 footer={
                     <div className={NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS}>
                         <Button type="button" variant="ghost-primary" onClick={onClose}>
@@ -79,6 +78,7 @@ export const ReactivateClientFlow: React.FC<ReactivateClientFlowProps> = ({ orgI
             orgId={orgId}
             client={client}
             previousTrainerId={data.previous_trainer_id}
+            personal={data.is_personal}
             onClose={onClose}
         />
     );

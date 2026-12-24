@@ -28,8 +28,9 @@ import {
     ORG_TRANSFER_UNCHANGED,
     needTrainerGroup,
     nobodyWorksThere,
+    originLabel,
     sameGroup,
-    transferSubject,
+    transferTitle,
     type TransferGroup,
 } from "./orgClientTransferCopy";
 import { ORG_INVITE_CANCEL, ORG_PORTAL_META } from "./organizationPortalPresentation";
@@ -53,7 +54,7 @@ export const OrgClientTransferModal: React.FC<OrgClientTransferModalProps> = ({
 }) => {
     const transfer = useOrgClientTransfer({ kind, people, onDone });
     const { plan, gymName, sending } = transfer;
-    const title = kind === "reactivate" ? REACTIVATE_TITLE : ORG_TRANSFER_TITLE;
+    const action = kind === "reactivate" ? REACTIVATE_TITLE : ORG_TRANSFER_TITLE;
     const need = plan == null ? null : needTrainerGroup(plan, gymName);
     const same = plan == null ? null : sameGroup(plan, gymName);
 
@@ -62,15 +63,15 @@ export const OrgClientTransferModal: React.FC<OrgClientTransferModalProps> = ({
             isOpen
             onClose={onClose}
             isLoading={sending}
-            title={title}
-            description={transferSubject(people, transfer.originName)}
+            title={transferTitle(action, people)}
+            description={originLabel(transfer.originName, kind === "reactivate")}
             footer={
                 <div className={NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS}>
                     <Button type="button" variant="ghost-primary" onClick={onClose} disabled={sending}>
                         {ORG_INVITE_CANCEL}
                     </Button>
                     <Button type="submit" form={FORM_ID} disabled={!transfer.ready} isLoading={sending}>
-                        {title}
+                        {action}
                     </Button>
                 </div>
             }

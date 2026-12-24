@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ReactivateConfirm } from "@/components/clients/ReactivateConfirm";
 import { useClientDestination } from "@/hooks/organization/useClientDestination";
 import { useOrgClientAppointments } from "@/hooks/organization/useOrgClientAppointments";
+import { setMockAuthState } from "@/test-utils/mocks/reactReduxMocks";
 import { render } from "@/test-utils/render";
 import { OrgClientAppointments } from "../OrgClientAppointments";
 import { OrgRemoveMemberModal } from "../OrgRemoveMemberModal";
@@ -68,6 +69,7 @@ function Card() {
 describe("citas en las pantallas de empresa", () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        setMockAuthState({ orgRole: null });
         net.rows = [appointment({ id: 7 }), appointment({ id: 8, kind: "event", session_type: null, title: "Revisión", place: null })];
         net.cancel.mockReturnValue({ unwrap: () => Promise.resolve({}) });
         net.reactivate.mockReturnValue({ unwrap: () => Promise.resolve({}) });
@@ -120,14 +122,38 @@ describe("citas en las pantallas de empresa", () => {
     it("el entrenador que recupera a su cliente ve volver sus citas y no pide el equipo", async () => {
         const onClose = vi.fn();
         render(
-            <ReactivateConfirm orgId={49} client={{ id: 1, name: "Lia Costa" }} previousTrainerId={56} onClose={onClose} />,
+            <ReactivateConfirm
+                orgId={49}
+                client={{ id: 1, name: "Lia Costa" }}
+                previousTrainerId={56}
+                personal={false}
+                onClose={onClose}
+            />,
         );
         expect(net.asked).toHaveBeenCalledWith(expect.objectContaining({ clientIds: [1], gymId: null, trainerId: null }));
         expect(screen.getByText("Vuelven a tu agenda (2)")).toBeInTheDocument();
-        expect(screen.getByText("Vuelves a entrenar a Lia Costa.")).toBeInTheDocument();
+        expect(screen.getByRole("dialog")).toHaveAccessibleName("Volver a dar de alta a Lia Costa");
+        expect(screen.getByText("Vuelves a ser su entrenador.")).toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", { name: "Volver a dar de alta" }));
         await waitFor(() => expect(onClose).toHaveBeenCalled());
         expect(net.reactivate).toHaveBeenCalledWith(expect.objectContaining({ clientId: 1, appointments: [] }));
         expect(net.success).toHaveBeenCalledWith("Lia Costa vuelve a estar de alta.");
+    });
+
+    it.each([
+        [true, "Vuelves a ser su entrenador."],
+        [false, "Vuelve con su entrenador."],
+    ])("al dueño de un espacio personal (%s) se le habla de su propio cliente", (personal, text) => {
+        setMockAuthState({ orgRole: "org_owner" });
+        render(
+            <ReactivateConfirm
+                orgId={49}
+                client={{ id: 1, name: "Lia Costa" }}
+                previousTrainerId={56}
+                personal={personal}
+                onClose={vi.fn()}
+            />,
+        );
+        expect(screen.getByText(text)).toBeInTheDocument();
     });
 });

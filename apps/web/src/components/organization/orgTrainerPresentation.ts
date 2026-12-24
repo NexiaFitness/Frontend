@@ -7,6 +7,7 @@
  * @since 9.2.0
  */
 
+import { actionTitle } from "@/components/clients/clientLeavePresentation";
 import { cn } from "@/lib/utils";
 
 export const ORG_TRAINER_LEGEND = "text-xs font-semibold uppercase tracking-[0.14em] text-primary";
@@ -51,7 +52,7 @@ export function trainerInitials(name: string): string {
 }
 
 export function responsibleTitle(mode: "Asignar" | "Reasignar", clientName: string): string {
-    return mode === "Asignar" ? `Asignar entrenador a ${clientName}` : `Reasignar a ${clientName}`;
+    return actionTitle(mode === "Asignar" ? "Asignar entrenador" : mode, clientName);
 }
 
 export function currentTrainerLabel(trainerName: string | null): string {

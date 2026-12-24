@@ -35,6 +35,12 @@ describe("LeaveClientModal", () => {
         expect(onConfirm).not.toHaveBeenCalled();
     });
 
+    it("el título dice a quién y el texto no lo repite", () => {
+        open();
+        expect(screen.getByRole("dialog")).toHaveAccessibleName("Dar de baja a Ana García");
+        expect(screen.getAllByText(/Ana García/)).toHaveLength(1);
+    });
+
     it("avisa de las citas que tiene por delante, según de quién sea la agenda", () => {
         open(vi.fn(), 4);
         expect(screen.getByText("Tiene 4 citas por delante")).toBeInTheDocument();

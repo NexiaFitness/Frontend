@@ -10,10 +10,7 @@ import { LEAVE_REASONS, selectOrgRole, type LeaveReason } from "@nexia/shared";
 import { APPOINTMENTS_FAILED, leavingBody, releasedTitle } from "@/components/organization/appointmentHandoverCopy";
 import { Alert } from "@/components/ui/feedback";
 import { FormSelect, Input } from "@/components/ui/forms";
-import {
-    NexiaPremiumConfirmModal,
-    NEXIA_PREMIUM_MODAL_ENTITY_EMPHASIS_CLASS,
-} from "@/components/ui/modals";
+import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
 import {
     LEAVE_COMPANY_BODY,
     LEAVE_CONFIRM,
@@ -25,6 +22,7 @@ import {
     REASON_HINT,
     REASON_LABEL,
     REASON_PLACEHOLDER,
+    actionTitle,
 } from "../clientLeavePresentation";
 
 interface LeaveClientModalProps {
@@ -75,17 +73,11 @@ export const LeaveClientModal: React.FC<LeaveClientModalProps> = ({
             }}
             isLoading={isLoading}
             loadingConfirmLabel={LEAVE_LOADING}
-            title={LEAVE_TITLE}
+            title={actionTitle(LEAVE_TITLE, name)}
             confirmLabel={LEAVE_CONFIRM}
             confirmVariant="destructive"
             confirmDisabled={reason == null}
-            description={
-                <>
-                    <span className={NEXIA_PREMIUM_MODAL_ENTITY_EMPHASIS_CLASS}>{name}</span>
-                    {". "}
-                    {personal ? LEAVE_PERSONAL_BODY : LEAVE_COMPANY_BODY}
-                </>
-            }
+            description={personal ? LEAVE_PERSONAL_BODY : LEAVE_COMPANY_BODY}
             bodyContent={
                 <div className="space-y-3">
                     {appointments > 0 ? (

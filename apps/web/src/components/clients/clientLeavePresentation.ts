@@ -8,6 +8,11 @@ import type { LeaveReason } from "@nexia/shared";
 
 export const LEAVE_UNDO_MS = 8000;
 
+/** Título de una ventana sobre alguien. El botón que la abre y el que confirma dicen solo la acción. */
+export function actionTitle(action: string, who: string): string {
+    return `${action} a ${who}`;
+}
+
 export const LEAVE_TITLE = "Dar de baja";
 export const LEAVE_CONFIRM = "Dar de baja";
 export const LEAVE_PERSONAL_BODY =
@@ -44,9 +49,9 @@ export const REACTIVATE_BODY = "Vuelve a entrenar con este cliente.";
 /** Mientras se lee el nombre. */
 export const REACTIVATE_SAME_TRAINER = "su entrenador";
 /** Quien lleva el centro no entrena: se le dice con quién vuelve. */
-export function reactivateBody(clientName: string, leads: boolean, trainerName: string | null): string {
-    if (!leads) return `Vuelves a entrenar a ${clientName}.`;
-    return trainerName == null ? `${clientName} vuelve sin entrenador.` : `${clientName} vuelve con ${trainerName}.`;
+export function reactivateBody(leads: boolean, trainerName: string | null): string {
+    if (!leads) return "Vuelves a ser su entrenador.";
+    return trainerName == null ? "Vuelve sin entrenador." : `Vuelve con ${trainerName}.`;
 }
 export const REACTIVATE_READING = "Comprobando su centro y su entrenador";
 export const REACTIVATE_CLOSE = "Cerrar";
