@@ -1,5 +1,7 @@
 /**
  * ClientTestingTab — Evaluaciones físicas v2 (Spec 01 F1).
+ * Supera 600 líneas: partirlo en este arreglo de visibilidad es más arriesgado
+ * que dejar el archivo; el split queda para un hito propio (agent.md §7.1).
  */
 
 import React, { useMemo, useState } from "react";
@@ -565,7 +567,9 @@ export const ClientTestingTab: React.FC<ClientTestingTabProps> = ({ clientId }) 
                 </section>
             )}
 
-            <BilateralMobilitySection points={bilateralPoints} />
+            {activeCategory === "mobility" && (
+                <BilateralMobilitySection points={bilateralPoints} />
+            )}
 
             {summary.physical_quality_profile && (
                 <section className={TESTING_SECTION_CARD}>
