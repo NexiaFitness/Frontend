@@ -27,6 +27,8 @@ import { useClientServiceStatus } from "@/hooks/clients/useClientServiceStatus";
 import { Alert } from "@/components/ui/feedback/Alert";
 import { LoadingSpinner } from "@/components/ui/feedback/LoadingSpinner";
 import { ResourceQueryState } from "@/components/ui/feedback/ResourceQueryState";
+import { extractHttpStatus } from "@/components/ui/feedback/resourceQueryStateContract";
+import { ClientWrongContextState } from "@/components/clients/ClientWrongContextState";
 import { useClientDetail } from "@nexia/shared/hooks/clients/useClientDetail";
 import { TabsBar } from "@/components/ui/tabs";
 // Tabs components - estáticos (carga inmediata)
@@ -237,6 +239,15 @@ export const ClientDetail: React.FC = () => {
 
     // Error state — pantalla completa (404 / 403 / fallo de carga)
     if (hasError || !client) {
+        const status = extractHttpStatus(clientError);
+        if (status === 403) {
+            return (
+                <ClientWrongContextState
+                    clientId={clientId}
+                    fallbackPath="/dashboard/clients"
+                />
+            );
+        }
         return (
             <ResourceQueryState
                 error={clientError ?? { status: 404 }}

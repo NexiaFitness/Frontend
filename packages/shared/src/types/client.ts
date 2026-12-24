@@ -91,6 +91,14 @@ export const TRAINING_DAY_LABELS: Record<TrainingDayValue, string> = {
     Sunday: "D",
 };
 
+/** GET /clients/{id}/open-contexts */
+export interface ClientOpenContext {
+    org_id: number;
+    name: string;
+    is_personal: boolean;
+    org_role: string;
+}
+
 // ========================================
 // CLIENT ENTITY (Response de GET/POST/PUT)
 // ========================================

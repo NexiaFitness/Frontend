@@ -33,6 +33,7 @@ import {
     ORG_CONTEXT_LIST_FAILED,
     ORG_CONTEXT_SWITCH_FAILED,
 } from "@/components/organization/organizationPortalPresentation";
+import { requestLeaveAppointmentForm } from "@/lib/appointmentLeaveGuard";
 
 function readApiDetail(error: unknown, fallback: string): string {
     if (typeof error === "object" && error !== null && "data" in error) {
@@ -69,8 +70,12 @@ export function useOrgContextSwitch() {
     const [switchError, setSwitchError] = useState<string | null>(null);
     const [createError, setCreateError] = useState<string | null>(null);
 
-    const enter = async (org: OrganizationWithRoleOut): Promise<boolean> => {
+    const enter = async (
+        org: OrganizationWithRoleOut,
+        returnPath?: string,
+    ): Promise<boolean> => {
         if (org.id === activeOrgId) return true;
+        if (!(await requestLeaveAppointmentForm())) return false;
         setSwitchError(null);
         setSwitching(true);
         try {
@@ -78,7 +83,7 @@ export function useOrgContextSwitch() {
             const refresh = await readRefreshToken();
             await switchOrg({ orgId: org.id, refresh_token: refresh }).unwrap();
             dispatch(baseApi.util.resetApiState());
-            navigate(contextEntryPath(org), { replace: true });
+            navigate(returnPath ?? contextEntryPath(org), { replace: true });
             return true;
         } catch (error) {
             setSwitchError(readApiDetail(error, ORG_CONTEXT_SWITCH_FAILED));

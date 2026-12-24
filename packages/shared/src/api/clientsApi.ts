@@ -22,6 +22,7 @@ import type {
     ClientTrainersListResponse,
     RecentActivityResponse,
     ClientPreviewResponse,
+    ClientOpenContext,
     ClientRatingCreate,
     ClientRatingUpdate,
     ClientRatingOut,
@@ -237,6 +238,13 @@ export const clientsApi = baseApi.injectEndpoints({
                 const { clientId } = resolveGetClientQueryArg(arg);
                 return [{ type: "Client", id: clientId }];
             },
+        }),
+
+        getClientOpenContexts: builder.query<ClientOpenContext[], number>({
+            query: (clientId) => ({
+                url: `/clients/${clientId}/open-contexts`,
+                method: "GET",
+            }),
         }),
 
         /**
@@ -1304,6 +1312,7 @@ export const {
     useGetCurrentClientProfileQuery,
     useCompleteAthleteOnboardingMutation,
     useGetClientQuery,
+    useGetClientOpenContextsQuery,
     useLazyGetClientQuery,
     useGetClientTrainersQuery,
     useLazyGetClientTrainersQuery,
