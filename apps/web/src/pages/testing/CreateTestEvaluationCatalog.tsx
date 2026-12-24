@@ -3,8 +3,7 @@
  *
  * Ruta: /dashboard/testing/register-evaluation
  * Query: clientId, category, testId (opcional)
- * Por encima de 400 líneas: es el formulario de catálogo anterior, extraído entero
- * para que el alta corta de 1RM no lo haga crecer.
+ * El protocolo, el alta propia y el resultado viven en paneles hermanos.
  */
 
 import React, { useEffect, useMemo, useState } from "react";
@@ -12,7 +11,6 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
 import {
-    TEST_CATEGORIES,
     useCreateTestEvaluation,
     type PhysicalTestOut,
     type TestCategory,
@@ -22,82 +20,39 @@ import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
 import type { RootState } from "@nexia/shared/store";
 import { Button } from "@/components/ui/buttons";
 import { Alert, LoadingSpinner, useToast } from "@/components/ui/feedback";
-import {
-    Checkbox,
-    CollapsibleFormGroup,
-    DatePickerButton,
-    FormCombobox,
-    FormField,
-    Input,
-    Textarea,
-} from "@/components/ui/forms";
-
-const FORM_VARIANT = "premium" as const;
 import { PageTitle, DashboardFixedFooter } from "@/components/dashboard/shared";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { cn } from "@/lib/utils";
+import { CreateTestEvaluationCatalogProtocol } from "./CreateTestEvaluationCatalogProtocol";
+import { CreateTestEvaluationCatalogResult } from "./CreateTestEvaluationCatalogResult";
+import { CreateTestEvaluationCustomPanel } from "./CreateTestEvaluationCustomPanel";
 import {
     CREATE_EVAL_BACK_LABEL,
-    CREATE_EVAL_CATEGORY_LABEL,
-    CREATE_EVAL_CREATE_TOGGLE,
-    CREATE_EVAL_CUSTOM_PANEL,
-    CREATE_EVAL_EMPTY_HINT,
+    CREATE_EVAL_CANCEL,
+    CREATE_EVAL_ERROR,
     CREATE_EVAL_FOOTER_ACTIONS,
     CREATE_EVAL_FOOTER_BTN,
     CREATE_EVAL_FORM_BODY,
     CREATE_EVAL_FORM_CARD,
+    CREATE_EVAL_FORM_DIVIDER,
     CREATE_EVAL_GLOW,
     CREATE_EVAL_HEADER,
-    CREATE_EVAL_LOADING_ROW,
-    CREATE_EVAL_PAGE,
-    CREATE_EVAL_TITLE_WRAP,
-    CREATE_EVAL_VALUE_GRID,
-    CREATE_EVAL_CANCEL,
-    CREATE_EVAL_CLIENT_LABEL,
-    CREATE_EVAL_CONDITIONS_LABEL,
-    CREATE_EVAL_CONDITIONS_PLACEHOLDER,
-    CREATE_EVAL_FORM_DIVIDER,
-    CREATE_EVAL_OPTIONAL_TITLE,
-    CREATE_EVAL_SECTION,
-    CREATE_EVAL_SECTION_TITLE,
-    CREATE_EVAL_SUBMIT_CTA,
-    CREATE_EVAL_SURFACE_PLACEHOLDER,
-    CREATE_EVAL_UNIT_PLACEHOLDER,
-    CREATE_EVAL_VALUE_PLACEHOLDER,
-    CREATE_EVAL_VALUE_PLACEHOLDER_TIME,
-    CREATE_EVAL_NOTES_PLACEHOLDER,
-    CREATE_EVAL_CREATE_TEST_SUBMIT,
-    CREATE_EVAL_CREATE_TEST_TOGGLE,
-    CREATE_EVAL_CUSTOM_DESCRIPTION,
-    CREATE_EVAL_CUSTOM_FREQUENCY,
-    CREATE_EVAL_CUSTOM_NAME,
-    CREATE_EVAL_CUSTOM_UNIT,
-    CREATE_EVAL_DATE_LABEL,
-    CREATE_EVAL_BASELINE_LABEL,
-    CREATE_EVAL_ERROR,
-    CREATE_EVAL_INVALID_VALUE,
     CREATE_EVAL_INVALID_TIME,
+    CREATE_EVAL_INVALID_VALUE,
+    CREATE_EVAL_LOADING_ROW,
     CREATE_EVAL_MISSING_CLIENT,
     CREATE_EVAL_MISSING_TRAINER,
-    CREATE_EVAL_NOTES_LABEL,
+    CREATE_EVAL_PAGE,
     CREATE_EVAL_PAGE_SUBTITLE,
     CREATE_EVAL_PAGE_SUBTITLE_RETEST,
     CREATE_EVAL_PAGE_TITLE,
     CREATE_EVAL_SELECT_TEST,
-    CREATE_EVAL_STRENGTH_PR_HINT,
     CREATE_EVAL_SUBMIT,
+    CREATE_EVAL_SUBMIT_CTA,
     CREATE_EVAL_SUCCESS,
-    CREATE_EVAL_SURFACE_LABEL,
-    CREATE_EVAL_TEST_LABEL,
-    CREATE_EVAL_TEST_PLACEHOLDER,
-    CREATE_EVAL_UNIT_LABEL,
-    CREATE_EVAL_VALUE_LABEL,
-    CREATE_EVAL_VALUE_TIME_HINT,
-    TEST_CATEGORY_OPTIONS,
+    CREATE_EVAL_TITLE_WRAP,
     isStrengthRmUnit,
-    isTimeUnit,
     parseEvaluationValue,
-    unitSelectOptions,
 } from "./createTestEvaluationPresentation";
 import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 
@@ -212,6 +167,10 @@ export const CreateTestEvaluationCatalog: React.FC = () => {
         isStrengthRmUnit(selectedTest.category as TestCategory, unit) &&
         (selectedTest.primary_exercise_id != null ||
             selectedTest.linked_exercise_id != null);
+
+    const clientLabel = client
+        ? `${client.nombre} ${client.apellidos ?? ""}`.trim()
+        : `Cliente #${clientId}`;
 
     const handleCreateCustomTest = async () => {
         setFormError(null);
@@ -348,225 +307,57 @@ export const CreateTestEvaluationCatalog: React.FC = () => {
                         <NexiaGlassAccentRim />
                         <div className={CREATE_EVAL_FORM_DIVIDER} aria-hidden />
                         <div className={CREATE_EVAL_FORM_BODY}>
-                    {formError && <Alert variant="error">{formError}</Alert>}
+                            {formError && <Alert variant="error">{formError}</Alert>}
 
-                    <section className={CREATE_EVAL_SECTION} aria-label="Protocolo">
-                        <p className={CREATE_EVAL_SECTION_TITLE}>Protocolo</p>
-
-                    <FormField label={CREATE_EVAL_CLIENT_LABEL} variant={FORM_VARIANT}>
-                        <Input
-                            variant={FORM_VARIANT}
-                            value={
-                                client
-                                    ? `${client.nombre} ${client.apellidos ?? ""}`.trim()
-                                    : `Cliente #${clientId}`
-                            }
-                            readOnly
-                            disabled
-                        />
-                    </FormField>
-
-                    <FormField label={CREATE_EVAL_CATEGORY_LABEL} variant={FORM_VARIANT}>
-                        <FormCombobox
-                            size="sm"
-                            variant={FORM_VARIANT}
-                            value={filterCategory}
-                            options={TEST_CATEGORY_OPTIONS.map((option) => ({
-                                value: option.value,
-                                label: option.label,
-                            }))}
-                            onChange={(next) => {
-                                setFilterCategory(next as TestCategory);
-                                setSelectedTestId("");
-                            }}
-                            ariaLabel={CREATE_EVAL_CATEGORY_LABEL}
-                        />
-                    </FormField>
-
-                    <FormField label={CREATE_EVAL_TEST_LABEL} variant={FORM_VARIANT}>
-                        <FormCombobox
-                            size="sm"
-                            variant={FORM_VARIANT}
-                            value={selectedTestId === "" ? "" : String(selectedTestId)}
-                            placeholder={CREATE_EVAL_TEST_PLACEHOLDER}
-                            options={testOptions}
-                            onChange={(next) => {
-                                setSelectedTestId(next ? Number.parseInt(next, 10) : "");
-                            }}
-                            ariaLabel={CREATE_EVAL_TEST_LABEL}
-                        />
-                        {tests.length === 0 && (
-                            <p className={CREATE_EVAL_EMPTY_HINT}>
-                                No hay evaluaciones en esta categoría. Crea una nueva abajo.
-                            </p>
-                        )}
-                    </FormField>
-
-                    <div>
-                        <Button
-                            type="button"
-                            variant="ghost-primary"
-                            size="sm"
-                            className={CREATE_EVAL_CREATE_TOGGLE}
-                            onClick={() => setShowCustomForm((prev) => !prev)}
-                        >
-                            {CREATE_EVAL_CREATE_TEST_TOGGLE}
-                        </Button>
-                    </div>
-                    </section>
-
-                    {showCustomForm && (
-                        <section className={CREATE_EVAL_CUSTOM_PANEL}>
-                            <NexiaGlassAccentRim />
-                            <FormField
-                                label={CREATE_EVAL_CUSTOM_NAME}
-                                required
-                                variant={FORM_VARIANT}
-                            >
-                                <Input
-                                    variant={FORM_VARIANT}
-                                    value={customName}
-                                    onChange={(event) => setCustomName(event.target.value)}
-                                    placeholder="Nombre visible en el catálogo"
-                                />
-                            </FormField>
-                            <FormField
-                                label={CREATE_EVAL_CUSTOM_UNIT}
-                                required
-                                variant={FORM_VARIANT}
-                            >
-                                <FormCombobox
-                                    size="sm"
-                                    variant={FORM_VARIANT}
-                                    value={customUnit}
-                                    options={unitSelectOptions(customUnit)}
-                                    placeholder={CREATE_EVAL_UNIT_PLACEHOLDER}
-                                    onChange={setCustomUnit}
-                                    ariaLabel={CREATE_EVAL_CUSTOM_UNIT}
-                                />
-                            </FormField>
-                            <FormField label={CREATE_EVAL_CUSTOM_FREQUENCY} variant={FORM_VARIANT}>
-                                <Input
-                                    variant={FORM_VARIANT}
-                                    type="number"
-                                    min={1}
-                                    value={customFrequency}
-                                    onChange={(event) => setCustomFrequency(event.target.value)}
-                                    placeholder="Semanas entre retests (opcional)"
-                                />
-                            </FormField>
-                            <Textarea
-                                variant={FORM_VARIANT}
-                                label={CREATE_EVAL_CUSTOM_DESCRIPTION}
-                                value={customDescription}
-                                onChange={(event) => setCustomDescription(event.target.value)}
-                                rows={2}
+                            <CreateTestEvaluationCatalogProtocol
+                                clientLabel={clientLabel}
+                                filterCategory={filterCategory}
+                                selectedTestId={selectedTestId}
+                                testOptions={testOptions}
+                                testsEmpty={tests.length === 0}
+                                onCategoryChange={(next) => {
+                                    setFilterCategory(next);
+                                    setSelectedTestId("");
+                                }}
+                                onTestChange={setSelectedTestId}
+                                onToggleCustomForm={() =>
+                                    setShowCustomForm((prev) => !prev)
+                                }
                             />
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                disabled={isCreatingCustom || isCreatingTest}
-                                onClick={() => void handleCreateCustomTest()}
-                            >
-                                {isCreatingCustom || isCreatingTest
-                                    ? "Creando…"
-                                    : CREATE_EVAL_CREATE_TEST_SUBMIT}
-                            </Button>
-                        </section>
-                    )}
 
-                    <div className={CREATE_EVAL_FORM_DIVIDER} aria-hidden />
+                            {showCustomForm && (
+                                <CreateTestEvaluationCustomPanel
+                                    customName={customName}
+                                    customUnit={customUnit}
+                                    customFrequency={customFrequency}
+                                    customDescription={customDescription}
+                                    isCreating={isCreatingCustom || isCreatingTest}
+                                    onNameChange={setCustomName}
+                                    onUnitChange={setCustomUnit}
+                                    onFrequencyChange={setCustomFrequency}
+                                    onDescriptionChange={setCustomDescription}
+                                    onSubmit={() => void handleCreateCustomTest()}
+                                />
+                            )}
 
-                    <section className={CREATE_EVAL_SECTION} aria-label="Resultado">
-                        <p className={CREATE_EVAL_SECTION_TITLE}>Resultado</p>
-
-                    <div className={CREATE_EVAL_VALUE_GRID}>
-                        <FormField label={CREATE_EVAL_VALUE_LABEL} required variant={FORM_VARIANT}>
-                            <Input
-                                variant={FORM_VARIANT}
-                                type="text"
-                                inputMode={isTimeUnit(unit) ? "text" : "decimal"}
+                            <CreateTestEvaluationCatalogResult
                                 value={value}
-                                onChange={(event) => setValue(event.target.value)}
-                                placeholder={
-                                    isTimeUnit(unit)
-                                        ? CREATE_EVAL_VALUE_PLACEHOLDER_TIME
-                                        : CREATE_EVAL_VALUE_PLACEHOLDER
-                                }
-                                helperText={
-                                    isTimeUnit(unit) ? CREATE_EVAL_VALUE_TIME_HINT : undefined
-                                }
+                                unit={unit}
+                                testDate={testDate}
+                                isBaseline={isBaseline}
+                                surface={surface}
+                                conditions={conditions}
+                                notes={notes}
+                                selectedTest={selectedTest}
+                                showStrengthPrHint={showStrengthPrHint}
+                                onValueChange={setValue}
+                                onUnitChange={setUnit}
+                                onDateChange={setTestDate}
+                                onBaselineChange={setIsBaseline}
+                                onSurfaceChange={setSurface}
+                                onConditionsChange={setConditions}
+                                onNotesChange={setNotes}
                             />
-                        </FormField>
-                        <FormField label={CREATE_EVAL_UNIT_LABEL} required variant={FORM_VARIANT}>
-                            <FormCombobox
-                                size="sm"
-                                variant={FORM_VARIANT}
-                                value={unit}
-                                options={unitSelectOptions(unit)}
-                                placeholder={CREATE_EVAL_UNIT_PLACEHOLDER}
-                                onChange={setUnit}
-                                ariaLabel={CREATE_EVAL_UNIT_LABEL}
-                            />
-                        </FormField>
-                    </div>
-
-                    <FormField label={CREATE_EVAL_DATE_LABEL} variant={FORM_VARIANT}>
-                        <DatePickerButton
-                            label="Elegir fecha del test"
-                            variant="form"
-                            controlVariant={FORM_VARIANT}
-                            value={testDate}
-                            onChange={setTestDate}
-                        />
-                    </FormField>
-
-                    <Checkbox
-                        label={CREATE_EVAL_BASELINE_LABEL}
-                        checked={isBaseline}
-                        onChange={(event) => setIsBaseline(event.target.checked)}
-                    />
-                    </section>
-
-                    <CollapsibleFormGroup title={CREATE_EVAL_OPTIONAL_TITLE}>
-                    <FormField label={CREATE_EVAL_SURFACE_LABEL} variant={FORM_VARIANT}>
-                        <Input
-                            variant={FORM_VARIANT}
-                            value={surface}
-                            onChange={(event) => setSurface(event.target.value)}
-                            placeholder={CREATE_EVAL_SURFACE_PLACEHOLDER}
-                        />
-                    </FormField>
-
-                    <FormField label={CREATE_EVAL_CONDITIONS_LABEL} variant={FORM_VARIANT}>
-                        <Input
-                            variant={FORM_VARIANT}
-                            value={conditions}
-                            onChange={(event) => setConditions(event.target.value)}
-                            placeholder={CREATE_EVAL_CONDITIONS_PLACEHOLDER}
-                        />
-                    </FormField>
-
-                    <Textarea
-                        variant={FORM_VARIANT}
-                        label={CREATE_EVAL_NOTES_LABEL}
-                        value={notes}
-                        onChange={(event) => setNotes(event.target.value)}
-                        placeholder={CREATE_EVAL_NOTES_PLACEHOLDER}
-                        rows={3}
-                    />
-                    </CollapsibleFormGroup>
-
-                    {showStrengthPrHint && (
-                        <Alert variant="info">{CREATE_EVAL_STRENGTH_PR_HINT}</Alert>
-                    )}
-
-                    {selectedTest && (
-                        <p className={CREATE_EVAL_EMPTY_HINT}>
-                            Categoría: {TEST_CATEGORIES[selectedTest.category as TestCategory]?.label ?? selectedTest.category}
-                        </p>
-                    )}
                         </div>
                     </div>
 
