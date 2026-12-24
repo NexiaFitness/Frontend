@@ -119,7 +119,7 @@ export function useOrgClientTransfer({ kind, people, onDone }: TransferArg) {
                     ...sent,
                     clientIds: people.map((person) => person.clientId),
                 }).unwrap();
-                showSuccess(movedLabel(result.moved, gymName));
+                showSuccess(movedLabel(result.moved, gymName, people.length === 1 ? people[0].name : null));
             }
             onDone();
         } catch (caught) {

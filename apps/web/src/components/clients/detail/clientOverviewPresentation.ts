@@ -52,6 +52,7 @@ export const OVERVIEW_ACTIVITY_LABELS = {
     gymHistoryLink: "Historial gym",
     emptyTitle: "Sin sesiones completadas",
     emptyDetail: "Programa la primera sesión para empezar a registrar actividad.",
+    emptyLeft: "No completó ninguna sesión.",
     emptyCta: "Ir a Sesiones",
     loadEmpty: "Aún no hay cargas registradas por el atleta en sesiones completadas.",
     loadRecent: "Últimas cargas registradas",

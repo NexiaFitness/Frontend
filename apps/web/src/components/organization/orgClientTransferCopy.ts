@@ -87,7 +87,9 @@ export function nobodyWorksThere(gymName: string): string {
     return `Ningún entrenador trabaja en ${gymName}. Elige otro centro o da acceso a uno desde Equipo.`;
 }
 
-export function movedLabel(count: number, gymName: string): string {
+/** `onlyName`: si se movía a una sola persona, se la nombra. */
+export function movedLabel(count: number, gymName: string, onlyName: string | null): string {
+    if (onlyName != null) return `${onlyName} ahora está en ${gymName}.`;
     return count === 1 ? `1 cliente ahora en ${gymName}.` : `${count} clientes ahora en ${gymName}.`;
 }
 

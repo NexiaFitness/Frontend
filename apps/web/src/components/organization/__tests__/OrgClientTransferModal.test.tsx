@@ -104,6 +104,13 @@ describe("OrgClientTransferModal", () => {
         expect(net.success).toHaveBeenCalledWith("2 clientes ahora en Centro Norte.");
     });
 
+    it("si es una sola persona, al terminar dice su nombre", async () => {
+        render(<OrgClientTransferModal people={[unai]} onClose={vi.fn()} />);
+        pick("Nuevo centro", "58");
+        fireEvent.click(save());
+        await waitFor(() => expect(net.success).toHaveBeenCalledWith("Unai Sur ahora está en Centro Norte."));
+    });
+
     it("enseña las citas solo de quien cambia de entrenador, cuando ya hay otro elegido", () => {
         net.appointments = { ...net.appointments, currentData: [appointment({ id: 7 })] };
         render(<OrgClientTransferModal people={[adria, unai]} onClose={vi.fn()} />);

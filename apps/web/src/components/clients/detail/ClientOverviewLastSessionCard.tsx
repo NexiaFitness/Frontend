@@ -1,5 +1,6 @@
 /**
  * ClientOverviewLastSessionCard.tsx — Card última sesión completada (UX-OVERVIEW v2 F2).
+ * Con el cliente de baja la ficha es de solo lectura: no propone programar nada.
  */
 
 import React from "react";
@@ -18,6 +19,7 @@ import {
     OVERVIEW_SECTION_SHELL,
     clientTabPath,
 } from "./clientOverviewPresentation";
+import { useClientViewScope } from "./clientViewScope";
 import { TYPOGRAPHY } from "@/utils/typography";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +43,7 @@ export const ClientOverviewLastSessionCard: React.FC<ClientOverviewLastSessionCa
 }) => {
     const navigate = useNavigate();
     const location = useLocation();
+    const { readOnly } = useClientViewScope();
 
     if (isLoading) {
         return (
@@ -61,16 +64,18 @@ export const ClientOverviewLastSessionCard: React.FC<ClientOverviewLastSessionCa
                     {OVERVIEW_ACTIVITY_LABELS.lastSession}
                 </h4>
                 <p className="mt-2 text-sm text-muted-foreground">
-                    {OVERVIEW_ACTIVITY_LABELS.emptyDetail}
+                    {readOnly ? OVERVIEW_ACTIVITY_LABELS.emptyLeft : OVERVIEW_ACTIVITY_LABELS.emptyDetail}
                 </p>
-                <Button
-                    variant="primary"
-                    size="sm"
-                    className="mt-4"
-                    onClick={() => navigate(clientTabPath(clientId, "sessions"))}
-                >
-                    {OVERVIEW_ACTIVITY_LABELS.emptyCta}
-                </Button>
+                {readOnly ? null : (
+                    <Button
+                        variant="primary"
+                        size="sm"
+                        className="mt-4"
+                        onClick={() => navigate(clientTabPath(clientId, "sessions"))}
+                    >
+                        {OVERVIEW_ACTIVITY_LABELS.emptyCta}
+                    </Button>
+                )}
             </div>
         );
     }
