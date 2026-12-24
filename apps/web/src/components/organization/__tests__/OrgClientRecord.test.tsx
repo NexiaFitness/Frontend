@@ -196,12 +196,38 @@ describe("ficha de cliente de la empresa", () => {
         expect(screen.getByRole("alert")).toHaveTextContent("Este cliente ya está en pausa.");
     });
 
+    it("si ya está en pausa cuando se va a confirmar, la ventana se cierra y no ofrece lo contrario", async () => {
+        const view = show();
+        fireEvent.click(button("Pausar"));
+        expect(await screen.findByRole("dialog")).toHaveAccessibleName("Pausar a Lia Costa");
+        net.history = { ...HISTORY, service_status: "paused" };
+        view.rerender(<OrgClientHistoryPage />);
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+        expect(button("Reanudar")).toBeEnabled();
+        net.history = HISTORY;
+        view.rerender(<OrgClientHistoryPage />);
+        expect(button("Pausar")).toBeEnabled();
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
     it("de baja solo se puede volver a dar de alta", () => {
         show({ service_status: "left" });
         expect(button("Volver a dar de alta")).toBeEnabled();
         for (const name of ["Pausar", "Dar de baja", "Reasignar", "Dejar sin entrenador", "Cambiar de centro"]) {
             expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
         }
+    });
+
+    it.each([
+        ["Dejar sin entrenador", NOBODY],
+        ["Dar de baja", { service_status: "left" }],
+    ] as const)("tras «%s» el botón desaparece y el foco pasa al nombre del cliente", async (action, after) => {
+        const view = show();
+        button(action).focus();
+        net.history = { ...HISTORY, ...after };
+        view.rerender(<OrgClientHistoryPage />);
+        expect(screen.queryByRole("button", { name: action })).not.toBeInTheDocument();
+        await waitFor(() => expect(screen.getByRole("heading", { name: "Lia Costa" })).toHaveFocus());
     });
 
     it("el motivo de la cabecera es el que da la lista", () => {

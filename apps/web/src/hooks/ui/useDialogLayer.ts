@@ -3,17 +3,17 @@
  * Contexto: lo usan NexiaPremiumModal, SidePanel y BottomSheet. Al abrir, el foco entra; con el
  * tabulador no sale; al cerrar, vuelve a donde estaba.
  * Notas de mantenimiento: si hay varias capas, solo responde la de encima: Escape en la ventana
- * no cierra también el panel de debajo. Una lista abierta dentro marca su Escape como usado.
+ * no cierra también el panel de debajo. Una lista abierta dentro marca su Escape como usado. Si al
+ * cerrar ya no existe el botón que la abrió, del foco se ocupa useFocusHome.
  * @author Frontend Team
  * @since 9.2.0
  */
 
 import { useEffect, useRef, type RefObject } from "react";
+import { closeLayer, hasOpenLayer, isTopLayer, openLayer } from "./screenLayers";
 
 const FOCUSABLE =
     'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-const openLayers: symbol[] = [];
 
 export interface DialogLayerOptions {
     isOpen: boolean;
@@ -60,14 +60,14 @@ export function useDialogLayer(
         const id = Symbol("layer");
         const layer = layerRef.current;
         const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        openLayers.push(id);
+        openLayer(id);
         document.body.style.overflow = "hidden";
         if (layer && !layer.contains(document.activeElement)) {
             (latest.current.initialFocusRef?.current ?? layer).focus();
         }
 
         const onKeyDown = (event: KeyboardEvent) => {
-            if (openLayers[openLayers.length - 1] !== id || event.defaultPrevented) return;
+            if (!isTopLayer(id) || event.defaultPrevented) return;
             if (event.key === "Escape" && latest.current.closeOnEsc) {
                 event.preventDefault();
                 latest.current.onClose();
@@ -79,11 +79,11 @@ export function useDialogLayer(
 
         return () => {
             document.removeEventListener("keydown", onKeyDown);
-            openLayers.splice(openLayers.indexOf(id), 1);
-            if (openLayers.length === 0) document.body.style.overflow = "unset";
             const active = document.activeElement;
             const lost = active == null || active === document.body || layer?.contains(active) === true;
             if (lost && before?.isConnected) before.focus();
+            closeLayer(id);
+            if (!hasOpenLayer()) document.body.style.overflow = "unset";
         };
     }, [isOpen, layerRef]);
 }

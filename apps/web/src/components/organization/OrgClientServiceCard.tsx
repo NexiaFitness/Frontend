@@ -2,7 +2,8 @@
  * OrgClientServiceCard.tsx — Servicio del cliente en la empresa: pausar, reanudar, baja y vuelta.
  * Contexto: solo está en la ficha. De baja sube arriba, porque volver es lo único que se puede hacer.
  * Notas de mantenimiento: pausar y reanudar se confirman aquí. La baja y la vuelta abren su ventana
- * desde la página. El error de servicio se dice junto a los botones.
+ * desde la página. El error de servicio se dice junto a los botones. Si el servicio cambia con la
+ * ventana abierta, se cierra: nunca pasa de «Pausar» a «Reanudar» en las manos de quien confirma.
  * @author Frontend Team
  * @since 9.2.0
  */
@@ -54,10 +55,12 @@ export const OrgClientServiceCard: React.FC<OrgClientServiceCardProps> = ({
     onLeave,
     onReactivate,
 }) => {
-    const [confirming, setConfirming] = useState(false);
+    const [confirming, setConfirming] = useState<Extract<ServiceAction, "pause" | "resume"> | null>(null);
     const busy = pending != null;
     const paused = status === "paused";
     const left = status === "left";
+    const next = paused ? "resume" : "pause";
+    if (confirming != null && (left || confirming !== next)) setConfirming(null);
     const toggle = paused ? RESUME_ACTION : PAUSE_ACTION;
     const running = pending === "pause" ? PAUSE_LOADING : pending === "resume" ? RESUME_LOADING : null;
     const now = left ? LEFT_RECORD_TITLE : paused ? SERVICE_PAUSED_LABEL : SERVICE_ACTIVE_LABEL;
@@ -83,7 +86,7 @@ export const OrgClientServiceCard: React.FC<OrgClientServiceCardProps> = ({
                                 type="button"
                                 variant="ghost-primary"
                                 className={ORG_TRAINER_ACTION}
-                                onClick={() => setConfirming(true)}
+                                onClick={() => setConfirming(next)}
                                 disabled={busy}
                                 isLoading={running != null}
                             >
@@ -108,10 +111,10 @@ export const OrgClientServiceCard: React.FC<OrgClientServiceCardProps> = ({
                 </p>
             ) : null}
             <NexiaPremiumConfirmModal
-                isOpen={confirming}
-                onClose={() => setConfirming(false)}
+                isOpen={confirming != null}
+                onClose={() => setConfirming(null)}
                 onConfirm={() => {
-                    setConfirming(false);
+                    setConfirming(null);
                     if (paused) onResume();
                     else onPause();
                 }}

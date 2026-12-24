@@ -2,9 +2,10 @@
  * ClientServiceZone.tsx — Baja, pausa y desvincular desde la ficha del entrenador.
  * Sin datos de servicio se mantiene desvincular, que es lo que ya había.
  * Pausar y Reanudar solo aparecen si el servidor los permite (can_pause, can_resume).
+ * Casi todas las acciones quitan su propio botón: el foco pasa al título (useFocusHome).
  */
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { selectActiveOrgId } from "@nexia/shared";
 import { useGetClientServiceQuery } from "@nexia/shared/api/relationshipApi";
@@ -14,12 +15,14 @@ import { Button } from "@/components/ui/buttons";
 import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
 import { useClientServiceChange } from "@/hooks/clients/useClientServiceChange";
 import { useLeaveNotice } from "@/hooks/clients/useLeaveNotice";
+import { useFocusHome } from "@/hooks/ui/useFocusHome";
 import { ClientLeaveHost } from "./ClientLeaveHost";
 import { ReactivateClientFlow } from "./ReactivateClientFlow";
 import { DeleteClientModal } from "./modals/DeleteClientModal";
 import {
     LEAVE_PERSONAL_BODY,
     LEAVE_TITLE,
+    LEFT_RECORD_TITLE,
     PAUSE_ACTION,
     PAUSE_CONFIRM_BODY,
     PAUSED_ZONE_BODY,
@@ -39,8 +42,8 @@ import {
     CLIENT_SERVICE_ZONE_BODY_LINE,
     CLIENT_SERVICE_ZONE_BODY_STACK,
     CLIENT_SERVICE_ZONE_RECOVERY_LINE,
-    CLIENT_SERVICE_ZONE_SHELL,
-    CLIENT_SERVICE_ZONE_TITLE_CLASS,
+    clientServiceZoneShell,
+    clientServiceZoneTitle,
 } from "./clientServiceZonePresentation";
 
 interface ClientServiceZoneProps {
@@ -50,6 +53,8 @@ interface ClientServiceZoneProps {
 
 export const ClientServiceZone: React.FC<ClientServiceZoneProps> = ({ client, onUnlink }) => {
     const orgId = useSelector((state: RootState) => selectActiveOrgId(state));
+    const zoneRef = useRef<HTMLDivElement>(null);
+    useFocusHome(zoneRef);
     const notice = useLeaveNotice(orgId);
     const service = useClientServiceChange(orgId);
     const [unlinkOpen, setUnlinkOpen] = useState(false);
@@ -94,9 +99,11 @@ export const ClientServiceZone: React.FC<ClientServiceZoneProps> = ({ client, on
     }
 
     return (
-        <div className={CLIENT_SERVICE_ZONE_SHELL}>
+        <div ref={zoneRef} className={clientServiceZoneShell(left)}>
             <ClientLeaveHost notice={notice} />
-            <h3 className={CLIENT_SERVICE_ZONE_TITLE_CLASS}>{SERVICE_ZONE_TITLE}</h3>
+            <h3 data-focus-home tabIndex={-1} className={clientServiceZoneTitle(left)}>
+                {left ? LEFT_RECORD_TITLE : SERVICE_ZONE_TITLE}
+            </h3>
             <div className={CLIENT_SERVICE_ZONE_BODY_STACK}>{renderBody()}</div>
             {service.error && !pauseOpen && !resumeOpen ? (
                 <p role="alert" className="mb-4 text-sm text-destructive">

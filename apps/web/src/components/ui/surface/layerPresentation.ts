@@ -35,3 +35,7 @@ export const NEXIA_LAYER_CLOSE = cn(
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
     "disabled:pointer-events-none disabled:opacity-50",
 );
+
+/** Título que recibe el foco cuando desaparece el botón que lo tenía (useFocusHome). */
+export const NEXIA_FOCUS_HOME =
+    "scroll-mt-32 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60";

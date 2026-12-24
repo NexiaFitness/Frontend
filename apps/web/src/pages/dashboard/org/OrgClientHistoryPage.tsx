@@ -3,9 +3,10 @@
  * Contexto: único sitio de la empresa donde se pausa, se da de baja y se deja sin entrenador.
  * También se reasigna y se cambia de centro, con las mismas ventanas que el panel.
  * Notas de mantenimiento: el error de servicio se limpia al cambiar de cliente, no en cada render.
+ * Varias acciones quitan su propio botón: el foco pasa al nombre del cliente (useFocusHome).
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { SupervisionRosterRow } from "@nexia/shared";
 import { responsibleAction } from "@nexia/shared";
 import { ClientLeaveHost } from "@/components/clients/ClientLeaveHost";
@@ -17,6 +18,7 @@ import { OrgResponsibleModal } from "@/components/organization/OrgResponsibleMod
 import { transferPersonOf } from "@/components/organization/orgSupervisionList";
 import { useClientServiceChange, type ServiceAction } from "@/hooks/clients/useClientServiceChange";
 import { useLeaveNotice } from "@/hooks/clients/useLeaveNotice";
+import { useFocusHome } from "@/hooks/ui/useFocusHome";
 import { useOrgClientHistory } from "@/hooks/organization/useOrgClientHistory";
 import { useOrgClientAppointments } from "@/hooks/organization/useOrgClientAppointments";
 import { useOrgClientRelease } from "@/hooks/organization/useOrgClientRelease";
@@ -50,6 +52,8 @@ function rosterFromHistory(
 
 export default function OrgClientHistoryPage() {
     const detail = useOrgClientHistory();
+    const recordRef = useRef<HTMLDivElement>(null);
+    useFocusHome(recordRef);
     const rosterClient = useMemo(
         () => (detail.history == null ? null : rosterFromHistory(detail.history)),
         [detail.history],
@@ -75,32 +79,34 @@ export default function OrgClientHistoryPage() {
     };
     return (
         <>
-            <ClientLeaveHost notice={notice} />
-            <OrgClientHistoryView
-                history={detail.history}
-                status={detail.status}
-                backHref={detail.backHref}
-                showSite={detail.showSite}
-                onRetry={detail.onRetry}
-                assignLabel={responsibleAction(rosterClient?.trainer_id != null)}
-                onAssign={responsible.openModal}
-                onRelease={release.openModal}
-                onMove={detail.canMove ? () => setMoving(true) : undefined}
-                onLeave={() => {
-                    if (detail.history == null) return;
-                    notice.open({
-                        clientId: detail.history.client_id,
-                        name: `${detail.history.nombre} ${detail.history.apellidos}`.trim(),
-                        personal: false,
-                    });
-                }}
-                onReactivate={() => setReturning(true)}
-                onPause={() => runService("pause")}
-                onResume={() => runService("resume")}
-                servicePending={service.pending}
-                serviceError={service.error}
-                appointments={appointments}
-            />
+            <div ref={recordRef}>
+                <ClientLeaveHost notice={notice} />
+                <OrgClientHistoryView
+                    history={detail.history}
+                    status={detail.status}
+                    backHref={detail.backHref}
+                    showSite={detail.showSite}
+                    onRetry={detail.onRetry}
+                    assignLabel={responsibleAction(rosterClient?.trainer_id != null)}
+                    onAssign={responsible.openModal}
+                    onRelease={release.openModal}
+                    onMove={detail.canMove ? () => setMoving(true) : undefined}
+                    onLeave={() => {
+                        if (detail.history == null) return;
+                        notice.open({
+                            clientId: detail.history.client_id,
+                            name: `${detail.history.nombre} ${detail.history.apellidos}`.trim(),
+                            personal: false,
+                        });
+                    }}
+                    onReactivate={() => setReturning(true)}
+                    onPause={() => runService("pause")}
+                    onResume={() => runService("resume")}
+                    servicePending={service.pending}
+                    serviceError={service.error}
+                    appointments={appointments}
+                />
+            </div>
             <OrgResponsibleModal
                 open={responsible.open}
                 mode={responsible.mode}

@@ -2,7 +2,8 @@
  * OrgPortalHeader.tsx — Ceja y título de las pantallas del portal (N2B).
  *
  * Contexto: modo empresa = ceja «Empresa»; modo centro = ceja = nombre del centro.
- * Notas de mantenimiento: el h1 es la sección (Inicio, Clientes, Equipo).
+ * Notas de mantenimiento: el h1 es la sección (Inicio, Clientes, Equipo). Con acción al lado es también
+ * donde va el foco si desaparece el botón que lo tenía (useFocusHome).
  *
  * @author Frontend Team
  * @since 2026-12-02
@@ -11,6 +12,7 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 import { PageTitle } from "@/components/dashboard/shared/PageTitle";
+import { NEXIA_FOCUS_HOME } from "@/components/ui/surface/layerPresentation";
 import { TYPOGRAPHY } from "@/utils/typography";
 import {
     ORG_PORTAL_EYEBROW,
@@ -42,7 +44,13 @@ export const OrgPortalHeader: React.FC<OrgPortalHeaderProps> = ({
         {action != null ? (
             <div className={ORG_PORTAL_TITLE}>
                 <div className="flex items-baseline justify-between gap-3">
-                    <h1 className={cn(TYPOGRAPHY.pageTitle, "min-w-0 text-foreground")}>{title}</h1>
+                    <h1
+                        data-focus-home
+                        tabIndex={-1}
+                        className={cn(TYPOGRAPHY.pageTitle, NEXIA_FOCUS_HOME, "min-w-0 text-foreground")}
+                    >
+                        {title}
+                    </h1>
                     {action}
                 </div>
                 {subtitle != null && subtitle !== "" ? (
