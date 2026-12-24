@@ -2,7 +2,8 @@
  * AppointmentForm.tsx — El formulario de una cita: con quién, cuándo, detalles y resumen.
  * Contexto: lo comparten Nueva y Editar cita. Diseño aprobado por Nelson el 23-12-2026.
  * Notas de mantenimiento: el estado vive en useAppointmentForm (shared). El resumen va a la
- * derecha en escritorio y al final en móvil; el pie solo lleva botones (05_ACTION_HIERARCHY §5).
+ * derecha y solo en escritorio: en móvil y tableta repetía lo que se acaba de ver. El pie solo
+ * lleva botones (05_ACTION_HIERARCHY §5).
  * @author Frontend Team
  * @since 9.2.0
  */
@@ -21,7 +22,6 @@ import { Alert } from "@/components/ui/feedback";
 import { FormCombobox, FormField, Input, Textarea } from "@/components/ui/forms";
 import { AppointmentFieldError } from "./AppointmentFieldError";
 import { AppointmentWhenSection } from "./AppointmentWhenSection";
-import { scheduledSessionDay } from "./scheduledSessionPresentation";
 import {
     APPOINTMENT_CARD,
     APPOINTMENT_CARD_TITLE,
@@ -39,6 +39,7 @@ import {
     APPOINTMENT_TAKEN,
     APPOINTMENT_TOUCH_CONTROL,
     APPOINTMENT_TOUCH_INPUT,
+    appointmentDay,
     appointmentLocationOptions,
     appointmentTypeOptions,
 } from "./appointmentFormPresentation";
@@ -106,9 +107,7 @@ const Summary: React.FC<{ form: AppointmentFormState; client: AppointmentClient 
         scheduledSessionTypeLabel(draft.sessionType),
         draft.location ? sessionLocationLabel(draft.location) : null,
     ].filter(Boolean);
-    const day = draft.date
-        ? scheduledSessionDay({ scheduled_date: draft.date }, { weekday: "long", day: "numeric", month: "long" })
-        : null;
+    const day = draft.date ? appointmentDay(draft.date) : null;
     return (
         <aside className={APPOINTMENT_SUMMARY} aria-label={APPOINTMENT_COPY.summary}>
             <h2 className={APPOINTMENT_CARD_TITLE}>{APPOINTMENT_COPY.summary}</h2>

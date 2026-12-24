@@ -28,6 +28,7 @@ import {
     APPOINTMENT_TOUCH_CONTROL,
     APPOINTMENT_TOUCH_INPUT,
     appointmentChoiceClass,
+    appointmentFreeText,
 } from "./appointmentFormPresentation";
 
 interface ChoiceProps {
@@ -169,7 +170,8 @@ const HourField: React.FC<{ form: AppointmentFormState }> = ({ form }) => {
 
 /** De la hora que ya tenía la cita solo se habla si choca. */
 const HourCheck: React.FC<{ form: AppointmentFormState }> = ({ form }) => {
-    const { clash, draft, endTime, isMoved } = form;
+    const { clash, draft, endTime, isMoved, saveBlock } = form;
+    if (saveBlock === "notYet") return <Alert variant="warning">{APPOINTMENT_COPY.doneAhead}</Alert>;
     if (clash.state === "taken") return <Alert variant="warning">{appointmentClashText(clash.clashes)}</Alert>;
     if (clash.state === "idle" || !isMoved) return null;
     if (clash.state === "failed") {
@@ -188,9 +190,7 @@ const HourCheck: React.FC<{ form: AppointmentFormState }> = ({ form }) => {
     }
     return (
         <p role="status" className={clash.state === "free" ? APPOINTMENT_FREE : APPOINTMENT_MUTED}>
-            {clash.state === "free"
-                ? `${APPOINTMENT_COPY.free} de ${draft.startTime} a ${endTime}.`
-                : APPOINTMENT_COPY.checking}
+            {clash.state === "free" ? appointmentFreeText(draft, endTime) : APPOINTMENT_COPY.checking}
         </p>
     );
 };

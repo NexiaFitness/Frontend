@@ -3,7 +3,7 @@
  * Contexto: Nueva y Editar cita comparten formulario. Aprobado por Nelson el 23-12-2026.
  * Notas de mantenimiento: las tarjetas no recortan (`overflow-visible`) y la que tiene el foco sube,
  * para que la lista de horas no quede cortada ni debajo de la siguiente. El pie solo lleva botones
- * (05_ACTION_HIERARCHY §5): el resumen va en su tarjeta.
+ * (05_ACTION_HIERARCHY §5): el resumen va en su tarjeta, y solo en escritorio.
  * @author Frontend Team
  * @since 9.2.0
  */
@@ -21,7 +21,9 @@ import {
     SESSION_LOCATION,
     scheduledSessionTypeLabel,
     sessionLocationLabel,
+    type AppointmentDraft,
 } from "@nexia/shared/types/scheduling";
+import { scheduledSessionDay } from "./scheduledSessionPresentation";
 
 export const APPOINTMENT_PAGE = cn(PLATFORM_PAGE_WITH_FIXED_FOOTER, "px-4 lg:px-8");
 export const APPOINTMENT_LAYOUT = "grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-5";
@@ -31,7 +33,7 @@ export const APPOINTMENT_CARD = cn(
     NEXIA_GLASS_CARD_DESKTOP,
     "min-w-0 space-y-4 overflow-visible p-4 focus-within:z-10 sm:p-5",
 );
-export const APPOINTMENT_SUMMARY = cn(APPOINTMENT_CARD, "lg:sticky lg:top-4");
+export const APPOINTMENT_SUMMARY = cn(APPOINTMENT_CARD, "hidden lg:sticky lg:top-4 lg:block");
 export const APPOINTMENT_CARD_TITLE = PLATFORM_FORM_SECTION_TITLE;
 export const APPOINTMENT_LOADING = PLATFORM_LOADING_ROW;
 export const APPOINTMENT_FOOTER = PLATFORM_DASHBOARD_FOOTER_ROW;
@@ -55,6 +57,7 @@ export const APPOINTMENT_OTHER = "max-w-xs";
 export const APPOINTMENT_TOUCH_CONTROL = "[&_button]:min-h-touch sm:[&_button]:min-h-0";
 export const APPOINTMENT_TOUCH_INPUT = "min-h-touch sm:min-h-0";
 
+export const APPOINTMENT_STATUS_NOTES = "space-y-1";
 export const APPOINTMENT_STATUS_ROW = "flex flex-wrap items-center gap-2";
 export const APPOINTMENT_STATUS_TAG = "rounded-full px-2.5 py-0.5 text-xs font-medium";
 export const APPOINTMENT_STATUS_ACTIONS = "flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center";
@@ -95,9 +98,27 @@ export function appointmentLocationOptions(saved: string | null): Option[] {
     return [{ value: "", label: "Sin indicar" }, ...withSaved(options, saved ?? "", sessionLocationLabel)];
 }
 
+/** «miércoles, 20 de enero». */
+export function appointmentDay(date: string): string {
+    return scheduledSessionDay({ scheduled_date: date }, { weekday: "long", day: "numeric", month: "long" });
+}
+
+export function appointmentFreeText({ date, startTime }: AppointmentDraft, endTime: string | null): string {
+    return `${APPOINTMENT_COPY.free} el ${appointmentDay(date)}, de ${startTime} a ${endTime}.`;
+}
+
+export function appointmentNotYetText({ date, startTime }: AppointmentDraft): string {
+    return `Podrás completarla cuando llegue su hora: ${appointmentDay(date)}, a las ${startTime}.`;
+}
+
 export const APPOINTMENT_COPY = {
     created: "Cita creada.",
     saved: "Cita guardada.",
+    alsoSaved: "También se han guardado tus cambios.",
+    savesChanges: "Al cambiar el estado se guarda también lo que has cambiado.",
+    cancelAsk: "Deja libre su hora en la agenda. Podrás volver a agendarla desde aquí.",
+    cancelKeeps: "Lo que has cambiado no se guarda, pero sigue en la pantalla.",
+    doneAhead: "Está completada y esa hora aún no ha llegado. Elige otra o vuelve a dejarla agendada.",
     who: "Con quién",
     when: "Cuándo",
     details: "Detalles",

@@ -8,29 +8,28 @@
  */
 
 import React, { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { getMutationErrorMessage, useAppointmentClient, useAppointmentForm, useScheduleSession } from "@nexia/shared";
 import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
 import type { RootState } from "@nexia/shared/store";
-import { SCHEDULED_SESSION_TYPE, SESSION_STATUS, type AppointmentDraft } from "@nexia/shared/types/scheduling";
+import { SCHEDULED_SESSION_TYPE, type AppointmentDraft } from "@nexia/shared/types/scheduling";
 import { madridTodayDateKey } from "@nexia/shared/utils/athlete/athleteCalendarUtils";
 import { DEFAULT_APPOINTMENT_MINUTES } from "@nexia/shared/utils/scheduling/appointmentTimes";
-import { DashboardFixedFooter, PageTitle } from "@/components/dashboard/shared";
+import { DashboardFixedFooter } from "@/components/dashboard/shared";
 import { AppointmentClientPicker } from "@/components/scheduling/AppointmentClientSection";
 import { AppointmentForm } from "@/components/scheduling/AppointmentForm";
+import { AppointmentPageFrame } from "@/components/scheduling/AppointmentPageFrame";
 import {
     APPOINTMENT_COPY,
     APPOINTMENT_FOOTER,
     APPOINTMENT_LOADING,
-    APPOINTMENT_PAGE,
 } from "@/components/scheduling/appointmentFormPresentation";
 import { Button } from "@/components/ui/buttons";
 import { Alert, LoadingSpinner, extractHttpStatus, useToast } from "@/components/ui/feedback";
-import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
-import { PLATFORM_PAGE_HEADER, PLATFORM_PAGE_TITLE_WRAP } from "@/components/ui/surface/platformPremiumPresentation";
+import { useAppointmentExit } from "@/hooks/trainer/useAppointmentExit";
 
-const AGENDA = "/dashboard/scheduling";
+const HEADING = { title: "Nueva cita", subtitle: "Elige a quién y a qué hora" };
 const FORM_ID = "new-scheduled-session-form";
 
 function linkedDraft(date: string | null): AppointmentDraft {
@@ -51,16 +50,17 @@ function linkedClientId(value: string | null): number | null {
 }
 
 const NewAppointment: React.FC<{ trainerId: number }> = ({ trainerId }) => {
-    const navigate = useNavigate();
     const [params] = useSearchParams();
     const { showSuccess } = useToast();
     const { createSession, isCreating } = useScheduleSession();
-    const choice = useAppointmentClient(trainerId, linkedClientId(params.get("clientId")));
+    const linkedId = linkedClientId(params.get("clientId"));
+    const choice = useAppointmentClient(trainerId, linkedId);
     const form = useAppointmentForm({ trainerId, initial: linkedDraft(params.get("date")), canReadAgenda: true });
     const [isClientMissing, setIsClientMissing] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
     const { client } = choice;
-    const isHourTaken = !form.fitsAs(SESSION_STATUS.SCHEDULED);
+    const isHourTaken = form.saveBlock != null;
+    const exit = useAppointmentExit(form.isChanged || (client != null && client.id !== linkedId));
 
     const create = async () => {
         setSaveError(null);
@@ -79,14 +79,14 @@ const NewAppointment: React.FC<{ trainerId: number }> = ({ trainerId }) => {
                 durationMinutes: minutes,
             });
             showSuccess(APPOINTMENT_COPY.created);
-            navigate(AGENDA);
+            exit.leave();
         } catch (error) {
             setSaveError(getMutationErrorMessage(error));
         }
     };
 
     return (
-        <>
+        <AppointmentPageFrame {...HEADING} exit={exit}>
             <AppointmentForm
                 id={FORM_ID}
                 form={form}
@@ -102,7 +102,7 @@ const NewAppointment: React.FC<{ trainerId: number }> = ({ trainerId }) => {
             />
             <DashboardFixedFooter>
                 <div className={APPOINTMENT_FOOTER}>
-                    <Button type="button" variant="ghost" size="sm" onClick={() => navigate(AGENDA)} disabled={isCreating}>
+                    <Button type="button" variant="ghost" size="sm" onClick={exit.askToLeave} disabled={isCreating}>
                         Cancelar
                     </Button>
                     <Button
@@ -117,28 +117,19 @@ const NewAppointment: React.FC<{ trainerId: number }> = ({ trainerId }) => {
                     </Button>
                 </div>
             </DashboardFixedFooter>
-        </>
+        </AppointmentPageFrame>
     );
 };
 
 export const NewScheduledSessionPage: React.FC = () => {
-    const navigate = useNavigate();
+    const exit = useAppointmentExit(false);
     const { user } = useSelector((state: RootState) => state.auth);
     const profile = useGetCurrentTrainerProfileQuery(undefined, { skip: !user || user.role !== "trainer" });
 
+    if (profile.data) return <NewAppointment trainerId={profile.data.id} />;
     return (
-        <div className={APPOINTMENT_PAGE}>
-            <div className={PLATFORM_PAGE_HEADER}>
-                <PageTitle
-                    title="Nueva cita"
-                    subtitle="Elige a quién y a qué hora"
-                    className={PLATFORM_PAGE_TITLE_WRAP}
-                />
-                <PlatformHeaderBackButton onClick={() => navigate(AGENDA)} label="Volver al calendario" />
-            </div>
-            {profile.data ? (
-                <NewAppointment trainerId={profile.data.id} />
-            ) : profile.isError ? (
+        <AppointmentPageFrame {...HEADING} exit={exit}>
+            {profile.isError ? (
                 <Alert variant="error">
                     {extractHttpStatus(profile.error) === 404
                         ? APPOINTMENT_COPY.noProfile
@@ -149,6 +140,6 @@ export const NewScheduledSessionPage: React.FC = () => {
                     <LoadingSpinner size="md" />
                 </div>
             )}
-        </div>
+        </AppointmentPageFrame>
     );
 };

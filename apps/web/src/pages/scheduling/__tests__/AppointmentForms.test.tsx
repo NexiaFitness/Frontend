@@ -7,7 +7,7 @@
 
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({
     clients: vi.fn(),
@@ -57,6 +57,8 @@ import { EditScheduledSessionPage } from "../EditScheduledSessionPage";
 import { NewScheduledSessionPage } from "../NewScheduledSessionPage";
 
 const DAY = "2099-12-28";
+/** Lo que marca el reloj ese día en España. */
+const clockAt = (clock: string) => vi.setSystemTime(new Date(`${DAY}T${clock}:00+01:00`));
 const LIA = { id: 5, nombre: "Lia", apellidos: "Costa", mail: "lia@example.com" };
 const APPOINTMENT = {
     id: 7,
@@ -100,6 +102,8 @@ const openEdit = (changes: object = {}) => {
 const sent = () => api.update.mock.calls[0][0] as { sessionId: number; data: Record<string, unknown> };
 
 beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    clockAt("20:00");
     // jsdom no lo tiene.
     Element.prototype.scrollIntoView = vi.fn();
     Object.values(api).forEach((mock) => mock.mockReset());
@@ -111,6 +115,10 @@ beforeEach(() => {
     api.update.mockReturnValue(answers({}));
     api.slots.mockReturnValue(answers(slotsAt("09:00", "10:00", "17:00")));
     api.clash.mockReturnValue(answers({ has_conflict: false, conflicts: [], available: true }));
+});
+
+afterEach(() => {
+    vi.useRealTimers();
 });
 
 describe("Nueva cita", () => {
@@ -128,7 +136,7 @@ describe("Nueva cita", () => {
         await openNew();
         fireEvent.click(button("90 minutos"));
         fireEvent.click(await screen.findByRole("button", { name: "17:00" }));
-        expect(await screen.findByText("Estás libre de 17:00 a 18:30.")).toBeInTheDocument();
+        expect(await screen.findByText("Estás libre el lunes, 28 de diciembre, de 17:00 a 18:30.")).toBeInTheDocument();
         fireEvent.click(button("Crear cita"));
         await waitFor(() => expect(api.create).toHaveBeenCalled());
         expect(api.create.mock.calls[0][0]).toMatchObject({
@@ -147,7 +155,7 @@ describe("Nueva cita", () => {
         api.clash.mockReturnValue(answers({ has_conflict: true, conflicts: [CLASH], available: false }));
         await openNew();
         fireEvent.click(await screen.findByRole("button", { name: "17:00" }));
-        expect(await screen.findByText("Se solapa con tu cita de 12:00 a 13:00 con Lucía Gómez.")).toBeInTheDocument();
+        expect(await screen.findByText("Se solapa con la cita de Lucía Gómez, de 12:00 a 13:00.")).toBeInTheDocument();
         expect(button("Crear cita")).toBeDisabled();
     });
 
@@ -158,7 +166,7 @@ describe("Nueva cita", () => {
         expect(await screen.findByText("No se ha podido comprobar si estás libre.")).toBeInTheDocument();
         expect(screen.queryByText(/^Estás libre/)).not.toBeInTheDocument();
         fireEvent.click(button("Reintentar"));
-        expect(await screen.findByText("Estás libre de 17:00 a 18:00.")).toBeInTheDocument();
+        expect(await screen.findByText("Estás libre el lunes, 28 de diciembre, de 17:00 a 18:00.")).toBeInTheDocument();
     });
 
     it("sin horario puesto lo dice y deja poner la hora a mano", async () => {
@@ -182,7 +190,7 @@ describe("Nueva cita", () => {
         expect(screen.getByText("Escribe cuántos minutos dura.")).toBeInTheDocument();
         expect(api.create).not.toHaveBeenCalled();
         fireEvent.change(screen.getByLabelText("Minutos que dura"), { target: { value: "75" } });
-        expect(await screen.findByText("Estás libre de 17:00 a 18:15.")).toBeInTheDocument();
+        expect(await screen.findByText("Estás libre el lunes, 28 de diciembre, de 17:00 a 18:15.")).toBeInTheDocument();
     });
 
     it("si falla la búsqueda de clientes lo dice sin quitar lo escrito", async () => {
@@ -210,6 +218,34 @@ describe("Nueva cita", () => {
     it("«Cancelar» es neutro: no borra nada", async () => {
         await openNew();
         expect(button("Cancelar").className).not.toMatch(/destructive/);
+    });
+
+    it("salir con algo escrito pregunta antes; sin escribir nada, no", async () => {
+        const view = await openNew();
+        fireEvent.click(button("Cancelar"));
+        expect(api.navigate).toHaveBeenCalledWith("/dashboard/scheduling");
+        view.unmount();
+        api.navigate.mockReset();
+
+        await openNew();
+        fireEvent.change(screen.getByLabelText("Notas"), { target: { value: "Rodilla" } });
+        for (const exit of ["Cancelar", "Volver al calendario"]) {
+            fireEvent.click(button(exit));
+            const asked = await screen.findByRole("dialog");
+            expect(asked).toHaveTextContent("Tienes cambios sin guardar");
+            expect(api.navigate).not.toHaveBeenCalled();
+            fireEvent.click(within(asked).getByRole("button", { name: "Seguir editando" }));
+            await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+        }
+        expect(screen.getByLabelText("Notas")).toHaveValue("Rodilla");
+        fireEvent.click(button("Cancelar"));
+        fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Salir sin guardar" }));
+        expect(api.navigate).toHaveBeenCalledWith("/dashboard/scheduling");
+    });
+
+    it("el resumen es solo de escritorio: en móvil y tableta repite lo que se acaba de ver", async () => {
+        await openNew();
+        expect(screen.getByRole("complementary", { name: "Resumen" })).toHaveClass("hidden", "lg:block");
     });
 
     it("un rechazo del servidor se enseña y la cita sigue escrita", async () => {
@@ -246,9 +282,95 @@ describe("Editar cita", () => {
         await openEdit();
         fireEvent.change(screen.getByLabelText("Notas"), { target: { value: "Buen ritmo" } });
         fireEvent.click(button("Marcar como completada"));
-        await waitFor(() => expect(api.success).toHaveBeenCalledWith("Cita completada."));
+        await waitFor(() => expect(api.success).toHaveBeenCalledWith("Cita completada. También se han guardado tus cambios."));
         expect(sent()).toMatchObject({ sessionId: 7, data: { status: "completed", notes: "Buen ritmo" } });
         expect(api.navigate).not.toHaveBeenCalled();
+    });
+
+    it("sin cambios no dice que haya guardado ninguno", async () => {
+        await openEdit();
+        fireEvent.click(button("Confirmar"));
+        await waitFor(() => expect(api.success).toHaveBeenCalledWith("Cita confirmada."));
+    });
+
+    it("con la hora cambiada avisa antes de que el botón de estado también la guarda", async () => {
+        await openEdit();
+        expect(screen.queryByText(/se guarda también/)).not.toBeInTheDocument();
+        fireEvent.click(await screen.findByRole("button", { name: "17:00" }));
+        expect(await screen.findByText(/se guarda también lo que has cambiado/)).toBeInTheDocument();
+        await screen.findByText(/^Estás libre el/);
+        fireEvent.click(button("Marcar como completada"));
+        await waitFor(() => expect(sent().data).toMatchObject({ status: "completed", start_time: "17:00" }));
+        expect(api.success).toHaveBeenCalledWith("Cita completada. También se han guardado tus cambios.");
+    });
+
+    it("cancelar con cambios dice que esos no se guardan, y siguen escritos", async () => {
+        await openEdit();
+        fireEvent.change(screen.getByLabelText("Notas"), { target: { value: "Rodilla" } });
+        fireEvent.click(button("Cancelar cita"));
+        const asked = await screen.findByRole("dialog");
+        expect(asked).toHaveTextContent("Lo que has cambiado no se guarda, pero sigue en la pantalla.");
+        fireEvent.click(within(asked).getByRole("button", { name: "Cancelar cita" }));
+        await waitFor(() => expect(sent().data).toEqual({ status: "cancelled" }));
+        expect(screen.getByLabelText("Notas")).toHaveValue("Rodilla");
+    });
+
+    it("volver al calendario con cambios pregunta; «Descartar» ya lo dice y sale", async () => {
+        await openEdit();
+        fireEvent.change(screen.getByLabelText("Notas"), { target: { value: "Rodilla" } });
+        fireEvent.click(button("Volver al calendario"));
+        expect(await screen.findByRole("dialog")).toHaveTextContent("Tienes cambios sin guardar");
+        expect(api.navigate).not.toHaveBeenCalled();
+        fireEvent.click(button("Seguir editando"));
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+        fireEvent.click(button("Descartar"));
+        expect(api.navigate).toHaveBeenCalledWith("/dashboard/scheduling");
+    });
+
+    it("antes de su hora no se completa y dice cuándo se podrá", async () => {
+        clockAt("09:59");
+        await openEdit();
+        expect(button("Marcar como completada")).toBeDisabled();
+        expect(screen.getByText("Podrás completarla cuando llegue su hora: lunes, 28 de diciembre, a las 10:00.")).toBeInTheDocument();
+        expect(button("Confirmar")).toBeEnabled();
+        expect(button("Cancelar cita")).toBeEnabled();
+    });
+
+    it("el botón se enciende solo al llegar la hora", async () => {
+        vi.useRealTimers();
+        vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+        clockAt("09:59");
+        await openEdit();
+        expect(button("Marcar como completada")).toBeDisabled();
+        act(() => {
+            vi.advanceTimersByTime(90_000);
+        });
+        expect(button("Marcar como completada")).toBeEnabled();
+    });
+
+    it("cuenta la hora elegida, no la guardada", async () => {
+        clockAt("12:00");
+        await openEdit();
+        expect(button("Marcar como completada")).toBeEnabled();
+        fireEvent.click(await screen.findByRole("button", { name: "17:00" }));
+        await waitFor(() => expect(button("Marcar como completada")).toBeDisabled());
+        expect(screen.getByText(/a las 17:00\.$/)).toBeInTheDocument();
+    });
+
+    it("una completada no se guarda en una hora por llegar, pero sí se puede volver a agendar ahí", async () => {
+        clockAt("12:00");
+        await openEdit({ status: "completed" });
+        fireEvent.click(await screen.findByRole("button", { name: "17:00" }));
+        expect(await screen.findByText(/Está completada y esa hora aún no ha llegado/)).toBeInTheDocument();
+        expect(button("Guardar cambios")).toBeDisabled();
+        fireEvent.click(button("Volver a agendada"));
+        await waitFor(() => expect(sent().data).toMatchObject({ status: "scheduled", start_time: "17:00" }));
+    });
+
+    it("una que ya estaba completada antes de su hora deja corregir sus notas", async () => {
+        clockAt("08:00");
+        await openEdit({ status: "completed" });
+        expect(button("Guardar cambios")).toBeEnabled();
     });
 
     it("cancelar pide confirmación y solo cancela", async () => {
@@ -279,7 +401,7 @@ describe("Editar cita", () => {
     it("si ya chocaba avisa, pero deja guardar las notas; al moverla a otra ocupada, no", async () => {
         api.clash.mockReturnValue(answers({ has_conflict: true, conflicts: [CLASH], available: false }));
         await openEdit();
-        expect(await screen.findByText(/^Se solapa con tu cita/)).toBeInTheDocument();
+        expect(await screen.findByText(/^Se solapa con la cita/)).toBeInTheDocument();
         expect(button("Guardar cambios")).toBeEnabled();
         fireEvent.click(await screen.findByRole("button", { name: "17:00" }));
         await waitFor(() => expect(api.clash).toHaveBeenCalledTimes(2));
@@ -290,13 +412,13 @@ describe("Editar cita", () => {
         await openEdit();
         expect(screen.queryByText(/^Estás libre/)).not.toBeInTheDocument();
         fireEvent.click(await screen.findByRole("button", { name: "17:00" }));
-        expect(await screen.findByText("Estás libre de 17:00 a 18:00.")).toBeInTheDocument();
+        expect(await screen.findByText("Estás libre el lunes, 28 de diciembre, de 17:00 a 18:00.")).toBeInTheDocument();
     });
 
     it("una cancelada cuya hora ya tiene otra cita dice cuál, y no se vuelve a agendar ahí", async () => {
         api.clash.mockReturnValue(answers({ has_conflict: true, conflicts: [CLASH], available: false }));
         await openEdit({ status: "cancelled" });
-        expect(screen.getByText("Se solapa con tu cita de 12:00 a 13:00 con Lucía Gómez.")).toBeInTheDocument();
+        expect(screen.getByText("Se solapa con la cita de Lucía Gómez, de 12:00 a 13:00.")).toBeInTheDocument();
         expect(button("Volver a agendar")).toBeDisabled();
         expect(screen.getByText(/Elige otra para poder agendarla/)).toBeInTheDocument();
         expect(button("Guardar cambios")).toBeEnabled();
