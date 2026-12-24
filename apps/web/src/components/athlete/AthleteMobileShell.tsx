@@ -28,7 +28,9 @@ export const AthleteMobileShell: React.FC = () => {
                 id={DASHBOARD_MAIN_SCROLL_ID}
                 className={cn(
                     "min-h-0 flex-1 overflow-x-hidden overflow-y-auto overflow-anchor-none",
-                    NEXIA_SCROLLBAR
+                    NEXIA_SCROLLBAR,
+                    !hideBottomNav &&
+                        "pb-[calc(var(--athlete-bottom-nav-height,4rem)+var(--pwa-update-banner-height,0px))]",
                 )}
             >
                 <DashboardRouteErrorBoundary>

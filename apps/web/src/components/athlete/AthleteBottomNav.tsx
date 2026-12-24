@@ -3,7 +3,7 @@
  * Contexto: portal atleta F0; alineado con navigationByRole ATHLETE_NAV (AG-2 agenda).
  */
 
-import React from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import { NavLink } from "react-router-dom";
 import {
     CalendarDays,
@@ -27,8 +27,29 @@ const NAV_ITEMS = [
 ] as const;
 
 export const AthleteBottomNav: React.FC = () => {
+    const navRef = useRef<HTMLElement>(null);
+
+    useLayoutEffect(() => {
+        const nav = navRef.current;
+        if (!nav) return undefined;
+        const publish = (): void => {
+            document.documentElement.style.setProperty(
+                "--athlete-bottom-nav-height",
+                `${nav.offsetHeight}px`,
+            );
+        };
+        publish();
+        const observer = new ResizeObserver(publish);
+        observer.observe(nav);
+        return () => {
+            observer.disconnect();
+            document.documentElement.style.removeProperty("--athlete-bottom-nav-height");
+        };
+    }, []);
+
     return (
         <nav
+            ref={navRef}
             className={cn(
                 ATHLETE_CHROME_BAR,
                 "fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] lg:hidden"
