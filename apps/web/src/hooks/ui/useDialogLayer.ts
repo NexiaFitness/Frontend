@@ -20,6 +20,8 @@ export interface DialogLayerOptions {
     onClose: () => void;
     /** Falso mientras se guarda, o si solo se puede salir con un botón. */
     closeOnEsc?: boolean;
+    /** Dónde entra el foco. Sin él, en el marco. */
+    initialFocusRef?: RefObject<HTMLElement | null>;
 }
 
 function keepTabInside(event: KeyboardEvent, layer: HTMLElement) {
@@ -46,12 +48,12 @@ function keepTabInside(event: KeyboardEvent, layer: HTMLElement) {
 
 export function useDialogLayer(
     layerRef: RefObject<HTMLElement | null>,
-    { isOpen, onClose, closeOnEsc = true }: DialogLayerOptions,
+    { isOpen, onClose, closeOnEsc = true, initialFocusRef }: DialogLayerOptions,
 ): void {
     // Los últimos valores sin repetir el efecto: si no, cada render del padre volvería a enfocar
     // el marco y le quitaría el foco al campo que se está escribiendo.
-    const latest = useRef({ onClose, closeOnEsc });
-    latest.current = { onClose, closeOnEsc };
+    const latest = useRef({ onClose, closeOnEsc, initialFocusRef });
+    latest.current = { onClose, closeOnEsc, initialFocusRef };
 
     useEffect(() => {
         if (!isOpen) return undefined;
@@ -60,7 +62,9 @@ export function useDialogLayer(
         const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         openLayers.push(id);
         document.body.style.overflow = "hidden";
-        if (layer && !layer.contains(document.activeElement)) layer.focus();
+        if (layer && !layer.contains(document.activeElement)) {
+            (latest.current.initialFocusRef?.current ?? layer).focus();
+        }
 
         const onKeyDown = (event: KeyboardEvent) => {
             if (openLayers[openLayers.length - 1] !== id || event.defaultPrevented) return;

@@ -3,12 +3,13 @@
  * Contexto: desde aquí se asigna o reasigna, se cambia de centro y se va a la ficha. Pausar y dar
  * de baja solo están en la ficha.
  * Notas de mantenimiento: los datos son la fila del roster y, si existe, su motivo. El marco, la
- * cabecera y el pie son los de SidePanel.
+ * cabecera y el pie son los de SidePanel. Se aparta mientras hay una ventana abierta desde él; al
+ * volver, el foco está en el botón que la abrió.
  * @author Frontend Team
  * @since 2026-12-03
  */
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { SupervisionQueueItem, SupervisionRosterRow } from "@nexia/shared";
 import {
@@ -87,10 +88,21 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
     clientDetailHref,
     today = new Date(),
 }) => {
+    const mainRef = useRef<HTMLButtonElement>(null);
+    const moveRef = useRef<HTMLButtonElement>(null);
+    const [opener, setOpener] = useState<typeof mainRef | null>(null);
+    const openWindow = (button: typeof mainRef, action?: () => void) => {
+        setOpener(button);
+        action?.();
+    };
+    const close = () => {
+        setOpener(null);
+        onClose();
+    };
     const client = missing ? null : row;
     if (client == null) {
         return (
-            <SidePanel isOpen={open} onClose={onClose} ariaLabel={ORG_PANEL_MISSING} header={{ title: ORG_PANEL_MISSING }}>
+            <SidePanel isOpen={open} onClose={close} ariaLabel={ORG_PANEL_MISSING} header={{ title: ORG_PANEL_MISSING }}>
                 {null}
             </SidePanel>
         );
@@ -105,8 +117,9 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
     return (
         <SidePanel
             isOpen={open}
-            onClose={onClose}
+            onClose={close}
             ariaLabel={name}
+            initialFocusRef={opener ?? undefined}
             header={{
                 title: name,
                 subtitle: site ?? undefined,
@@ -122,9 +135,10 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
             footer={
                 <div className="flex flex-col gap-1">
                     <Button
+                        ref={mainRef}
                         type="button"
                         className={`${ORG_TRAINER_ACTION} w-full`}
-                        onClick={left ? onReactivate : onAssign}
+                        onClick={() => openWindow(mainRef, left ? onReactivate : onAssign)}
                     >
                         {left ? REACTIVATE_TITLE : assignLabel}
                     </Button>
@@ -169,10 +183,11 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
                             <p className="break-words text-sm font-medium text-foreground">{site ?? "—"}</p>
                         </div>
                         <Button
+                            ref={moveRef}
                             type="button"
                             variant="ghost-primary"
                             className={ORG_TRAINER_ACTION}
-                            onClick={onMove}
+                            onClick={() => openWindow(moveRef, onMove)}
                             aria-label={ORG_TRANSFER_TITLE}
                         >
                             Cambiar

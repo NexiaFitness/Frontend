@@ -73,6 +73,8 @@ export interface OrgClientsViewProps {
     totalPages: number;
     openClient: SupervisionRosterRow | null;
     openMissing: boolean;
+    /** Hay una ventana abierta desde el panel: ocupa su sitio. */
+    panelHidden?: boolean;
     openReason: SupervisionQueueItem | null;
     status: OrgQueryStatus;
     error: unknown;
@@ -117,6 +119,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     totalPages,
     openClient,
     openMissing,
+    panelHidden = false,
     openReason,
     status,
     error,
@@ -149,7 +152,7 @@ export const OrgClientsView: React.FC<OrgClientsViewProps> = ({
     const filterEmpty = status === "ready" && totalClients > 0 && filteredCount === 0;
     const filtersActive =
         query.trim().length > 0 || view !== "todos" || trainerId !== "" || centerId !== "";
-    const panelOpen = openClient != null || openMissing;
+    const panelOpen = !panelHidden && (openClient != null || openMissing);
     const countSubtitle =
         status === "ready" ? orgCountLabel(totalClients, "cliente", "clientes") : undefined;
     const pageHeader = useOrgPortalPageHeader(ORG_CLIENTS_TITLE, countSubtitle);

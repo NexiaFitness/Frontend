@@ -41,6 +41,8 @@ export interface SidePanelProps {
     header?: SidePanelHeader;
     /** Acciones fijas. Solo con `header`. */
     footer?: React.ReactNode;
+    /** Dónde entra el foco al abrir: el botón de la ventana que lo tapó, al volver de ella. */
+    initialFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 const PANEL = cn("fixed z-50 flex flex-col overflow-hidden shadow-2xl focus:outline-none", NEXIA_LAYER_SURFACE);
@@ -54,9 +56,17 @@ const PANEL_FRAMED = cn(
     "animate-in fade-in duration-300 motion-reduce:animate-none max-md:slide-in-from-bottom md:slide-in-from-right",
 );
 
-export const SidePanel: React.FC<SidePanelProps> = ({ isOpen, onClose, children, ariaLabel, header, footer }) => {
+export const SidePanel: React.FC<SidePanelProps> = ({
+    isOpen,
+    onClose,
+    children,
+    ariaLabel,
+    header,
+    footer,
+    initialFocusRef,
+}) => {
     const panelRef = useRef<HTMLDivElement>(null);
-    useDialogLayer(panelRef, { isOpen, onClose });
+    useDialogLayer(panelRef, { isOpen, onClose, initialFocusRef });
 
     if (!isOpen) return null;
 

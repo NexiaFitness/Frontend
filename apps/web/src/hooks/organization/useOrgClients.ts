@@ -3,11 +3,13 @@
  * Contexto: F1-P5b. La cola aporta el estado. El roster aporta el resto.
  * Notas de mantenimiento: si la cola falla, no se pinta «Al día» por defecto.
  * Las filas del roster que el lector aparta llegan como `unreadableClients`.
+ * Si el cliente abierto deja la lista (cambia de centro), el panel se cierra; el aviso de que no
+ * está es solo para un enlace a alguien que nunca estuvo.
  * @author Frontend Team
  * @since 2026-12-02
  */
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { splitServiceRoster, useGetOrgSupervisionQueueQuery, useGetOrgSupervisionRosterQuery } from "@nexia/shared";
 import { slicePage } from "@/components/organization/orgPortalRoster";
 import { filterRoster, orderRoster, queueByClient, trainerOptions } from "@/components/organization/orgSupervisionList";
@@ -63,6 +65,15 @@ export function useOrgClients() {
     const pick = useOrgClientPick(inService, filtered);
     const openId = Number(list.clientId);
     const openClient = roster.find((row) => row.client_id === openId) ?? null;
+    const absent = list.clientId.length > 0 && rosterQuery.isSuccess && openClient == null;
+    const [shownId, setShownId] = useState<number | null>(null);
+    const gone = absent && shownId === openId;
+    const { setClientId } = list;
+
+    useEffect(() => {
+        if (openClient != null) setShownId(openClient.client_id);
+        else if (gone) setClientId("");
+    }, [gone, openClient, setClientId]);
 
     return {
         clients: page.rows,
@@ -77,6 +88,8 @@ export function useOrgClients() {
         gyms,
         trainers: trainerOptions(inService),
         showSite: showSite && !isCenterScope,
+        /** Se mira un solo centro: quien cambia de centro sale de la lista. */
+        isCenterScope,
         query: list.query,
         trainerId: list.trainerId,
         centerId: list.gymId,
@@ -85,13 +98,13 @@ export function useOrgClients() {
         page: page.page,
         totalPages: page.totalPages,
         openClient,
-        openMissing: list.clientId.length > 0 && rosterQuery.isSuccess && openClient == null,
+        openMissing: absent && !gone,
         openReason: openClient == null ? null : attention.get(openClient.client_id) ?? null,
         setQuery: list.setQuery,
         setTrainerId: list.setTrainerId,
         setCenterId: list.setGymId,
         setView: list.setView,
-        closeClient: () => list.setClientId(""),
+        closeClient: () => setClientId(""),
         clientHref: (clientId: number) => orgClientPanelPath(gymId, clientId, list.params),
         clientDetailHref: (clientId: number) => orgClientDetailPath(gymId, clientId),
         setSort: list.setSort,

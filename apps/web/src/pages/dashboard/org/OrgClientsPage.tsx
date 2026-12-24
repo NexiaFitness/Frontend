@@ -3,6 +3,8 @@
  * Contexto: F1-P5b. El filtro, la página y la ficha viven en el hook.
  * Pausar y dar de baja están en la ficha completa. Volver de una baja, en ReactivateClientFlow.
  * Cambiar de centro abre el mismo modal desde el panel y desde la selección.
+ * Notas de mantenimiento: una capa cada vez. Mientras hay una ventana abierta el panel se aparta,
+ * y vuelve al cerrarla (agent.md 9.1). Una ventana nueva entra en windowOpen.
  * @author Frontend Team
  * @since 2026-12-02
  */
@@ -26,6 +28,7 @@ export default function OrgClientsPage() {
     const [returning, setReturning] = useState<{ id: number; name: string } | null>(null);
     const invite = useOrgAthleteInvite();
     const responsible = useOrgClientResponsible(open);
+    const windowOpen = responsible.open || moving != null || returning != null;
     return (
         <>
         <OrgClientsView
@@ -56,6 +59,7 @@ export default function OrgClientsPage() {
             totalPages={clients.totalPages}
             openClient={clients.openClient}
             openMissing={clients.openMissing}
+            panelHidden={windowOpen}
             openReason={clients.openReason}
             status={clients.status}
             error={clients.error}
@@ -96,6 +100,7 @@ export default function OrgClientsPage() {
                 onDone={() => {
                     setMoving(null);
                     pick?.cancel();
+                    if (clients.isCenterScope) clients.closeClient();
                 }}
             />
         ) : null}
