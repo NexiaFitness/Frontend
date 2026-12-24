@@ -49,7 +49,7 @@ export function usePublicViewTransition() {
         event.preventDefault();
         if (finishUpdate.current) return;
 
-        // BrowserRouter puede diferir el render. La nueva vista debe existir antes de capturarla.
+        // El router puede diferir el render. La nueva vista debe existir antes de capturarla.
         const committed = new Promise<void>((resolve) => {
             finishUpdate.current = resolve;
         });

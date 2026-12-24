@@ -1,33 +1,50 @@
 /**
- * useAppointmentExit.ts — Volver a la agenda desde una cita sin perder lo escrito en silencio.
- * Contexto: Nueva y Editar cita. Con algo escrito se pregunta antes; sin nada, se sale.
- * Notas de mantenimiento: cubre los botones de la pantalla. El menú y el botón atrás del navegador
- * no se pueden parar con el router actual (BrowserRouter no admite useBlocker).
+ * useAppointmentExit.ts — Salir de una cita sin perder lo escrito en silencio.
+ * Contexto: Nueva y Editar cita. Con algo escrito se pregunta antes, se salga por donde se salga:
+ * los botones de la pantalla, el menú o «atrás». Al cerrar o recargar la pestaña pregunta el
+ * navegador. Al aceptar se va adonde se iba.
+ * Notas de mantenimiento: el router admite una sola pregunta a la vez, así que se usa una vez por
+ * pantalla. Cambiar de empresa y cerrar sesión no pasan por aquí: la pantalla ya se ha quitado.
  * @author Frontend Team
  * @since 9.2.0
  */
 
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useRef } from "react";
+import { useBeforeUnload, useBlocker, useNavigate } from "react-router-dom";
 
-const AGENDA = "/dashboard/scheduling";
+export const APPOINTMENT_AGENDA = "/dashboard/scheduling";
 
 export interface AppointmentExit {
     /** Sale sin preguntar: al guardar, o cuando el botón ya dice que descarta. */
     leave: () => void;
-    askToLeave: () => void;
     isAsking: boolean;
     stay: () => void;
+    /** Acepta perder lo escrito y sigue hacia donde iba. */
+    discard: () => void;
 }
 
 export function useAppointmentExit(hasChanges: boolean): AppointmentExit {
     const navigate = useNavigate();
-    const [isAsking, setIsAsking] = useState(false);
-    const leave = () => navigate(AGENDA);
+    const isFree = useRef(false);
+    const blocker = useBlocker(
+        ({ currentLocation, nextLocation }) =>
+            hasChanges && !isFree.current && currentLocation.pathname !== nextLocation.pathname,
+    );
+    useBeforeUnload(
+        useCallback(
+            (event: BeforeUnloadEvent) => {
+                if (hasChanges && !isFree.current) event.preventDefault();
+            },
+            [hasChanges],
+        ),
+    );
     return {
-        leave,
-        askToLeave: () => (hasChanges ? setIsAsking(true) : leave()),
-        isAsking,
-        stay: () => setIsAsking(false),
+        leave: () => {
+            isFree.current = true;
+            navigate(APPOINTMENT_AGENDA);
+        },
+        isAsking: blocker.state === "blocked",
+        stay: () => blocker.reset?.(),
+        discard: () => blocker.proceed?.(),
     };
 }

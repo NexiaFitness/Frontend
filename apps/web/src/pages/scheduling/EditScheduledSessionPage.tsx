@@ -145,7 +145,6 @@ const EditAppointment: React.FC<EditAppointmentProps> = ({ session, isRefreshing
 };
 
 export const EditScheduledSessionPage: React.FC = () => {
-    const exit = useAppointmentExit(false);
     const sessionId = Number(useParams<{ id: string }>().id);
     const isKnownId = Number.isInteger(sessionId) && sessionId > 0;
     const { user } = useSelector((state: RootState) => state.auth);
@@ -166,7 +165,7 @@ export const EditScheduledSessionPage: React.FC = () => {
         );
     }
     return (
-        <AppointmentPageFrame title={TITLE} exit={exit}>
+        <AppointmentPageFrame title={TITLE}>
             {isProfileUnread ? (
                 <Alert variant="error">{getMutationErrorMessage(profile.error)}</Alert>
             ) : !isKnownId || appointment.isError ? (

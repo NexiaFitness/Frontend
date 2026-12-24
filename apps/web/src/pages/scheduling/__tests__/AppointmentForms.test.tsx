@@ -6,7 +6,7 @@
  */
 
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { Link, Outlet, RouterProvider, createMemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({
@@ -18,16 +18,12 @@ const api = vi.hoisted(() => ({
     slots: vi.fn(),
     clash: vi.fn(),
     availability: vi.fn(),
-    navigate: vi.fn(),
     success: vi.fn(),
     profile: vi.fn(),
 }));
 
-vi.mock("react-router-dom", async (original) => ({
-    ...(await original<typeof import("react-router-dom")>()),
-    useNavigate: () => api.navigate,
-    useParams: () => ({ id: "7" }),
-}));
+// El router de verdad: salir con algo escrito es lo que se prueba.
+vi.mock("react-router-dom", () => vi.importActual<typeof import("react-router-dom")>("react-router-dom"));
 vi.mock("react-redux", () => ({ useSelector: () => ({ user: { role: "trainer" } }) }));
 vi.mock("@/hooks/athlete/useIsLgViewport", () => ({ useIsLgViewport: () => true }));
 vi.mock("@/components/ui/feedback", async (original) => ({
@@ -89,15 +85,36 @@ const settled = async (view: ReturnType<typeof render>) => {
     await act(async () => undefined);
     return view;
 };
-const openNew = (query = `date=${DAY}&clientId=5`) =>
-    settled(render(
-        <MemoryRouter initialEntries={[`/dashboard/scheduling/new?${query}`]}>
-            <NewScheduledSessionPage />
-        </MemoryRouter>,
-    ));
+/** La página con un menú al lado y otra pantalla detrás, para salir por cualquier sitio. */
+const openAt = async (path: string) => {
+    const router = createMemoryRouter(
+        [
+            {
+                element: (
+                    <>
+                        <Link to="/dashboard/clients">Clientes</Link>
+                        <Outlet />
+                    </>
+                ),
+                children: [
+                    { path: "/dashboard/clients", element: <p>Lista de clientes</p> },
+                    { path: "/dashboard/scheduling", element: <p>Agenda</p> },
+                    { path: "/dashboard/scheduling/new", element: <NewScheduledSessionPage /> },
+                    { path: "/dashboard/scheduling/:id/edit", element: <EditScheduledSessionPage /> },
+                ],
+            },
+        ],
+        { initialEntries: ["/dashboard/clients", path] },
+    );
+    const view = await settled(render(<RouterProvider router={router} future={{ v7_startTransition: true }} />));
+    return { ...view, router };
+};
+const openNew = (query = `date=${DAY}&clientId=5`) => openAt(`/dashboard/scheduling/new?${query}`);
+const isAtAgenda = () => screen.findByText("Agenda");
+const hasNotLeft = () => expect(screen.getByLabelText("Notas")).toBeInTheDocument();
 const openEdit = (changes: object = {}) => {
     api.session.mockReturnValue({ data: { ...APPOINTMENT, ...changes }, isFetching: false, isError: false });
-    return settled(render(<EditScheduledSessionPage />));
+    return openAt("/dashboard/scheduling/7/edit");
 };
 const sent = () => api.update.mock.calls[0][0] as { sessionId: number; data: Record<string, unknown> };
 
@@ -148,7 +165,7 @@ describe("Nueva cita", () => {
             duration_minutes: 90,
             location: null,
         });
-        await waitFor(() => expect(api.navigate).toHaveBeenCalledWith("/dashboard/scheduling"));
+        expect(await isAtAgenda()).toBeInTheDocument();
     });
 
     it("dice con quién y a qué horas se solapa, y no deja crearla", async () => {
@@ -194,14 +211,9 @@ describe("Nueva cita", () => {
     });
 
     it("si falla la búsqueda de clientes lo dice sin quitar lo escrito", async () => {
-        const view = await openNew();
-        fireEvent.change(screen.getByLabelText("Notas"), { target: { value: "Rodilla" } });
+        await openNew();
         api.clients.mockReturnValue({ data: undefined, isFetching: false, isError: true, error: { status: 500 } });
-        view.rerender(
-            <MemoryRouter>
-                <NewScheduledSessionPage />
-            </MemoryRouter>,
-        );
+        fireEvent.change(screen.getByLabelText("Notas"), { target: { value: "Rodilla" } });
         expect((await screen.findAllByRole("alert")).length).toBeGreaterThan(0);
         expect(screen.getByLabelText("Notas")).toHaveValue("Rodilla");
     });
@@ -223,9 +235,8 @@ describe("Nueva cita", () => {
     it("salir con algo escrito pregunta antes; sin escribir nada, no", async () => {
         const view = await openNew();
         fireEvent.click(button("Cancelar"));
-        expect(api.navigate).toHaveBeenCalledWith("/dashboard/scheduling");
+        expect(await isAtAgenda()).toBeInTheDocument();
         view.unmount();
-        api.navigate.mockReset();
 
         await openNew();
         fireEvent.change(screen.getByLabelText("Notas"), { target: { value: "Rodilla" } });
@@ -233,14 +244,14 @@ describe("Nueva cita", () => {
             fireEvent.click(button(exit));
             const asked = await screen.findByRole("dialog");
             expect(asked).toHaveTextContent("Tienes cambios sin guardar");
-            expect(api.navigate).not.toHaveBeenCalled();
+            hasNotLeft();
             fireEvent.click(within(asked).getByRole("button", { name: "Seguir editando" }));
             await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
         }
         expect(screen.getByLabelText("Notas")).toHaveValue("Rodilla");
         fireEvent.click(button("Cancelar"));
         fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Salir sin guardar" }));
-        expect(api.navigate).toHaveBeenCalledWith("/dashboard/scheduling");
+        expect(await isAtAgenda()).toBeInTheDocument();
     });
 
     it("el resumen es solo de escritorio: en móvil y tableta repite lo que se acaba de ver", async () => {
@@ -254,7 +265,7 @@ describe("Nueva cita", () => {
         fireEvent.click(await screen.findByRole("button", { name: "17:00" }));
         fireEvent.click(button("Crear cita"));
         expect(await screen.findByText("Ya hay una cita a esa hora.")).toBeInTheDocument();
-        expect(api.navigate).not.toHaveBeenCalled();
+        hasNotLeft();
     });
 });
 
@@ -284,13 +295,22 @@ describe("Editar cita", () => {
         fireEvent.click(button("Marcar como completada"));
         await waitFor(() => expect(api.success).toHaveBeenCalledWith("Cita completada. También se han guardado tus cambios."));
         expect(sent()).toMatchObject({ sessionId: 7, data: { status: "completed", notes: "Buen ritmo" } });
-        expect(api.navigate).not.toHaveBeenCalled();
+        hasNotLeft();
     });
 
     it("sin cambios no dice que haya guardado ninguno", async () => {
         await openEdit();
         fireEvent.click(button("Confirmar"));
         await waitFor(() => expect(api.success).toHaveBeenCalledWith("Cita confirmada."));
+    });
+
+    it("tras «Confirmar» el botón desaparece y el foco pasa a «Estado»", async () => {
+        const { router } = await openEdit();
+        button("Confirmar").focus();
+        api.session.mockReturnValue({ data: { ...APPOINTMENT, status: "confirmed" }, isFetching: false, isError: false });
+        await act(() => router.navigate("/dashboard/scheduling/7/edit?leida=1"));
+        expect(button("Quitar confirmación")).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByRole("heading", { name: "Estado" })).toHaveFocus());
     });
 
     it("con la hora cambiada avisa antes de que el botón de estado también la guarda", async () => {
@@ -320,11 +340,11 @@ describe("Editar cita", () => {
         fireEvent.change(screen.getByLabelText("Notas"), { target: { value: "Rodilla" } });
         fireEvent.click(button("Volver al calendario"));
         expect(await screen.findByRole("dialog")).toHaveTextContent("Tienes cambios sin guardar");
-        expect(api.navigate).not.toHaveBeenCalled();
+        hasNotLeft();
         fireEvent.click(button("Seguir editando"));
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
         fireEvent.click(button("Descartar"));
-        expect(api.navigate).toHaveBeenCalledWith("/dashboard/scheduling");
+        expect(await isAtAgenda()).toBeInTheDocument();
     });
 
     it("antes de su hora no se completa y dice cuándo se podrá", async () => {
@@ -386,7 +406,7 @@ describe("Editar cita", () => {
         await openEdit();
         fireEvent.click(button("45 minutos"));
         fireEvent.click(button("Guardar cambios"));
-        await waitFor(() => expect(api.navigate).toHaveBeenCalledWith("/dashboard/scheduling"));
+        expect(await isAtAgenda()).toBeInTheDocument();
         expect(sent().data).toMatchObject({ end_time: "10:45", duration_minutes: 45 });
         expect(sent().data).not.toHaveProperty("status");
     });
@@ -435,7 +455,7 @@ describe("Editar cita", () => {
 
     it("una cita que no existe se dice en español", async () => {
         api.session.mockReturnValue({ isError: true, error: { status: 404, data: { detail: "Scheduled session not found" } } });
-        await settled(render(<EditScheduledSessionPage />));
+        await openAt("/dashboard/scheduling/7/edit");
         expect(screen.getByText("No encontramos esta cita.")).toBeInTheDocument();
     });
 
@@ -457,5 +477,51 @@ describe("Editar cita", () => {
         expect(screen.getByLabelText("Lugar")).toHaveTextContent("Sala 2");
         fireEvent.click(button("Guardar cambios"));
         await waitFor(() => expect(sent().data).toMatchObject({ location: "Sala 2" }));
+    });
+});
+
+describe("salir con algo escrito", () => {
+    const write = () => fireEvent.change(screen.getByLabelText("Notas"), { target: { value: "Rodilla" } });
+    const answer = async (name: string) =>
+        fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name }));
+
+    it("por el menú pregunta, y al aceptar va adonde se había pulsado", async () => {
+        await openEdit();
+        write();
+        fireEvent.click(screen.getByRole("link", { name: "Clientes" }));
+        await answer("Seguir editando");
+        expect(screen.getByLabelText("Notas")).toHaveValue("Rodilla");
+        fireEvent.click(screen.getByRole("link", { name: "Clientes" }));
+        await answer("Salir sin guardar");
+        expect(await screen.findByText("Lista de clientes")).toBeInTheDocument();
+    });
+
+    it("con «atrás» también pregunta, en Nueva y en Editar", async () => {
+        for (const open of [openNew, openEdit]) {
+            const { router, unmount } = await open();
+            write();
+            await act(() => router.navigate(-1));
+            await answer("Seguir editando");
+            hasNotLeft();
+            unmount();
+        }
+    });
+
+    it("al cerrar la pestaña avisa el navegador, y sin cambios no", async () => {
+        await openEdit();
+        const close = () => {
+            const event = new Event("beforeunload", { cancelable: true });
+            window.dispatchEvent(event);
+            return event.defaultPrevented;
+        };
+        expect(close()).toBe(false);
+        write();
+        expect(close()).toBe(true);
+    });
+
+    it("sin cambios se sale sin preguntar", async () => {
+        await openEdit();
+        fireEvent.click(screen.getByRole("link", { name: "Clientes" }));
+        expect(await screen.findByText("Lista de clientes")).toBeInTheDocument();
     });
 });

@@ -3,12 +3,13 @@
  * Contexto: Editar cita. Sustituye a la lista de estados: un botón por acción, y desde cualquier
  * estado se puede volver atrás (appointmentStatus en shared).
  * Notas de mantenimiento: cada botón guarda al momento, y lo escrito con él. Solo cancelar pide
- * confirmación, y no guarda nada más. Un botón apagado dice siempre por qué.
+ * confirmación, y no guarda nada más. Un botón apagado dice siempre por qué. Al usarlo desaparece:
+ * el foco pasa al título (useFocusHome).
  * @author Frontend Team
  * @since 9.2.0
  */
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import type { AppointmentFormState } from "@nexia/shared/hooks/scheduling/useAppointmentForm";
 import type { SessionStatus } from "@nexia/shared/types/scheduling";
 import {
@@ -19,6 +20,8 @@ import {
 import { cn } from "@/lib/utils";
 import { Button, type ButtonVariant } from "@/components/ui/buttons";
 import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
+import { NEXIA_FOCUS_HOME } from "@/components/ui/surface/layerPresentation";
+import { useFocusHome } from "@/hooks/ui/useFocusHome";
 import { scheduledSessionStatus } from "./scheduledSessionPresentation";
 import {
     APPOINTMENT_CARD,
@@ -52,6 +55,8 @@ export const AppointmentStatusSection: React.FC<AppointmentStatusSectionProps> =
     form,
     onAction,
 }) => {
+    const zoneRef = useRef<HTMLElement>(null);
+    useFocusHome(zoneRef);
     const [asked, setAsked] = useState<AppointmentAction | null>(null);
     const look = scheduledSessionStatus(status);
     const actions = appointmentActions(status);
@@ -63,8 +68,10 @@ export const AppointmentStatusSection: React.FC<AppointmentStatusSectionProps> =
     if (notes.length === 0) notes.push(appointmentStatusHint(status));
     if (form.isChanged) notes.push(APPOINTMENT_COPY.savesChanges);
     return (
-        <section className={APPOINTMENT_CARD} aria-label={APPOINTMENT_COPY.status}>
-            <h2 className={APPOINTMENT_CARD_TITLE}>{APPOINTMENT_COPY.status}</h2>
+        <section ref={zoneRef} className={APPOINTMENT_CARD} aria-label={APPOINTMENT_COPY.status}>
+            <h2 data-focus-home tabIndex={-1} className={cn(APPOINTMENT_CARD_TITLE, NEXIA_FOCUS_HOME)}>
+                {APPOINTMENT_COPY.status}
+            </h2>
             <div className={APPOINTMENT_STATUS_ROW}>
                 <span className={cn(APPOINTMENT_STATUS_TAG, look.tag)}>{look.label}</span>
             </div>

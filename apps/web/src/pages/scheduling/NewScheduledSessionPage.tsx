@@ -8,7 +8,7 @@
  */
 
 import React, { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { getMutationErrorMessage, useAppointmentClient, useAppointmentForm, useScheduleSession } from "@nexia/shared";
 import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
@@ -27,7 +27,7 @@ import {
 } from "@/components/scheduling/appointmentFormPresentation";
 import { Button } from "@/components/ui/buttons";
 import { Alert, LoadingSpinner, extractHttpStatus, useToast } from "@/components/ui/feedback";
-import { useAppointmentExit } from "@/hooks/trainer/useAppointmentExit";
+import { APPOINTMENT_AGENDA, useAppointmentExit } from "@/hooks/trainer/useAppointmentExit";
 
 const HEADING = { title: "Nueva cita", subtitle: "Elige a quién y a qué hora" };
 const FORM_ID = "new-scheduled-session-form";
@@ -50,6 +50,7 @@ function linkedClientId(value: string | null): number | null {
 }
 
 const NewAppointment: React.FC<{ trainerId: number }> = ({ trainerId }) => {
+    const navigate = useNavigate();
     const [params] = useSearchParams();
     const { showSuccess } = useToast();
     const { createSession, isCreating } = useScheduleSession();
@@ -102,7 +103,13 @@ const NewAppointment: React.FC<{ trainerId: number }> = ({ trainerId }) => {
             />
             <DashboardFixedFooter>
                 <div className={APPOINTMENT_FOOTER}>
-                    <Button type="button" variant="ghost" size="sm" onClick={exit.askToLeave} disabled={isCreating}>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => navigate(APPOINTMENT_AGENDA)}
+                        disabled={isCreating}
+                    >
                         Cancelar
                     </Button>
                     <Button
@@ -122,13 +129,12 @@ const NewAppointment: React.FC<{ trainerId: number }> = ({ trainerId }) => {
 };
 
 export const NewScheduledSessionPage: React.FC = () => {
-    const exit = useAppointmentExit(false);
     const { user } = useSelector((state: RootState) => state.auth);
     const profile = useGetCurrentTrainerProfileQuery(undefined, { skip: !user || user.role !== "trainer" });
 
     if (profile.data) return <NewAppointment trainerId={profile.data.id} />;
     return (
-        <AppointmentPageFrame {...HEADING} exit={exit}>
+        <AppointmentPageFrame {...HEADING}>
             {profile.isError ? (
                 <Alert variant="error">
                     {extractHttpStatus(profile.error) === 404

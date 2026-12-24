@@ -1,8 +1,10 @@
 /**
- * Entry point de la app web de NEXIA
- * Ahora incluye BrowserRouter para habilitar rutas
- * 
- * @updated v4.3.3 - Added React Router v7 future flags to eliminate warnings
+ * main.tsx — Punto de entrada de la app web de NEXIA.
+ * Contexto: las rutas siguen en App con <Routes>. El router es createBrowserRouter con una sola
+ * ruta que lo cubre todo, porque solo él deja preguntar antes de salir de una pantalla (useBlocker).
+ * Notas de mantenimiento: flags v7 activos para no acumular avisos de React Router.
+ * @author Frontend Team
+ * @updated 9.2.0 — BrowserRouter pasa a createBrowserRouter
  */
 
 import React from "react";
@@ -10,7 +12,7 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import { Provider } from "react-redux";
 import { store } from "@nexia/shared";
-import { BrowserRouter } from "react-router-dom";
+import { RouterProvider, createBrowserRouter } from "react-router-dom";
 import "./index.css";
 
 // Inicializar storage ANTES de crear el store
@@ -41,17 +43,14 @@ registerPreloadErrorRecovery({
   },
 });
 
+const router = createBrowserRouter([{ path: "*", element: <App /> }], {
+  future: { v7_relativeSplatPath: true },
+});
+
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     <Provider store={store}>
-      <BrowserRouter 
-        future={{
-          v7_startTransition: true,
-          v7_relativeSplatPath: true,
-        }}
-      >
-        <App />
-      </BrowserRouter>
+      <RouterProvider router={router} future={{ v7_startTransition: true }} />
     </Provider>
   </React.StrictMode>
 );
