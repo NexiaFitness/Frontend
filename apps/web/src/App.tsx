@@ -244,6 +244,7 @@ import { ToastProvider } from "./components/ui/feedback";
 import { AthleteMobileSuspenseFallback } from "./components/athlete/AthleteMobileSuspenseFallback";
 import { ErrorBoundary } from "./components/errors/ErrorBoundary";
 import { PwaUpdateBannerHost } from "./components/pwa/PwaUpdateBannerHost";
+import { AppointmentLeavePromptHost } from "./components/scheduling/AppointmentLeavePromptHost";
 
 /** QA OBS routes: dynamic import stripped from production bundles (import.meta.env.DEV). */
 const DevObs5xxProbePage = import.meta.env.DEV
@@ -310,6 +311,7 @@ function App() {
     <ToastProvider>
       <ErrorBoundary>
         <PwaUpdateBannerHost />
+        <AppointmentLeavePromptHost />
         <Suspense fallback={<AthleteMobileSuspenseFallback />}>
           <Routes>
             {publicRoutes(isAuthenticated)}

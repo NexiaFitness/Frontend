@@ -4,13 +4,14 @@
  * los botones de la pantalla, el menú o «atrás». Al cerrar o recargar la pestaña pregunta el
  * navegador. Al aceptar se va adonde se iba.
  * Notas de mantenimiento: el router admite una sola pregunta a la vez, así que se usa una vez por
- * pantalla. Cambiar de empresa y cerrar sesión no pasan por aquí: la pantalla ya se ha quitado.
+ * pantalla. Cerrar sesión y cambiar de empresa usan appointmentLeaveGuard + AppointmentLeavePromptHost.
  * @author Frontend Team
  * @since 9.2.0
  */
 
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useBeforeUnload, useBlocker, useNavigate } from "react-router-dom";
+import { setAppointmentFormDirty } from "@/lib/appointmentLeaveGuard";
 
 export const APPOINTMENT_AGENDA = "/dashboard/scheduling";
 
@@ -26,6 +27,11 @@ export interface AppointmentExit {
 export function useAppointmentExit(hasChanges: boolean): AppointmentExit {
     const navigate = useNavigate();
     const isFree = useRef(false);
+    useEffect(() => {
+        setAppointmentFormDirty(hasChanges);
+        return () => setAppointmentFormDirty(false);
+    }, [hasChanges]);
+
     const blocker = useBlocker(
         ({ currentLocation, nextLocation }) =>
             hasChanges && !isFree.current && currentLocation.pathname !== nextLocation.pathname,
@@ -45,6 +51,10 @@ export function useAppointmentExit(hasChanges: boolean): AppointmentExit {
         },
         isAsking: blocker.state === "blocked",
         stay: () => blocker.reset?.(),
-        discard: () => blocker.proceed?.(),
+        discard: () => {
+            setAppointmentFormDirty(false);
+            isFree.current = true;
+            blocker.proceed?.();
+        },
     };
 }

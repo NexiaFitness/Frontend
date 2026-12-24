@@ -28,6 +28,7 @@ import { useSelector } from "react-redux";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLogout } from "@nexia/shared";
 import { LogoutConfirmationModal } from "@/components/auth/modals/LogoutConfirmationModal";
+import { requestLeaveAppointmentForm } from "@/lib/appointmentLeaveGuard";
 import { Z_DASHBOARD_SIDEBAR } from "@/lib/stackingPresentation";
 import { cn } from "@/lib/utils";
 import { prefetchRoute } from "@/utils/routePrefetch";
@@ -261,7 +262,12 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                                 </p>
                                 <button
                                     type="button"
-                                    onClick={() => setShowLogoutModal(true)}
+                                    onClick={() => {
+                                        void (async () => {
+                                            if (!(await requestLeaveAppointmentForm())) return;
+                                            setShowLogoutModal(true);
+                                        })();
+                                    }}
                                     className="text-[10px] text-destructive hover:text-destructive/90 underline truncate w-full text-left bg-transparent border-0 p-0 cursor-pointer font-normal"
                                 >
                                     Cerrar sesión →
