@@ -1,7 +1,7 @@
 /**
  * FAQSection - Preguntas frecuentes profesionales
  * 
- * 8 preguntas estratégicas que responden objeciones reales:
+ * 7 preguntas estratégicas que responden objeciones reales:
  * - Diferenciación sin mencionar competidores
  * - Timeline honesto del proyecto
  * - Funcionalidad actual vs futura
@@ -23,10 +23,6 @@ const faqData: FAQItem[] = [
     {
         question: "¿En qué se diferencia NEXIA de otras plataformas de gestión?",
         answer: "NEXIA es la primera plataforma que combina gestión empresarial completa con programación científica de entrenamiento. Mientras otras se enfocan solo en calendarios y pagos, nosotros integramos periodización multinivel, gestión de cargas y algoritmos basados en ciencias del deporte."
-    },
-    {
-        question: "¿Cuándo estará disponible la plataforma?",
-        answer: "El MVP con funcionalidades core estará disponible en Q1 2025. Esto incluye gestión de clientes, programación de entrenamientos y periodización científica. Las funcionalidades de IA avanzada se desarrollarán durante 2026."
     },
     {
         question: "¿Funciona para todos los tipos de entrenadores?",
