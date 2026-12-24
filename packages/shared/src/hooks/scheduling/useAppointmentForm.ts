@@ -3,23 +3,34 @@
  * Contexto: las dos pantallas usan el mismo formulario; aquí está todo lo que no es pintar.
  * Notas de mantenimiento: los errores salen al intentar guardar y se van al corregirlos. Una cita
  * que ya chocaba se puede seguir editando mientras no se le cambie la hora. Una cita hecha o
- * cancelada no ocupa su hora: el choque solo impide volver a agendarla. El servidor aplica lo mismo.
+ * cancelada no ocupa su hora: el choque solo impide volver a agendarla. Una cita no se completa
+ * antes de su hora, ni una completada se lleva a una hora por llegar. El servidor aplica lo mismo.
  * @author Frontend Team
  * @since 9.2.0
  */
 
 import { useMemo, useState } from "react";
-import type {
-    AppointmentDraft,
-    FormFieldErrors,
-    ScheduledSession,
-    ScheduledSessionType,
-    SessionStatus,
+import {
+    SESSION_STATUS,
+    type AppointmentDraft,
+    type FormFieldErrors,
+    type ScheduledSession,
+    type ScheduledSessionType,
+    type SessionStatus,
 } from "../../types/scheduling";
 import { appointmentHoldsHour } from "../../utils/scheduling/appointmentStatus";
-import { appointmentDraftErrors, appointmentEnd, appointmentMinutes } from "../../utils/scheduling/appointmentTimes";
+import {
+    appointmentDraftErrors,
+    appointmentEnd,
+    appointmentHasStarted,
+    appointmentMinutes,
+} from "../../utils/scheduling/appointmentTimes";
 import { useAppointmentClash, type AppointmentHourCheck } from "./useAppointmentClash";
+import { useCurrentTime } from "./useCurrentTime";
 import { useTrainerFreeHours, type TrainerFreeHours } from "./useTrainerFreeHours";
+
+/** `taken`: la hora la ocupa otra cita. `notYet`: esa hora aún no ha llegado. */
+export type AppointmentBlock = "taken" | "notYet";
 
 export interface AppointmentFormOptions {
     /** De quién es la agenda. */
@@ -45,8 +56,12 @@ export interface AppointmentFormState {
     clash: AppointmentHourCheck;
     /** Es una cita nueva o se le ha cambiado el día, la hora o la duración. */
     isMoved: boolean;
-    /** Si la hora elegida deja guardar la cita en ese estado. */
-    fitsAs: (status: SessionStatus) => boolean;
+    /** Hay algo escrito que no está guardado. */
+    isChanged: boolean;
+    /** Por qué la hora elegida no deja guardar la cita en ese estado; `null` si deja. */
+    blockedAs: (status: SessionStatus) => AppointmentBlock | null;
+    /** Lo mismo para guardarla sin cambiarle el estado. */
+    saveBlock: AppointmentBlock | null;
     canReadAgenda: boolean;
 }
 
@@ -63,13 +78,20 @@ export function draftOfAppointment(session: ScheduledSession): AppointmentDraft 
     };
 }
 
+/** Un campo vacío es lo mismo esté guardado como texto vacío o sin nada. */
+function isSameDraft(a: AppointmentDraft, b: AppointmentDraft): boolean {
+    return (Object.keys(a) as (keyof AppointmentDraft)[]).every((field) => (a[field] ?? "") === (b[field] ?? ""));
+}
+
 export function useAppointmentForm({
     trainerId,
     initial,
     saved,
     canReadAgenda,
 }: AppointmentFormOptions): AppointmentFormState {
-    const [draft, setDraft] = useState(initial);
+    const [first] = useState(initial);
+    const [draft, setDraft] = useState(first);
+    const now = useCurrentTime();
     const [failedAttempts, setFailedAttempts] = useState(0);
     const { date, startTime, minutes } = draft;
     const endTime = startTime && minutes > 0 ? appointmentEnd(startTime, minutes) : null;
@@ -93,6 +115,15 @@ export function useAppointmentForm({
             : null,
     );
 
+    const blockedAs = (status: SessionStatus): AppointmentBlock | null => {
+        const isDoneAlready = saved?.status === SESSION_STATUS.COMPLETED && !isMoved;
+        if (status === SESSION_STATUS.COMPLETED && startTime && !isDoneAlready && !appointmentHasStarted(date, startTime, now)) {
+            return "notYet";
+        }
+        const needsHourFree = appointmentHoldsHour(status) && !(holdsHour && !isMoved);
+        return clash.state === "taken" && needsHourFree ? "taken" : null;
+    };
+
     return {
         draft,
         change: (patch) => setDraft((current) => ({ ...current, ...patch })),
@@ -107,8 +138,9 @@ export function useAppointmentForm({
         freeHours,
         clash,
         isMoved,
-        fitsAs: (status) =>
-            clash.state !== "taken" || !appointmentHoldsHour(status) || (holdsHour && !isMoved),
+        isChanged: !isSameDraft(draft, before ?? first),
+        blockedAs,
+        saveBlock: blockedAs(saved?.status ?? SESSION_STATUS.SCHEDULED),
         canReadAgenda,
     };
 }

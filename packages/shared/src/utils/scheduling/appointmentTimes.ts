@@ -14,7 +14,7 @@ import {
     type FormFieldErrors,
     type TrainerAvailabilityOut,
 } from "../../types/scheduling";
-import { madridTrainerTimeError } from "../athlete/athleteCalendarUtils";
+import { madridCivilInstants, madridTrainerTimeError } from "../athlete/athleteCalendarUtils";
 
 export const APPOINTMENT_END_BEFORE_START = "La hora de fin tiene que ser posterior a la de inicio.";
 
@@ -42,6 +42,12 @@ export function appointmentEnd(startTime: string, minutes: number): string | nul
     const end = start + Math.round(minutes);
     if (end >= DAY_MINUTES) return null;
     return `${String(Math.floor(end / 60)).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}`;
+}
+
+/** Si ya es la hora de la cita en España. Sin día o sin hora, no. */
+export function appointmentHasStarted(date: string, startTime: string, now: Date): boolean {
+    const [starts] = madridCivilInstants(date, startTime);
+    return starts != null && starts.getTime() <= now.getTime();
 }
 
 /** Qué falta para guardar la cita, por campo. Vacío si se puede guardar. */

@@ -9,6 +9,7 @@ import type { AppointmentDraft, AvailableSlot, TrainerAvailabilityOut } from "..
 import {
     appointmentDraftErrors,
     appointmentEnd,
+    appointmentHasStarted,
     appointmentLinkError,
     appointmentMinutes,
     freeHoursNotice,
@@ -30,6 +31,20 @@ const DRAFT: AppointmentDraft = {
     meetingLink: null,
     notes: null,
 };
+
+describe("si una cita ya ha empezado", () => {
+    it("cuenta la hora de España, sea cual sea la del dispositivo", () => {
+        expect(appointmentHasStarted("2027-01-20", "12:00", new Date("2027-01-20T10:59:59Z"))).toBe(false);
+        expect(appointmentHasStarted("2027-01-20", "12:00", new Date("2027-01-20T11:00:00Z"))).toBe(true);
+        expect(appointmentHasStarted("2027-07-20", "00:00", new Date("2027-07-19T21:59:00Z"))).toBe(false);
+        expect(appointmentHasStarted("2027-07-20", "00:00", new Date("2027-07-19T22:00:00Z"))).toBe(true);
+    });
+
+    it("sin día o sin hora no ha empezado", () => {
+        expect(appointmentHasStarted("", "12:00", new Date())).toBe(false);
+        expect(appointmentHasStarted("2020-01-20", "", new Date())).toBe(false);
+    });
+});
 
 describe("horas de una cita", () => {
     it("la duración sale de las dos horas", () => {

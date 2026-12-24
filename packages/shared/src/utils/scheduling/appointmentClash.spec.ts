@@ -19,15 +19,15 @@ describe("appointmentClashText", () => {
     });
 
     it("con una dice sus horas, y el nombre si se tiene", () => {
-        expect(appointmentClashText([at("12:00", "13:00")])).toBe("Se solapa con tu cita de 12:00 a 13:00.");
+        expect(appointmentClashText([at("12:00", "13:00")])).toBe("Se solapa con otra cita tuya, de 12:00 a 13:00.");
         expect(appointmentClashText([at("12:00", "13:00", "Lucía Gómez")])).toBe(
-            "Se solapa con tu cita de 12:00 a 13:00 con Lucía Gómez.",
+            "Se solapa con la cita de Lucía Gómez, de 12:00 a 13:00.",
         );
     });
 
     it("con varias las dice todas, por hora", () => {
         expect(appointmentClashText([at("12:00", "13:00", "Lucía Gómez"), at("11:00", "12:00")])).toBe(
-            "Se solapa con 2 citas tuyas: de 11:00 a 12:00 y de 12:00 a 13:00 con Lucía Gómez.",
+            "Se solapa con 2 citas: de 11:00 a 12:00 y de 12:00 a 13:00 (Lucía Gómez).",
         );
     });
 });
