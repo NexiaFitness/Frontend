@@ -21,7 +21,7 @@ export function useOrgClientHistory() {
     const { clientId: rawId } = useParams();
     const clientId = Number(rawId);
     const validId = Number.isInteger(clientId) && clientId > 0;
-    const { activeOrgId, org } = useOrgCompany();
+    const { activeOrgId, org, showSite: manyCenters } = useOrgCompany();
     const { gymId } = useOrgCenterRoute();
     const companyReady = activeOrgId != null && org != null && org.is_personal === false;
     const historyQuery = useGetOrgClientHistoryQuery(
@@ -39,6 +39,8 @@ export function useOrgClientHistory() {
         history: historyQuery.data ?? null,
         backHref,
         showSite: gymId == null,
+        /** Con un solo centro no hay adónde ir. */
+        canMove: manyCenters,
         status: readStatus(companyReady && validId, historyQuery),
         error: historyQuery.error,
         onRetry: () => void historyQuery.refetch(),

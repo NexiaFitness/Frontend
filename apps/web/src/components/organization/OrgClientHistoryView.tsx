@@ -1,7 +1,7 @@
 /**
  * OrgClientHistoryView.tsx — Ficha de cliente del portal empresa.
- * Contexto: arriba, quién lo lleva; luego cómo va; al final, el servicio. Una sección sin datos es
- * una línea, no una tarjeta vacía.
+ * Contexto: arriba, quién lo lleva y en qué centro; luego cómo va; al final, el servicio. Una
+ * sección sin datos es una línea, no una tarjeta vacía.
  * Notas de mantenimiento: en escritorio el entrenador va en la columna derecha; en tableta y móvil,
  * lo primero. En móvil las secciones se pliegan. Las secciones están en orgClientHistorySections.
  * @author Frontend Team
@@ -25,6 +25,7 @@ import type { OrgQueryStatus } from "@/hooks/organization/useOrgCompany";
 import { useOrgPortalPageHeader } from "@/hooks/organization/useOrgPortalPageHeader";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { noTrainerBody } from "./appointmentHandoverCopy";
+import { OrgClientCenterCard } from "./OrgClientCenterCard";
 import { OrgClientFigures } from "./OrgClientFigures";
 import { OrgClientHistorySection } from "./OrgClientHistorySection";
 import { OrgClientServiceCard } from "./OrgClientServiceCard";
@@ -58,6 +59,8 @@ export type OrgClientHistoryViewProps = {
     assignLabel: "Asignar" | "Reasignar";
     onAssign: () => void;
     onRelease: () => void;
+    /** Cambiar de centro. Sin ella no hay más de un centro. */
+    onMove?: () => void;
     onLeave: () => void;
     onReactivate: () => void;
     onPause: () => void;
@@ -74,14 +77,16 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
     backHref,
     showSite,
     onRetry,
+    onMove,
     ...rest
 }) => {
+    const move = history?.service_status === "left" ? undefined : onMove;
     const header = useOrgPortalPageHeader(
         history == null ? "Cliente" : personLabel(history.nombre, history.apellidos),
     );
     const facts = [
         header.subtitle,
-        showSite ? history?.home_gym_name : null,
+        showSite && move == null ? history?.home_gym_name : null,
         history == null ? null : orgClientHistorySince(history.with_company_since),
     ]
         .filter((part) => part != null && part !== "")
@@ -128,7 +133,7 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
                 ) : history == null ? (
                     <NexiaEmptyState title={ORG_CLIENT_HISTORY_MISSING} />
                 ) : (
-                    <ClientRecord history={history} {...rest} />
+                    <ClientRecord history={history} onMove={move} {...rest} />
                 )}
             </div>
         </div>
@@ -145,6 +150,7 @@ function ClientRecord({
     assignLabel,
     onAssign,
     onRelease,
+    onMove,
     onLeave,
     onReactivate,
     onPause,
@@ -177,7 +183,7 @@ function ClientRecord({
 
     return (
         <div className={ORG_CLIENT_HISTORY_LAYOUT}>
-            <div className="min-w-0 lg:col-start-2 lg:row-start-1">
+            <div className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1">
                 {left ? (
                     service
                 ) : (
@@ -199,6 +205,13 @@ function ClientRecord({
                         disabled={servicePending != null}
                     />
                 )}
+                {onMove != null ? (
+                    <OrgClientCenterCard
+                        centerName={history.home_gym_name}
+                        onMove={onMove}
+                        disabled={servicePending != null}
+                    />
+                ) : null}
             </div>
             <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
                 <OrgClientFigures history={history} today={today} />

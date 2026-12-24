@@ -44,6 +44,7 @@ const HISTORY: OrgClientHistory = {
 const net = vi.hoisted(() => ({
     history: null as unknown,
     rows: [] as unknown[],
+    manyCenters: true,
     failed: false,
     release: vi.fn(),
     pause: vi.fn(),
@@ -71,12 +72,28 @@ vi.mock("@/hooks/organization/useOrgClientHistory", () => ({
         activeOrgId: 14,
         backHref: "/dashboard/org/clients",
         showSite: true,
+        canMove: net.manyCenters,
         onRetry: vi.fn(),
     }),
 }));
 
 vi.mock("@/hooks/organization/useOrgTrainerSeats", () => ({
     useOrgTrainerSeats: () => ({ activeOrgId: 14, seats: [], soleGymId: 2, isError: false }),
+}));
+
+vi.mock("@/hooks/organization/useOrgCompany", async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    useOrgCompany: () => ({
+        activeOrgId: 14,
+        org: null,
+        gymsQuery: {
+            data: [
+                { id: 2, name: "Sala norte", is_default: true },
+                { id: 3, name: "Sala sur", is_default: false },
+            ],
+        },
+        showSite: net.manyCenters,
+    }),
 }));
 
 vi.mock("@/components/ui/feedback", async (importOriginal) => ({
@@ -96,6 +113,7 @@ describe("ficha de cliente de la empresa", () => {
         vi.clearAllMocks();
         net.rows = [];
         net.failed = false;
+        net.manyCenters = true;
         net.release.mockReturnValue({ unwrap: () => Promise.resolve({ detail: "ok" }) });
         net.pause.mockReturnValue({ unwrap: () => Promise.resolve({}) });
     });
@@ -106,6 +124,45 @@ describe("ficha de cliente de la empresa", () => {
         expect(within(card).getByText("Leo Invitado")).toBeInTheDocument();
         expect(within(card).getByRole("button", { name: "Reasignar" })).toBeEnabled();
         expect(within(card).getByRole("button", { name: "Dejar sin entrenador" })).toBeEnabled();
+    });
+
+    it("con varios centros dice en cuál está, una sola vez, y deja cambiarlo", async () => {
+        show();
+        const card = screen.getByRole("region", { name: "Centro" });
+        expect(within(card).getByText("Sala norte")).toBeInTheDocument();
+        expect(screen.getAllByText(/Sala norte/)).toHaveLength(1);
+        fireEvent.click(within(card).getByRole("button", { name: "Cambiar de centro" }));
+        const dialog = await screen.findByRole("dialog");
+        expect(dialog).toHaveAccessibleName("Cambiar de centro a Lia Costa");
+        expect(within(dialog).getByText("Centro actual: Sala norte")).toBeInTheDocument();
+    });
+
+    it("con un solo centro no hay adónde cambiarlo", () => {
+        net.manyCenters = false;
+        show();
+        expect(screen.queryByRole("region", { name: "Centro" })).not.toBeInTheDocument();
+        expect(screen.getAllByText(/Sala norte/)).toHaveLength(1);
+    });
+
+    it("de baja no se cambia de centro: se elige al volver", () => {
+        show({ service_status: "left" });
+        expect(screen.queryByRole("region", { name: "Centro" })).not.toBeInTheDocument();
+        expect(screen.getAllByText(/Sala norte/)).toHaveLength(1);
+    });
+
+    it.each([
+        ["active", "Pausar", "Pausar a Lia Costa"],
+        ["paused", "Reanudar", "Reanudar a Lia Costa"],
+        ["active", "Dar de baja", "Dar de baja a Lia Costa"],
+        ["active", "Dejar sin entrenador", "Dejar a Lia Costa sin entrenador"],
+        ["active", "Reasignar", "Reasignar a Lia Costa"],
+    ] as const)("en %s, la ventana de «%s» dice a quién y el botón sigue siendo corto", async (status, action, title) => {
+        show({ service_status: status });
+        fireEvent.click(button(action));
+        const dialog = await screen.findByRole("dialog");
+        expect(dialog).toHaveAccessibleName(title);
+        expect(within(dialog).getByRole("button", { name: action })).toBeInTheDocument();
+        expect(within(dialog).getAllByText(/Lia Costa/)).toHaveLength(1);
     });
 
     it("dejar sin entrenador avisa de las citas y solo se envía al confirmar", async () => {
@@ -142,7 +199,7 @@ describe("ficha de cliente de la empresa", () => {
     it("de baja solo se puede volver a dar de alta", () => {
         show({ service_status: "left" });
         expect(button("Volver a dar de alta")).toBeEnabled();
-        for (const name of ["Pausar", "Dar de baja", "Reasignar", "Dejar sin entrenador"]) {
+        for (const name of ["Pausar", "Dar de baja", "Reasignar", "Dejar sin entrenador", "Cambiar de centro"]) {
             expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
         }
     });

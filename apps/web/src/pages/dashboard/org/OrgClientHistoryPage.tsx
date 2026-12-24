@@ -1,6 +1,7 @@
 /**
  * OrgClientHistoryPage.tsx — Ficha cliente portal empresa (F5).
  * Contexto: único sitio de la empresa donde se pausa, se da de baja y se deja sin entrenador.
+ * También se reasigna y se cambia de centro, con las mismas ventanas que el panel.
  * Notas de mantenimiento: el error de servicio se limpia al cambiar de cliente, no en cada render.
  */
 
@@ -10,8 +11,10 @@ import { responsibleAction } from "@nexia/shared";
 import { ClientLeaveHost } from "@/components/clients/ClientLeaveHost";
 import { ReactivateClientFlow } from "@/components/clients/ReactivateClientFlow";
 import { OrgClientHistoryView } from "@/components/organization/OrgClientHistoryView";
+import { OrgClientTransferModal } from "@/components/organization/OrgClientTransferModal";
 import { OrgReleaseClientModal } from "@/components/organization/OrgReleaseClientModal";
 import { OrgResponsibleModal } from "@/components/organization/OrgResponsibleModal";
+import { transferPersonOf } from "@/components/organization/orgSupervisionList";
 import { useClientServiceChange, type ServiceAction } from "@/hooks/clients/useClientServiceChange";
 import { useLeaveNotice } from "@/hooks/clients/useLeaveNotice";
 import { useOrgClientHistory } from "@/hooks/organization/useOrgClientHistory";
@@ -57,6 +60,7 @@ export default function OrgClientHistoryPage() {
     const clientId = detail.clientId;
     const appointments = useOrgClientAppointments(detail.activeOrgId, detail.history?.client_id ?? null);
     const [returning, setReturning] = useState(false);
+    const [moving, setMoving] = useState(false);
     const release = useOrgClientRelease(
         detail.activeOrgId,
         rosterClient == null ? null : { clientId: rosterClient.client_id, name: responsible.clientName },
@@ -81,6 +85,7 @@ export default function OrgClientHistoryPage() {
                 assignLabel={responsibleAction(rosterClient?.trainer_id != null)}
                 onAssign={responsible.openModal}
                 onRelease={release.openModal}
+                onMove={detail.canMove ? () => setMoving(true) : undefined}
                 onLeave={() => {
                     if (detail.history == null) return;
                     notice.open({
@@ -118,6 +123,9 @@ export default function OrgClientHistoryPage() {
                 clientName={responsible.clientName}
                 trainerName={responsible.currentTrainerName ?? ""}
             />
+            {moving && rosterClient != null ? (
+                <OrgClientTransferModal people={[transferPersonOf(rosterClient)]} onClose={() => setMoving(false)} />
+            ) : null}
             {returning && detail.history != null && detail.activeOrgId != null ? (
                 <ReactivateClientFlow
                     orgId={detail.activeOrgId}
