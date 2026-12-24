@@ -35,7 +35,7 @@ export type UniversalMetricsFormData = Partial<
   UpdateClientProgressData & {
     fecha_registro?: string;
     notas?: string | null;
-    unidad?: "metric" | "imperial";
+    unidad?: "metric";
   }
 >;
 

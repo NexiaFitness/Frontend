@@ -3,6 +3,7 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+    TEST_UNIT_OPTIONS,
     isTimeUnit,
     parseEvaluationValue,
     unitSelectOptions,
@@ -45,5 +46,10 @@ describe("isTimeUnit / unitSelectOptions", () => {
     it("injects unknown unit into options", () => {
         const opts = unitSelectOptions("watt");
         expect(opts[0]).toEqual({ value: "watt", label: "watt" });
+    });
+
+    it("does not offer pounds", () => {
+        expect(TEST_UNIT_OPTIONS.some((option) => option.value === "lb")).toBe(false);
+        expect(TEST_UNIT_OPTIONS.some((option) => option.value === "kg")).toBe(true);
     });
 });

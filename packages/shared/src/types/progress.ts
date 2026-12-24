@@ -40,8 +40,8 @@ export interface CreateClientProgressData {
     client_id: number;
     fecha_registro: string; // ISO date (YYYY-MM-DD)
     peso?: number | null;
-    altura?: number | null; // En metros (0.5 - 3.0)
-    unidad?: string; // Default: "metric"
+    altura?: number | null; // En centímetros (100-250)
+    unidad?: "metric"; // Default: "metric"
     notas?: string | null;
 }
 
@@ -54,8 +54,8 @@ export interface CreateClientProgressData {
  * - ⚠️ imc DEBE calcularse en frontend (backend NO lo calcula automáticamente)
  * 
  * Validaciones backend (ClientProgressUpdate):
- * - peso: 0-500 kg (más permisivo que Create: 20-300 kg)
- * - altura: 0.5-3.0 m
+ * - peso: 20-300 kg
+ * - altura: 100-250 cm
  * 
  * Uso:
  * - Hook: useUpdateClientProgress
@@ -65,8 +65,8 @@ export interface CreateClientProgressData {
  */
 export interface UpdateClientProgressData {
     peso?: number | null;
-    altura?: number | null; // En metros (0.5 - 3.0)
-    unidad?: "metric" | "imperial";
+    altura?: number | null; // En centímetros (100-250)
+    unidad?: "metric";
     imc?: number | null; // Calcular en frontend (peso / altura²)
     notas?: string | null;
 }

@@ -203,7 +203,6 @@ export const CREATE_EVAL_VALUE_TIME_HINT = "Formato min:seg (1:25) o segundos";
 
 export const TEST_UNIT_OPTIONS: { value: string; label: string }[] = [
     { value: "kg", label: "kg" },
-    { value: "lb", label: "lb" },
     { value: "cm", label: "cm" },
     { value: "m", label: "m" },
     { value: "°", label: "° (grados)" },
@@ -261,7 +260,7 @@ export const TEST_CATEGORY_OPTIONS: { value: TestCategory; label: string }[] = (
 }));
 
 export const isStrengthRmUnit = (category: TestCategory, unit: string): boolean =>
-    category === "strength" && ["kg", "lb", "lbs"].includes(unit.trim().toLowerCase());
+    category === "strength" && unit.trim().toLowerCase() === "kg";
 
 export function unitSelectOptions(currentUnit: string): { value: string; label: string }[] {
     const trimmed = currentUnit.trim();

@@ -36,7 +36,7 @@ interface ProgressFormProps {
 export const ProgressForm: React.FC<ProgressFormProps> = ({ clientId }) => {
     const [formData, setFormData] = useState<Partial<CreateClientProgressData>>({
         fecha_registro: toLocalISO(new Date()),
-        unidad: "metric" as "metric" | "imperial",
+        unidad: "metric",
     });
 
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -128,7 +128,7 @@ export const ProgressForm: React.FC<ProgressFormProps> = ({ clientId }) => {
             setSuccess(true);
             setFormData({
                 fecha_registro: toLocalISO(new Date()),
-                unidad: "metric" as "metric" | "imperial",
+                unidad: "metric",
             });
             setErrors({});
         } catch (err) {

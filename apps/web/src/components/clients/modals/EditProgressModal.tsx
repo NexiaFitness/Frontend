@@ -51,7 +51,7 @@ export const EditProgressModal: React.FC<EditProgressModalProps> = ({
     const [formData, setFormData] = useState<UpdateClientProgressData>({
         peso: progressRecord?.peso ?? null,
         altura: progressRecord?.altura ?? null,
-        unidad: (progressRecord?.unidad ?? "metric") as "metric" | "imperial",
+        unidad: "metric",
         imc: progressRecord?.imc ?? null,
         notas: progressRecord?.notas ?? null,
     });
@@ -109,7 +109,7 @@ export const EditProgressModal: React.FC<EditProgressModalProps> = ({
             setFormData({
                 peso: progressRecord?.peso ?? null,
                 altura: progressRecord?.altura ?? null,
-                unidad: (progressRecord?.unidad ?? "metric") as "metric" | "imperial",
+                unidad: "metric",
                 imc: progressRecord?.imc ?? null,
                 notas: progressRecord?.notas ?? null,
             });
@@ -123,11 +123,11 @@ export const EditProgressModal: React.FC<EditProgressModalProps> = ({
     // Preparar formData compatible con ClientMetricsFields
     const compatibleFormData = useMemo<Partial<ClientFormData & {
         fecha_registro?: string;
-        unidad?: "metric" | "imperial";
+        unidad?: "metric";
         notas?: string | null;
     }>>(() => ({
         ...formData,
-        unidad: (formData.unidad ?? "metric") as "metric" | "imperial",
+        unidad: "metric",
     }), [formData]);
 
     return (

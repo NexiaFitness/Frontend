@@ -1,5 +1,12 @@
 # Changelog — @nexia/shared
 
+## 10.0.0 — 2026-12-24
+
+### Changed (unidades)
+
+- El progreso del cliente solo admite `unidad: "metric"`. Imperial sale del tipo.
+- La altura de alta y edición se documenta en centímetros (100-250), alineada con el backend.
+
 ## 9.0.0 — 2026-12-22
 
 ### Changed (Estadísticas)

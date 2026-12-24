@@ -9,7 +9,7 @@
  *
  * Campos incluidos:
  * - Métricas básicas: edad, peso, altura
- * - Campos de progreso: fecha_registro, unidad, notas
+ * - Campos de progreso: fecha_registro, notas. Peso en kg y altura en cm.
  * - Antropometría: skinfolds (8), girths (6), diameters (3)
  *
  * @author Frontend Team
@@ -164,19 +164,6 @@ export const ClientMetricsFields: React.FC<ClientMetricsFieldsProps> = ({
                             {errors.fecha_registro && (
                                 <p className="text-red-600 text-sm mt-1">{errors.fecha_registro}</p>
                             )}
-                        </div>
-
-                        {/* Unidad */}
-                        <div>
-                            <label className={TYPOGRAPHY.inputLabel}>Unidad de medida</label>
-                            <select
-                                value={formData.unidad ?? "metric"}
-                                onChange={(e) => updateField("unidad", e.target.value as "metric" | "imperial")}
-                                className="w-full border rounded-lg p-2 bg-white text-slate-800"
-                            >
-                                <option value="metric">Métrica (kg, m)</option>
-                                <option value="imperial">Imperial (lbs, in)</option>
-                            </select>
                         </div>
 
                         {/* Notas */}
