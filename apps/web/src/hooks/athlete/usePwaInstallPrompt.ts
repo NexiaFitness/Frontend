@@ -1,5 +1,7 @@
 /**
  * usePwaInstallPrompt.ts — Orquestación DOM del funnel PWA (sheet + chip).
+ * Con otro aviso en pantalla («versión nueva») no sale ni la hoja ni el recordatorio: van abajo los
+ * dos. La hoja no salta al cerrarse el otro, para no encadenar avisos; queda el recordatorio.
  * @see docs/atleta/pwa/IMPLEMENTACION.md FASE 5
  */
 
@@ -17,6 +19,7 @@ import {
 } from "@nexia/shared";
 import type { InstallPromptPlatform } from "@/components/athlete/pwa";
 import { pwaSyncStorage } from "@/lib/pwaSyncStorage";
+import { useHasShownNotice } from "@/hooks/ui/screenLayers";
 import { useIsAthleteDesktopLayout } from "@/hooks/useMediaQuery";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -51,6 +54,7 @@ export function usePwaInstallPrompt(
 ): UsePwaInstallPromptResult {
     const { isBlockingOverlayOpen = false, suppressAutoOpen = false } = options;
     const isDesktop = useIsAthleteDesktopLayout();
+    const hasOtherNotice = useHasShownNotice();
 
     const deferredPromptRef = useRef<BeforeInstallPromptEvent | null>(null);
     const pendingOpenRef = useRef(false);
@@ -115,8 +119,9 @@ export function usePwaInstallPrompt(
         if (suppressAutoOpen) return;
         if (!isActive || hasOpenedOnMountRef.current) return;
         hasOpenedOnMountRef.current = true;
+        if (hasOtherNotice) return;
         tryOpenSheet("mount");
-    }, [isActive, suppressAutoOpen, tryOpenSheet]);
+    }, [hasOtherNotice, isActive, suppressAutoOpen, tryOpenSheet]);
 
     useEffect(() => {
         if (suppressAutoOpen) return;
@@ -129,7 +134,7 @@ export function usePwaInstallPrompt(
         if (!isActive || suppressAutoOpen) return;
 
         const intervalId = window.setInterval(() => {
-            if (isSheetOpen || isBlockingOverlayOpen) return;
+            if (isSheetOpen || isBlockingOverlayOpen || hasOtherNotice) return;
             tryOpenSheet("interval");
         }, SHEET_RESHOW_INTERVAL_MS);
 
@@ -138,6 +143,7 @@ export function usePwaInstallPrompt(
         isActive,
         isSheetOpen,
         isBlockingOverlayOpen,
+        hasOtherNotice,
         suppressAutoOpen,
         tryOpenSheet,
     ]);
@@ -170,6 +176,7 @@ export function usePwaInstallPrompt(
 
     const showChip =
         isActive &&
+        !hasOtherNotice &&
         shouldShowInstallChip(installState, pwaSyncStorage, isSheetOpen);
 
     const platform = getInstallUiPlatform(installState) as InstallPromptPlatform;

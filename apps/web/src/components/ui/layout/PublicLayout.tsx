@@ -53,7 +53,10 @@ export const PublicLayout: React.FC = () => {
             <AppNavbar variant="public" publicAppearance={onAuth ? "auth" : publicAppearance} />
             <main
                 key={onLanding || onAuth ? pathname : "public"}
-                className={cn("min-h-0 flex-1 overflow-x-hidden overflow-y-auto", NEXIA_SCROLLBAR)}
+                className={cn(
+                    "min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-[var(--pwa-update-banner-height,0px)]",
+                    NEXIA_SCROLLBAR
+                )}
                 onScroll={onScroll}
             >
                 {onAuth ? (

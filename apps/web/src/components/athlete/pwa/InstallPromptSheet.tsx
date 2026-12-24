@@ -3,7 +3,7 @@
  * @see docs/atleta/pwa/IMPLEMENTACION.md FASE 4
  */
 
-import React, { useEffect, useId, useRef } from "react";
+import React, { useId, useRef } from "react";
 import {
     ArrowDown,
     ChevronUp,
@@ -13,6 +13,7 @@ import {
     X,
 } from "lucide-react";
 import { Button } from "@/components/ui/buttons";
+import { useDialogLayer } from "@/hooks/ui/useDialogLayer";
 import { cn } from "@/lib/utils";
 import {
     INSTALL_PROMPT_ANDROID_ICON,
@@ -61,24 +62,7 @@ export const InstallPromptSheet: React.FC<InstallPromptSheetProps> = ({
     const titleId = useId();
     const sheetRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-        const handleEscapeKey = (event: KeyboardEvent) => {
-            if (event.key === "Escape" && isOpen) {
-                onClose();
-            }
-        };
-
-        if (isOpen) {
-            document.addEventListener("keydown", handleEscapeKey);
-            document.body.style.overflow = "hidden";
-            sheetRef.current?.focus();
-        }
-
-        return () => {
-            document.removeEventListener("keydown", handleEscapeKey);
-            document.body.style.overflow = "unset";
-        };
-    }, [isOpen, onClose]);
+    useDialogLayer(sheetRef, { isOpen, onClose });
 
     if (!isOpen) return null;
 

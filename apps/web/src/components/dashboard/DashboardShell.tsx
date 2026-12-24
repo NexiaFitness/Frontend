@@ -140,7 +140,7 @@ export const DashboardShell: React.FC = () => {
             <main
                 id={DASHBOARD_MAIN_SCROLL_ID}
                 className={cn(
-                    "min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overflow-anchor-none px-6 pb-8 pt-7",
+                    "min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overflow-anchor-none px-6 pb-[calc(2rem+var(--pwa-update-banner-height,0px))] pt-7",
                     DASHBOARD_MAIN_SCROLL_PADDING_CLASS,
                     "h-[calc(100vh-theme(space.navbar-dashboard-mobile))] lg:h-[calc(100vh-theme(space.navbar-dashboard-desktop))]",
                     "lg:ml-sidebar-collapsed",
