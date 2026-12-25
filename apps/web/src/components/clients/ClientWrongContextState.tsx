@@ -37,12 +37,11 @@ export const ClientWrongContextState: React.FC<ClientWrongContextStateProps> = (
         }) ?? [];
 
     const hasSwitch = options.length > 0;
-    const body =
-        isLoading || isError
-            ? CLIENT_WRONG_CONTEXT_COPY.loadingContexts
-            : hasSwitch
-              ? CLIENT_WRONG_CONTEXT_COPY.bodyWithOptions
-              : CLIENT_WRONG_CONTEXT_COPY.bodyNoOptions;
+    const body = isLoading
+        ? CLIENT_WRONG_CONTEXT_COPY.loadingContexts
+        : isError || !hasSwitch
+          ? CLIENT_WRONG_CONTEXT_COPY.bodyNoOptions
+          : CLIENT_WRONG_CONTEXT_COPY.bodyWithOptions;
 
     const handleSwitch = async (orgId: number): Promise<void> => {
         const org = organizations.find((o) => o.id === orgId);
