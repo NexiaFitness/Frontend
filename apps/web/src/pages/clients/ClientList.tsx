@@ -46,6 +46,7 @@ import {
     CLIENT_LIST_PAGE,
     CLIENT_LIST_PRIMARY_CTA,
     CLIENT_LIST_ROWS,
+    CLIENT_LIST_SEARCH,
     CLIENT_LIST_STACK,
     CLIENT_LIST_TITLE_WRAP,
     CLIENT_LIST_TOOLBAR,
@@ -242,6 +243,7 @@ export const ClientList: React.FC = () => {
                             onChange={setSearchInput}
                             placeholder={CLIENT_LIST_COPY.searchPlaceholder}
                             ariaLabel="Buscar cliente"
+                            className={CLIENT_LIST_SEARCH}
                         />
                     </div>
 

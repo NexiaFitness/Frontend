@@ -79,6 +79,9 @@ export const CLIENT_LIST_TOOLBAR = cn(
     "relative flex flex-wrap items-center gap-2 p-3 sm:p-4",
 );
 
+/** En móvil el buscador ocupa la fila entera bajo los chips; en sm vuelve al ancho compacto. */
+export const CLIENT_LIST_SEARCH = "basis-full sm:basis-auto";
+
 /** Sección «De baja» bajo el listado principal (plegable, fuera del total). */
 export const CLIENT_LIST_LEFT_SECTION = cn(
     NEXIA_GLASS_CARD,
