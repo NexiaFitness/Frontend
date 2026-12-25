@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/buttons";
 import { Alert, LoadingSpinner, ResourceQueryState } from "@/components/ui/feedback";
 import { PageTitle } from "@/components/dashboard/shared";
 import { cn } from "@/lib/utils";
+import { clientTestingTabPath } from "@/components/clients/detail/clientTestingPresentation";
 import { CreateTestEvaluationCatalog } from "./CreateTestEvaluationCatalog";
 import { StrengthRmEvaluationForm } from "./StrengthRmEvaluationForm";
 import {
@@ -74,10 +75,10 @@ export const CreateTestEvaluation: React.FC = () => {
         const state = location.state as { from?: string } | null;
         if (state?.from) return state.from;
         if (Number.isFinite(clientId)) {
-            return `/dashboard/clients/${clientId}?tab=testing`;
+            return clientTestingTabPath(clientId, categoryParam);
         }
         return "/dashboard";
-    }, [clientId, location.state]);
+    }, [categoryParam, clientId, location.state]);
 
     const {
         data: client,

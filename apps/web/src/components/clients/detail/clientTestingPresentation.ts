@@ -64,6 +64,28 @@ export const TESTING_STRENGTH_PILL_TITLE =
 export const TESTING_EMPTY_TITLE = (categoryLabel: string) =>
     `Sin evaluaciones en ${categoryLabel.toLowerCase()}`;
 
+export function isTestingCategory(value: string | null): value is TestCategory {
+    return (
+        value === "strength" ||
+        value === "power" ||
+        value === "speed" ||
+        value === "aerobic" ||
+        value === "anaerobic" ||
+        value === "mobility"
+    );
+}
+
+export function clientTestingTabPath(
+    clientId: number,
+    category?: string | null,
+): string {
+    const params = new URLSearchParams({ tab: "testing" });
+    if (category && isTestingCategory(category)) {
+        params.set("category", category);
+    }
+    return `/dashboard/clients/${clientId}?${params.toString()}`;
+}
+
 export const TESTING_EMPTY_DESCRIPTION =
     "Registra una evaluación para ver progresión y perfil.";
 

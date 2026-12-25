@@ -23,6 +23,7 @@ import { Alert, LoadingSpinner, useToast } from "@/components/ui/feedback";
 import { PageTitle, DashboardFixedFooter } from "@/components/dashboard/shared";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { cn } from "@/lib/utils";
+import { clientTestingTabPath } from "@/components/clients/detail/clientTestingPresentation";
 import { CreateTestEvaluationCatalogProtocol } from "./CreateTestEvaluationCatalogProtocol";
 import { CreateTestEvaluationCatalogResult } from "./CreateTestEvaluationCatalogResult";
 import { CreateTestEvaluationCustomPanel } from "./CreateTestEvaluationCustomPanel";
@@ -93,10 +94,10 @@ export const CreateTestEvaluationCatalog: React.FC = () => {
         const state = location.state as { from?: string } | null;
         if (state?.from) return state.from;
         if (Number.isFinite(clientId)) {
-            return `/dashboard/clients/${clientId}?tab=testing`;
+            return clientTestingTabPath(clientId, categoryParam);
         }
         return "/dashboard";
-    }, [clientId, location.state]);
+    }, [categoryParam, clientId, location.state]);
 
     const { data: client, isLoading: isLoadingClient } = useGetClientQuery(clientId, {
         skip: !Number.isFinite(clientId),

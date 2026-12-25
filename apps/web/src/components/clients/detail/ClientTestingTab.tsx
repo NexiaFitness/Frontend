@@ -6,6 +6,7 @@
 
 import React, { useMemo, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useClientTestingCategory } from "@/hooks/useClientTestingCategory";
 import { Activity, AlertCircle, Plus } from "lucide-react";
 import { TEST_CATEGORIES, TestCategory, getMutationErrorMessage } from "@nexia/shared";
 import { useClientTests } from "@nexia/shared/hooks/clients/useClientTests";
@@ -307,8 +308,7 @@ export const ClientTestingTab: React.FC<ClientTestingTabProps> = ({ clientId }) 
         }),
         [location.hash, location.pathname, location.search],
     );
-    const [activeCategory, setActiveCategory] =
-        useState<TestCategory>("mobility");
+    const { activeCategory, setActiveCategory } = useClientTestingCategory();
 
     const [editResultId, setEditResultId] = useState<number | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<{
