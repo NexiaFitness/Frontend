@@ -23,6 +23,7 @@ import React, { Suspense, lazy, useState, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useTabNavigation } from "@/hooks/useTabNavigation";
 import { useClientQuickNote } from "@/hooks/clients/useClientQuickNote";
+import { useClientFileQuickNoteUi } from "@/hooks/clients/useClientFileQuickNoteUi";
 import { useSkipCurrentTrainerProfile } from "@/hooks/useSkipCurrentTrainerProfile";
 import { useDashboardScreenBack } from "@/hooks/useDashboardScreenBack";
 import { useUnsavedLeaveGuard } from "@/hooks/useUnsavedLeaveGuard";
@@ -178,11 +179,11 @@ export const ClientDetail: React.FC = () => {
     });
 
     const { saveQuickNote, isSavingQuickNote } = useClientQuickNote(client, clientId);
+    const quickNoteUi = useClientFileQuickNoteUi();
 
     const isLg = useIsLgViewport();
     const goBack = useDashboardScreenBack("/dashboard/clients");
-    const [quickNoteDirty, setQuickNoteDirty] = useState(false);
-    const leaveGuard = useUnsavedLeaveGuard(quickNoteDirty);
+    const leaveGuard = useUnsavedLeaveGuard(quickNoteUi.dirty);
 
     const [planificarChoiceOpen, setPlanificarChoiceOpen] = useState(false);
     const [selectTemplateModalOpen, setSelectTemplateModalOpen] = useState(false);
@@ -284,6 +285,14 @@ export const ClientDetail: React.FC = () => {
                         clientId={clientId}
                         trainingPlans={trainingPlans ?? []}
                         isLoadingPlans={isLoadingPlans}
+                        serviceStatus={serviceStatus}
+                        onSaveQuickNote={clientIsLeft ? undefined : saveQuickNote}
+                        isSavingQuickNote={isSavingQuickNote}
+                        quickNoteOpen={quickNoteUi.open}
+                        quickNoteDraft={quickNoteUi.draft}
+                        onQuickNoteDraftChange={quickNoteUi.setDraft}
+                        onToggleQuickNote={quickNoteUi.toggle}
+                        onCloseQuickNote={quickNoteUi.close}
                         onPlanificar={
                             clientIsLeft || skipTrainerProfile ? undefined : handlePlanificar
                         }
@@ -344,7 +353,11 @@ export const ClientDetail: React.FC = () => {
                     onSaveQuickNote={clientIsLeft ? undefined : saveQuickNote}
                     isSavingQuickNote={isSavingQuickNote}
                     onBack={goBack}
-                    onQuickNoteDirtyChange={setQuickNoteDirty}
+                    quickNoteOpen={quickNoteUi.open}
+                    quickNoteDraft={quickNoteUi.draft}
+                    onQuickNoteDraftChange={quickNoteUi.setDraft}
+                    onToggleQuickNote={quickNoteUi.toggle}
+                    onCloseQuickNote={quickNoteUi.close}
                 />
             ) : null}
 

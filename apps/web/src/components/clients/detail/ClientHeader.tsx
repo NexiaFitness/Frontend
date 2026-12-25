@@ -2,53 +2,38 @@
  * ClientHeader.tsx — Header premium ficha cliente (UX-OVERVIEW v2).
  *
  * Tipografía NEXIA_PORTAL_* (paridad atleta); superficies trainer sin glass.
- * Identidad, preferencias, observaciones y nota rápida. Textos de meta en clientHeaderModel.
+ * Bajo lg: Volver, bandeja y editar en una fila; avatar, nombre y meta debajo.
+ * Preferencias y observaciones viven en Resumen bajo lg y en esta cabecera desde lg.
  */
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Pencil } from "lucide-react";
 import { useClientDetailHomeNavigation } from "@/hooks/clients/useClientDetailHomeNavigation";
 import type { Client } from "@nexia/shared/types/client";
 import { Button } from "@/components/ui/buttons";
-import { Textarea } from "@/components/ui/forms";
 import { ClientAvatar } from "@/components/ui/avatar";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/ui/Breadcrumbs";
 import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
 import { NexiaPremiumDivider } from "@/components/ui/surface/NexiaPremiumDivider";
-import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { ClientInboxBell } from "./ClientInboxBell";
+import { ClientFileObservations } from "./ClientFileObservations";
+import { ClientFilePreferences } from "./ClientFilePreferences";
 import { useIsLgViewport } from "@/hooks/athlete/useIsLgViewport";
 import { cn } from "@/lib/utils";
 import {
-    CLIENT_HEADER_ACTION_BUTTON_MOBILE,
     CLIENT_HEADER_AVATAR_RING,
     CLIENT_HEADER_DESKTOP_ACTIONS_WRAP,
+    CLIENT_HEADER_DESKTOP_PROFILE,
+    CLIENT_HEADER_EDIT_ICON_BUTTON,
+    CLIENT_HEADER_EDIT_LABELED_BUTTON,
     CLIENT_HEADER_HEADING_BLOCK,
     CLIENT_HEADER_HERO_OUTER,
     CLIENT_HEADER_IDENTITY_BLOCK,
     CLIENT_HEADER_META,
-    CLIENT_HEADER_MOBILE_ACTIONS_WRAP,
+    CLIENT_HEADER_MOBILE_TOOLBAR,
+    CLIENT_HEADER_MOBILE_TOOLBAR_ACTIONS,
     CLIENT_HEADER_NAME,
     CLIENT_HEADER_NAME_ROW,
-    CLIENT_HEADER_NOTE_BODY,
-    CLIENT_HEADER_OBS_QUICK_NOTE,
-    CLIENT_HEADER_OBS_DESKTOP_HEADER,
-    CLIENT_HEADER_OBS_HEADER,
-    CLIENT_HEADER_OBS_TOGGLE,
-    CLIENT_HEADER_OBS_TOGGLE_HINT,
-    CLIENT_HEADER_OBS_NOTE_ITEM,
-    CLIENT_HEADER_OBS_NOTE_LABEL,
-    CLIENT_HEADER_OBS_NOTE_LIST,
-    CLIENT_HEADER_OBS_EMPTY,
-    CLIENT_HEADER_OBS_SHELL,
-    CLIENT_HEADER_OBS_SHELL_COMPACT,
-    CLIENT_HEADER_OBS_TITLE,
-    CLIENT_HEADER_PREF_CELL,
-    CLIENT_HEADER_PREF_GRID,
-    CLIENT_HEADER_PREF_TOGGLE,
-    CLIENT_HEADER_PREF_LABEL,
-    CLIENT_HEADER_PREF_VALUE,
-    CLIENT_HEADER_QUICK_NOTE_TRIGGER,
     CLIENT_HEADER_SHELL,
     CLIENT_HEADER_SHOW_GENERATE_REPORT,
     NEXIA_PORTAL_GREETING_NAME,
@@ -56,10 +41,7 @@ import {
     clientHeaderServiceBadgeClass,
     clientHeaderServiceBadgeLabel,
 } from "./clientHeaderPresentation";
-import {
-    clientHeaderMetaLine,
-    clientHeaderPreferences,
-} from "./clientHeaderModel";
+import { clientHeaderMetaLine } from "./clientHeaderModel";
 import type { ServiceStatus } from "@nexia/shared/types/clientRelationship";
 
 interface ClientHeaderProps {
@@ -71,7 +53,11 @@ interface ClientHeaderProps {
     onSaveQuickNote?: (text: string) => Promise<boolean>;
     isSavingQuickNote?: boolean;
     onBack?: () => void;
-    onQuickNoteDirtyChange?: (dirty: boolean) => void;
+    quickNoteOpen: boolean;
+    quickNoteDraft: string;
+    onQuickNoteDraftChange: (text: string) => void;
+    onToggleQuickNote: () => void;
+    onCloseQuickNote: () => void;
 }
 
 export const ClientHeader: React.FC<ClientHeaderProps> = ({
@@ -83,74 +69,45 @@ export const ClientHeader: React.FC<ClientHeaderProps> = ({
     onSaveQuickNote,
     isSavingQuickNote = false,
     onBack,
-    onQuickNoteDirtyChange,
+    quickNoteOpen,
+    quickNoteDraft,
+    onQuickNoteDraftChange,
+    onToggleQuickNote,
+    onCloseQuickNote,
 }) => {
-    const [quickNoteOpen, setQuickNoteOpen] = useState(false);
-    const [quickNoteDraft, setQuickNoteDraft] = useState("");
-    const [notesOpen, setNotesOpen] = useState(false);
-    const [prefsOpen, setPrefsOpen] = useState(false);
     const isLg = useIsLgViewport();
-    const notesExpanded = isLg || notesOpen;
-    const prefsExpanded = isLg || prefsOpen;
-    const quickNoteDirty = quickNoteOpen && quickNoteDraft.trim().length > 0;
-
-    useEffect(() => {
-        onQuickNoteDirtyChange?.(quickNoteDirty);
-    }, [onQuickNoteDirtyChange, quickNoteDirty]);
     const clientId = clientIdProp ?? client.id;
     const { goToClientHome, isAtClientHome } = useClientDetailHomeNavigation();
     const clientDisplayName = [client.nombre, client.apellidos].filter(Boolean).join(" ").trim();
-
-    const hasAnyNote = Boolean(
-        (client.notes_1 ?? "").trim() ||
-            (client.notes_2 ?? "").trim() ||
-            (client.notes_3 ?? "").trim() ||
-            (client.observaciones ?? "").trim(),
-    );
-
-    const handleSaveQuickNote = async () => {
-        if (!onSaveQuickNote || !quickNoteDraft.trim()) return;
-        const ok = await onSaveQuickNote(quickNoteDraft);
-        if (ok) {
-            setQuickNoteDraft("");
-            setQuickNoteOpen(false);
-        }
-    };
-
     const serviceBadgeLabel = clientHeaderServiceBadgeLabel(serviceStatus);
     const metaLine = clientHeaderMetaLine(client, serviceStatus, !isLg);
-    const preferences = clientHeaderPreferences(client, serviceStatus, !isLg);
-    const obsCompactEmpty = !isLg && !hasAnyNote && !notesOpen;
 
-    const headerActions = (
-        <>
-            {/* De baja la ficha es de lectura: su bandeja no admite acciones y el servidor no la da. */}
-            {serviceStatus !== "left" && <ClientInboxBell clientId={clientId} />}
-            {CLIENT_HEADER_SHOW_GENERATE_REPORT && (
-                <Button variant="outline" size="sm" disabled>
-                    Generar Reporte
-                </Button>
-            )}
-            {onEditProfile && (
-                <Button
-                    variant="ghost-primary"
-                    size="sm"
-                    className={CLIENT_HEADER_ACTION_BUTTON_MOBILE}
-                    onClick={onEditProfile}
-                >
-                    <Pencil aria-hidden="true" />
-                    <span className="sm:inline">Editar Perfil</span>
-                </Button>
-            )}
-        </>
-    );
+    const inbox =
+        serviceStatus !== "left" ? <ClientInboxBell clientId={clientId} /> : null;
+
+    const editButton = onEditProfile ? (
+        <Button
+            variant="ghost-primary"
+            size="sm"
+            className={isLg ? CLIENT_HEADER_EDIT_LABELED_BUTTON : CLIENT_HEADER_EDIT_ICON_BUTTON}
+            onClick={onEditProfile}
+            aria-label={isLg ? undefined : "Editar perfil"}
+        >
+            <Pencil aria-hidden="true" />
+            {isLg ? <span>Editar Perfil</span> : null}
+        </Button>
+    ) : null;
 
     return (
         <div className={CLIENT_HEADER_SHELL} data-testid="client-header">
             <div className={CLIENT_HEADER_HEADING_BLOCK}>
-                {onBack ? (
-                    <div className="lg:hidden">
-                        <PlatformHeaderBackButton onClick={onBack} />
+                {!isLg && (onBack || inbox || editButton) ? (
+                    <div className={CLIENT_HEADER_MOBILE_TOOLBAR}>
+                        {onBack ? <PlatformHeaderBackButton onClick={onBack} /> : <span />}
+                        <div className={CLIENT_HEADER_MOBILE_TOOLBAR_ACTIONS}>
+                            {inbox}
+                            {editButton}
+                        </div>
                     </div>
                 ) : null}
                 {breadcrumbItems && breadcrumbItems.length > 0 ? (
@@ -195,159 +152,45 @@ export const ClientHeader: React.FC<ClientHeaderProps> = ({
                                         </span>
                                     ) : null}
                                 </div>
+                                <p className={CLIENT_HEADER_META}>{metaLine}</p>
                             </div>
                         </button>
-                        <div className={CLIENT_HEADER_DESKTOP_ACTIONS_WRAP}>
-                            {headerActions}
-                        </div>
+                        {isLg ? (
+                            <div className={CLIENT_HEADER_DESKTOP_ACTIONS_WRAP}>
+                                {inbox}
+                                {CLIENT_HEADER_SHOW_GENERATE_REPORT && (
+                                    <Button variant="outline" size="sm" disabled>
+                                        Generar Reporte
+                                    </Button>
+                                )}
+                                {editButton}
+                            </div>
+                        ) : null}
                     </div>
-
-                    <p className={CLIENT_HEADER_META}>{metaLine}</p>
-
-                    <div className={CLIENT_HEADER_MOBILE_ACTIONS_WRAP}>{headerActions}</div>
                 </div>
             </div>
 
-            <NexiaPremiumDivider className="w-full" />
-
-            {preferences.length > 0 ? (
-                <div>
-                    <button
-                        type="button"
-                        className={CLIENT_HEADER_PREF_TOGGLE}
-                        aria-expanded={prefsOpen}
-                        onClick={() => setPrefsOpen((open) => !open)}
-                    >
-                        <span className={CLIENT_HEADER_OBS_TITLE}>Preferencias</span>
-                        <span className={CLIENT_HEADER_OBS_TOGGLE_HINT}>
-                            {prefsOpen ? "Ocultar" : "Ver"}
-                        </span>
-                    </button>
-                    {prefsExpanded ? (
-                        <div className={CLIENT_HEADER_PREF_GRID}>
-                            {preferences.map((pref) => (
-                                <div key={pref.label} className={CLIENT_HEADER_PREF_CELL}>
-                                    <span className={CLIENT_HEADER_PREF_LABEL}>{pref.label}</span>
-                                    <p className={CLIENT_HEADER_PREF_VALUE}>{pref.value}</p>
-                                </div>
-                            ))}
-                        </div>
-                    ) : null}
+            {isLg ? (
+                <div className={CLIENT_HEADER_DESKTOP_PROFILE}>
+                    <NexiaPremiumDivider className="w-full" />
+                    <ClientFilePreferences
+                        client={client}
+                        serviceStatus={serviceStatus}
+                        compact={false}
+                    />
+                    <ClientFileObservations
+                        client={client}
+                        compact={false}
+                        onSaveQuickNote={onSaveQuickNote}
+                        isSavingQuickNote={isSavingQuickNote}
+                        quickNoteOpen={quickNoteOpen}
+                        quickNoteDraft={quickNoteDraft}
+                        onQuickNoteDraftChange={onQuickNoteDraftChange}
+                        onToggleQuickNote={onToggleQuickNote}
+                        onCloseQuickNote={onCloseQuickNote}
+                    />
                 </div>
             ) : null}
-
-            <div className={obsCompactEmpty ? CLIENT_HEADER_OBS_SHELL_COMPACT : CLIENT_HEADER_OBS_SHELL}>
-                {obsCompactEmpty ? null : <NexiaGlassAccentRim />}
-                <button
-                    type="button"
-                    className={CLIENT_HEADER_OBS_TOGGLE}
-                    aria-expanded={notesOpen}
-                    onClick={() => setNotesOpen((open) => !open)}
-                >
-                    <h2 className={CLIENT_HEADER_OBS_TITLE}>Observaciones</h2>
-                    <span className={CLIENT_HEADER_OBS_TOGGLE_HINT}>
-                        {hasAnyNote ? "Ver notas" : "Sin observaciones"}
-                    </span>
-                </button>
-                <div className={cn(CLIENT_HEADER_OBS_HEADER, CLIENT_HEADER_OBS_DESKTOP_HEADER)}>
-                    <h2 className={CLIENT_HEADER_OBS_TITLE}>Observaciones</h2>
-                    {onSaveQuickNote && (
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setQuickNoteOpen((o) => !o);
-                                if (quickNoteOpen) setQuickNoteDraft("");
-                            }}
-                            className={CLIENT_HEADER_QUICK_NOTE_TRIGGER}
-                        >
-                            {quickNoteOpen ? "Cerrar" : "+ Añadir nota"}
-                        </button>
-                    )}
-                </div>
-
-                {notesExpanded && onSaveQuickNote && !isLg ? (
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setQuickNoteOpen((o) => !o);
-                            if (quickNoteOpen) setQuickNoteDraft("");
-                        }}
-                        className={cn(CLIENT_HEADER_QUICK_NOTE_TRIGGER, "mb-3")}
-                    >
-                        {quickNoteOpen ? "Cerrar" : "+ Añadir nota"}
-                    </button>
-                ) : null}
-
-                {notesExpanded && onSaveQuickNote && quickNoteOpen && (
-                    <div className={CLIENT_HEADER_OBS_QUICK_NOTE}>
-                        <Textarea
-                            value={quickNoteDraft}
-                            onChange={(e) => setQuickNoteDraft(e.target.value)}
-                            placeholder="Escribe la nota…"
-                            rows={3}
-                            className="text-foreground"
-                            disabled={isSavingQuickNote}
-                        />
-                        <div className="flex flex-wrap gap-2">
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="primary"
-                                onClick={handleSaveQuickNote}
-                                disabled={isSavingQuickNote || !quickNoteDraft.trim()}
-                                isLoading={isSavingQuickNote}
-                            >
-                                Guardar
-                            </Button>
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                onClick={() => {
-                                    setQuickNoteOpen(false);
-                                    setQuickNoteDraft("");
-                                }}
-                                disabled={isSavingQuickNote}
-                            >
-                                Cancelar
-                            </Button>
-                        </div>
-                    </div>
-                )}
-
-                {notesExpanded ? (
-                <div className={CLIENT_HEADER_OBS_NOTE_LIST}>
-                    {!hasAnyNote && (
-                        <p className={CLIENT_HEADER_OBS_EMPTY}>Sin observaciones.</p>
-                    )}
-                    {client.notes_1?.trim() && (
-                        <div className={CLIENT_HEADER_OBS_NOTE_ITEM}>
-                            <span className={CLIENT_HEADER_OBS_NOTE_LABEL}>Nota 1</span>
-                            <p className={CLIENT_HEADER_NOTE_BODY}>{client.notes_1}</p>
-                        </div>
-                    )}
-                    {client.notes_2?.trim() && (
-                        <div className={CLIENT_HEADER_OBS_NOTE_ITEM}>
-                            <span className={CLIENT_HEADER_OBS_NOTE_LABEL}>Nota 2</span>
-                            <p className={CLIENT_HEADER_NOTE_BODY}>{client.notes_2}</p>
-                        </div>
-                    )}
-                    {client.notes_3?.trim() && (
-                        <div className={CLIENT_HEADER_OBS_NOTE_ITEM}>
-                            <span className={CLIENT_HEADER_OBS_NOTE_LABEL}>Nota 3</span>
-                            <p className={CLIENT_HEADER_NOTE_BODY}>{client.notes_3}</p>
-                        </div>
-                    )}
-                    {client.observaciones?.trim() && (
-                        <div className={CLIENT_HEADER_OBS_NOTE_ITEM}>
-                            <span className={CLIENT_HEADER_OBS_NOTE_LABEL}>Nota libre</span>
-                            <p className={CLIENT_HEADER_NOTE_BODY}>{client.observaciones}</p>
-                        </div>
-                    )}
-                </div>
-                ) : null}
-            </div>
-
         </div>
     );
 };

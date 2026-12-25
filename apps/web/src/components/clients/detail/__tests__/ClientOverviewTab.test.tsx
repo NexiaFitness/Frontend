@@ -64,6 +64,15 @@ describe("ClientOverviewTab", () => {
         fecha_alta: "2025-01-01",
     });
 
+    const overviewProps = {
+        client: mockClient,
+        quickNoteOpen: false,
+        quickNoteDraft: "",
+        onQuickNoteDraftChange: () => undefined,
+        onToggleQuickNote: () => undefined,
+        onCloseQuickNote: () => undefined,
+    };
+
     beforeEach(() => {
         clearRouterMocks();
         setAuthenticatedUser(validTrainerUser);
@@ -116,17 +125,17 @@ describe("ClientOverviewTab", () => {
     });
 
     it("renders loading state initially", () => {
-        render(<ClientOverviewTab client={mockClient} clientId={1} />);
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
         expect(screen.getByRole("status", { name: /cargando/i })).toBeInTheDocument();
     });
 
     it("renders invalid client id message", () => {
-        render(<ClientOverviewTab client={mockClient} clientId={0} />);
+        render(<ClientOverviewTab {...overviewProps} clientId={0} />);
         expect(screen.getByText(/id de cliente inválido/i)).toBeInTheDocument();
     });
 
     it("renders v2 zones after loading", async () => {
-        render(<ClientOverviewTab client={mockClient} clientId={1} />);
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
 
         await waitFor(() => {
             expect(screen.getByTestId("client-overview-top-section")).toBeInTheDocument();
@@ -138,7 +147,7 @@ describe("ClientOverviewTab", () => {
     });
 
     it("renders KPI section before action section in DOM order (main parity)", async () => {
-        render(<ClientOverviewTab client={mockClient} clientId={1} />);
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
 
         await waitFor(() => {
             expect(screen.getByTestId("client-overview-kpi-section")).toBeInTheDocument();
@@ -152,7 +161,7 @@ describe("ClientOverviewTab", () => {
     });
 
     it("does not render page subtitle above zones", async () => {
-        render(<ClientOverviewTab client={mockClient} clientId={1} />);
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
 
         await waitFor(() => {
             expect(screen.getByTestId("client-overview-kpi-section")).toBeInTheDocument();
@@ -173,7 +182,7 @@ describe("ClientOverviewTab", () => {
             ),
         );
 
-        render(<ClientOverviewTab client={mockClient} clientId={1} />);
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
 
         await waitFor(() => {
             expect(screen.getByText(/alineado con objetivo/i)).toBeInTheDocument();
@@ -181,7 +190,7 @@ describe("ClientOverviewTab", () => {
     });
 
     it("shows KPI row with adherence and weight", async () => {
-        render(<ClientOverviewTab client={mockClient} clientId={1} />);
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
 
         await waitFor(
             () => {
@@ -234,7 +243,7 @@ describe("ClientOverviewTab", () => {
             ),
         );
 
-        render(<ClientOverviewTab client={mockClient} clientId={1} />);
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
 
         await waitFor(
             () => {
@@ -250,7 +259,7 @@ describe("ClientOverviewTab", () => {
     });
 
     it("shows comms empty state when no feedback", async () => {
-        render(<ClientOverviewTab client={mockClient} clientId={1} />);
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
 
         await waitFor(
             () => {
@@ -263,7 +272,7 @@ describe("ClientOverviewTab", () => {
     });
 
     it("does not render ClientStatusSection (v2)", async () => {
-        render(<ClientOverviewTab client={mockClient} clientId={1} />);
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
 
         await waitFor(() => {
             expect(screen.getByTestId("client-overview-kpi-section")).toBeInTheDocument();
@@ -290,7 +299,7 @@ describe("ClientOverviewTab", () => {
             ),
         );
 
-        render(<ClientOverviewTab client={mockClient} clientId={1} />);
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
 
         await waitFor(
             () => {
@@ -321,7 +330,7 @@ describe("ClientOverviewTab", () => {
         );
 
         const user = userEvent.setup();
-        render(<ClientOverviewTab client={mockClient} clientId={1} />);
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
 
         await waitFor(
             () => {
@@ -345,7 +354,7 @@ describe("ClientOverviewTab", () => {
             http.get("*/progress/", () => HttpResponse.json([], { status: 200 })),
         );
 
-        render(<ClientOverviewTab client={mockClient} clientId={1} />);
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
 
         await waitFor(() => {
             expect(screen.getByText(/no programada/i)).toBeInTheDocument();
@@ -354,7 +363,7 @@ describe("ClientOverviewTab", () => {
 
     it("handles coherence API error gracefully", async () => {
         server.use(getClientCoherenceErrorHandler);
-        render(<ClientOverviewTab client={mockClient} clientId={1} />);
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
         await waitFor(() => {
             expect(screen.getByTestId("client-overview-kpi-section")).toBeInTheDocument();
         }, { timeout: 10000 });
@@ -362,7 +371,7 @@ describe("ClientOverviewTab", () => {
 
     it("handles progress API error gracefully", async () => {
         server.use(getClientProgressHistoryErrorHandler);
-        render(<ClientOverviewTab client={mockClient} clientId={1} />);
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
         await waitFor(() => {
             expect(screen.getByTestId("client-overview-kpi-section")).toBeInTheDocument();
         }, { timeout: 10000 });
@@ -370,7 +379,7 @@ describe("ClientOverviewTab", () => {
 
     it("handles fatigue API error gracefully", async () => {
         server.use(getClientFatigueAnalysisErrorHandler);
-        render(<ClientOverviewTab client={mockClient} clientId={1} />);
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
         await waitFor(() => {
             expect(screen.getByTestId("client-overview-kpi-section")).toBeInTheDocument();
         }, { timeout: 10000 });

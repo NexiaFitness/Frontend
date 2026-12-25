@@ -1,19 +1,22 @@
 /**
  * ClientInboxBell.tsx — Bandeja del cliente en la cabecera de ficha (F1).
- * Bajo lg: texto «Bandeja», sin campana. Escritorio: icono circular.
+ * Bajo lg: sobre con contador, distinto de la campana global del shell.
+ * Escritorio: campana circular.
  */
 
 import React, { useEffect, useState } from "react";
-import { Bell } from "lucide-react";
+import { Bell, Mail } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { useClientInbox } from "@nexia/shared/hooks/clients/useClientInbox";
 import {
     CLIENT_INBOX_BELL_BADGE,
     CLIENT_INBOX_BELL_BUTTON,
     CLIENT_INBOX_BELL_ICON,
-    CLIENT_INBOX_BELL_LABEL,
+    CLIENT_INBOX_BELL_ICON_DESKTOP,
+    CLIENT_INBOX_BELL_ICON_MOBILE,
 } from "./clientInboxPresentation";
 import { ClientInboxPanel } from "./ClientInboxPanel";
+import { cn } from "@/lib/utils";
 
 export interface ClientInboxBellProps {
     clientId: number;
@@ -44,8 +47,14 @@ export const ClientInboxBell: React.FC<ClientInboxBellProps> = ({ clientId }) =>
                 aria-label={ariaLabel}
                 data-testid="client-inbox-bell"
             >
-                <Bell className={CLIENT_INBOX_BELL_ICON} aria-hidden />
-                <span className={CLIENT_INBOX_BELL_LABEL}>Bandeja</span>
+                <Mail
+                    className={cn(CLIENT_INBOX_BELL_ICON, CLIENT_INBOX_BELL_ICON_MOBILE)}
+                    aria-hidden
+                />
+                <Bell
+                    className={cn(CLIENT_INBOX_BELL_ICON, CLIENT_INBOX_BELL_ICON_DESKTOP)}
+                    aria-hidden
+                />
                 {badgeLabel && (
                     <span className={CLIENT_INBOX_BELL_BADGE} aria-hidden>
                         {badgeLabel}

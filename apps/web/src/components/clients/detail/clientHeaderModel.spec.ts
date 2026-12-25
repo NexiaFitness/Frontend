@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { createMockClient } from "@/test-utils/fixtures/clients/clients";
 import {
     clientHeaderMetaLine,
+    clientHeaderPreferenceSummary,
     clientHeaderPreferences,
 } from "./clientHeaderModel";
 
@@ -48,5 +49,17 @@ describe("clientHeaderPreferences", () => {
         const labels = clientHeaderPreferences(client, undefined, false).map((row) => row.label);
         expect(labels).not.toContain("IMC");
         expect(labels).not.toContain("Alta");
+    });
+
+    it("resume objetivo y días para la fila de Resumen", () => {
+        const rows = clientHeaderPreferences(
+            createMockClient({
+                objetivo_entrenamiento: "hypertrophy",
+                training_days: ["monday", "thursday", "saturday"],
+            }),
+            undefined,
+            true,
+        );
+        expect(clientHeaderPreferenceSummary(rows)).toContain("·");
     });
 });

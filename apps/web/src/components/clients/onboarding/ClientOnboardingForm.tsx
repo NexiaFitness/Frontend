@@ -203,10 +203,30 @@ export const ClientOnboardingForm: React.FC<ClientOnboardingFormProps> = ({
                             </div>
                             <div className="space-y-3">
                                 <div>
-                                    <label className={labelClass}>Nota 1</label>
+                                    <label className={labelClass}>Lesiones relevantes</label>
                                     <textarea
                                         value={formData.lesiones_relevantes || ""}
                                         onChange={(e) => updateField("lesiones_relevantes", e.target.value)}
+                                        className={`${textareaClass} min-h-[72px]`}
+                                        placeholder="Lesiones o limitaciones"
+                                        rows={2}
+                                    />
+                                </div>
+                                <div>
+                                    <label className={labelClass}>Observaciones</label>
+                                    <textarea
+                                        value={formData.observaciones || ""}
+                                        onChange={(e) => updateField("observaciones", e.target.value)}
+                                        className={`${textareaClass} min-h-[72px]`}
+                                        placeholder="Observaciones generales"
+                                        rows={2}
+                                    />
+                                </div>
+                                <div>
+                                    <label className={labelClass}>Nota 1</label>
+                                    <textarea
+                                        value={formData.notes_1 || ""}
+                                        onChange={(e) => updateField("notes_1", e.target.value)}
                                         className={`${textareaClass} min-h-[72px]`}
                                         placeholder="Nota 1..."
                                         rows={2}
@@ -215,8 +235,8 @@ export const ClientOnboardingForm: React.FC<ClientOnboardingFormProps> = ({
                                 <div>
                                     <label className={labelClass}>Nota 2</label>
                                     <textarea
-                                        value={formData.observaciones || ""}
-                                        onChange={(e) => updateField("observaciones", e.target.value)}
+                                        value={formData.notes_2 || ""}
+                                        onChange={(e) => updateField("notes_2", e.target.value)}
                                         className={`${textareaClass} min-h-[72px]`}
                                         placeholder="Nota 2..."
                                         rows={2}
@@ -225,8 +245,8 @@ export const ClientOnboardingForm: React.FC<ClientOnboardingFormProps> = ({
                                 <div>
                                     <label className={labelClass}>Nota 3</label>
                                     <textarea
-                                        value={formData.notes_1 || ""}
-                                        onChange={(e) => updateField("notes_1", e.target.value)}
+                                        value={formData.notes_3 || ""}
+                                        onChange={(e) => updateField("notes_3", e.target.value)}
                                         className={`${textareaClass} min-h-[72px]`}
                                         placeholder="Nota 3..."
                                         rows={2}

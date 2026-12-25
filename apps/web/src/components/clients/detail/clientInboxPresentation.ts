@@ -8,15 +8,18 @@ import {
     CLIENT_HEADER_INBOX_BELL_ICON,
 } from "./clientHeaderPresentation";
 
-/** Bandeja del cliente: texto bajo lg, sin campana (esa es la del shell). Escritorio: icono. */
+/** Bandeja del cliente: sobre de 44 px bajo lg, ghost como el lápiz. Escritorio: campana circular. */
 export const CLIENT_INBOX_BELL_BUTTON = cn(
     CLIENT_HEADER_INBOX_BELL,
-    "max-lg:mr-0 max-lg:h-11 max-lg:w-auto max-lg:gap-1.5 max-lg:rounded-lg max-lg:px-3",
+    "max-lg:mr-0 max-lg:h-11 max-lg:w-11 max-lg:border-0 max-lg:bg-transparent",
+    "max-lg:hover:bg-primary/10 max-lg:active:bg-primary/15",
 );
 
-export const CLIENT_INBOX_BELL_LABEL = "text-sm font-medium lg:hidden";
+export const CLIENT_INBOX_BELL_ICON = CLIENT_HEADER_INBOX_BELL_ICON;
 
-export const CLIENT_INBOX_BELL_ICON = cn(CLIENT_HEADER_INBOX_BELL_ICON, "max-lg:hidden");
+export const CLIENT_INBOX_BELL_ICON_DESKTOP = "hidden lg:block";
+
+export const CLIENT_INBOX_BELL_ICON_MOBILE = "lg:hidden";
 
 /** Campana global del shell: siempre circular, no hereda el botón etiquetado de la ficha. */
 export const TRAINER_GLOBAL_INBOX_BELL_BUTTON = CLIENT_HEADER_INBOX_BELL;

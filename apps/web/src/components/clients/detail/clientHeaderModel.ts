@@ -107,3 +107,12 @@ export function clientHeaderPreferences(
     }
     return rows.filter((pref) => !EMPTY_PREF_VALUES.has(pref.value.trim()));
 }
+
+/** Resumen de la fila Preferencias en Resumen móvil: objetivo y días, si existen. */
+export function clientHeaderPreferenceSummary(
+    preferences: Array<{ label: string; value: string }>,
+): string {
+    const goal = preferences.find((pref) => pref.label === "Objetivo")?.value;
+    const days = preferences.find((pref) => pref.label === "Días de entreno")?.value;
+    return [goal, days].filter(Boolean).join(" · ");
+}

@@ -35,6 +35,18 @@ export {
  */
 export const CLIENT_HEADER_SHELL = "flex flex-col gap-3 pt-1 sm:gap-5 sm:pt-0";
 
+/** Bajo lg: Volver a la izquierda; bandeja y editar a la derecha, misma fila. */
+export const CLIENT_HEADER_MOBILE_TOOLBAR =
+    "flex items-center justify-between gap-2 lg:hidden";
+
+export const CLIENT_HEADER_MOBILE_TOOLBAR_ACTIONS = "flex items-center gap-1";
+
+/** Lápiz de editar perfil bajo lg: zona táctil 44 px, sin texto. */
+export const CLIENT_HEADER_EDIT_ICON_BUTTON =
+    "min-h-touch min-w-touch px-0 lg:hidden";
+
+export const CLIENT_HEADER_EDIT_LABELED_BUTTON = "min-h-9";
+
 /**
  * Página de ficha / edición. Bajo lg el shell solo reserva la barra inferior;
  * pb-24 deja aire para que el último bloque no se pegue al menú (DESIGN_PREMIUM §2).
@@ -74,10 +86,10 @@ export const CLIENT_HEADER_NAME = cn(
     "min-w-0 whitespace-normal break-words",
 );
 
-/** Meta bajo título — 4–8px vía gap del hero; tipografía secundaria. */
+/** Meta bajo el nombre, a la derecha del avatar. Título→meta 4–8px. */
 export const CLIENT_HEADER_META = cn(
     NEXIA_PORTAL_GREETING_SUBTITLE,
-    "text-xs leading-relaxed sm:text-sm",
+    "mt-1 text-xs leading-relaxed sm:text-sm",
 );
 
 /** Barra de acciones — alinear items; flex solo con breakpoint (evitar anular hidden). */
@@ -87,14 +99,6 @@ export const CLIENT_HEADER_DESKTOP_ACTIONS_WRAP = cn(
     "hidden lg:flex lg:shrink-0",
     CLIENT_HEADER_ACTIONS_ALIGN,
 );
-
-export const CLIENT_HEADER_MOBILE_ACTIONS_WRAP = cn(
-    "flex w-full lg:hidden",
-    CLIENT_HEADER_ACTIONS_ALIGN,
-);
-
-export const CLIENT_HEADER_ACTION_BUTTON_MOBILE =
-    "min-h-9 min-w-0 flex-1 basis-0 px-2 sm:flex-none sm:basis-auto sm:px-3";
 
 /** Campana inbox — h-9, icono visible; badge en esquina exterior. */
 export const CLIENT_HEADER_INBOX_BELL = cn(
@@ -126,9 +130,17 @@ export const CLIENT_HEADER_PREF_GRID = cn(
 );
 
 export const CLIENT_HEADER_PREF_TOGGLE = cn(
-    "flex min-h-touch w-full items-center justify-between gap-2 text-left lg:hidden",
+    "flex min-h-touch w-full items-center justify-between gap-2 text-left",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
 );
+
+export const CLIENT_HEADER_PREF_SUMMARY =
+    "min-w-0 truncate text-xs text-muted-foreground";
+
+/** Preferencias y observaciones viven en Resumen bajo lg; en cabecera solo desde lg. */
+export const CLIENT_HEADER_DESKTOP_PROFILE = "hidden lg:flex lg:flex-col lg:gap-5";
+
+export const CLIENT_OVERVIEW_PROFILE = "flex flex-col gap-4 lg:hidden";
 
 export const CLIENT_HEADER_TABS_STICKY = cn(
     "sticky top-0 z-20 -mx-1 bg-background/95 py-2 backdrop-blur",
@@ -158,19 +170,10 @@ export const CLIENT_HEADER_OBS_SHELL = cn(
     "relative overflow-hidden p-4 pt-5 sm:p-5 sm:pt-6",
 );
 
-/** Móvil sin notas: una fila, no la tarjeta glass vacía. */
-export const CLIENT_HEADER_OBS_SHELL_COMPACT =
-    "relative flex min-h-touch items-center justify-between gap-2";
-
 export const CLIENT_HEADER_OBS_HEADER =
     "mb-4 flex flex-wrap items-center justify-between gap-2";
 
-export const CLIENT_HEADER_OBS_TOGGLE = cn(
-    "mb-0 flex min-h-touch w-full items-center justify-between gap-2 text-left lg:hidden",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-);
-
-export const CLIENT_HEADER_OBS_TOGGLE_HINT = "text-xs text-muted-foreground";
+export const CLIENT_OVERVIEW_OBS_SHELL = "flex flex-col gap-3";
 
 export const CLIENT_HEADER_OBS_DESKTOP_HEADER = "hidden lg:flex";
 
@@ -197,6 +200,12 @@ export const CLIENT_HEADER_NOTE_BODY =
 export const CLIENT_HEADER_QUICK_NOTE_TRIGGER = cn(
     "text-xs font-semibold text-primary transition-colors",
     "hover:text-primary/80 hover:underline",
+);
+
+/** Bajo lg, «+ Añadir nota» conserva zona táctil de 44 px. */
+export const CLIENT_OVERVIEW_QUICK_NOTE_TRIGGER = cn(
+    CLIENT_HEADER_QUICK_NOTE_TRIGGER,
+    "inline-flex min-h-touch items-center",
 );
 
 /** Meta «Alta {fecha}» cuando el cliente está activo; «Fecha de alta» si está de baja o en pausa (evita confundir con estado de servicio). */

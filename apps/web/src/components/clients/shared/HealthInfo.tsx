@@ -3,8 +3,8 @@
  *
  * Contexto:
  * - Step 5 del wizard de alta de clientes.
- * - Captura: lesiones relevantes y observaciones generales.
- * - Todos los campos son opcionales.
+ * - Captura: lesiones relevantes, observaciones y las tres notas del perfil.
+ * - Todos los campos son opcionales. Las notas coinciden con Nota 1/2/3 de la ficha.
  *
  * @author Frontend
  * @since v2.4.0
@@ -36,29 +36,31 @@ export const HealthInfo: React.FC<HealthInfoProps> = ({
                     </div>
                 )}
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 gap-4">
                     <div>
-                        <label className={labelClass}>Nota #1</label>
+                        <label className={labelClass}>Lesiones relevantes</label>
                         <textarea
                             value={formData.lesiones_relevantes || ""}
                             onChange={(e) => updateField("lesiones_relevantes", e.target.value)}
                             className={textareaClass + " min-h-[120px]"}
-                            placeholder="Añade notas aquí..."
+                            placeholder="Lesiones o limitaciones a tener en cuenta"
                         />
                         {errors.lesiones_relevantes && <p className={errorClass}>{errors.lesiones_relevantes}</p>}
                     </div>
                     <div>
-                        <label className={labelClass}>Nota #2</label>
+                        <label className={labelClass}>Observaciones</label>
                         <textarea
                             value={formData.observaciones || ""}
                             onChange={(e) => updateField("observaciones", e.target.value)}
                             className={textareaClass + " min-h-[120px]"}
-                            placeholder="Añade notas aquí..."
+                            placeholder="Observaciones generales"
                         />
                         {errors.observaciones && <p className={errorClass}>{errors.observaciones}</p>}
                     </div>
+                </div>
+                <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
                     <div>
-                        <label className={labelClass}>Nota #3</label>
+                        <label className={labelClass}>Nota 1</label>
                         <textarea
                             value={formData.notes_1 || ""}
                             onChange={(e) => updateField("notes_1", e.target.value)}
@@ -66,6 +68,26 @@ export const HealthInfo: React.FC<HealthInfoProps> = ({
                             placeholder="Añade notas aquí..."
                         />
                         {errors.notes_1 && <p className={errorClass}>{errors.notes_1}</p>}
+                    </div>
+                    <div>
+                        <label className={labelClass}>Nota 2</label>
+                        <textarea
+                            value={formData.notes_2 || ""}
+                            onChange={(e) => updateField("notes_2", e.target.value)}
+                            className={textareaClass + " min-h-[120px]"}
+                            placeholder="Añade notas aquí..."
+                        />
+                        {errors.notes_2 && <p className={errorClass}>{errors.notes_2}</p>}
+                    </div>
+                    <div>
+                        <label className={labelClass}>Nota 3</label>
+                        <textarea
+                            value={formData.notes_3 || ""}
+                            onChange={(e) => updateField("notes_3", e.target.value)}
+                            className={textareaClass + " min-h-[120px]"}
+                            placeholder="Añade notas aquí..."
+                        />
+                        {errors.notes_3 && <p className={errorClass}>{errors.notes_3}</p>}
                     </div>
                 </div>
             </div>
