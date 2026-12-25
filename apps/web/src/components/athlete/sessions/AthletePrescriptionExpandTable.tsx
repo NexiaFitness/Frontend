@@ -32,7 +32,11 @@ export interface AthletePrescriptionExpandTableRow {
     rest: string | null;
 }
 
-function cell(value: string | null, variant: "default" | "first" | "rest"): React.ReactNode {
+function cell(
+    value: string | null,
+    variant: "default" | "first" | "rest",
+    key?: string,
+): React.ReactNode {
     const text = value?.trim() ? value : "—";
     const className =
         variant === "first"
@@ -40,7 +44,11 @@ function cell(value: string | null, variant: "default" | "first" | "rest"): Reac
             : variant === "rest"
               ? ATHLETE_SESSION_SET_TABLE_CELL_REST
               : ATHLETE_SESSION_SET_TABLE_CELL;
-    return <td className={className}>{text}</td>;
+    return (
+        <td key={key} className={className}>
+            {text}
+        </td>
+    );
 }
 
 export const AthletePrescriptionExpandTable: React.FC<{
@@ -85,9 +93,13 @@ export const AthletePrescriptionExpandTable: React.FC<{
                 <tbody>
                     {rows.map((row) => (
                         <tr key={row.rowKey} className={ATHLETE_SESSION_SET_TABLE_ROW}>
-                            {cell(row.rowLabel, "first")}
+                            {cell(row.rowLabel, "first", `${row.rowKey}-label`)}
                             {visible.map((col) =>
-                                cell(row[col.key], col.key === "rest" ? "rest" : "default")
+                                cell(
+                                    row[col.key],
+                                    col.key === "rest" ? "rest" : "default",
+                                    col.key,
+                                )
                             )}
                         </tr>
                     ))}
