@@ -296,6 +296,7 @@ export const SessionContextStrip: React.FC<SessionContextStripProps> = ({
         rec,
         physicalQualities ?? [],
         recommendations?.has_active_plan,
+        trainingPlanId != null,
     );
     const daySub = rec ? dayPlanSourceLabel(rec) : "El motor no devuelve plan para este día";
 

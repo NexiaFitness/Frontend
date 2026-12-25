@@ -108,4 +108,33 @@ describe("resolveDayPlanPrimaryLabel", () => {
             ),
         ).toBe("Fuerza máxima");
     });
+
+    it("si la sesión pertenece a un plan, no dice Sin plan activo", () => {
+        expect(resolveDayPlanPrimaryLabel(null, [], false, true)).toBe(
+            "Plan no vigente en esta fecha",
+        );
+    });
+
+    it("sin plan en la sesión ni plan operativo, dice Sin plan activo", () => {
+        expect(resolveDayPlanPrimaryLabel(null, [], false, false)).toBe("Sin plan activo");
+    });
+});
+
+describe("resolveSessionDayPhaseContext", () => {
+    it("sesión ligada a un plan cumplido no usa el aviso de sin plan activo", () => {
+        const response: SessionRecommendationsResponse = {
+            client_id: 1,
+            session_date: "2026-11-16",
+            has_active_plan: false,
+            recommendations: null,
+            coherence_warnings: [],
+        };
+        const ctx = resolveSessionDayPhaseContext({
+            response,
+            sessionDate: "2026-11-16",
+            sessionLinkedToPlan: true,
+        });
+        expect(ctx?.kind).toBe("plan_not_current");
+        expect(ctx && "title" in ctx && ctx.title).toBe("Plan no vigente en esta fecha");
+    });
 });

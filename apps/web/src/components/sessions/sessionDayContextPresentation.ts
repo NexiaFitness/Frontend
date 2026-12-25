@@ -25,6 +25,9 @@ export const SESSION_DAY_CONTEXT_COPY = {
     noPlanTitle: "Sin plan activo",
     noPlanBody:
         "Este cliente no tiene un plan de entrenamiento activo para esta fecha. Puedes crear la sesión libremente.",
+    planNotCurrentTitle: "Plan no vigente en esta fecha",
+    planNotCurrentBody:
+        "Esta sesión pertenece a un plan que ya no cubre esta fecha. El plan operativo de hoy puede ser otro o no existir.",
     planNoPhasesTitle: "Plan sin fases de periodización",
     planNoPhasesBody:
         "El programa está activo, pero aún no has definido ninguna fase. Puedes crear la sesión; añade fases en Planificación para periodizar el entrenamiento.",
@@ -122,9 +125,13 @@ export function resolveDayPlanPrimaryLabel(
     rec: SessionDayRecommendations | null,
     catalog: ReadonlyArray<{ slug: string; name: string }>,
     hasActivePlan?: boolean,
+    sessionLinkedToPlan?: boolean,
 ): string {
     if (rec) {
         return resolveQualityLabelsFromRecommendation(rec, [...catalog]) || "Cualidad libre";
+    }
+    if (hasActivePlan === false && sessionLinkedToPlan === true) {
+        return SESSION_DAY_CONTEXT_COPY.planNotCurrentTitle;
     }
     if (hasActivePlan === false) return "Sin plan activo";
     return "Sin valores planificados";
@@ -239,10 +246,15 @@ export function buildStructureGapViewModel(
     return { show: false, message: "", configurePath };
 }
 
-export type SessionDayPhaseEmptyKind = "no_active_plan" | "plan_no_phases" | "outside_phase";
+export type SessionDayPhaseEmptyKind =
+    | "no_active_plan"
+    | "plan_not_current"
+    | "plan_no_phases"
+    | "outside_phase";
 
 export type SessionDayPhaseContext =
     | { kind: "no_active_plan"; title: string; body: string }
+    | { kind: "plan_not_current"; title: string; body: string }
     | { kind: "plan_no_phases"; title: string; body: string }
     | { kind: "outside_phase"; title: string; body: string }
     | { kind: "in_phase"; response: Extract<
@@ -254,6 +266,7 @@ export interface ResolveSessionDayPhaseContextInput {
     response: SessionRecommendationsResponse | undefined;
     sessionDate: string;
     periodBlocks?: readonly PlanPeriodBlock[];
+    sessionLinkedToPlan?: boolean;
 }
 
 /**
@@ -262,12 +275,19 @@ export interface ResolveSessionDayPhaseContextInput {
 export function resolveSessionDayPhaseContext(
     input: ResolveSessionDayPhaseContextInput,
 ): SessionDayPhaseContext | null {
-    const { response, periodBlocks = [] } = input;
+    const { response, periodBlocks = [], sessionLinkedToPlan = false } = input;
     if (!response) {
         return null;
     }
 
     if (!response.has_active_plan) {
+        if (sessionLinkedToPlan) {
+            return {
+                kind: "plan_not_current",
+                title: SESSION_DAY_CONTEXT_COPY.planNotCurrentTitle,
+                body: SESSION_DAY_CONTEXT_COPY.planNotCurrentBody,
+            };
+        }
         return {
             kind: "no_active_plan",
             title: SESSION_DAY_CONTEXT_COPY.noPlanTitle,
@@ -299,7 +319,12 @@ export function resolveSessionDayPhaseContext(
 export function sessionDayPhaseContextToProgramAlert(
     ctx: SessionDayPhaseContext | null,
 ): { title: string; body: string } | null {
-    if (!ctx || ctx.kind === "no_active_plan" || ctx.kind === "in_phase") {
+    if (
+        !ctx ||
+        ctx.kind === "no_active_plan" ||
+        ctx.kind === "plan_not_current" ||
+        ctx.kind === "in_phase"
+    ) {
         return null;
     }
     return { title: ctx.title, body: ctx.body };

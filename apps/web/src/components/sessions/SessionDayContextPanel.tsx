@@ -155,8 +155,9 @@ export const SessionDayContextPanel: React.FC<SessionDayContextPanelProps> = ({
                 response,
                 sessionDate,
                 periodBlocks,
+                sessionLinkedToPlan: planIdForBlocks != null,
             }),
-        [response, sessionDate, periodBlocks],
+        [response, sessionDate, periodBlocks, planIdForBlocks],
     );
 
     const structureGap = useMemo(() => {
