@@ -4,8 +4,10 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
+    canonicalPhysicalTestUnit,
     isPhysicalTestCategory,
     parseAdminPhysicalTestsApiError,
+    PHYSICAL_TEST_UNIT_OPTIONS,
     useCreateAdminPhysicalTestMutation,
     useUpdateAdminPhysicalTestMutation,
     type AdminPhysicalTestCreateIn,
@@ -15,7 +17,7 @@ import {
 } from "@nexia/shared";
 import { useListAdminCatalogExercisesQuery } from "@nexia/shared/api/adminCatalogApi";
 import { Button } from "@/components/ui/buttons";
-import { Input, Label, Textarea } from "@/components/ui/forms";
+import { FormSelect, Input, Label, Textarea } from "@/components/ui/forms";
 import { Alert } from "@/components/ui/feedback";
 import { NexiaPremiumModal } from "@/components/ui/modals";
 import {
@@ -49,7 +51,7 @@ function fromItem(item: AdminPhysicalTestOut): FormState {
     return {
         name: item.name,
         category: isPhysicalTestCategory(item.category) ? item.category : "strength",
-        unit: item.unit,
+        unit: canonicalPhysicalTestUnit(item.unit) || item.unit,
         description: item.description ?? "",
         default_frequency_weeks:
             item.default_frequency_weeks != null
@@ -161,7 +163,7 @@ export const AdminPhysicalTestFormModal: React.FC<AdminPhysicalTestFormModalProp
                 const body: AdminPhysicalTestUpdateIn = {
                     name: form.name.trim(),
                     category: form.category,
-                    unit: form.unit.trim(),
+                    unit: canonicalPhysicalTestUnit(form.unit) || form.unit.trim(),
                     description: form.description.trim() || null,
                     default_frequency_weeks:
                         frequency != null && Number.isFinite(frequency) ? frequency : null,
@@ -175,7 +177,7 @@ export const AdminPhysicalTestFormModal: React.FC<AdminPhysicalTestFormModalProp
                 const body: AdminPhysicalTestCreateIn = {
                     name: form.name.trim(),
                     category: form.category,
-                    unit: form.unit.trim(),
+                    unit: canonicalPhysicalTestUnit(form.unit) || form.unit.trim(),
                     description: form.description.trim() || null,
                     default_frequency_weeks:
                         frequency != null && Number.isFinite(frequency) ? frequency : null,
@@ -263,11 +265,15 @@ export const AdminPhysicalTestFormModal: React.FC<AdminPhysicalTestFormModalProp
                     </div>
                     <div className="space-y-1.5">
                         <Label htmlFor="pt-unit">{ADMIN_PT_COPY.fieldUnit}</Label>
-                        <Input
+                        <FormSelect
                             id="pt-unit"
                             value={form.unit}
-                            onChange={setField("unit")}
+                            onChange={(e) =>
+                                setForm((prev) => ({ ...prev, unit: e.target.value }))
+                            }
                             disabled={busy}
+                            options={PHYSICAL_TEST_UNIT_OPTIONS}
+                            placeholder="Elige unidad"
                             aria-invalid={Boolean(fieldErrors.unit)}
                         />
                         {fieldErrors.unit ? (

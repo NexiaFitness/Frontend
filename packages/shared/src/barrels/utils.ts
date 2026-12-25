@@ -165,6 +165,10 @@ export {
     parseHabitualTrainingDaySet,
     resolveClientTrainingFrequency,
 } from "../utils/clientTrainingDays";
+export {
+    canonicalPhysicalTestUnit,
+    PHYSICAL_TEST_UNIT_OPTIONS,
+} from "../utils/physicalTests/physicalTestUnits";
 
 export {
     computeRunSuggestion,

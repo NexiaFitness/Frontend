@@ -52,4 +52,11 @@ describe("isTimeUnit / unitSelectOptions", () => {
         expect(TEST_UNIT_OPTIONS.some((option) => option.value === "lb")).toBe(false);
         expect(TEST_UNIT_OPTIONS.some((option) => option.value === "kg")).toBe(true);
     });
+
+    it("ofrece s y no el alias seg", () => {
+        expect(TEST_UNIT_OPTIONS.some((option) => option.value === "s")).toBe(true);
+        expect(TEST_UNIT_OPTIONS.some((option) => option.value === "seg")).toBe(false);
+        expect(unitSelectOptions("metros").some((option) => option.value === "m")).toBe(true);
+        expect(unitSelectOptions("metros")[0]?.value).not.toBe("metros");
+    });
 });

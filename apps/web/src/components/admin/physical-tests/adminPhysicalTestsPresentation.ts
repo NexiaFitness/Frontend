@@ -11,6 +11,7 @@ import {
     nexiaSegmentedItemClass,
 } from "@/components/ui/surface/platformPremiumPresentation";
 import { NEXIA_GLASS_CARD, NEXIA_GLASS_CARD_DESKTOP } from "@/components/ui/surface/glassSurfacePresentation";
+import { canonicalPhysicalTestUnit } from "@nexia/shared";
 import {
     PHYSICAL_TEST_CATEGORIES,
     type PhysicalTestCategory,
@@ -50,7 +51,7 @@ export const ADMIN_PT_TABLE_CARD = cn(
     "relative overflow-hidden"
 );
 
-export const ADMIN_PT_TABLE_SCROLL = "hidden overflow-x-auto md:block";
+export const ADMIN_PT_TABLE_SCROLL = "hidden overflow-x-auto xl:block";
 
 export const ADMIN_PT_TABLE = "w-full min-w-[52rem] border-collapse text-sm";
 
@@ -70,7 +71,7 @@ export const ADMIN_PT_TD_MUTED = cn(ADMIN_PT_TD, "text-muted-foreground");
 
 export const ADMIN_PT_TD_NAME = cn(ADMIN_PT_TD, "font-medium");
 
-export const ADMIN_PT_CARD_LIST = "space-y-3 p-3 md:hidden";
+export const ADMIN_PT_CARD_LIST = "space-y-3 p-3 xl:hidden";
 
 export const ADMIN_PT_CARD_ITEM = cn(
     "flex w-full min-h-[3rem] flex-col gap-2 rounded-lg border border-border/70",
@@ -117,6 +118,10 @@ export function formatPhysicalTestCategory(category: string): string {
         return CATEGORY_LABELS[category as PhysicalTestCategory];
     }
     return category;
+}
+
+export function formatPhysicalTestUnit(unit: string): string {
+    return canonicalPhysicalTestUnit(unit) || unit;
 }
 
 export const ADMIN_PT_COPY = {

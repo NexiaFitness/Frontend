@@ -52,7 +52,7 @@ import {
     ADMIN_PT_TR,
     ADMIN_PT_TR_INACTIVE,
     adminPtFilterClass,
-    formatPhysicalTestCategory,
+    formatPhysicalTestCategory, formatPhysicalTestUnit,
 } from "@/components/admin/physical-tests/adminPhysicalTestsPresentation";
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4];
@@ -324,7 +324,7 @@ export const AdminPhysicalTestsPage: React.FC = () => {
                                                     <td className={ADMIN_PT_TD_MUTED}>
                                                         {formatPhysicalTestCategory(item.category)}
                                                     </td>
-                                                    <td className={ADMIN_PT_TD_MUTED}>{item.unit}</td>
+                                                    <td className={ADMIN_PT_TD_MUTED}>{formatPhysicalTestUnit(item.unit)}</td>
                                                     <td className={ADMIN_PT_TD_MUTED}>
                                                         {item.primary_exercise_name ??
                                                             ADMIN_PT_COPY.none}
@@ -422,9 +422,7 @@ export const AdminPhysicalTestsPage: React.FC = () => {
                                                 )}
                                             </div>
                                             <p className={ADMIN_PT_CARD_META}>
-                                                {formatPhysicalTestCategory(item.category)} ·{" "}
-                                                {item.unit} · {ADMIN_PT_COPY.colResults}:{" "}
-                                                {item.results_count}
+                                                {formatPhysicalTestCategory(item.category)} · {formatPhysicalTestUnit(item.unit)} · {item.primary_exercise_name ?? ADMIN_PT_COPY.none} · {ADMIN_PT_COPY.colFrequency}: {item.default_frequency_weeks ?? ADMIN_PT_COPY.none} · {ADMIN_PT_COPY.colResults}: {item.results_count}
                                             </p>
                                             {isStandard ? (
                                                 <div className={ADMIN_PT_CARD_ACTIONS}>

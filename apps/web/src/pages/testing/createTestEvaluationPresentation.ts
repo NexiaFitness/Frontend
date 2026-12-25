@@ -31,6 +31,10 @@ import {
     PLATFORM_FORM_SECTION_TITLE,
     PLATFORM_FORM_SHELL,
 } from "@/components/ui/forms/platformFormPresentation";
+import {
+    canonicalPhysicalTestUnit,
+    PHYSICAL_TEST_UNIT_OPTIONS,
+} from "@nexia/shared";
 import type { TestCategory } from "@nexia/shared/types/testing";
 import { TEST_CATEGORIES } from "@nexia/shared/types/testing";
 
@@ -201,16 +205,14 @@ export const CREATE_EVAL_UNIT_LABEL = "Unidad";
 
 export const CREATE_EVAL_VALUE_TIME_HINT = "Formato min:seg (1:25) o segundos";
 
-export const TEST_UNIT_OPTIONS: { value: string; label: string }[] = [
-    { value: "kg", label: "kg" },
-    { value: "cm", label: "cm" },
-    { value: "m", label: "m" },
-    { value: "°", label: "° (grados)" },
-    { value: "s", label: "s (tiempo → min:seg)" },
-    { value: "seg", label: "seg (tiempo → min:seg)" },
-    { value: "ml/kg/min", label: "ml/kg/min" },
-    { value: "reps", label: "reps" },
-];
+export const TEST_UNIT_OPTIONS: { value: string; label: string }[] =
+    PHYSICAL_TEST_UNIT_OPTIONS.map((option) =>
+        option.value === "s"
+            ? { value: "s", label: "s (tiempo → min:seg)" }
+            : option.value === "°"
+              ? { value: "°", label: "° (grados)" }
+              : option,
+    );
 
 export const isTimeUnit = (unit: string): boolean => {
     const normalized = unit.trim().toLowerCase();
@@ -263,7 +265,7 @@ export const isStrengthRmUnit = (category: TestCategory, unit: string): boolean 
     category === "strength" && unit.trim().toLowerCase() === "kg";
 
 export function unitSelectOptions(currentUnit: string): { value: string; label: string }[] {
-    const trimmed = currentUnit.trim();
+    const trimmed = canonicalPhysicalTestUnit(currentUnit);
     if (!trimmed) return TEST_UNIT_OPTIONS;
     if (TEST_UNIT_OPTIONS.some((o) => o.value === trimmed)) {
         return TEST_UNIT_OPTIONS;
