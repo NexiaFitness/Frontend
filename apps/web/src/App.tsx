@@ -85,8 +85,8 @@ const CompleteProfile = lazyWithRetry(() =>
 const ClientInvitePage = lazyWithRetry(() =>
   import("./pages/clients/ClientInvitePage").then((m) => ({ default: m.ClientInvitePage }))
 );
-const ClientList = lazyWithRetry(() =>
-  import("./pages/clients/ClientList").then((m) => ({ default: m.ClientList }))
+const TrainerClientsRoute = lazyWithRetry(() =>
+  import("./pages/clients/TrainerClientsRoute").then((m) => ({ default: m.TrainerClientsRoute }))
 );
 const ClientDetail = lazyWithRetry(() =>
   import("./pages/clients/ClientDetail").then((m) => ({ default: m.ClientDetail }))
@@ -584,7 +584,7 @@ function App() {
             path="clients"
             element={
               <RoleProtectedRoute allowedRoles={[USER_ROLES.TRAINER]} redirectTo="/dashboard">
-                <ClientList />
+                <TrainerClientsRoute />
               </RoleProtectedRoute>
             }
           />
