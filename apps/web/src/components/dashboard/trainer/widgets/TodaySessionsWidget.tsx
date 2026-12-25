@@ -19,9 +19,7 @@ import {
     scheduledSessionTypeLabel,
 } from "@nexia/shared/types/scheduling";
 import { formatLocalDateOnly } from "@nexia/shared/training/activePeriodBlock";
-import { ArrowUpRight } from "lucide-react";
 import { ClientAvatar } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/buttons";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { cn } from "@/lib/utils";
 import { TrainerWellbeingCheckInBadgeView } from "@/components/trainer/wellbeing/TrainerWellbeingCheckInBadge";
@@ -39,13 +37,11 @@ import {
     TRAINER_DASHBOARD_COPY,
     TRAINER_DASHBOARD_COUNT_BADGE,
     TRAINER_DASHBOARD_EMPTY_TITLE,
-    TRAINER_DASHBOARD_LINK,
     TRAINER_DASHBOARD_LIST,
     TRAINER_DASHBOARD_LIST_ITEM,
     TRAINER_DASHBOARD_LIST_ITEM_NAME,
     TRAINER_DASHBOARD_LIST_ITEM_TIME,
     TRAINER_DASHBOARD_LOADING_BLOCK,
-    TRAINER_DASHBOARD_PRIMARY_CTA,
     TRAINER_DASHBOARD_SESSION_STATUS_BADGE,
     TRAINER_DASHBOARD_TYPE_CHIP,
     TRAINER_DASHBOARD_WIDGET,
@@ -54,6 +50,7 @@ import {
     TRAINER_DASHBOARD_WIDGET_TITLE_ROW,
 } from "@/components/dashboard/trainer/trainerDashboardPresentation";
 import { buildTodayWellbeingQueryOptions } from "@/components/dashboard/trainer/trainerHomeLiveQuery";
+import { TrainerDashboardWidgetFooter } from "./TrainerDashboardWidgetFooter";
 
 const SESSION_STATUS_LABEL: Record<string, string> = {
     planned: "Planificada",
@@ -173,6 +170,23 @@ export const TodaySessionsWidget: React.FC = () => {
         navigate(`/dashboard/scheduling/${session.id}/edit`);
     };
 
+    const todayFooter = (
+        <TrainerDashboardWidgetFooter
+            items={[
+                {
+                    id: "sessions",
+                    label: TRAINER_DASHBOARD_COPY.viewSessions,
+                    onClick: () => navigate("/dashboard/sessions"),
+                },
+                {
+                    id: "agenda",
+                    label: TRAINER_DASHBOARD_COPY.viewAgenda,
+                    onClick: () => navigate("/dashboard/scheduling"),
+                },
+            ]}
+        />
+    );
+
     if (sessionsLoading || appointmentsLoading) {
         return (
             <section className={TRAINER_DASHBOARD_WIDGET}>
@@ -193,17 +207,12 @@ export const TodaySessionsWidget: React.FC = () => {
             </div>
 
             {todayItems.length === 0 ? (
-                <div className="py-6 text-center">
-                    <p className={TRAINER_DASHBOARD_EMPTY_TITLE}>{TRAINER_DASHBOARD_COPY.noTodayItems}</p>
-                    <Button
-                        variant="primary"
-                        size="sm"
-                        className={TRAINER_DASHBOARD_PRIMARY_CTA}
-                        onClick={() => navigate("/dashboard/sessions")}
-                    >
-                        {TRAINER_DASHBOARD_COPY.viewAllSessions}
-                    </Button>
-                </div>
+                <>
+                    <div className="py-6 text-center">
+                        <p className={TRAINER_DASHBOARD_EMPTY_TITLE}>{TRAINER_DASHBOARD_COPY.noTodayItems}</p>
+                    </div>
+                    {todayFooter}
+                </>
             ) : (
                 <>
                     <div className={TRAINER_DASHBOARD_LIST}>
@@ -302,24 +311,7 @@ export const TodaySessionsWidget: React.FC = () => {
                             );
                         })}
                     </div>
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-                        <button
-                            type="button"
-                            onClick={() => navigate("/dashboard/sessions")}
-                            className={TRAINER_DASHBOARD_LINK}
-                        >
-                            {TRAINER_DASHBOARD_COPY.viewAllSessions}
-                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => navigate("/dashboard/scheduling")}
-                            className={TRAINER_DASHBOARD_LINK}
-                        >
-                            {TRAINER_DASHBOARD_COPY.viewAgenda}
-                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-                        </button>
-                    </div>
+                    {todayFooter}
                 </>
             )}
 

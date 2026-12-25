@@ -12,12 +12,10 @@ import type { RootState } from "@nexia/shared/store";
 import { LoadingSpinner } from "@/components/ui/feedback";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { getTrainerActivityIcon } from "@/lib/trainerActivityIcons";
-import { cn } from "@/lib/utils";
 import { useIsLgViewport } from "@/hooks/athlete/useIsLgViewport";
 import {
     TRAINER_DASHBOARD_ACTIVITY_ICON,
     TRAINER_DASHBOARD_COPY,
-    TRAINER_DASHBOARD_LINK,
     TRAINER_DASHBOARD_LIST,
     TRAINER_DASHBOARD_LIST_ITEM,
     TRAINER_DASHBOARD_LIST_ITEM_META,
@@ -28,6 +26,7 @@ import {
     TRAINER_DASHBOARD_WIDGET_TITLE,
 } from "@/components/dashboard/trainer/trainerDashboardPresentation";
 import { trainerHomeLiveQueryOptions } from "@/components/dashboard/trainer/trainerHomeLiveQuery";
+import { TrainerDashboardWidgetFooter } from "./TrainerDashboardWidgetFooter";
 
 const MOBILE_ACTIVITY_PREVIEW = 3;
 
@@ -144,13 +143,16 @@ export const RecentActivityWidget: React.FC = () => {
                         })}
                     </ul>
                     {canExpand ? (
-                        <button
-                            type="button"
-                            className={cn(TRAINER_DASHBOARD_LINK, "mt-3")}
-                            onClick={() => setExpanded(true)}
-                        >
-                            {TRAINER_DASHBOARD_COPY.viewMoreActivity}
-                        </button>
+                        <TrainerDashboardWidgetFooter
+                            items={[
+                                {
+                                    id: "more",
+                                    label: TRAINER_DASHBOARD_COPY.viewMoreActivity,
+                                    onClick: () => setExpanded(true),
+                                    kind: "expand",
+                                },
+                            ]}
+                        />
                     ) : null}
                 </div>
             )}

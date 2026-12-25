@@ -16,10 +16,10 @@ import type { ClientListItem } from "@nexia/shared/types/client";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { cn } from "@/lib/utils";
 import { ClientListCard } from "./ClientListCard";
+import { TrainerDashboardWidgetFooter } from "./TrainerDashboardWidgetFooter";
 import {
     TRAINER_DASHBOARD_COPY,
     TRAINER_DASHBOARD_EMPTY_TITLE,
-    TRAINER_DASHBOARD_LINK,
     TRAINER_DASHBOARD_LIST,
     TRAINER_DASHBOARD_LOADING_BLOCK,
     TRAINER_DASHBOARD_WIDGET,
@@ -95,13 +95,15 @@ export const ClientListWidget: React.FC = () => {
                 </div>
             )}
 
-            <button
-                type="button"
-                onClick={() => navigate("/dashboard/clients")}
-                className={cn(TRAINER_DASHBOARD_LINK, "mt-3")}
-            >
-                {TRAINER_DASHBOARD_COPY.viewAllClients}
-            </button>
+            <TrainerDashboardWidgetFooter
+                items={[
+                    {
+                        id: "clients",
+                        label: TRAINER_DASHBOARD_COPY.viewAllClients,
+                        onClick: () => navigate("/dashboard/clients"),
+                    },
+                ]}
+            />
         </section>
     );
 };

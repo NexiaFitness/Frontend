@@ -5,7 +5,7 @@
 import React, { useMemo, useCallback } from "react";
 import { useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
-import { AlertTriangle, ArrowUpRight } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { ClientAvatar } from "@/components/ui/avatar";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { useDashboardAlerts, useGetCurrentTrainerProfileQuery } from "@nexia/shared";
@@ -18,7 +18,6 @@ import { cn } from "@/lib/utils";
 import {
     TRAINER_DASHBOARD_ALERT_COUNT_BADGE,
     TRAINER_DASHBOARD_COPY,
-    TRAINER_DASHBOARD_LINK,
     TRAINER_DASHBOARD_LIST,
     TRAINER_DASHBOARD_LIST_ITEM_ALERT,
     TRAINER_DASHBOARD_LIST_ITEM_META,
@@ -32,6 +31,7 @@ import {
     TRAINER_DASHBOARD_WIDGET_TITLE,
     TRAINER_DASHBOARD_WIDGET_TITLE_ROW,
 } from "@/components/dashboard/trainer/trainerDashboardPresentation";
+import { TrainerDashboardWidgetFooter } from "./TrainerDashboardWidgetFooter";
 
 export const PriorityAlertsWidget: React.FC = () => {
     const navigate = useNavigate();
@@ -171,14 +171,15 @@ export const PriorityAlertsWidget: React.FC = () => {
                             );
                         })}
                     </div>
-                    <button
-                        type="button"
-                        onClick={() => navigate("/dashboard/clients")}
-                        className={cn(TRAINER_DASHBOARD_LINK, "mt-3 shrink-0")}
-                    >
-                        {TRAINER_DASHBOARD_COPY.viewAll}
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-                    </button>
+                    <TrainerDashboardWidgetFooter
+                        items={[
+                            {
+                                id: "alerts",
+                                label: TRAINER_DASHBOARD_COPY.viewAll,
+                                onClick: () => navigate("/dashboard/clients"),
+                            },
+                        ]}
+                    />
                 </div>
             )}
         </section>

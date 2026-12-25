@@ -8,7 +8,6 @@
 import { cn } from "@/lib/utils";
 import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 import {
-    ATHLETE_PRIMARY_CTA,
     NEXIA_PORTAL_CARD_DESCRIPTION,
     NEXIA_PORTAL_CARD_TITLE,
     NEXIA_PORTAL_GREETING_H1,
@@ -41,12 +40,12 @@ export const TRAINER_DASHBOARD_COPY = {
     viewAllClients: "Ver todos",
     viewSchedule: "Ver agenda completa",
     viewAgenda: "Ver agenda",
+    viewSessions: "Ver sesiones",
     newAppointment: "Nueva cita",
     noAlerts: "No hay alertas en este momento",
     noSessionsToday: "No tienes sesiones programadas hoy.",
     noTrainingSessionsToday: "No hay sesiones de entrenamiento hoy.",
     noTodayItems: "No hay sesiones ni citas hoy.",
-    viewAllSessions: "Ver todas las sesiones",
     viewMoreActivity: "Ver más",
     noClients: "No tienes clientes aún",
     noActivity: "Sin actividad de clientes esta semana",
@@ -255,15 +254,20 @@ export const TRAINER_DASHBOARD_LIST_ITEM_NAME =
 
 export const TRAINER_DASHBOARD_LIST_ITEM_META = "truncate text-xs text-muted-foreground";
 
-export const TRAINER_DASHBOARD_LINK = cn(
-    "inline-flex min-h-touch items-center gap-1 text-sm font-medium text-primary",
-    "transition-colors hover:text-primary/80 sm:min-h-0",
+/** Pie de card del Inicio: filas de salida a ancho completo. Toque 44 px. */
+export const TRAINER_DASHBOARD_WIDGET_FOOTER = "mt-2 border-t border-border/70";
+
+export const TRAINER_DASHBOARD_WIDGET_FOOTER_ROW = cn(
+    "flex w-full min-h-touch items-center justify-between gap-3 text-left",
+    "text-sm font-medium text-foreground",
+    "transition-colors hover:bg-primary/5 hover:text-primary",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "motion-safe:active:scale-[0.995] motion-reduce:active:scale-100",
 );
 
-export const TRAINER_DASHBOARD_PRIMARY_CTA = cn(
-    ATHLETE_PRIMARY_CTA,
-    "mt-4 w-full sm:w-auto sm:min-h-0",
-);
+export const TRAINER_DASHBOARD_WIDGET_FOOTER_ROW_SPLIT = "border-b border-border/50";
+
+export const TRAINER_DASHBOARD_WIDGET_FOOTER_ICON = "size-4 shrink-0 text-muted-foreground";
 
 export const TRAINER_DASHBOARD_EMPTY = cn(
     TRAINER_DASHBOARD_WIDGET,
