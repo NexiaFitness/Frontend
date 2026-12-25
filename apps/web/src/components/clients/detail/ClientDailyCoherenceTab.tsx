@@ -502,7 +502,7 @@ const StrainChartComponent: React.FC<StrainChartProps> = ({
                         dataKey="strain"
                         stroke="hsl(var(--warning))"
                         strokeWidth={2.5}
-                        name="Strain"
+                        name="Carga acumulada"
                         dot={{
                             r: 4,
                             strokeWidth: 2,
@@ -524,7 +524,7 @@ const StrainChartComponent: React.FC<StrainChartProps> = ({
                     <svg width="20" height="10" className="inline-block shrink-0" aria-hidden>
                         <line x1="0" y1="5" x2="20" y2="5" stroke="hsl(var(--warning))" strokeWidth="2.5" />
                     </svg>
-                    Strain
+                    Carga acumulada
                 </span>
             </div>
         </div>
@@ -763,8 +763,8 @@ const ClientDailyCoherenceTabComponent: React.FC<ClientDailyCoherenceTabProps> =
             if (name === "Carga") {
                 return [`${payload.rawLoad}`, "Carga"];
             }
-            if (name === "Strain") {
-                return [`${payload.rawStrain ?? "—"}`, "Strain"];
+            if (name === "Carga acumulada") {
+                return [`${payload.rawStrain ?? "—"}`, "Carga acumulada"];
             }
             return [value.toString(), name];
         },
