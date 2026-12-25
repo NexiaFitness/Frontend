@@ -2,7 +2,7 @@
  * AppMoreSheet.test.tsx — La confirmación de cerrar sesión no desmonta la hoja.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { LayoutDashboard } from "lucide-react";
 import { screen } from "@testing-library/react";
@@ -32,5 +32,29 @@ describe("AppMoreSheet", () => {
 
         expect(screen.getByRole("heading", { name: "¿Cerrar sesión?" })).toBeVisible();
         expect(screen.getByRole("heading", { name: "Más" })).toBeVisible();
+    });
+
+    it("ofrece instalar la app cuando la instalación está pendiente", async () => {
+        const user = userEvent.setup();
+        const onInstallApp = vi.fn();
+        render(
+            <AppMoreSheet
+                isOpen
+                onClose={() => undefined}
+                pathname="/dashboard"
+                items={[
+                    {
+                        to: "/dashboard",
+                        label: "Inicio",
+                        icon: LayoutDashboard,
+                        end: true,
+                    },
+                ]}
+                onInstallApp={onInstallApp}
+            />,
+        );
+
+        await user.click(screen.getByRole("button", { name: "Instalar app" }));
+        expect(onInstallApp).toHaveBeenCalledTimes(1);
     });
 });

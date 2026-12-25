@@ -15,7 +15,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import {
     useGetTrainingPlansQuery,
     useGetTrainingPlanTemplatesQuery,
@@ -41,21 +41,18 @@ import {
     TEMPLATE_LIBRARY_HEADER,
     TEMPLATE_LIBRARY_PAGE,
     TEMPLATE_LIBRARY_PRIMARY_CTA,
-    TEMPLATE_LIBRARY_SEARCH_ICON,
-    TEMPLATE_LIBRARY_SEARCH_INPUT,
-    TEMPLATE_LIBRARY_SEARCH_WRAP,
     TEMPLATE_LIBRARY_STACK,
     TEMPLATE_LIBRARY_TITLE_WRAP,
-    TEMPLATE_LIBRARY_TOOLBAR,
-    templateLibraryFilterChipClass,
-    templateLibraryFilterCountClass,
+    TEMPLATE_LEVEL_FILTER_OPTIONS,
 } from "@/components/trainingPlans/templateLibraryPresentation";
+import {
+    TrainingPlansPlanningToolbar,
+    TrainingPlansTemplatesToolbar,
+} from "@/components/trainingPlans/TrainingPlansLibraryToolbar";
 import { Alert } from "@/components/ui/feedback";
 import { PaginationBar } from "@/components/ui/pagination";
 import { Button } from "@/components/ui/buttons";
-import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { TabsBar } from "@/components/ui/tabs/TabsBar";
-import { Input, FormCombobox, DatePickerButton } from "@/components/ui/forms";
 import { cn } from "@/lib/utils";
 import { PageTitle } from "@/components/dashboard/shared";
 
@@ -101,21 +98,6 @@ function templateCreatedInRange(
     if (dateTo && created > dateTo) return false;
     return true;
 }
-
-const PLAN_STATUS_FILTER_OPTIONS = [
-    { value: "all", label: "Todas" },
-    { value: "active", label: "Activos" },
-    { value: "completed", label: "Completados" },
-    { value: "paused", label: "Pausados" },
-    { value: "cancelled", label: "Cancelados" },
-] as const;
-
-const TEMPLATE_LEVEL_FILTER_OPTIONS = [
-    { value: "all", label: "Todas" },
-    { value: TEMPLATE_LEVEL.BEGINNER, label: "Principiante" },
-    { value: TEMPLATE_LEVEL.INTERMEDIATE, label: "Intermedio" },
-    { value: TEMPLATE_LEVEL.ADVANCED, label: "Avanzado" },
-] as const;
 
 function applyPlanSecondaryFilters(
     plans: TrainingPlan[],
@@ -575,85 +557,41 @@ export const TrainingPlansPage: React.FC = () => {
 
             {activeTab === "planning" && (
                 <>
-                    <div className={TEMPLATE_LIBRARY_TOOLBAR}>
-                        <NexiaGlassAccentRim />
-                        <div
-                            className="flex flex-wrap items-center gap-1.5"
-                            role="group"
-                            aria-label="Filtrar por estado del plan"
-                        >
-                            {PLAN_STATUS_FILTER_OPTIONS.map(({ value, label }) => {
-                                const active = planStatusFilter === value;
-                                return (
-                                    <button
-                                        key={value}
-                                        type="button"
-                                        onClick={() => {
-                                            setPlanStatusFilter(value);
-                                            resetPlanningPage();
-                                        }}
-                                        className={templateLibraryFilterChipClass(active)}
-                                        aria-pressed={active}
-                                    >
-                                        <span>{label}</span>
-                                        <span className={templateLibraryFilterCountClass(active)}>
-                                            {planStatusCounts[value]}
-                                        </span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                        <div className="h-9 w-full min-w-0 sm:w-44 sm:min-w-[11rem]">
-                            <FormCombobox
-                                value={planGoalFilter}
-                                onChange={(v) => {
-                                    setPlanGoalFilter(v);
-                                    resetPlanningPage();
-                                }}
-                                options={PLAN_GOAL_SELECT_OPTIONS}
-                                placeholder="Todos"
-                                size="sm"
-                                className="w-full"
-                                ariaLabel="Filtrar por objetivo del plan"
-                            />
-                        </div>
-                        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-                            <DatePickerButton
-                                label="Desde"
-                                value={planDateFrom}
-                                onChange={(v) => {
-                                    setPlanDateFrom(v);
-                                    resetPlanningPage();
-                                }}
-                                aria-label="Plan vigente desde"
-                            />
-                            <span className="text-sm text-muted-foreground">–</span>
-                            <DatePickerButton
-                                label="Hasta"
-                                value={planDateTo}
-                                onChange={(v) => {
-                                    setPlanDateTo(v);
-                                    resetPlanningPage();
-                                }}
-                                aria-label="Plan vigente hasta"
-                            />
-                        </div>
-                        <div className={TEMPLATE_LIBRARY_SEARCH_WRAP}>
-                            <Search className={TEMPLATE_LIBRARY_SEARCH_ICON} aria-hidden />
-                            <Input
-                                type="text"
-                                size="sm"
-                                placeholder={PLANNING_LIBRARY_COPY.searchPlaceholder}
-                                value={searchPlans}
-                                onChange={(e) => {
-                                    setSearchPlans(e.target.value);
-                                    resetPlanningPage();
-                                }}
-                                className={TEMPLATE_LIBRARY_SEARCH_INPUT}
-                                aria-label="Buscar plan o cliente"
-                            />
-                        </div>
-                    </div>
+                    <TrainingPlansPlanningToolbar
+                        statusFilter={planStatusFilter}
+                        statusCounts={planStatusCounts}
+                        goalFilter={planGoalFilter}
+                        goalOptions={PLAN_GOAL_SELECT_OPTIONS}
+                        dateFrom={planDateFrom}
+                        dateTo={planDateTo}
+                        search={searchPlans}
+                        onStatusChange={(value) => {
+                            setPlanStatusFilter(value);
+                            resetPlanningPage();
+                        }}
+                        onGoalChange={(value) => {
+                            setPlanGoalFilter(value);
+                            resetPlanningPage();
+                        }}
+                        onDateFromChange={(value) => {
+                            setPlanDateFrom(value);
+                            resetPlanningPage();
+                        }}
+                        onDateToChange={(value) => {
+                            setPlanDateTo(value);
+                            resetPlanningPage();
+                        }}
+                        onSearchChange={(value) => {
+                            setSearchPlans(value);
+                            resetPlanningPage();
+                        }}
+                        onClearSecondary={() => {
+                            setPlanGoalFilter("all");
+                            setPlanDateFrom("");
+                            setPlanDateTo("");
+                            resetPlanningPage();
+                        }}
+                    />
 
                     <TrainingPlansSection
                         title="Planificación"
@@ -683,89 +621,41 @@ export const TrainingPlansPage: React.FC = () => {
 
             {activeTab === "templates" && (
                 <>
-                    <div className={TEMPLATE_LIBRARY_TOOLBAR}>
-                        <NexiaGlassAccentRim />
-                        <div
-                            className="flex flex-wrap items-center gap-1.5"
-                            role="group"
-                            aria-label="Filtrar por nivel de plantilla"
-                        >
-                            {TEMPLATE_LEVEL_FILTER_OPTIONS.map(({ value, label }) => {
-                                const active = templateLevelFilter === value;
-                                const count =
-                                    value === "all"
-                                        ? templateLevelCounts.all
-                                        : templateLevelCounts[value as keyof typeof templateLevelCounts];
-                                return (
-                                    <button
-                                        key={value}
-                                        type="button"
-                                        onClick={() => {
-                                            setTemplateLevelFilter(value);
-                                            resetTemplatesPage();
-                                        }}
-                                        className={templateLibraryFilterChipClass(active)}
-                                        aria-pressed={active}
-                                    >
-                                        <span>{label}</span>
-                                        <span className={templateLibraryFilterCountClass(active)}>
-                                            {count}
-                                        </span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                        <div className="h-9 w-full min-w-0 sm:w-44 sm:min-w-[11rem]">
-                            <FormCombobox
-                                value={templateGoalFilter}
-                                onChange={(v) => {
-                                    setTemplateGoalFilter(v);
-                                    resetTemplatesPage();
-                                }}
-                                options={PLAN_GOAL_SELECT_OPTIONS}
-                                placeholder="Todos"
-                                size="sm"
-                                className="w-full"
-                                ariaLabel="Filtrar por objetivo de plantilla"
-                            />
-                        </div>
-                        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-                            <DatePickerButton
-                                label="Desde"
-                                value={templateDateFrom}
-                                onChange={(v) => {
-                                    setTemplateDateFrom(v);
-                                    resetTemplatesPage();
-                                }}
-                                aria-label="Plantilla creada desde"
-                            />
-                            <span className="text-sm text-muted-foreground">–</span>
-                            <DatePickerButton
-                                label="Hasta"
-                                value={templateDateTo}
-                                onChange={(v) => {
-                                    setTemplateDateTo(v);
-                                    resetTemplatesPage();
-                                }}
-                                aria-label="Plantilla creada hasta"
-                            />
-                        </div>
-                        <div className={TEMPLATE_LIBRARY_SEARCH_WRAP}>
-                            <Search className={TEMPLATE_LIBRARY_SEARCH_ICON} aria-hidden />
-                            <Input
-                                type="text"
-                                size="sm"
-                                placeholder="Buscar plantilla..."
-                                value={searchTemplates}
-                                onChange={(e) => {
-                                    setSearchTemplates(e.target.value);
-                                    resetTemplatesPage();
-                                }}
-                                className={TEMPLATE_LIBRARY_SEARCH_INPUT}
-                                aria-label="Buscar plantilla"
-                            />
-                        </div>
-                    </div>
+                    <TrainingPlansTemplatesToolbar
+                        levelFilter={templateLevelFilter}
+                        levelCounts={templateLevelCounts}
+                        goalFilter={templateGoalFilter}
+                        goalOptions={PLAN_GOAL_SELECT_OPTIONS}
+                        dateFrom={templateDateFrom}
+                        dateTo={templateDateTo}
+                        search={searchTemplates}
+                        onLevelChange={(value) => {
+                            setTemplateLevelFilter(value);
+                            resetTemplatesPage();
+                        }}
+                        onGoalChange={(value) => {
+                            setTemplateGoalFilter(value);
+                            resetTemplatesPage();
+                        }}
+                        onDateFromChange={(value) => {
+                            setTemplateDateFrom(value);
+                            resetTemplatesPage();
+                        }}
+                        onDateToChange={(value) => {
+                            setTemplateDateTo(value);
+                            resetTemplatesPage();
+                        }}
+                        onSearchChange={(value) => {
+                            setSearchTemplates(value);
+                            resetTemplatesPage();
+                        }}
+                        onClearSecondary={() => {
+                            setTemplateGoalFilter("all");
+                            setTemplateDateFrom("");
+                            setTemplateDateTo("");
+                            resetTemplatesPage();
+                        }}
+                    />
 
                     <TrainingPlansSection
                         title="Plantillas"

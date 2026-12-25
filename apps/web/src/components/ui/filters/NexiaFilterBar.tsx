@@ -5,6 +5,7 @@
  * Notas de mantenimiento: es controlada. «Limpiar» es ghost y solo se pinta si hay
  * `onClear`: sin filtro activo no hay nada que limpiar. Si la barra solo tiene
  * buscador, «Limpiar» va en su misma fila. El recuento se anuncia en aria-live polite.
+ * Bajo lg los selectores pasan a la hoja Filtros; búsqueda y segmentos siguen a la vista.
  * @author Frontend Team
  * @since 2026-12-02
  */
@@ -17,6 +18,8 @@ import { FormField } from "@/components/ui/forms/FormField";
 import type { ComboboxOption } from "@/components/ui/forms/FormCombobox";
 import { SearchBar } from "@/components/ui/forms/SearchBar";
 import { TabsBar } from "@/components/ui/tabs/TabsBar";
+import { useIsLgViewport } from "@/hooks/athlete/useIsLgViewport";
+import { MobileFilterSheet } from "./MobileFilterSheet";
 import {
     NEXIA_FILTER_BAR,
     NEXIA_FILTER_CLEAR,
@@ -61,6 +64,34 @@ export interface NexiaFilterBarProps {
     className?: string;
 }
 
+function selectIsActive(select: NexiaFilterSelect): boolean {
+    return select.value !== "";
+}
+
+function FilterSelectFields({ selects }: { selects: NexiaFilterSelect[] }) {
+    return (
+        <>
+            {selects.map((select) => (
+                <div key={select.id} className={NEXIA_FILTER_SELECT}>
+                    <FormField label={select.label} htmlFor={select.id} variant="premium">
+                        <FormCombobox
+                            id={select.id}
+                            ariaLabel={select.label}
+                            value={select.value}
+                            options={select.options}
+                            placeholder={select.placeholder}
+                            size="sm"
+                            variant="premium"
+                            buttonClassName={NEXIA_FILTER_SELECT_TRIGGER}
+                            onChange={select.onChange}
+                        />
+                    </FormField>
+                </div>
+            ))}
+        </>
+    );
+}
+
 export const NexiaFilterBar: React.FC<NexiaFilterBarProps> = ({
     search,
     segments,
@@ -70,7 +101,9 @@ export const NexiaFilterBar: React.FC<NexiaFilterBarProps> = ({
     resultLabel,
     className,
 }) => {
+    const isLg = useIsLgViewport();
     const hasSelects = selects != null && selects.length > 0;
+    const activeSelectCount = selects?.filter(selectIsActive).length ?? 0;
     const clearButton = onClear ? (
         <Button
             type="button"
@@ -114,27 +147,19 @@ export const NexiaFilterBar: React.FC<NexiaFilterBarProps> = ({
                     distribute="content"
                 />
             ) : null}
-            {hasSelects ? (
-                <div className={NEXIA_FILTER_FIELDS}>
-                    {selects?.map((select) => (
-                        <div key={select.id} className={NEXIA_FILTER_SELECT}>
-                            <FormField label={select.label} htmlFor={select.id} variant="premium">
-                                <FormCombobox
-                                    id={select.id}
-                                    ariaLabel={select.label}
-                                    value={select.value}
-                                    options={select.options}
-                                    placeholder={select.placeholder}
-                                    size="sm"
-                                    variant="premium"
-                                    buttonClassName={NEXIA_FILTER_SELECT_TRIGGER}
-                                    onChange={select.onChange}
-                                />
-                            </FormField>
+            {hasSelects && selects ? (
+                <>
+                    <MobileFilterSheet
+                        activeCount={activeSelectCount}
+                        onClear={isLg ? undefined : onClear}
+                        clearLabel={clearLabel}
+                    >
+                        <div className={NEXIA_FILTER_FIELDS}>
+                            <FilterSelectFields selects={selects} />
                         </div>
-                    ))}
-                    {clearButton}
-                </div>
+                    </MobileFilterSheet>
+                    {isLg ? clearButton : null}
+                </>
             ) : null}
             {resultLabel ? (
                 <p className={NEXIA_FILTER_RESULT} aria-live="polite" aria-atomic="true">

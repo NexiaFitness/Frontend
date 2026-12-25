@@ -21,6 +21,7 @@ import { Breadcrumbs, type BreadcrumbItem } from "@/components/ui/Breadcrumbs";
 import { NexiaPremiumDivider } from "@/components/ui/surface/NexiaPremiumDivider";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { ClientInboxBell } from "./ClientInboxBell";
+import { useIsLgViewport } from "@/hooks/athlete/useIsLgViewport";
 import { cn } from "@/lib/utils";
 import {
     CLIENT_HEADER_ACTION_BUTTON_MOBILE,
@@ -35,7 +36,10 @@ import {
     CLIENT_HEADER_NAME_ROW,
     CLIENT_HEADER_NOTE_BODY,
     CLIENT_HEADER_OBS_QUICK_NOTE,
+    CLIENT_HEADER_OBS_DESKTOP_HEADER,
     CLIENT_HEADER_OBS_HEADER,
+    CLIENT_HEADER_OBS_TOGGLE,
+    CLIENT_HEADER_OBS_TOGGLE_HINT,
     CLIENT_HEADER_OBS_NOTE_ITEM,
     CLIENT_HEADER_OBS_NOTE_LABEL,
     CLIENT_HEADER_OBS_NOTE_LIST,
@@ -79,6 +83,9 @@ export const ClientHeader: React.FC<ClientHeaderProps> = ({
 }) => {
     const [quickNoteOpen, setQuickNoteOpen] = useState(false);
     const [quickNoteDraft, setQuickNoteDraft] = useState("");
+    const [notesOpen, setNotesOpen] = useState(false);
+    const isLg = useIsLgViewport();
+    const notesExpanded = isLg || notesOpen;
     const clientId = clientIdProp ?? client.id;
     const { goToClientHome, isAtClientHome } = useClientDetailHomeNavigation();
     const clientDisplayName = [client.nombre, client.apellidos].filter(Boolean).join(" ").trim();
@@ -259,7 +266,18 @@ export const ClientHeader: React.FC<ClientHeaderProps> = ({
 
             <div className={CLIENT_HEADER_OBS_SHELL}>
                 <NexiaGlassAccentRim />
-                <div className={CLIENT_HEADER_OBS_HEADER}>
+                <button
+                    type="button"
+                    className={CLIENT_HEADER_OBS_TOGGLE}
+                    aria-expanded={notesOpen}
+                    onClick={() => setNotesOpen((open) => !open)}
+                >
+                    <h2 className={CLIENT_HEADER_OBS_TITLE}>Observaciones</h2>
+                    <span className={CLIENT_HEADER_OBS_TOGGLE_HINT}>
+                        {hasAnyNote ? "Ver notas" : "Sin observaciones"}
+                    </span>
+                </button>
+                <div className={cn(CLIENT_HEADER_OBS_HEADER, CLIENT_HEADER_OBS_DESKTOP_HEADER)}>
                     <h2 className={CLIENT_HEADER_OBS_TITLE}>Observaciones</h2>
                     {onSaveQuickNote && (
                         <button
@@ -275,7 +293,20 @@ export const ClientHeader: React.FC<ClientHeaderProps> = ({
                     )}
                 </div>
 
-                {onSaveQuickNote && quickNoteOpen && (
+                {notesExpanded && onSaveQuickNote && !isLg ? (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setQuickNoteOpen((o) => !o);
+                            if (quickNoteOpen) setQuickNoteDraft("");
+                        }}
+                        className={cn(CLIENT_HEADER_QUICK_NOTE_TRIGGER, "mb-3")}
+                    >
+                        {quickNoteOpen ? "Cerrar" : "+ Añadir nota"}
+                    </button>
+                ) : null}
+
+                {notesExpanded && onSaveQuickNote && quickNoteOpen && (
                     <div className={CLIENT_HEADER_OBS_QUICK_NOTE}>
                         <Textarea
                             value={quickNoteDraft}
@@ -312,6 +343,7 @@ export const ClientHeader: React.FC<ClientHeaderProps> = ({
                     </div>
                 )}
 
+                {notesExpanded ? (
                 <div className={CLIENT_HEADER_OBS_NOTE_LIST}>
                     {!hasAnyNote && (
                         <p className={CLIENT_HEADER_OBS_EMPTY}>Sin observaciones.</p>
@@ -341,6 +373,7 @@ export const ClientHeader: React.FC<ClientHeaderProps> = ({
                         </div>
                     )}
                 </div>
+                ) : null}
             </div>
 
         </div>

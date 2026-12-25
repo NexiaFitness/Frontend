@@ -19,6 +19,7 @@ export function OrgStatisticsScopeBar({
     trainers,
     trainerId,
     onTrainerChange,
+    onClear,
 }: {
     showCenter: boolean;
     gyms: { id: number; name: string }[];
@@ -27,10 +28,13 @@ export function OrgStatisticsScopeBar({
     trainers: { value: string; label: string }[];
     trainerId: string;
     onTrainerChange: (value: string) => void;
+    onClear?: () => void;
 }) {
     if (!showCenter && trainers.length === 0) return null;
+    const filtersActive = centerId !== "" || trainerId !== "";
     return (
         <NexiaFilterBar
+            onClear={filtersActive ? onClear : undefined}
             selects={[
                 ...(showCenter
                     ? [

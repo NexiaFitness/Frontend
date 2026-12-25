@@ -74,4 +74,35 @@ describe("SchedulingPage", () => {
             end_date: "2026-12-31",
         });
     });
+
+    it("en móvil el toque abre el resumen y Editar lleva a la página", () => {
+        const session = {
+            id: 9,
+            trainer_id: 34,
+            client_id: 2,
+            client_name: "Ana García",
+            scheduled_date: "2026-12-23",
+            start_time: "10:00",
+            end_time: "11:00",
+            duration_minutes: 60,
+            session_type: "training",
+            status: "scheduled",
+            notes: "Traer gomas",
+            location: "gym",
+            meeting_link: null,
+            reminder_sent: false,
+            created_at: "2026-12-01T10:00:00",
+            updated_at: "2026-12-01T10:00:00",
+            is_active: true,
+        };
+        upcoming.mockReturnValue({ upcomingSession: session, isLoading: false });
+        render(<SchedulingPage />);
+        fireEvent.click(screen.getByText("Ana García"));
+        const sheet = screen.getByRole("dialog", { name: "Ana García" });
+        expect(sheet).toHaveTextContent("Traer gomas");
+        expect(sheet).toHaveTextContent("Gimnasio");
+        expect(navigate).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+        expect(navigate).toHaveBeenCalledWith("/dashboard/scheduling/9/edit");
+    });
 });

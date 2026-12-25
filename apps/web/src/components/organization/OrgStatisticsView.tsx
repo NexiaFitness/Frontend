@@ -76,6 +76,7 @@ export interface OrgStatisticsViewProps {
     trainers?: { value: string; label: string }[];
     onCenterChange?: (value: string) => void;
     onTrainerChange?: (value: string) => void;
+    onClear?: () => void;
     scopeCenterName?: string;
     scopeTrainerName?: string;
 }
@@ -117,6 +118,7 @@ export function OrgStatisticsView(props: OrgStatisticsViewProps) {
                             trainers={props.trainers}
                             trainerId={trainerId}
                             onTrainerChange={props.onTrainerChange}
+                            onClear={props.onClear}
                         />
                     ) : null}
                     <OrgRangeBar

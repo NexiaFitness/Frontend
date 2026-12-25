@@ -7,6 +7,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Plus, CalendarDays, Search } from "lucide-react";
+import { SessionsPageToolbar } from "@/components/sessions/SessionsPageToolbar";
 import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
 import { useGetSessionsQuery } from "@nexia/shared/api/sessionsApi";
 import { useGetSessionTemplatesQuery } from "@nexia/shared/api/sessionProgrammingApi";
@@ -16,7 +17,7 @@ import type { SessionOut } from "@nexia/shared/types/sessions";
 import type { SessionTemplate } from "@nexia/shared/types/sessionProgramming";
 import { formatCalendarDate, isSessionPrescriptionLocked } from "@nexia/shared";
 import { LoadingSpinner, EmptyState } from "@/components/ui/feedback";
-import { FormCombobox, DatePickerButton, Input } from "@/components/ui/forms";
+import { Input } from "@/components/ui/forms";
 import { Button } from "@/components/ui/buttons";
 import { PaginationBar } from "@/components/ui/pagination";
 import { TabsBar } from "@/components/ui/tabs/TabsBar";
@@ -42,8 +43,7 @@ import {
     SESSIONS_PAGE_TEMPLATE_TITLE,
     SESSIONS_PAGE_TITLE_WRAP,
     SESSIONS_PAGE_TOOLBAR,
-    sessionsPageFilterChipClass,
-    sessionsPageFilterCountClass,
+    STATUS_FILTER_OPTIONS,
 } from "@/components/sessions/sessionsPagePresentation";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { returnToStateFromView } from "@/lib/sessionDetailNavigation";
@@ -52,20 +52,6 @@ import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
 
-const STATUS_FILTER_OPTIONS = [
-    { value: "all", label: "Todas" },
-    { value: "planned", label: "Planificadas" },
-    { value: "completed", label: "Completadas" },
-    { value: "cancelled", label: "Canceladas" },
-] as const;
-
-const SESSION_TYPE_FILTER_OPTIONS = [
-    { value: "all", label: "Todos" },
-    { value: "strength", label: "Fuerza" },
-    { value: "cardio", label: "Cardio" },
-    { value: "technique", label: "Técnica" },
-    { value: "assessment", label: "Evaluación" },
-];
 
 function resolveSessionsEmptyState(
     statusFilter: string,
@@ -348,79 +334,34 @@ export const SessionsPage: React.FC = () => {
 
                 {activeTab === "sessions" && (
                     <>
-                        <div className={SESSIONS_PAGE_TOOLBAR}>
-                            <NexiaGlassAccentRim />
-                            <div
-                                className="flex flex-wrap items-center gap-1.5"
-                                role="group"
-                                aria-label="Filtrar por estado"
-                            >
-                                {STATUS_FILTER_OPTIONS.map(({ value, label }) => {
-                                    const active = statusFilter === value;
-                                    return (
-                                        <button
-                                            key={value}
-                                            type="button"
-                                            onClick={() => handleStatusChange(value)}
-                                            className={sessionsPageFilterChipClass(active)}
-                                            aria-pressed={active}
-                                        >
-                                            <span>{label}</span>
-                                            <span className={sessionsPageFilterCountClass(active)}>
-                                                {statusCounts[value]}
-                                            </span>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                            <div className="h-9 w-full min-w-0 sm:w-44 sm:min-w-[11rem]">
-                                <FormCombobox
-                                    value={typeFilter}
-                                    onChange={handleTypeChange}
-                                    options={SESSION_TYPE_FILTER_OPTIONS}
-                                    placeholder="Todos"
-                                    size="sm"
-                                    className="w-full"
-                                    ariaLabel="Filtrar por tipo de sesión"
-                                />
-                            </div>
-                            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-                                <DatePickerButton
-                                    label="Desde"
-                                    value={dateFrom}
-                                    onChange={(v) => {
-                                        setDateFrom(v);
-                                        setPage(1);
-                                    }}
-                                    aria-label="Desde"
-                                />
-                                <span className="text-sm text-muted-foreground">–</span>
-                                <DatePickerButton
-                                    label="Hasta"
-                                    value={dateTo}
-                                    onChange={(v) => {
-                                        setDateTo(v);
-                                        setPage(1);
-                                    }}
-                                    aria-label="Hasta"
-                                />
-                            </div>
-                            <div className={SESSIONS_PAGE_SEARCH_WRAP}>
-                                <Search className={SESSIONS_PAGE_SEARCH_ICON} aria-hidden />
-                                <Input
-                                    type="text"
-                                    size="sm"
-                                    placeholder={SESSIONS_PAGE_COPY.searchSessions}
-                                    value={search}
-                                    onChange={(e) => {
-                                        setSearch(e.target.value);
-                                        setPage(1);
-                                    }}
-                                    className={SESSIONS_PAGE_SEARCH_INPUT}
-                                    aria-label="Buscar sesión o cliente"
-                                />
-                            </div>
-                        </div>
+                        <SessionsPageToolbar
+                            statusFilter={statusFilter}
+                            statusCounts={statusCounts}
+                            typeFilter={typeFilter}
+                            dateFrom={dateFrom}
+                            dateTo={dateTo}
+                            search={search}
+                            onStatusChange={handleStatusChange}
+                            onTypeChange={handleTypeChange}
+                            onDateFromChange={(v) => {
+                                setDateFrom(v);
+                                setPage(1);
+                            }}
+                            onDateToChange={(v) => {
+                                setDateTo(v);
+                                setPage(1);
+                            }}
+                            onSearchChange={(v) => {
+                                setSearch(v);
+                                setPage(1);
+                            }}
+                            onClearSecondary={() => {
+                                setTypeFilter("all");
+                                setDateFrom("");
+                                setDateTo("");
+                                setPage(1);
+                            }}
+                        />
 
                         {items.length === 0 ? (
                             <div className={SESSIONS_PAGE_EMPTY_SHELL}>

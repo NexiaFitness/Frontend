@@ -8,6 +8,7 @@
  * Patrón: exercisesLibraryPresentation.ts · templateEditorPresentation.ts
  */
 
+import { TEMPLATE_LEVEL } from "@nexia/shared/types/training";
 import { cn } from "@/lib/utils";
 import {
     ATHLETE_PRIMARY_CTA,
@@ -306,6 +307,21 @@ export const PLANNING_LIBRARY_CARD_ACTIONS = cn(
     TEMPLATE_LIBRARY_CARD_ACTIONS,
     "border-t border-border/60 pt-3",
 );
+
+export const PLAN_STATUS_FILTER_OPTIONS = [
+    { value: "all", label: "Todas" },
+    { value: "active", label: "Activos" },
+    { value: "completed", label: "Completados" },
+    { value: "paused", label: "Pausados" },
+    { value: "cancelled", label: "Cancelados" },
+] as const;
+
+export const TEMPLATE_LEVEL_FILTER_OPTIONS = [
+    { value: "all", label: "Todas" },
+    { value: TEMPLATE_LEVEL.BEGINNER, label: "Principiante" },
+    { value: TEMPLATE_LEVEL.INTERMEDIATE, label: "Intermedio" },
+    { value: TEMPLATE_LEVEL.ADVANCED, label: "Avanzado" },
+] as const;
 
 export const PLANNING_LIBRARY_STATUS_BADGE: Record<string, string> = {
     active: "text-success",

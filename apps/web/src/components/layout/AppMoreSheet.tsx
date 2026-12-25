@@ -10,6 +10,7 @@
 
 import React from "react";
 import { NavLink } from "react-router-dom";
+import { Download } from "lucide-react";
 import { BottomSheet } from "@/components/ui/layout/BottomSheet";
 import { LogoutButton } from "@/components/ui/buttons";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,7 @@ export interface AppMoreSheetProps {
     onClose: () => void;
     items: PlatformMobileNavLink[];
     pathname: string;
+    onInstallApp?: () => void;
 }
 
 export const AppMoreSheet: React.FC<AppMoreSheetProps> = ({
@@ -34,10 +36,21 @@ export const AppMoreSheet: React.FC<AppMoreSheetProps> = ({
     onClose,
     items,
     pathname,
+    onInstallApp,
 }) => {
     return (
         <BottomSheet isOpen={isOpen} onClose={onClose} title="Más">
             <nav className={APP_MORE_SHEET_LIST} aria-label="Más destinos">
+                {onInstallApp ? (
+                    <button
+                        type="button"
+                        onClick={onInstallApp}
+                        className={APP_MORE_SHEET_LINK}
+                    >
+                        <Download className="size-5 shrink-0" aria-hidden />
+                        <span>Instalar app</span>
+                    </button>
+                ) : null}
                 {items.map((item, index) => {
                     const Icon = item.icon;
                     const active = isPlatformNavPathActive(pathname, item);

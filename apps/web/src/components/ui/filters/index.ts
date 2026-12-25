@@ -7,6 +7,7 @@
  */
 
 export { NexiaFilterBar } from "./NexiaFilterBar";
+export { MobileFilterSheet } from "./MobileFilterSheet";
 export type {
     NexiaFilterBarProps,
     NexiaFilterSearch,

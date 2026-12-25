@@ -42,6 +42,7 @@ export default function OrgStatisticsPage() {
             trainers={statistics.trainers}
             onCenterChange={statistics.setFilterCenter}
             onTrainerChange={statistics.setFilterTrainer}
+            onClear={statistics.clearScopeFilters}
             scopeCenterName={statistics.scopeCenterName}
             scopeTrainerName={statistics.scopeTrainerName}
         />

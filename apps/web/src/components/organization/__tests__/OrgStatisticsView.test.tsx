@@ -8,6 +8,7 @@
 
 import type { ComponentProps } from "react";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OrgStatisticsView } from "../OrgStatisticsView";
@@ -137,6 +138,22 @@ describe("OrgStatisticsView", () => {
             "href",
             "/dashboard/org/centros/40",
         );
+    });
+
+    it("limpiar quita centro y entrenador en un solo paso", async () => {
+        const user = userEvent.setup();
+        const onClear = vi.fn();
+        show({
+            showCenterFilter: true,
+            gyms: [{ id: 40, name: "Centro Norte" }],
+            centerId: "40",
+            trainerId: "3",
+            onCenterChange: () => undefined,
+            onClear,
+        });
+        await user.click(screen.getByRole("button", { name: "Filtros · 2" }));
+        await user.click(screen.getByRole("button", { name: "Limpiar filtros" }));
+        expect(onClear).toHaveBeenCalledTimes(1);
     });
 
     it("la semana en curso sin datos no se pinta como una caída", () => {

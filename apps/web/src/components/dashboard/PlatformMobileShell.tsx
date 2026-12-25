@@ -23,6 +23,8 @@ import {
 } from "@/components/layout/appMobileShellPresentation";
 import { NavbarUserBlock } from "@/components/ui/layout/navbar/NavbarUserBlock";
 import { TrainerGlobalInboxBell } from "@/components/dashboard/trainer/TrainerGlobalInboxBell";
+import { InstallPromptSheet } from "@/components/athlete/pwa";
+import { usePwaInstallPrompt } from "@/hooks/athlete/usePwaInstallPrompt";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import {
     isPlatformMorePathActive,
@@ -57,7 +59,18 @@ const PlatformMobileChrome: React.FC<{ nav: PlatformMobileNavModel }> = ({ nav }
     const { pathname } = useLocation();
     const { user } = useSelector((state: RootState) => state.auth);
     const [moreOpen, setMoreOpen] = useState(false);
+    const [installRequested, setInstallRequested] = useState(false);
     const moreActive = isPlatformMorePathActive(pathname, nav.more);
+    const install = usePwaInstallPrompt({
+        suppressAutoOpen: true,
+        isBlockingOverlayOpen: moreOpen,
+    });
+
+    useEffect(() => {
+        if (moreOpen || !installRequested) return;
+        setInstallRequested(false);
+        install.openSheet();
+    }, [install, installRequested, moreOpen]);
 
     useEffect(() => {
         setMoreOpen(false);
@@ -100,6 +113,20 @@ const PlatformMobileChrome: React.FC<{ nav: PlatformMobileNavModel }> = ({ nav }
                         onClose={() => setMoreOpen(false)}
                         items={nav.more}
                         pathname={pathname}
+                        onInstallApp={
+                            install.isActive
+                                ? () => {
+                                      setInstallRequested(true);
+                                      setMoreOpen(false);
+                                  }
+                                : undefined
+                        }
+                    />
+                    <InstallPromptSheet
+                        isOpen={install.isSheetOpen}
+                        onClose={install.closeSheet}
+                        platform={install.platform}
+                        onInstall={install.promptInstall}
                     />
                 </>
             }

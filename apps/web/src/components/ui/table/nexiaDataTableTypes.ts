@@ -20,6 +20,8 @@ export interface NexiaDataTableColumn<T> {
     sortValue?: (row: T) => string | number;
     /** En la lista móvil escribe la cabecera junto a la celda. Para celdas que no son texto suelto. */
     listLabel?: boolean;
+    /** En la lista móvil se une a la columna anterior. Nombre y apellidos quedan en una sola línea. */
+    listJoinWithPrevious?: boolean;
     cell: (row: T) => React.ReactNode;
 }
 

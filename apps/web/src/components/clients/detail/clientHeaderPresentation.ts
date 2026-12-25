@@ -33,7 +33,7 @@ export {
  * Shell cabecera — mobile-first: aire superior + stack vertical.
  * Bloques mayores (heading / prefs / obs) con gap-4.
  */
-export const CLIENT_HEADER_SHELL = "flex flex-col gap-4 pt-1 sm:gap-5 sm:pt-0";
+export const CLIENT_HEADER_SHELL = "flex flex-col gap-3 pt-1 sm:gap-5 sm:pt-0";
 
 /**
  * Bloque breadcrumbs + hero — gap ≥16px (breadcrumb → título).
@@ -110,12 +110,12 @@ export function clientHeaderIdentityHomeClass(isHome: boolean): string {
 }
 
 export const CLIENT_HEADER_PREF_GRID = cn(
-    "grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5",
+    "grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4 lg:gap-5",
 );
 
 /** Tile preferencia — provisional; estilo definitivo pendiente de producto. */
 export const CLIENT_HEADER_PREF_CELL = cn(
-    "min-w-0 rounded-xl border border-border/55 px-4 py-3.5 text-center",
+    "min-w-0 rounded-xl border border-border/55 px-3 py-2.5 text-center sm:px-4 sm:py-3.5",
     "transition-colors hover:border-border/80",
 );
 
@@ -138,6 +138,15 @@ export const CLIENT_HEADER_OBS_SHELL = cn(
 
 export const CLIENT_HEADER_OBS_HEADER =
     "mb-4 flex flex-wrap items-center justify-between gap-2";
+
+export const CLIENT_HEADER_OBS_TOGGLE = cn(
+    "mb-0 flex min-h-touch w-full items-center justify-between gap-2 text-left lg:hidden",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+);
+
+export const CLIENT_HEADER_OBS_TOGGLE_HINT = "text-xs text-muted-foreground";
+
+export const CLIENT_HEADER_OBS_DESKTOP_HEADER = "hidden lg:flex";
 
 export const CLIENT_HEADER_OBS_TITLE = NEXIA_PORTAL_CARD_TITLE;
 

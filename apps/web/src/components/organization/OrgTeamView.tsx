@@ -160,6 +160,7 @@ export const OrgTeamView: React.FC<OrgTeamViewProps> = ({
                 header: ORG_COLUMN_LAST_NAME,
                 priority: 1,
                 sortable: true,
+                listJoinWithPrevious: true,
                 cell: (trainer) => trainer.apellidos,
             },
             {

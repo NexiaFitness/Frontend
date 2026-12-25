@@ -64,6 +64,7 @@ export function orgClientsColumns({
             header: ORG_COLUMN_LAST_NAME,
             priority: 1,
             sortable: true,
+            listJoinWithPrevious: true,
             cell: (client) => client.apellidos,
         },
         {
@@ -71,11 +72,9 @@ export function orgClientsColumns({
             header: ORG_COLUMN_TRAINER,
             priority: 1,
             cell: (client) =>
-                client.trainer_id == null ? (
-                    <span className="text-muted-foreground">{ORG_CELL_EMPTY}</span>
-                ) : (
-                    personLabel(client.trainer_nombre ?? "", client.trainer_apellidos ?? "")
-                ),
+                client.trainer_id == null
+                    ? ORG_CELL_EMPTY
+                    : personLabel(client.trainer_nombre ?? "", client.trainer_apellidos ?? ""),
         },
         {
             id: "status",

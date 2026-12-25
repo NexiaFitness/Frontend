@@ -32,6 +32,8 @@ import {
     UpcomingScheduledSessionCard,
     TrainerAvailabilitySection,
 } from "@/components/scheduling";
+import { ScheduledSessionSummarySheet } from "@/components/scheduling/ScheduledSessionSummarySheet";
+import { useIsLgViewport } from "@/hooks/athlete/useIsLgViewport";
 
 export const SchedulingPage: React.FC = () => {
     const navigate = useNavigate();
@@ -43,6 +45,8 @@ export const SchedulingPage: React.FC = () => {
     const trainerId = trainerProfile?.id ?? 0;
 
     const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
+    const [summarySession, setSummarySession] = useState<ScheduledSession | null>(null);
+    const isLg = useIsLgViewport();
 
     // Calcular rango de fechas del mes actual
     const monthRange = useMemo(() => localMonthRange(currentMonth), [currentMonth]);
@@ -73,6 +77,15 @@ export const SchedulingPage: React.FC = () => {
     };
 
     const handleSessionClick = (session: ScheduledSession) => {
+        if (isLg) {
+            navigate(`/dashboard/scheduling/${session.id}/edit`);
+            return;
+        }
+        setSummarySession(session);
+    };
+
+    const handleEditSession = (session: ScheduledSession) => {
+        setSummarySession(null);
         navigate(`/dashboard/scheduling/${session.id}/edit`);
     };
 
@@ -134,6 +147,11 @@ export const SchedulingPage: React.FC = () => {
                         </div>
                     )}
                 </div>
+            <ScheduledSessionSummarySheet
+                session={summarySession}
+                onClose={() => setSummarySession(null)}
+                onEdit={handleEditSession}
+            />
         </>
     );
 };

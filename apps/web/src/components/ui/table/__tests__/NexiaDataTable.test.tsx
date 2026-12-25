@@ -230,4 +230,33 @@ describe("NexiaDataTable", () => {
         const list = screen.getByRole("list", { name: "Clientes de la empresa" });
         expect(list).toHaveTextContent("Estado: Al día");
     });
+
+    it("en la lista une nombre y apellidos en una sola línea", () => {
+        const nameColumns: NexiaDataTableColumn<{
+            id: string;
+            nombre: string;
+            apellidos: string;
+        }>[] = [
+            { id: "nombre", header: "Nombre", priority: 1, cell: (row) => row.nombre },
+            {
+                id: "apellidos",
+                header: "Apellidos",
+                priority: 1,
+                listJoinWithPrevious: true,
+                cell: (row) => row.apellidos,
+            },
+        ];
+        render(
+            <NexiaDataTable
+                caption="Personas"
+                columns={nameColumns}
+                rows={[{ id: "1", nombre: "Ana", apellidos: "García" }]}
+                getRowKey={(row) => row.id}
+                getRowLabel={(row) => `${row.nombre} ${row.apellidos}`}
+            />,
+        );
+        const list = screen.getByRole("list", { name: "Personas" });
+        expect(list).toHaveTextContent("Ana García");
+        expect(list).not.toHaveTextContent("Apellidos:");
+    });
 });

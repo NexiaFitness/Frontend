@@ -155,13 +155,30 @@ export function ListRow<T>({
 }) {
     const primary = columns.filter((column) => column.priority === 1);
     const secondary = columns.filter((column) => column.priority === 2);
+    const primaryGroups: NexiaDataTableColumn<T>[][] = [];
+    for (const column of primary) {
+        if (column.listJoinWithPrevious === true && primaryGroups.length > 0) {
+            primaryGroups[primaryGroups.length - 1].push(column);
+        } else {
+            primaryGroups.push([column]);
+        }
+    }
     const body = (
         <>
-            {primary.map((column, index) => (
-                <span key={column.id} className={NEXIA_DATA_TABLE_LIST_PRIMARY}>
-                    {listLabeledValue(column.header, column.cell(row), index > 0)}
-                </span>
-            ))}
+            {primaryGroups.map((group, index) => {
+                const values = group.map((column) => column.cell(row));
+                const joined =
+                    values.every((value) => typeof value === "string" || typeof value === "number")
+                        ? values.map(String).filter((value) => value.trim() !== "").join(" ")
+                        : values.map((value, valueIndex) => (
+                              <React.Fragment key={group[valueIndex].id}>{value}</React.Fragment>
+                          ));
+                return (
+                    <span key={group[0].id} className={NEXIA_DATA_TABLE_LIST_PRIMARY}>
+                        {listLabeledValue(group[0].header, joined, index > 0)}
+                    </span>
+                );
+            })}
             {secondary.map((column) =>
                 column.listLabel === true ? (
                     <span key={column.id} className={NEXIA_DATA_TABLE_LIST_LABELED}>
