@@ -425,7 +425,15 @@ export interface ClientTrainersListResponse {
 
 export interface RecentActivityItem {
     id: number;
-    type: "session_completed" | "client_added" | "session_scheduled" | "goal_achieved" | "test_completed";
+    type:
+        | "session_completed"
+        | "client_added"
+        | "session_scheduled"
+        | "goal_achieved"
+        | "test_completed"
+        | "wellbeing_checkin"
+        | "feedback_submitted"
+        | "trainer_response";
     actor_name: string;
     description: string;
     timestamp: string; // ISO date string

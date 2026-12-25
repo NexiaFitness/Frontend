@@ -2,7 +2,7 @@
  * RecentActivityWidget — Actividad reciente atletas (dashboard premium).
  */
 
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
@@ -12,9 +12,12 @@ import type { RootState } from "@nexia/shared/store";
 import { LoadingSpinner } from "@/components/ui/feedback";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { getTrainerActivityIcon } from "@/lib/trainerActivityIcons";
+import { cn } from "@/lib/utils";
+import { useIsLgViewport } from "@/hooks/athlete/useIsLgViewport";
 import {
     TRAINER_DASHBOARD_ACTIVITY_ICON,
     TRAINER_DASHBOARD_COPY,
+    TRAINER_DASHBOARD_LINK,
     TRAINER_DASHBOARD_LIST,
     TRAINER_DASHBOARD_LIST_ITEM,
     TRAINER_DASHBOARD_LIST_ITEM_META,
@@ -25,6 +28,8 @@ import {
     TRAINER_DASHBOARD_WIDGET_TITLE,
 } from "@/components/dashboard/trainer/trainerDashboardPresentation";
 import { trainerHomeLiveQueryOptions } from "@/components/dashboard/trainer/trainerHomeLiveQuery";
+
+const MOBILE_ACTIVITY_PREVIEW = 3;
 
 function formatTimeAgo(timestamp: string): string {
     const diffMs = Date.now() - new Date(timestamp).getTime();
@@ -49,6 +54,8 @@ function activityHref(item: RecentActivityItem): string | null {
 
 export const RecentActivityWidget: React.FC = () => {
     const navigate = useNavigate();
+    const isLg = useIsLgViewport();
+    const [expanded, setExpanded] = useState(false);
     const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
     const isTrainerScope = user?.role === "trainer" || user?.role === "admin";
     const { data: trainerProfile } = useGetCurrentTrainerProfileQuery(undefined, {
@@ -64,6 +71,11 @@ export const RecentActivityWidget: React.FC = () => {
     );
 
     const items = useMemo(() => data?.items ?? [], [data?.items]);
+    const visibleItems = useMemo(() => {
+        if (isLg || expanded) return items;
+        return items.slice(0, MOBILE_ACTIVITY_PREVIEW);
+    }, [expanded, isLg, items]);
+    const canExpand = !isLg && !expanded && items.length > MOBILE_ACTIVITY_PREVIEW;
 
     const handleClick = useCallback(
         (item: RecentActivityItem) => {
@@ -91,7 +103,7 @@ export const RecentActivityWidget: React.FC = () => {
             ) : (
                 <div className={TRAINER_DASHBOARD_WIDGET_BODY}>
                     <ul className={TRAINER_DASHBOARD_LIST}>
-                        {items.map((item) => {
+                        {visibleItems.map((item) => {
                             const href = activityHref(item);
                             const content = (
                                 <>
@@ -131,6 +143,15 @@ export const RecentActivityWidget: React.FC = () => {
                             );
                         })}
                     </ul>
+                    {canExpand ? (
+                        <button
+                            type="button"
+                            className={cn(TRAINER_DASHBOARD_LINK, "mt-3")}
+                            onClick={() => setExpanded(true)}
+                        >
+                            {TRAINER_DASHBOARD_COPY.viewMoreActivity}
+                        </button>
+                    ) : null}
                 </div>
             )}
         </section>

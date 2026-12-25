@@ -55,7 +55,7 @@ export const ClientListCard: React.FC<ClientListCardProps> = ({
             </div>
 
             <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-foreground">{fullName}</p>
+                <p className="break-words text-sm font-medium text-foreground">{fullName}</p>
                 <HintTooltip label={adherenceTooltip} className="mt-1" align="start">
                     <span className="flex items-center gap-2">
                         <AdherenceBar value={adherence} />

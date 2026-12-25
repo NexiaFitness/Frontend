@@ -185,6 +185,12 @@ export {
 } from "../types/athleteRunSuggestion";
 
 export {
+    mergeTrainerTodayItems,
+    type TrainerTodayAppointmentItem,
+    type TrainerTodayItem,
+    type TrainerTodayTrainingItem,
+} from "../utils/trainerTodayItems";
+export {
     buildClientInboxItemsFromNotifications,
     buildInboxDeepLink,
     computeInboxBadge,

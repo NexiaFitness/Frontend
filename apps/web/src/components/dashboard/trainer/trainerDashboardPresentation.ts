@@ -40,11 +40,14 @@ export const TRAINER_DASHBOARD_COPY = {
     viewAll: "Ver todas",
     viewAllClients: "Ver todos",
     viewSchedule: "Ver agenda completa",
+    viewAgenda: "Ver agenda",
     newAppointment: "Nueva cita",
     noAlerts: "No hay alertas en este momento",
     noSessionsToday: "No tienes sesiones programadas hoy.",
     noTrainingSessionsToday: "No hay sesiones de entrenamiento hoy.",
+    noTodayItems: "No hay sesiones ni citas hoy.",
     viewAllSessions: "Ver todas las sesiones",
+    viewMoreActivity: "Ver más",
     noClients: "No tienes clientes aún",
     noActivity: "Sin actividad de clientes esta semana",
     statsError: "No se pudieron cargar las estadísticas. Intenta recargar la página.",
@@ -69,6 +72,30 @@ export const TRAINER_DASHBOARD_LAYOUT = "flex flex-col gap-5 lg:flex-row lg:gap-
 export const TRAINER_DASHBOARD_MAIN = "flex min-w-0 flex-1 flex-col gap-5 lg:w-[68%] lg:gap-8";
 
 export const TRAINER_DASHBOARD_ASIDE = "flex min-w-0 flex-col gap-5 lg:w-[32%] lg:gap-8";
+
+/**
+ * Un solo árbol: el DOM sigue el orden móvil. En lg+ la rejilla recoloca
+ * KPI arriba y recupera las dos columnas de escritorio.
+ */
+export const TRAINER_DASHBOARD_HOME = cn(
+    "flex flex-col gap-5 sm:gap-6",
+    "lg:grid lg:grid-cols-[68fr_32fr] lg:items-stretch lg:gap-8",
+);
+
+export const TRAINER_DASHBOARD_HOME_KPI = "lg:col-span-2 lg:row-start-1";
+
+export const TRAINER_DASHBOARD_HOME_ALERTS = "min-w-0 lg:col-start-1 lg:row-start-2";
+
+export const TRAINER_DASHBOARD_HOME_ACTIVITY = "min-w-0 lg:col-start-2 lg:row-start-2";
+
+export const TRAINER_DASHBOARD_HOME_TODAY =
+    "min-w-0 lg:col-start-1 lg:row-start-3 lg:row-span-2";
+
+export const TRAINER_DASHBOARD_HOME_CLIENTS = "min-w-0 lg:col-start-2 lg:row-start-3";
+
+export const TRAINER_DASHBOARD_HOME_BILLING = "min-w-0 lg:col-start-2 lg:row-start-4";
+
+export const TRAINER_DASHBOARD_HOME_ERROR = "lg:col-span-2 lg:row-start-5";
 
 /** Fila emparejada alertas + actividad — misma altura en desktop (lg+). */
 export const TRAINER_DASHBOARD_PAIR_ROW = cn(
@@ -223,7 +250,8 @@ export const TRAINER_DASHBOARD_LIST_ITEM_ALERT = cn(
 
 export const TRAINER_DASHBOARD_LIST_ITEM_TIME = "w-12 shrink-0 font-mono text-sm tabular-nums text-muted-foreground";
 
-export const TRAINER_DASHBOARD_LIST_ITEM_NAME = "truncate text-sm font-medium text-foreground";
+export const TRAINER_DASHBOARD_LIST_ITEM_NAME =
+    "break-words text-sm font-medium text-foreground";
 
 export const TRAINER_DASHBOARD_LIST_ITEM_META = "truncate text-xs text-muted-foreground";
 

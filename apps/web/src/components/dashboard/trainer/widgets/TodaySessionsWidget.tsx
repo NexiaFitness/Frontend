@@ -1,16 +1,23 @@
 /**
- * TodaySessionsWidget — Sesiones de entrenamiento del día (dashboard premium).
- * QA-10 / G7: listado unificado GET /sessions (programa + suelta), no solo citas.
+ * TodaySessionsWidget — El día del entrenador: sesiones de entrenamiento y citas.
+ * QA-10 / G7: sesiones desde GET /sessions. Las citas salen de GET /scheduling/sessions.
+ * Contexto: Inicio. Bajo lg la cita abre el resumen; en lg+ va a edición, como Agenda.
  */
 
-import React from "react";
+import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
 import { useGetSessionsQuery } from "@nexia/shared/api/sessionsApi";
 import { useGetTrainerClientsQuery } from "@nexia/shared/api/clientsApi";
+import { useGetScheduledSessions, mergeTrainerTodayItems } from "@nexia/shared";
 import { useSelector } from "react-redux";
 import type { RootState } from "@nexia/shared/store";
 import type { SessionOut } from "@nexia/shared/types/sessions";
+import type { ScheduledSession } from "@nexia/shared/types/scheduling";
+import {
+    appointmentClientLabel,
+    scheduledSessionTypeLabel,
+} from "@nexia/shared/types/scheduling";
 import { formatLocalDateOnly } from "@nexia/shared/training/activePeriodBlock";
 import { ArrowUpRight } from "lucide-react";
 import { ClientAvatar } from "@/components/ui/avatar";
@@ -22,6 +29,12 @@ import {
     useGetWellbeingCheckInsBySessionsQuery,
     wellbeingBySessionId,
 } from "@nexia/shared/api/wellbeingCheckInApi";
+import { ScheduledSessionSummarySheet } from "@/components/scheduling/ScheduledSessionSummarySheet";
+import {
+    scheduledSessionHour,
+    scheduledSessionStatus,
+} from "@/components/scheduling/scheduledSessionPresentation";
+import { useIsLgViewport } from "@/hooks/athlete/useIsLgViewport";
 import {
     TRAINER_DASHBOARD_COPY,
     TRAINER_DASHBOARD_COUNT_BADGE,
@@ -71,15 +84,18 @@ function getTrainingSessionDetailUrl(s: SessionOut): string {
 
 export const TodaySessionsWidget: React.FC = () => {
     const navigate = useNavigate();
+    const isLg = useIsLgViewport();
     const { isAuthenticated } = useSelector((state: RootState) => state.auth);
     const { data: trainerProfile } = useGetCurrentTrainerProfileQuery(undefined, {
         skip: !isAuthenticated,
     });
+    const [summarySession, setSummarySession] = useState<ScheduledSession | null>(null);
 
     const today = formatLocalDateOnly(new Date());
-    const { data: sessionsResponse, isLoading } = useGetSessionsQuery(
+    const trainerId = trainerProfile?.id ?? 0;
+    const { data: sessionsResponse, isLoading: sessionsLoading } = useGetSessionsQuery(
         {
-            trainerId: trainerProfile?.id ?? 0,
+            trainerId,
             dateFrom: today,
             dateTo: today,
             limit: 20,
@@ -89,12 +105,21 @@ export const TodaySessionsWidget: React.FC = () => {
         { skip: !trainerProfile?.id },
     );
 
+    const {
+        sessions: appointments,
+        isLoading: appointmentsLoading,
+    } = useGetScheduledSessions({
+        trainer_id: trainerId,
+        start_date: today,
+        end_date: today,
+    });
+
     const { data: clientsData } = useGetTrainerClientsQuery(
-        { trainerId: trainerProfile?.id ?? 0, page: 1, per_page: 50 },
+        { trainerId, page: 1, per_page: 50 },
         { skip: !trainerProfile?.id },
     );
 
-    const clientMap = React.useMemo(() => {
+    const clientMap = useMemo(() => {
         const map = new Map<number, { nombre: string; apellidos: string }>();
         (clientsData?.items || []).forEach((c) => {
             map.set(c.id, { nombre: c.nombre, apellidos: c.apellidos });
@@ -108,17 +133,17 @@ export const TodaySessionsWidget: React.FC = () => {
         return c ? `${c.nombre} ${c.apellidos}`.trim() : `Cliente #${session.client_id}`;
     };
 
-    const validSessions = React.useMemo(
-        () => (sessionsResponse?.items ?? []).filter((s) => s.status !== "cancelled"),
-        [sessionsResponse?.items],
+    const todayItems = useMemo(
+        () => mergeTrainerTodayItems(sessionsResponse?.items ?? [], appointments),
+        [sessionsResponse?.items, appointments],
     );
-    const visibleSessions = React.useMemo(() => validSessions.slice(0, 5), [validSessions]);
-    const trainingSessionIds = React.useMemo(
+    const trainingSessionIds = useMemo(
         () =>
-            visibleSessions
-                .filter((session) => session.session_kind === "training")
-                .map((session) => session.id),
-        [visibleSessions],
+            todayItems
+                .filter((item) => item.kind === "training" && item.session.session_kind === "training")
+                .map((item) => (item.kind === "training" ? item.session.id : 0))
+                .filter((id) => id > 0),
+        [todayItems],
     );
     const {
         data: wellbeingBatch,
@@ -128,12 +153,25 @@ export const TodaySessionsWidget: React.FC = () => {
         trainingSessionIds,
         buildTodayWellbeingQueryOptions(trainingSessionIds),
     );
-    const wellbeingById = React.useMemo(
+    const wellbeingById = useMemo(
         () => wellbeingBySessionId(wellbeingBatch?.items),
-        [wellbeingBatch?.items]
+        [wellbeingBatch?.items],
     );
 
-    if (isLoading) {
+    const handleAppointmentClick = (session: ScheduledSession) => {
+        if (isLg) {
+            navigate(`/dashboard/scheduling/${session.id}/edit`);
+            return;
+        }
+        setSummarySession(session);
+    };
+
+    const handleEditAppointment = (session: ScheduledSession) => {
+        setSummarySession(null);
+        navigate(`/dashboard/scheduling/${session.id}/edit`);
+    };
+
+    if (sessionsLoading || appointmentsLoading) {
         return (
             <section className={TRAINER_DASHBOARD_WIDGET}>
                 <NexiaGlassAccentRim />
@@ -148,13 +186,13 @@ export const TodaySessionsWidget: React.FC = () => {
             <div className={TRAINER_DASHBOARD_WIDGET_HEADER}>
                 <div className={TRAINER_DASHBOARD_WIDGET_TITLE_ROW}>
                     <h2 className={TRAINER_DASHBOARD_WIDGET_TITLE}>{TRAINER_DASHBOARD_COPY.todayTitle}</h2>
-                    <span className={TRAINER_DASHBOARD_COUNT_BADGE}>{validSessions.length}</span>
+                    <span className={TRAINER_DASHBOARD_COUNT_BADGE}>{todayItems.length}</span>
                 </div>
             </div>
 
-            {validSessions.length === 0 ? (
+            {todayItems.length === 0 ? (
                 <div className="py-6 text-center">
-                    <p className={TRAINER_DASHBOARD_EMPTY_TITLE}>{TRAINER_DASHBOARD_COPY.noTrainingSessionsToday}</p>
+                    <p className={TRAINER_DASHBOARD_EMPTY_TITLE}>{TRAINER_DASHBOARD_COPY.noTodayItems}</p>
                     <Button
                         variant="primary"
                         size="sm"
@@ -167,13 +205,52 @@ export const TodaySessionsWidget: React.FC = () => {
             ) : (
                 <>
                     <div className={TRAINER_DASHBOARD_LIST}>
-                        {visibleSessions.map((session) => {
+                        {todayItems.map((item) => {
+                            if (item.kind === "appointment") {
+                                const appointment = item.appointment;
+                                const client = clientMap.get(appointment.client_id);
+                                const status = scheduledSessionStatus(appointment.status);
+                                return (
+                                    <button
+                                        key={`appointment-${appointment.id}`}
+                                        type="button"
+                                        className={cn(TRAINER_DASHBOARD_LIST_ITEM, "items-start")}
+                                        onClick={() => handleAppointmentClick(appointment)}
+                                    >
+                                        <span className={TRAINER_DASHBOARD_LIST_ITEM_TIME}>
+                                            {scheduledSessionHour(appointment)}
+                                        </span>
+                                        <ClientAvatar
+                                            clientId={appointment.client_id}
+                                            nombre={client?.nombre}
+                                            apellidos={client?.apellidos}
+                                            size="sm"
+                                            className="h-8 w-8 shrink-0"
+                                        />
+                                        <div className="min-w-0 flex-1 text-left">
+                                            <p className={TRAINER_DASHBOARD_LIST_ITEM_NAME}>
+                                                {appointmentClientLabel(appointment)}
+                                            </p>
+                                            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                                                <span className={TRAINER_DASHBOARD_TYPE_CHIP}>
+                                                    {scheduledSessionTypeLabel(appointment.session_type)}
+                                                </span>
+                                                <span className={cn("shrink-0", status.tag)}>
+                                                    {status.label}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </button>
+                                );
+                            }
+
+                            const session = item.session;
                             const client = clientMap.get(session.client_id);
                             return (
                                 <button
                                     key={`${session.session_kind}-${session.id}`}
                                     type="button"
-                                    className={TRAINER_DASHBOARD_LIST_ITEM}
+                                    className={cn(TRAINER_DASHBOARD_LIST_ITEM, "items-start")}
                                     onClick={() => navigate(getTrainingSessionDetailUrl(session))}
                                 >
                                     <span className={TRAINER_DASHBOARD_LIST_ITEM_TIME}>
@@ -190,9 +267,21 @@ export const TodaySessionsWidget: React.FC = () => {
                                         <p className={TRAINER_DASHBOARD_LIST_ITEM_NAME}>
                                             {getClientName(session)}
                                         </p>
-                                        <span className={TRAINER_DASHBOARD_TYPE_CHIP}>
-                                            {SESSION_KIND_LABEL[session.session_kind] ?? session.session_type}
-                                        </span>
+                                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                                            <span className={TRAINER_DASHBOARD_TYPE_CHIP}>
+                                                {SESSION_KIND_LABEL[session.session_kind] ?? session.session_type}
+                                            </span>
+                                            <span
+                                                className={cn(
+                                                    "shrink-0",
+                                                    TRAINER_DASHBOARD_SESSION_STATUS_BADGE[
+                                                        session.status as keyof typeof TRAINER_DASHBOARD_SESSION_STATUS_BADGE
+                                                    ] ?? TRAINER_DASHBOARD_SESSION_STATUS_BADGE.planned,
+                                                )}
+                                            >
+                                                {SESSION_STATUS_LABEL[session.status] ?? session.status}
+                                            </span>
+                                        </div>
                                         {session.session_kind === "training" ? (
                                             <TrainerWellbeingCheckInBadgeView
                                                 checkIn={wellbeingById.get(session.id) ?? null}
@@ -202,30 +291,36 @@ export const TodaySessionsWidget: React.FC = () => {
                                             />
                                         ) : null}
                                     </div>
-                                    <span
-                                        className={cn(
-                                            "shrink-0",
-                                            TRAINER_DASHBOARD_SESSION_STATUS_BADGE[
-                                                session.status as keyof typeof TRAINER_DASHBOARD_SESSION_STATUS_BADGE
-                                            ] ?? TRAINER_DASHBOARD_SESSION_STATUS_BADGE.planned,
-                                        )}
-                                    >
-                                        {SESSION_STATUS_LABEL[session.status] ?? session.status}
-                                    </span>
                                 </button>
                             );
                         })}
                     </div>
-                    <button
-                        type="button"
-                        onClick={() => navigate("/dashboard/sessions")}
-                        className={cn(TRAINER_DASHBOARD_LINK, "mt-3")}
-                    >
-                        {TRAINER_DASHBOARD_COPY.viewAllSessions}
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-                    </button>
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+                        <button
+                            type="button"
+                            onClick={() => navigate("/dashboard/sessions")}
+                            className={TRAINER_DASHBOARD_LINK}
+                        >
+                            {TRAINER_DASHBOARD_COPY.viewAllSessions}
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => navigate("/dashboard/scheduling")}
+                            className={TRAINER_DASHBOARD_LINK}
+                        >
+                            {TRAINER_DASHBOARD_COPY.viewAgenda}
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                        </button>
+                    </div>
                 </>
             )}
+
+            <ScheduledSessionSummarySheet
+                session={summarySession}
+                onClose={() => setSummarySession(null)}
+                onEdit={handleEditAppointment}
+            />
         </section>
     );
 };
