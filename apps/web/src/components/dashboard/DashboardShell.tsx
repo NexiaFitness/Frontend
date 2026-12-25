@@ -2,8 +2,9 @@
  * DashboardShell.tsx — Layout raíz del área dashboard
  *
  * Contexto:
- * - Chrome centralizado: sidebar (desktop) + navbar (móvil) + Outlet.
- * - Atleta en móvil (< lg): AthleteMobileShell con bottom nav (portal atleta F0).
+ * - Chrome centralizado: sidebar (desktop) + navbar (admin móvil) + Outlet.
+ * - Atleta, entrenador y empresa en móvil (< lg): shell con barra inferior.
+ * - Admin en móvil sigue con hamburguesa hasta su fase.
  * - Lee user.role del store. Si la org activa es una empresa y el puesto es
  *   dueño o gerente, el menú pasa a ser el del portal.
  *
@@ -26,6 +27,7 @@ import { OrgPortalNavView } from "@/components/organization/OrgPortalNavView";
 import { showsCompanyPortalChrome } from "@/components/organization/orgPortalAccess";
 import { AppNavbar } from "@/components/ui/layout/navbar/AppNavbar";
 import { AthleteMobileShell } from "@/components/athlete/AthleteMobileShell";
+import { PlatformMobileShell } from "@/components/dashboard/PlatformMobileShell";
 import { resolveDashboardNavigation } from "@/config/navigationByRole";
 import { useIsLgViewport } from "@/hooks/athlete/useIsLgViewport";
 import { cn } from "@/lib/utils";
@@ -41,6 +43,7 @@ export const DashboardShell: React.FC = () => {
     const orgRole = useSelector(selectOrgRole);
     const isLg = useIsLgViewport();
     const isAthleteMobile = user?.role === USER_ROLES.ATHLETE && !isLg;
+    const isPlatformMobile = user?.role === USER_ROLES.TRAINER && !isLg;
     const managesCompany =
         user?.role === USER_ROLES.TRAINER && (orgRole === "org_owner" || orgRole === "org_manager");
     const { data: organizations } = useGetMyOrganizationsQuery(undefined, {
@@ -96,6 +99,15 @@ export const DashboardShell: React.FC = () => {
             <>
                 {authOverlay}
                 <AthleteMobileShell />
+            </>
+        );
+    }
+
+    if (isPlatformMobile) {
+        return (
+            <>
+                {authOverlay}
+                <PlatformMobileShell companyChrome={activeOrgIsCompany} />
             </>
         );
     }
