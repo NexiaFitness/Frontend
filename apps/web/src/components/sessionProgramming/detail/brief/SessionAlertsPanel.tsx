@@ -2,6 +2,7 @@
  * SessionAlertsPanel — Avisos de sesión en detalle, dentro de SessionPanelShell.
  * La revisión completa vive en el pie de SessionDetail (no en el header del panel:
  * ese CTA quedaba bajo Replicar).
+ * El aviso de alineación con el plan lo decide useSessionPlanAlignmentAlert.
  */
 
 import React from "react";
@@ -10,8 +11,9 @@ import { useGetSessionCoherenceQuery } from "@nexia/shared/api/trainingSessionsA
 import type { SessionCoherence } from "@nexia/shared/types/trainingSessions";
 import type { InjuryWithDetails } from "@nexia/shared/types/injuries";
 import { Alert } from "@/components/ui/feedback";
-import { SESSION_OUTSIDE_PHASE_COPY } from "@nexia/shared";
 import { SessionPanelShell } from "@/components/sessionProgramming/SessionPanelShell";
+import { useSessionPlanAlignmentAlert } from "@/hooks/trainer/useSessionPlanAlignmentAlert";
+import { sessionPlanAlignmentAlertView } from "./sessionAlertsPresentation";
 
 export interface SessionAlertsPanelProps {
     sessionId: number;
@@ -87,15 +89,19 @@ export const SessionAlertsPanel: React.FC<SessionAlertsPanelProps> = ({
     const showLegacyNote =
         activeInjuries.length === 0 && legacyInjuryNote && legacyInjuryNote.trim().length > 0;
 
-    const showOutsidePhase =
-        (trainingPlanId ?? 0) > 0 &&
-        (periodBlockId == null || periodBlockId <= 0);
+    const alignmentKind = useSessionPlanAlignmentAlert({
+        sessionId,
+        clientId,
+        trainingPlanId,
+        periodBlockId,
+    });
+    const alignmentAlert = sessionPlanAlignmentAlertView(alignmentKind);
 
     const hasAlerts =
         injuriesToShow.length > 0 ||
         warningsToShow.length > 0 ||
         showLegacyNote ||
-        showOutsidePhase;
+        alignmentAlert != null;
 
     if (!hasAlerts) return null;
 
@@ -106,8 +112,12 @@ export const SessionAlertsPanel: React.FC<SessionAlertsPanelProps> = ({
             bodyClassName="space-y-4"
         >
             <div className="space-y-2" role="region" aria-label="Avisos de la sesión">
-                    {showOutsidePhase ? (
-                        <Alert variant="warning" title={SESSION_OUTSIDE_PHASE_COPY} />
+                    {alignmentAlert ? (
+                        <Alert
+                            variant="warning"
+                            title={alignmentAlert.title}
+                            description={alignmentAlert.body}
+                        />
                     ) : null}
                     {injuriesToShow.map((injury) => (
                         <InjuryAlert key={`injury-${injury.id}`} injury={injury} />

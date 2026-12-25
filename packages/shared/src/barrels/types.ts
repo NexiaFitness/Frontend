@@ -35,6 +35,7 @@ export * from "../training/planAssignmentResolve";
 export * from "../training/clientSessionsOnDate";
 export * from "../training/sessionDayCoexistenceCopy";
 export * from "../training/weeklyStructureSessionDrift";
+export * from "../training/sessionPlanAlignmentAlert";
 export * from "../training/trainingPlanLifecycle";
 export * from "../training/weeklyVolumeTarget";
 export * from "../training/volumeIntensityContext";

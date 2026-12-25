@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 10.1.0 — 2026-12-25
+
+### Added
+
+- `resolveSessionPlanAlignmentAlert`: el detalle de sesión distingue plan no vigente, plan sin fases, fecha fuera de fase y sesión de programa sin fase asignada. Una sesión libre no genera aviso.
+
 ## 10.0.0 — 2026-12-24
 
 ### Changed (unidades)
