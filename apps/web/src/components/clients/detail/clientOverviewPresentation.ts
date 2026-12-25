@@ -82,7 +82,7 @@ export const ORG_SUPERVISION_METRIC_NOTE =
     "En Clientes (empresa) el listado usa cumplimiento de 28 días cerrados. Aquí la adherencia mide el plan activo en los últimos 14 días.";
 
 export const OVERVIEW_KPI_DESCRIPTIONS: Record<string, string> = {
-    adherence: "Plan activo · últimos 14 días (no es el cumplimiento 28 días del panel empresa)",
+    adherence: "Plan activo · últimos 14 días",
     monotony: "Variación del estímulo",
     weight: "Último registro corporal",
     fatigue: "Pre / post sesión (media)",

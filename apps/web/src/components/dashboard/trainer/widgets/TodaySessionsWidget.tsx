@@ -70,10 +70,12 @@ function formatSessionTime(session: SessionOut): string {
     if (session.session_time) {
         return session.session_time.slice(0, 5);
     }
-    if (session.planned_duration) {
-        return `${session.planned_duration} min`;
-    }
     return "—";
+}
+
+function formatSessionDurationMeta(session: SessionOut): string | null {
+    if (session.session_time || session.planned_duration == null) return null;
+    return `${session.planned_duration} min`;
 }
 
 function getTrainingSessionDetailUrl(s: SessionOut): string {
@@ -271,6 +273,11 @@ export const TodaySessionsWidget: React.FC = () => {
                                             <span className={TRAINER_DASHBOARD_TYPE_CHIP}>
                                                 {SESSION_KIND_LABEL[session.session_kind] ?? session.session_type}
                                             </span>
+                                            {formatSessionDurationMeta(session) ? (
+                                                <span className={TRAINER_DASHBOARD_TYPE_CHIP}>
+                                                    {formatSessionDurationMeta(session)}
+                                                </span>
+                                            ) : null}
                                             <span
                                                 className={cn(
                                                     "shrink-0",

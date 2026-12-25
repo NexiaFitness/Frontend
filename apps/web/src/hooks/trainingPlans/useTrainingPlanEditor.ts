@@ -9,7 +9,8 @@
  */
 
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { openClientFile } from "@/lib/clientFileNavigation";
 import { useToast } from "@/components/ui/feedback";
 import {
     useCreateTrainingPlanMutation,
@@ -72,6 +73,7 @@ export function useTrainingPlanEditor(
     options: { cancelPath: string; editSuccessPath?: string }
 ): UseTrainingPlanEditorResult {
     const navigate = useNavigate();
+    const location = useLocation();
     const { showSuccess, showError } = useToast();
 
     const [draft, setDraft] = useState<TrainingPlanEditorDraft>(() =>
@@ -167,7 +169,9 @@ export function useTrainingPlanEditor(
                 const cid = payload.client_id;
                 setTimeout(() => {
                     if (cid) {
-                        navigate(
+                        openClientFile(
+                            navigate,
+                            location,
                             `/dashboard/clients/${cid}?tab=planning&plan=${result.id}`,
                         );
                     } else {
@@ -197,6 +201,7 @@ export function useTrainingPlanEditor(
             createPlan,
             draft,
             existingInstances,
+            location,
             navigate,
             openOverlapModalForInstance,
             runOverlapCheck,

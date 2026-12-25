@@ -9,9 +9,10 @@
  * @author Frontend Team
  * @since v8.0.0
  * @updated v8.2.0 - Migrado a BaseMonthCalendar
+ * Supera 400 líneas: celdas, leyenda y modo descanso viven en el mismo calendario.
  */
 
-import React, { useMemo, useCallback } from "react";
+import React, { useMemo, useCallback, useState } from "react";
 import { Dumbbell } from "lucide-react";
 import type { PlanPeriodBlock } from "@nexia/shared/types/planningCargas";
 import { isDateInRange, countPlannedDays, toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
@@ -21,6 +22,8 @@ import {
 } from "@nexia/shared/utils/clientTrainingDays";
 import { formatClientCalendarDaySessionCountAria } from "@nexia/shared/training/clientSessionsOnDate";
 import { BaseMonthCalendar, type CalendarDayInfo } from "@/components/ui/calendar/BaseMonthCalendar";
+import { Button } from "@/components/ui/buttons";
+import { useIsLgViewport } from "@/hooks/athlete/useIsLgViewport";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import type { PeriodBlockFormState } from "./usePeriodBlockForm";
 import {
@@ -83,6 +86,9 @@ export const PeriodizationCalendar: React.FC<Props> = ({
   focusedBlockId = null,
 }) => {
   const showClientSessionHints = clientTrainingSessionCounts != null;
+  const isLg = useIsLgViewport();
+  const [restMarkMode, setRestMarkMode] = useState(false);
+  const restByTap = Boolean(onDayRightClick) && !isLg && restMarkMode;
   const habitualDaySet = useMemo(
     () => parseHabitualTrainingDaySet(habitualTrainingDays ?? undefined),
     [habitualTrainingDays]
@@ -239,7 +245,13 @@ export const PeriodizationCalendar: React.FC<Props> = ({
       return (
         <button
           type="button"
-          onClick={() => onDayClick(dateISO)}
+          onClick={() => {
+            if (restByTap && onDayRightClick) {
+              onDayRightClick(dateISO);
+              return;
+            }
+            onDayClick(dateISO);
+          }}
           onContextMenu={(e) => {
             if (onDayRightClick) {
               e.preventDefault();
@@ -290,6 +302,7 @@ export const PeriodizationCalendar: React.FC<Props> = ({
       isSelectionEnd,
       onDayClick,
       onDayRightClick,
+      restByTap,
       formState.phase,
       sessionPickerDate,
       habitualDaySet,
@@ -371,14 +384,19 @@ export const PeriodizationCalendar: React.FC<Props> = ({
           <span className="h-2 w-2 rounded-full bg-surface ring-1 ring-primary" />
           <span className="text-[10px] text-muted-foreground">Hoy</span>
         </div>
-        {onDayRightClick && (
+        {onDayRightClick && isLg && (
           <span className="text-[10px] text-muted-foreground/60 italic ml-auto">
             Clic derecho para marcar descanso
           </span>
         )}
+        {onDayRightClick && !isLg && restMarkMode && (
+          <span className="text-[10px] text-muted-foreground/60 italic ml-auto">
+            Toca un día para marcar o quitar el descanso
+          </span>
+        )}
       </div>
     ),
-    [onDayRightClick, planStartDate, planEndDate, showHabitualLegend, showClientSessionHints]
+    [onDayRightClick, planStartDate, planEndDate, showHabitualLegend, showClientSessionHints, isLg, restMarkMode]
   );
 
   return (
@@ -388,6 +406,20 @@ export const PeriodizationCalendar: React.FC<Props> = ({
       data-testid="periodization-calendar-focus-root"
     >
       <NexiaGlassAccentRim />
+      {onDayRightClick && !isLg ? (
+        <div className="mb-2 flex justify-end">
+          <Button
+            type="button"
+            size="sm"
+            variant={restMarkMode ? "primary" : "outline"}
+            className="min-h-touch"
+            aria-pressed={restMarkMode}
+            onClick={() => setRestMarkMode((on) => !on)}
+          >
+            {restMarkMode ? "Listo" : "Marcar descanso"}
+          </Button>
+        </div>
+      ) : null}
       <BaseMonthCalendar
         currentMonth={currentMonth}
         onMonthChange={onMonthChange}

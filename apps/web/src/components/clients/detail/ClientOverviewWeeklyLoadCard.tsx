@@ -128,7 +128,7 @@ export const ClientOverviewWeeklyLoadCard: React.FC<
                 </div>
             )}
 
-            <p className="text-xs text-muted-foreground">{WEEKLY_LOAD_COPY.formulaNote}</p>
+            <p className="hidden text-xs text-muted-foreground lg:block">{WEEKLY_LOAD_COPY.formulaNote}</p>
         </article>
     );
 };

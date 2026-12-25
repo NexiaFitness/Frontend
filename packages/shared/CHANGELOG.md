@@ -5,6 +5,7 @@
 ### Added
 
 - `resolveSessionPlanAlignmentAlert`: el detalle de sesión distingue plan no vigente, plan sin fases, fecha fuera de fase y sesión de programa sin fase asignada. Una sesión libre no genera aviso.
+- `useClientForm` expone `isDirty`: el formulario cambió respecto a `initialData`.
 
 ## 10.0.0 — 2026-12-24
 

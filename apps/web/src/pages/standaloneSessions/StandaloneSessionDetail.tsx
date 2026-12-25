@@ -14,6 +14,7 @@
 
 import React, { useCallback, useMemo, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { useOpenClientFile } from "@/hooks/useClientFileNavigate";
 import { Calendar, ChevronRight, Clock, Timer } from "lucide-react";
 import { Button } from "@/components/ui/buttons";
 import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
@@ -110,6 +111,7 @@ function formatLongDate(dateStr: string | null | undefined): string {
 
 export const StandaloneSessionDetail: React.FC = () => {
     const navigate = useNavigate();
+    const openClientFile = useOpenClientFile();
     const location = useLocation();
     const { showSuccess, showError } = useToast();
     const backTarget = readSafeReturnTo(location.state) ?? null;
@@ -325,7 +327,7 @@ export const StandaloneSessionDetail: React.FC = () => {
                         <Button
                             variant="primary"
                             onClick={() =>
-                                navigate(`/dashboard/clients/${session.client_id}?tab=sessions`)
+                                openClientFile(`/dashboard/clients/${session.client_id}?tab=sessions`)
                             }
                         >
                             Ver cliente

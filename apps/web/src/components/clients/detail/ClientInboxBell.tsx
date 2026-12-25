@@ -1,5 +1,6 @@
 /**
- * ClientInboxBell.tsx — Campana inbox en header cliente (F1).
+ * ClientInboxBell.tsx — Bandeja del cliente en la cabecera de ficha (F1).
+ * Bajo lg: texto «Bandeja», sin campana. Escritorio: icono circular.
  */
 
 import React, { useEffect, useState } from "react";
@@ -10,6 +11,7 @@ import {
     CLIENT_INBOX_BELL_BADGE,
     CLIENT_INBOX_BELL_BUTTON,
     CLIENT_INBOX_BELL_ICON,
+    CLIENT_INBOX_BELL_LABEL,
 } from "./clientInboxPresentation";
 import { ClientInboxPanel } from "./ClientInboxPanel";
 
@@ -43,6 +45,7 @@ export const ClientInboxBell: React.FC<ClientInboxBellProps> = ({ clientId }) =>
                 data-testid="client-inbox-bell"
             >
                 <Bell className={CLIENT_INBOX_BELL_ICON} aria-hidden />
+                <span className={CLIENT_INBOX_BELL_LABEL}>Bandeja</span>
                 {badgeLabel && (
                     <span className={CLIENT_INBOX_BELL_BADGE} aria-hidden>
                         {badgeLabel}

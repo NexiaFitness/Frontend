@@ -54,7 +54,10 @@ export const ClientOnboarding: React.FC = () => {
     const navigate = useNavigate();
 
     const handleSuccess = (clientId: number) => {
-        navigate(`/dashboard/clients/${clientId}`, { replace: true });
+        navigate(`/dashboard/clients/${clientId}`, {
+            replace: true,
+            state: { from: "/dashboard/clients" },
+        });
     };
 
     return (

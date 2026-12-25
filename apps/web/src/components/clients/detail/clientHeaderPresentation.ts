@@ -36,6 +36,18 @@ export {
 export const CLIENT_HEADER_SHELL = "flex flex-col gap-3 pt-1 sm:gap-5 sm:pt-0";
 
 /**
+ * Página de ficha / edición. Bajo lg el shell solo reserva la barra inferior;
+ * pb-24 deja aire para que el último bloque no se pegue al menú (DESIGN_PREMIUM §2).
+ */
+export const CLIENT_FILE_PAGE = "space-y-8 pb-24 lg:pb-10";
+
+export const CLIENT_FILE_PAGE_FOCUS = "space-y-0 pb-24 lg:pb-10";
+
+export const CLIENT_FILE_TAB_PANEL = "pt-2";
+
+export const CLIENT_EDIT_PAGE = "space-y-8 pb-24 pt-1 lg:pb-10";
+
+/**
  * Bloque breadcrumbs + hero — gap ≥16px (breadcrumb → título).
  */
 export const CLIENT_HEADER_HEADING_BLOCK = "flex min-w-0 flex-col gap-4";
@@ -72,12 +84,12 @@ export const CLIENT_HEADER_META = cn(
 export const CLIENT_HEADER_ACTIONS_ALIGN = "items-center gap-2";
 
 export const CLIENT_HEADER_DESKTOP_ACTIONS_WRAP = cn(
-    "hidden sm:flex sm:shrink-0",
+    "hidden lg:flex lg:shrink-0",
     CLIENT_HEADER_ACTIONS_ALIGN,
 );
 
 export const CLIENT_HEADER_MOBILE_ACTIONS_WRAP = cn(
-    "flex w-full sm:hidden",
+    "flex w-full lg:hidden",
     CLIENT_HEADER_ACTIONS_ALIGN,
 );
 
@@ -113,6 +125,16 @@ export const CLIENT_HEADER_PREF_GRID = cn(
     "grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4 lg:gap-5",
 );
 
+export const CLIENT_HEADER_PREF_TOGGLE = cn(
+    "flex min-h-touch w-full items-center justify-between gap-2 text-left lg:hidden",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+);
+
+export const CLIENT_HEADER_TABS_STICKY = cn(
+    "sticky top-0 z-20 -mx-1 bg-background/95 py-2 backdrop-blur",
+    "lg:static lg:z-auto lg:mx-0 lg:bg-transparent lg:py-0 lg:backdrop-blur-none",
+);
+
 /** Tile preferencia — provisional; estilo definitivo pendiente de producto. */
 export const CLIENT_HEADER_PREF_CELL = cn(
     "min-w-0 rounded-xl border border-border/55 px-3 py-2.5 text-center sm:px-4 sm:py-3.5",
@@ -135,6 +157,10 @@ export const CLIENT_HEADER_OBS_SHELL = cn(
     NEXIA_GLASS_CARD_DESKTOP,
     "relative overflow-hidden p-4 pt-5 sm:p-5 sm:pt-6",
 );
+
+/** Móvil sin notas: una fila, no la tarjeta glass vacía. */
+export const CLIENT_HEADER_OBS_SHELL_COMPACT =
+    "relative flex min-h-touch items-center justify-between gap-2";
 
 export const CLIENT_HEADER_OBS_HEADER =
     "mb-4 flex flex-wrap items-center justify-between gap-2";

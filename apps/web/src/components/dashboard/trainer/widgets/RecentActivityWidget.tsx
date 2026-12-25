@@ -3,7 +3,7 @@
  */
 
 import React, { useCallback, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useOpenClientFile } from "@/hooks/useClientFileNavigate";
 import { useSelector } from "react-redux";
 import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
 import { useGetRecentActivityQuery } from "@nexia/shared/api/clientsApi";
@@ -53,7 +53,7 @@ function activityHref(item: RecentActivityItem): string | null {
 }
 
 export const RecentActivityWidget: React.FC = () => {
-    const navigate = useNavigate();
+    const openClientFile = useOpenClientFile();
     const isLg = useIsLgViewport();
     const [expanded, setExpanded] = useState(false);
     const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
@@ -80,9 +80,9 @@ export const RecentActivityWidget: React.FC = () => {
     const handleClick = useCallback(
         (item: RecentActivityItem) => {
             const href = activityHref(item);
-            if (href) navigate(href);
+            if (href) openClientFile(href);
         },
-        [navigate],
+        [openClientFile],
     );
 
     return (

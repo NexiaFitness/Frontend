@@ -4,7 +4,8 @@
  */
 
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { returnToStateFromView } from "@/lib/sessionDetailNavigation";
 import { Activity, ChevronRight } from "lucide-react";
 import { useGetSessionExecutionSummaryQuery } from "@nexia/shared/api/trainingSessionsApi";
 import {
@@ -26,6 +27,7 @@ export const SessionExecutionSummary: React.FC<SessionExecutionSummaryProps> = (
     clientId,
     enabled = true,
 }) => {
+    const location = useLocation();
     const { data, isLoading, isError } = useGetSessionExecutionSummaryQuery(sessionId, {
         skip: !enabled || !sessionId,
     });
@@ -126,6 +128,7 @@ export const SessionExecutionSummary: React.FC<SessionExecutionSummaryProps> = (
                         </ul>
                         <Link
                             to={`/dashboard/clients/${clientId}?tab=progress&subtab=performance&historyExercise=${exercise.exercise_id}`}
+                            state={returnToStateFromView(location)}
                             className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
                         >
                             Ver historial de este ejercicio

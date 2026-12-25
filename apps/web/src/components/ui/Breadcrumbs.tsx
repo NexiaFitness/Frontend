@@ -4,10 +4,8 @@
  * Contexto: DESIGN_PREMIUM.md §2 (mobile-first). En 375–440px un flex sin wrap
  * partía crumbs largos y cortaba el último.
  *
- * Decisión móvil: **colapsar intermedios** (Dashboard > … > Planificación >
- * Editar bloque) cuando hay más de 3 ítems. Evita scroll horizontal con texto
- * a media palabra en el borde; el nombre completo queda en title/aria-label.
- * Desktop (≥640px): todos los crumbs en una línea, intermedios con truncate.
+ * Bajo lg no se pintan: el móvil usa «Volver». Desde lg, una línea; si hay
+ * más de 3 ítems se colapsan intermedios solo en el rango sm–lg.
  *
  * @author Frontend Team
  * @since v6.0.0
@@ -187,7 +185,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
 
     return (
         <nav
-            className={cn("min-w-0 max-w-full", className)}
+            className={cn("hidden min-w-0 max-w-full lg:block", className)}
             aria-label="Breadcrumb"
         >
             <BreadcrumbList

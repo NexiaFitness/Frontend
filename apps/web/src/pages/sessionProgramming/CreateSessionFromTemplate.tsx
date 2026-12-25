@@ -3,7 +3,8 @@
  */
 
 import React, { useState, useEffect, useMemo } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { openClientFile } from "@/lib/clientFileNavigation";
 import { useSelector } from "react-redux";
 
 import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
@@ -49,6 +50,7 @@ const FORM_VARIANT = "premium" as const;
 
 export const CreateSessionFromTemplate: React.FC = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { templateId } = useParams<{ templateId: string }>();
     const [searchParams] = useSearchParams();
     const { user } = useSelector((state: RootState) => state.auth);
@@ -192,7 +194,11 @@ export const CreateSessionFromTemplate: React.FC = () => {
             setTimeout(() => {
                 if (clientId) {
                     const monthParam = sessionDateStr ? `&month=${sessionDateStr.slice(0, 7)}` : "";
-                    navigate(`/dashboard/clients/${clientId}?tab=sessions${monthParam}`);
+                    openClientFile(
+                        navigate,
+                        location,
+                        `/dashboard/clients/${clientId}?tab=sessions${monthParam}`,
+                    );
                 } else {
                     navigate("/dashboard");
                 }

@@ -20,7 +20,7 @@
  */
 
 import React, { useState, useCallback, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigateClientFileHref } from "@/hooks/useClientFileNavigate";
 import { useFatigueAlerts } from "@nexia/shared/hooks/clients/useFatigueAlerts";
 import { Alert } from "@/components/ui/feedback/Alert";
 import { useToast } from "@/components/ui/feedback";
@@ -58,7 +58,7 @@ export const ClientAlertsSection: React.FC<ClientAlertsSectionProps> = ({
     hideCreateButton = false,
     hideContextualLinks = false,
 }) => {
-    const navigate = useNavigate();
+    const navigateClientFile = useNavigateClientFileHref();
     const { readOnly } = useClientViewScope();
     const [markingAsReadId, setMarkingAsReadId] = useState<number | null>(null);
     const [resolvingId, setResolvingId] = useState<number | null>(null);
@@ -224,7 +224,7 @@ export const ClientAlertsSection: React.FC<ClientAlertsSectionProps> = ({
                                     return (
                                         <button
                                             type="button"
-                                            onClick={() => navigate(path)}
+                                            onClick={() => navigateClientFile(path)}
                                             className="mt-1 text-sm font-medium text-primary hover:text-primary/80"
                                         >
                                             {action.label} →

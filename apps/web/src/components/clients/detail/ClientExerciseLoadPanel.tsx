@@ -10,6 +10,7 @@
 import React, { useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { returnToStateFromView } from "@/lib/sessionDetailNavigation";
+import { isTrainerClientFilePath } from "@/lib/clientFileNavigation";
 import { useClientViewScope } from "./clientViewScope";
 import {
     FlaskConical,
@@ -333,8 +334,8 @@ export const ClientExerciseLoadPanel: React.FC<ClientExerciseLoadPanelProps> = (
                                         </div>
                                         {weightSourceLink && (
                                             <Link
-                                                to={weightSourceLink.to}
-                                                state={returnToStateFromView(location)}
+                                                to={weightSourceLink.to} replace={isTrainerClientFilePath(weightSourceLink.to)}
+                                                state={isTrainerClientFilePath(weightSourceLink.to) ? location.state : returnToStateFromView(location)}
                                                 className="inline-flex text-xs font-medium text-primary hover:underline"
                                             >
                                                 {weightSourceLink.label}
@@ -396,8 +397,8 @@ export const ClientExerciseLoadPanel: React.FC<ClientExerciseLoadPanelProps> = (
                                         </div>
                                         {e1rmSourceLink && (
                                             <Link
-                                                to={e1rmSourceLink.to}
-                                                state={returnToStateFromView(location)}
+                                                to={e1rmSourceLink.to} replace={isTrainerClientFilePath(e1rmSourceLink.to)}
+                                                state={isTrainerClientFilePath(e1rmSourceLink.to) ? location.state : returnToStateFromView(location)}
                                                 className="inline-flex text-xs font-medium text-primary hover:underline"
                                             >
                                                 {e1rmSourceLink.label}
@@ -555,8 +556,8 @@ export const ClientExerciseLoadPanel: React.FC<ClientExerciseLoadPanelProps> = (
                                                 </div>
                                                 {link && (
                                                     <Link
-                                                        to={link.to}
-                                                        state={returnToStateFromView(location)}
+                                                        to={link.to} replace={isTrainerClientFilePath(link.to)}
+                                                        state={isTrainerClientFilePath(link.to) ? location.state : returnToStateFromView(location)}
                                                         className="shrink-0 text-xs font-medium text-primary hover:underline"
                                                     >
                                                         {link.label}

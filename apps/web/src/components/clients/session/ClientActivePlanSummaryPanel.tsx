@@ -7,10 +7,11 @@
  *
  * @author Frontend Team
  * @since v8.3.0
+ * Supera 400 líneas: resumen del plan, bloque activo y citas del mes en un panel.
  */
 
 import React, { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   CalendarDays,
   Target,
@@ -138,6 +139,7 @@ export const ClientActivePlanSummaryPanel: React.FC<
   onScheduledSessionClick,
 }) => {
   const todayISO = useMemo(() => toLocalISO(new Date()), []);
+  const location = useLocation();
 
   const planningTabLink = useMemo(
     () => `/dashboard/clients/${clientId}?tab=planning&plan=${activePlan.id}`,
@@ -417,6 +419,8 @@ export const ClientActivePlanSummaryPanel: React.FC<
       <div className="pt-1">
         <Link
           to={planningTabLink}
+          replace
+          state={location.state}
           className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary/80 hover:underline transition-colors"
         >
           Abrir planificación

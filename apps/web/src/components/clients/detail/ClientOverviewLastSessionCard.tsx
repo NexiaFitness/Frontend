@@ -7,6 +7,7 @@ import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { CalendarCheck, ChevronRight } from "lucide-react";
 import { returnToStateFromView } from "@/lib/sessionDetailNavigation";
+import { useNavigateClientFileHref } from "@/hooks/useClientFileNavigate";
 import type { TrainingSession } from "@nexia/shared/types/training";
 import { labelSessionType } from "@nexia/shared";
 import { Badge } from "@/components/ui/Badge";
@@ -43,6 +44,7 @@ export const ClientOverviewLastSessionCard: React.FC<ClientOverviewLastSessionCa
 }) => {
     const navigate = useNavigate();
     const location = useLocation();
+    const navigateClientFile = useNavigateClientFileHref();
     const { readOnly } = useClientViewScope();
 
     if (isLoading) {
@@ -71,7 +73,7 @@ export const ClientOverviewLastSessionCard: React.FC<ClientOverviewLastSessionCa
                         variant="primary"
                         size="sm"
                         className="mt-4"
-                        onClick={() => navigate(clientTabPath(clientId, "sessions"))}
+                        onClick={() => navigateClientFile(clientTabPath(clientId, "sessions"))}
                     >
                         {OVERVIEW_ACTIVITY_LABELS.emptyCta}
                     </Button>

@@ -7,6 +7,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { useOpenClientFile } from "@/hooks/useClientFileNavigate";
 import { useSelector } from "react-redux";
 import { Plus } from "lucide-react";
 import {
@@ -60,6 +61,7 @@ type StatusFilter = "all" | "active" | "paused";
 
 export const ClientList: React.FC = () => {
     const navigate = useNavigate();
+    const openClientFile = useOpenClientFile();
     const { user } = useSelector((state: RootState) => state.auth);
     const activeOrgId = useSelector(selectActiveOrgId);
     const { shouldBlock, isProfileComplete } = useCompleteProfileModal();
@@ -142,8 +144,8 @@ export const ClientList: React.FC = () => {
     }, []);
 
     const handleClientClick = useCallback(
-        (clientId: number) => navigate(`/dashboard/clients/${clientId}`),
-        [navigate],
+        (clientId: number) => openClientFile(`/dashboard/clients/${clientId}`),
+        [openClientFile],
     );
 
     const handleAddClient = useCallback(() => {

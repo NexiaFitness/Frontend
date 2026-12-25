@@ -53,25 +53,21 @@ export const PLATFORM_PAGE_BREADCRUMB = "mb-4";
 export { NEXIA_PORTAL_GREETING_H1 as PLATFORM_PAGE_TITLE_H1 } from "@/components/athlete/account/athleteSettingsPresentation";
 
 /**
- * «Volver» en cabeceras / ScreenState: outline en móvil; ghost-primary en md+.
- * Usar con `Button variant="outline-primary"` + `PlatformHeaderBackButton`.
+ * Cabecera «Volver»: ghost-primary sin marco (DESIGN_PREMIUM §4.4).
+ * Bajo lg, compacto a la izquierda y 44 px de toque; desde lg, a la derecha como ahora.
+ * `max-lg:order-first` lo sube arriba cuando la cabecera apila título y Volver.
  */
-export const PLATFORM_BACK_OUTLINE_MOBILE = cn(
-    "border-primary/30 bg-primary/20 text-primary",
-    "hover:border-primary/50 hover:bg-primary/30",
-    "md:border-transparent md:bg-transparent md:text-primary md:shadow-none",
-    "md:hover:border-transparent md:hover:bg-primary/10"
-);
-
-/** Cabecera «Volver»: ancho completo centrado en móvil; ghost a la derecha desde md. */
 export const PLATFORM_HEADER_BACK_BUTTON = cn(
-    "min-h-touch-athlete w-full justify-center",
-    "md:min-h-0 md:h-9 md:w-auto md:shrink-0 md:self-end md:justify-center",
-    PLATFORM_BACK_OUTLINE_MOBILE
+    "min-h-touch w-fit max-w-full shrink-0 justify-start self-start px-1.5",
+    "max-lg:order-first",
+    "lg:order-none lg:min-h-0 lg:h-9 lg:self-end lg:justify-center lg:px-3",
 );
 
 /** @deprecated Alias — preferir `PLATFORM_HEADER_BACK_BUTTON` o `PlatformHeaderBackButton`. */
 export const PLATFORM_BACK_BUTTON = PLATFORM_HEADER_BACK_BUTTON;
+
+/** @deprecated El Volver ya no lleva marco en móvil. */
+export const PLATFORM_BACK_OUTLINE_MOBILE = PLATFORM_HEADER_BACK_BUTTON;
 
 /** Etiquetas de campo / sección (uppercase metadata). */
 export const PLATFORM_SECTION_LABEL =
@@ -157,7 +153,7 @@ export const NEXIA_SEGMENTED_SHELL = cn(
  * Área scroll horizontal. Scrollbar oculto: el pill activo es el único indicador
  * (el thumb Nexia bajo la pestaña se leía como doble subrayado).
  *
- * Sin máscara aquí. Una máscara fija transparenta los primeros 12px aunque el
+ * Sin máscara aquí. Una máscara fija transparenta el borde aunque el
  * scroll esté en cero y el primer ítem quepa entero. SegmentedScroll la pone
  * solo en el borde que recorta contenido.
  */
@@ -167,13 +163,17 @@ export const NEXIA_SEGMENTED_SCROLL = cn(
     "[&::-webkit-scrollbar]:hidden",
 );
 
-/** Degradados completos: Tailwind no genera la clase si se arma por concatenación. */
+/**
+ * Degradados completos: Tailwind no genera la clase si se arma por concatenación.
+ * 16 px: avisa del recorte y deja leer el trozo de la pestaña siguiente.
+ * 28 px tapaba ese asomo cuando la quinta pestaña apenas entraba en el scroller.
+ */
 const NEXIA_SEGMENTED_MASK_BOTH =
-    "[mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-12px),transparent)]";
+    "[mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]";
 const NEXIA_SEGMENTED_MASK_START =
-    "[mask-image:linear-gradient(to_right,transparent,black_12px,black)]";
+    "[mask-image:linear-gradient(to_right,transparent,black_16px,black)]";
 const NEXIA_SEGMENTED_MASK_END =
-    "[mask-image:linear-gradient(to_right,black,black_calc(100%-12px),transparent)]";
+    "[mask-image:linear-gradient(to_right,black,black_calc(100%-16px),transparent)]";
 
 export function nexiaSegmentedScrollMaskClass(edges: SegmentedScrollEdges): string {
     if (edges.start && edges.end) return NEXIA_SEGMENTED_MASK_BOTH;
@@ -187,22 +187,22 @@ export const NEXIA_SEGMENTED_TRACK_EQUAL = "flex w-full min-w-0 gap-1";
 
 /**
  * Ítems al ancho del contenido; scroll horizontal (ficha cliente 7 tabs).
- * Padding lateral amplio: al llevar el activo al final, el vecino sale entero
- * del viewport (sin “idad” cortado).
+ * Poco padding lateral para que, si hay más pestañas, asome la siguiente.
  */
 export const NEXIA_SEGMENTED_TRACK_CONTENT =
-    "flex w-max min-w-full gap-1 px-4 sm:px-1";
+    "flex w-max min-w-full gap-1 px-2 sm:px-1";
 
 export const NEXIA_SEGMENTED_ITEM = cn(
     "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md",
-    "border border-transparent px-2.5 py-2 text-xs font-medium leading-snug whitespace-nowrap",
-    "min-w-[4.25rem] transition-all duration-150",
+    "border border-transparent px-2 py-2 text-xs font-medium leading-snug whitespace-nowrap",
+    "transition-all duration-150",
     "motion-safe:active:scale-[0.98] motion-reduce:active:scale-100",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
 );
 
 export const NEXIA_SEGMENTED_ITEM_EQUAL = "min-w-0 flex-1 shrink-0";
 
+/** Ancho = etiqueta. Un mínimo aquí inflaba «Tests» y tapaba el asomo de la siguiente. */
 export const NEXIA_SEGMENTED_ITEM_CONTENT = "shrink-0";
 
 export const NEXIA_SEGMENTED_ITEM_SELECTED = cn(

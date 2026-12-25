@@ -11,10 +11,12 @@
 import React from "react";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useDashboardScreenBack } from "@/hooks/useDashboardScreenBack";
 import type { OrgClientHistory } from "@nexia/shared";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/buttons/Button";
 import { buttonClass } from "@/components/ui/buttons/buttonPresentation";
+import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
 import { Alert } from "@/components/ui/feedback/Alert";
 import { LoadingSpinner } from "@/components/ui/feedback/LoadingSpinner";
 import { NexiaEmptyState } from "@/components/ui/feedback/NexiaEmptyState";
@@ -81,6 +83,7 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
     ...rest
 }) => {
     const move = history?.service_status === "left" ? undefined : onMove;
+    const goBack = useDashboardScreenBack(backHref);
     const header = useOrgPortalPageHeader(
         history == null ? "Cliente" : personLabel(history.nombre, history.apellidos),
     );
@@ -98,6 +101,9 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
         <div className={ORG_PORTAL_PAGE}>
             <div className={ORG_PORTAL_STACK}>
                 <div>
+                    <div className="mb-2 lg:hidden">
+                        <PlatformHeaderBackButton onClick={goBack} />
+                    </div>
                     <OrgPortalHeader
                         eyebrow={header.eyebrow}
                         title={header.title}
@@ -106,7 +112,11 @@ export const OrgClientHistoryView: React.FC<OrgClientHistoryViewProps> = ({
                             <Link
                                 to={backHref}
                                 aria-label={ORG_CLIENT_HISTORY_BACK}
-                                className={buttonClass("ghost-primary", "sm", "min-h-touch shrink-0 gap-1.5")}
+                                className={buttonClass(
+                                    "ghost-primary",
+                                    "sm",
+                                    "hidden min-h-touch shrink-0 gap-1.5 lg:inline-flex",
+                                )}
                             >
                                 <ArrowLeft className="size-4 shrink-0" aria-hidden />
                                 {ORG_CLIENT_HISTORY_BACK_SHORT}

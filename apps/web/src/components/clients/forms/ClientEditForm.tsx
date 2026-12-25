@@ -14,11 +14,13 @@ import { ClientFormBase } from "../ClientFormBase";
 interface ClientEditFormProps {
     client: Client;
     onSuccess?: () => void;
+    onDirtyChange?: (dirty: boolean) => void;
 }
 
 export const ClientEditForm: React.FC<ClientEditFormProps> = ({
     client,
     onSuccess,
+    onDirtyChange,
 }) => {
     return (
         <ClientFormBase
@@ -26,6 +28,7 @@ export const ClientEditForm: React.FC<ClientEditFormProps> = ({
             initialData={client as ClientFormData}
             clientId={client.id}
             onSubmitSuccess={onSuccess}
+            onDirtyChange={onDirtyChange}
         />
     );
 };

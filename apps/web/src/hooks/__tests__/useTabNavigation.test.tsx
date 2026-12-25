@@ -46,4 +46,46 @@ describe("useTabNavigation", () => {
 
         expect(result.current.location.search).toBe("?tab=testing");
     });
+
+    it("con replaceHistory el atrás no vuelve a la pestaña anterior", () => {
+        const { result } = renderHook(
+            () => {
+                const tabs = useTabNavigation({
+                    validTabs: ["overview", "testing", "sessions"] as const,
+                    defaultTab: "overview",
+                    replaceHistory: true,
+                });
+                const location = useLocation();
+                const navigate = useNavigate();
+                return { ...tabs, location, navigate };
+            },
+            {
+                wrapper: function Wrapper({ children }: { children: ReactNode }) {
+                    return (
+                        <MemoryRouter
+                            initialEntries={[
+                                "/dashboard",
+                                "/dashboard/clients/391?tab=testing",
+                            ]}
+                            initialIndex={1}
+                        >
+                            {children}
+                        </MemoryRouter>
+                    );
+                },
+            },
+        );
+
+        act(() => {
+            result.current.setActiveTab("sessions");
+        });
+
+        expect(result.current.location.search).toBe("?tab=sessions");
+
+        act(() => {
+            result.current.navigate(-1);
+        });
+
+        expect(result.current.location.pathname).toBe("/dashboard");
+    });
 });

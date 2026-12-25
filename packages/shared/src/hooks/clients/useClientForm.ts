@@ -15,7 +15,7 @@
  * @since v4.6.0
  */
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useCreateClientMutation, useUpdateClientMutation } from "../../api/clientsApi";
 import type { ClientFormData, ClientFormErrors } from "../../types/client";
 import { validateClientForm } from "../../utils/validations";
@@ -37,6 +37,8 @@ export interface UseClientFormResult {
     validate: () => { isValid: boolean };
     handleSubmit: () => Promise<{ success: boolean; clientId?: number; error?: unknown }>;
     isSubmitting: boolean;
+    /** True si algún campo difiere de initialData. */
+    isDirty: boolean;
 }
 
 function mergeClientFormValidation(
@@ -71,6 +73,10 @@ export function useClientForm(options: UseClientFormOptions): UseClientFormResul
     const [updateClient, { isLoading: isUpdating }] = useUpdateClientMutation();
 
     const isSubmitting = isCreating || isUpdating;
+    const isDirty = useMemo(
+        () => JSON.stringify(formData) !== JSON.stringify(initialData),
+        [formData, initialData],
+    );
 
     const updateField = useCallback(
         <K extends keyof ClientFormData>(field: K, value: ClientFormData[K]) => {
@@ -139,5 +145,6 @@ export function useClientForm(options: UseClientFormOptions): UseClientFormResul
         validate,
         handleSubmit,
         isSubmitting,
+        isDirty,
     };
 }

@@ -3,7 +3,7 @@
  */
 
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigateClientFileHref } from "@/hooks/useClientFileNavigate";
 import { CalendarRange, ChevronRight } from "lucide-react";
 import { ClientNoActivePlanEmpty } from "./ClientNoActivePlanEmpty";
 import { Badge } from "@/components/ui/Badge";
@@ -36,7 +36,7 @@ export const ClientOverviewPlanCard: React.FC<ClientOverviewPlanCardProps> = ({
     onPlanificar,
     onViewPlan,
 }) => {
-    const navigate = useNavigate();
+    const navigateClientFile = useNavigateClientFileHref();
     const shell = cn(
         OVERVIEW_ACTION_CARD,
         embedded && "h-full",
@@ -66,7 +66,7 @@ export const ClientOverviewPlanCard: React.FC<ClientOverviewPlanCardProps> = ({
         if (onViewPlan) {
             onViewPlan(plan.activePlanId);
         } else {
-            navigate(clientTabPath(clientId, "planning", { plan: String(plan.activePlanId) }));
+            navigateClientFile(clientTabPath(clientId, "planning", { plan: String(plan.activePlanId) }));
         }
     };
 

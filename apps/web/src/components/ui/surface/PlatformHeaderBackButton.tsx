@@ -2,7 +2,7 @@
  * PlatformHeaderBackButton.tsx — Botón «Volver» canónico (entrenador / admin).
  *
  * Contexto: DESIGN_PREMIUM.md §4.4 · design/platform/05_ACTION_HIERARCHY.md §2.1.
- * Mobile-first (375px): outline-primary con tinte; desde md ghost-primary sin marco.
+ * Ghost-primary sin marco en todos los anchos. Bajo lg, compacto arriba a la izquierda.
  * Un solo componente para no duplicar clases en decenas de cabeceras.
  *
  * @author Frontend Team
@@ -28,7 +28,7 @@ export const PlatformHeaderBackButton: React.FC<PlatformHeaderBackButtonProps> =
 }) => (
     <Button
         type="button"
-        variant="outline-primary"
+        variant="ghost-primary"
         size="sm"
         className={cn(PLATFORM_HEADER_BACK_BUTTON, className)}
         onClick={onClick}

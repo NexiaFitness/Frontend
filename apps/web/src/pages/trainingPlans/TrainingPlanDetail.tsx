@@ -12,7 +12,7 @@
  */
 
 import React, { useEffect, useState, useCallback } from "react";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useGetTrainingPlanQuery } from "@nexia/shared/api/trainingPlansApi";
 import type { TrainingPlanInstance } from "@nexia/shared/types/training";
 import { buildClientTabPath } from "@/lib/trainingPlanNavigation";
@@ -26,6 +26,7 @@ import type { BreadcrumbItem } from "@/components/ui/Breadcrumbs";
 export const TrainingPlanDetail: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const location = useLocation();
     const [searchParams] = useSearchParams();
 
     const planId = parseInt(id || "0", 10);
@@ -41,8 +42,8 @@ export const TrainingPlanDetail: React.FC = () => {
 
     useEffect(() => {
         if (!redirectTarget) return;
-        navigate(redirectTarget, { replace: true });
-    }, [redirectTarget, navigate]);
+        navigate(redirectTarget, { replace: true, state: location.state });
+    }, [location.state, redirectTarget, navigate]);
 
     const handleAssignSuccess = useCallback(
         (instance: TrainingPlanInstance) => {
@@ -55,13 +56,13 @@ export const TrainingPlanDetail: React.FC = () => {
                         tab: "planning",
                         planId: assignedPlanId,
                     }),
-                    { replace: true }
+                    { replace: true, state: location.state }
                 );
                 return;
             }
             refetch();
         },
-        [navigate, refetch]
+        [location.state, navigate, refetch]
     );
 
     if (!id || isNaN(planId)) {

@@ -10,7 +10,8 @@
  */
 
 import React, { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { returnToStateFromView } from "@/lib/sessionDetailNavigation";
 import type { SupervisionQueueItem, SupervisionRosterRow } from "@nexia/shared";
 import {
     pausedBody,
@@ -88,6 +89,7 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
     clientDetailHref,
     today = new Date(),
 }) => {
+    const location = useLocation();
     const mainRef = useRef<HTMLButtonElement>(null);
     const moveRef = useRef<HTMLButtonElement>(null);
     const [opener, setOpener] = useState<typeof mainRef | null>(null);
@@ -144,6 +146,7 @@ export const OrgClientPanel: React.FC<OrgClientPanelProps> = ({
                     </Button>
                     <Link
                         to={clientDetailHref(client.client_id)}
+                        state={returnToStateFromView(location)}
                         className={buttonClass("ghost-primary", "sm", `${ORG_TRAINER_ACTION} w-full`)}
                     >
                         {ORG_CLIENT_HISTORY_PANEL_LINK}

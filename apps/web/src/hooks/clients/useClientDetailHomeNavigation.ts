@@ -5,7 +5,7 @@
  */
 
 import { useCallback, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { scrollDashboardMainToTop } from "@/lib/dashboardScroll";
 import {
     applyClientDetailHomeSearchParams,
@@ -14,6 +14,7 @@ import {
 
 export function useClientDetailHomeNavigation() {
     const [searchParams, setSearchParams] = useSearchParams();
+    const location = useLocation();
 
     const isAtClientHome = useMemo(
         () => isClientDetailHomeSearchParams(searchParams),
@@ -27,8 +28,9 @@ export function useClientDetailHomeNavigation() {
         }
         setSearchParams((prev) => applyClientDetailHomeSearchParams(prev), {
             replace: true,
+            state: location.state,
         });
-    }, [searchParams, setSearchParams]);
+    }, [location.state, searchParams, setSearchParams]);
 
     return { goToClientHome, isAtClientHome };
 }

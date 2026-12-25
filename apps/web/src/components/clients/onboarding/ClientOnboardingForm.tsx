@@ -11,6 +11,8 @@
 
 import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
+import { useDashboardScreenBack } from "@/hooks/useDashboardScreenBack";
 import { User, Ruler, Target, StickyNote, Sparkles } from "lucide-react";
 import type { ClientFormData } from "@nexia/shared/types/client";
 import { useClientForm } from "@nexia/shared/hooks/clients/useClientForm";
@@ -63,6 +65,7 @@ export const ClientOnboardingForm: React.FC<ClientOnboardingFormProps> = ({
     onSubmitSuccess,
 }) => {
     const navigate = useNavigate();
+    const goBack = useDashboardScreenBack("/dashboard/clients");
     const { shouldBlock } = useCompleteProfileModal();
     const { showSuccess } = useToast();
     const [showCompleteProfileModal, setShowCompleteProfileModal] = useState(false);
@@ -130,6 +133,9 @@ export const ClientOnboardingForm: React.FC<ClientOnboardingFormProps> = ({
             <div className="space-y-6 pb-24">
                 {/* Header */}
                 <div>
+                    <div className="mb-3 lg:hidden">
+                        <PlatformHeaderBackButton onClick={goBack} />
+                    </div>
                     <Breadcrumbs items={BREADCRUMB_ITEMS} className="mb-3" />
                     <p className={PLATFORM_ONBOARDING_PAGE_EYEBROW}>Onboarding · Cliente</p>
                     <div className="mt-1 flex flex-wrap items-center gap-3">

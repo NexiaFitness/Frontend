@@ -13,8 +13,16 @@ describe("readSafeReturnTo", () => {
 });
 
 describe("navigateDashboardBack", () => {
-    it("prefers state.from", () => {
+    it("uses history back when idx > 0, even if state.from is set", () => {
         const navigate = vi.fn();
+        vi.spyOn(window.history, "state", "get").mockReturnValue({ idx: 2 });
+        navigateDashboardBack(navigate, { from: "/dashboard/sessions" }, "/dashboard");
+        expect(navigate).toHaveBeenCalledWith(-1);
+    });
+
+    it("uses state.from when there is no history", () => {
+        const navigate = vi.fn();
+        vi.spyOn(window.history, "state", "get").mockReturnValue({ idx: 0 });
         navigateDashboardBack(navigate, { from: "/dashboard/sessions" }, "/dashboard");
         expect(navigate).toHaveBeenCalledWith("/dashboard/sessions");
     });

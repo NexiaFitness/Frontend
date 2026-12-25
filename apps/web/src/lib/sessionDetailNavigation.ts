@@ -1,7 +1,8 @@
 /**
  * sessionDetailNavigation.ts — Volver al listado u origen desde el detalle de sesión
  * Contexto: SessionDetail / StandaloneSessionDetail; el “from” se envía con navigate state.
- * Notas: validar ruta interna (evita open redirect). Tras DELETE, no volver a create/edit
+ * Notas: validar ruta interna (evita open redirect). Volver usa el historial si existe,
+ * igual que el atrás del teléfono. Tras DELETE, no volver a create/edit
  * ni a la sesión borrada (B-05).
  */
 
@@ -60,22 +61,24 @@ export function readSafeReturnTo(state: unknown): string | null {
 }
 
 /**
- * Volver al origen: `state.from` (navigate con returnToStateFromView), historial del
- * navegador, o ruta por defecto. Evita mandar siempre al listado de sesiones.
+ * Volver al origen. Si hay historial, hace lo mismo que el atrás del teléfono:
+ * restaura la pantalla anterior con su `state`. Empujar `state.from` clonaría
+ * esa pantalla y perdería el origen (p. ej. ficha → editar → Volver).
+ * Sin historial: `state.from`, o la sección por defecto.
  */
 export function navigateDashboardBack(
     navigate: NavigateFunction,
     state: unknown,
     fallbackPath: string,
 ): void {
-    const from = readSafeReturnTo(state);
-    if (from) {
-        navigate(from);
-        return;
-    }
     const idx = (window.history.state as { idx?: number } | null)?.idx;
     if (typeof idx === "number" && idx > 0) {
         navigate(-1);
+        return;
+    }
+    const from = readSafeReturnTo(state);
+    if (from) {
+        navigate(from);
         return;
     }
     navigate(fallbackPath);

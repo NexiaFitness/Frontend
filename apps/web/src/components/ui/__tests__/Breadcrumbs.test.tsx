@@ -20,6 +20,13 @@ describe("Breadcrumbs", () => {
         expect(container.querySelector("nav")).toBeNull();
     });
 
+    it("bajo lg no se muestra: el móvil usa Volver", () => {
+        render(<Breadcrumbs items={LONG_CHAIN} />);
+        const nav = document.querySelector("nav[aria-label='Breadcrumb']");
+        expect(nav?.className).toMatch(/hidden/);
+        expect(nav?.className).toMatch(/lg:block/);
+    });
+
     it("en móvil colapsa intermedios cuando hay más de 3 crumbs", () => {
         render(<Breadcrumbs items={LONG_CHAIN} />);
         const mobile = document.querySelector("ol.sm\\:hidden");

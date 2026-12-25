@@ -16,6 +16,7 @@
  * @since v3.1.0
  * @updated v6.2.0 - Tab unificado "Sesiones".
  * @updated 2026-03-31 - Eliminado PlanDetailDrawer; detalle de plan inline en tab Planificación.
+ * Supera 400 líneas: orquesta las 7 pestañas, Volver y los modales de planificar.
  */
 
 import React, { Suspense, lazy, useState, useCallback } from "react";
@@ -23,6 +24,11 @@ import { useParams, useNavigate, useSearchParams, useLocation } from "react-rout
 import { useTabNavigation } from "@/hooks/useTabNavigation";
 import { useClientQuickNote } from "@/hooks/clients/useClientQuickNote";
 import { useSkipCurrentTrainerProfile } from "@/hooks/useSkipCurrentTrainerProfile";
+import { useDashboardScreenBack } from "@/hooks/useDashboardScreenBack";
+import { useUnsavedLeaveGuard } from "@/hooks/useUnsavedLeaveGuard";
+import { useIsLgViewport } from "@/hooks/athlete/useIsLgViewport";
+import { returnToStateFromView } from "@/lib/sessionDetailNavigation";
+import { DiscardUnsavedChangesModal } from "@/components/ui/modals";
 import { useClientServiceStatus } from "@/hooks/clients/useClientServiceStatus";
 import { Alert } from "@/components/ui/feedback/Alert";
 import { LoadingSpinner } from "@/components/ui/feedback/LoadingSpinner";
@@ -38,6 +44,12 @@ import {
 } from "@/components/clients/clientLeavePresentation";
 import { ClientServiceZone } from "@/components/clients/ClientServiceZone";
 import { ClientHeader } from "@/components/clients/detail/ClientHeader";
+import {
+    CLIENT_FILE_PAGE,
+    CLIENT_FILE_PAGE_FOCUS,
+    CLIENT_FILE_TAB_PANEL,
+    CLIENT_HEADER_TABS_STICKY,
+} from "@/components/clients/detail/clientHeaderPresentation";
 import { ClientOverviewTab } from "@/components/clients/detail/ClientOverviewTab";
 import { ClientDailyCoherenceTab } from "@/components/clients/detail/ClientDailyCoherenceTab";
 import { ClientTestingTab } from "@/components/clients/detail/ClientTestingTab";
@@ -49,7 +61,6 @@ import { ClientViewScopeContext } from "@/components/clients/detail/clientViewSc
 import { SelectTemplateModal } from "@/components/clients/detail/modals/SelectTemplateModal";
 import { PlanificarClientChoiceModal } from "@/components/clients/detail/modals/PlanificarClientChoiceModal";
 import { AssignTemplateModal } from "@/components/trainingPlans/AssignTemplateModal";
-import { cn } from "@/lib/utils";
 
 // Lazy loading para tabs pesados que usan Recharts (carga bajo demanda)
 const ClientProgressTab = lazy(() => 
@@ -79,6 +90,7 @@ const TABS: Tab[] = [
 export const ClientDetail: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const location = useLocation();
 
     // Tab navigation con query parameters
     const { activeTab, setActiveTab } = useTabNavigation<TabId>({
@@ -95,6 +107,7 @@ export const ClientDetail: React.FC = () => {
             milestones: "planning",
             hitos: "planning",
         },
+        replaceHistory: true,
     });
 
     // S03: si la URL trae tab legacy, abrir "sessions" (enlaces antiguos)
@@ -127,8 +140,8 @@ export const ClientDetail: React.FC = () => {
             next.set("plan", String(planId));
             next.delete("planTab");
             return next;
-        }, { replace: true });
-    }, [setSearchParams]);
+        }, { replace: true, state: location.state });
+    }, [location.state, setSearchParams]);
 
     const clientId = parseInt(id || "0", 10);
     const skipTrainerProfile = useSkipCurrentTrainerProfile();
@@ -142,11 +155,11 @@ export const ClientDetail: React.FC = () => {
     React.useEffect(() => {
         if (!clientIsLeft) return;
         if (!isBlockAuthoringActive(parseBlockAuthorParams(searchParams))) return;
-        setSearchParams(
+            setSearchParams(
             (prev) => applyBlockAuthorParams(prev, { mode: null }),
-            { replace: true },
+            { replace: true, state: location.state },
         );
-    }, [clientIsLeft, searchParams, setSearchParams]);
+    }, [clientIsLeft, location.state, searchParams, setSearchParams]);
 
     // Cargar todos los datos del cliente
     const {
@@ -166,7 +179,10 @@ export const ClientDetail: React.FC = () => {
 
     const { saveQuickNote, isSavingQuickNote } = useClientQuickNote(client, clientId);
 
-    const location = useLocation();
+    const isLg = useIsLgViewport();
+    const goBack = useDashboardScreenBack("/dashboard/clients");
+    const [quickNoteDirty, setQuickNoteDirty] = useState(false);
+    const leaveGuard = useUnsavedLeaveGuard(quickNoteDirty);
 
     const [planificarChoiceOpen, setPlanificarChoiceOpen] = useState(false);
     const [selectTemplateModalOpen, setSelectTemplateModalOpen] = useState(false);
@@ -310,7 +326,7 @@ export const ClientDetail: React.FC = () => {
 
     return (
         <ClientViewScopeContext.Provider value={recordScope}>
-        <div className={cn("space-y-8", hideClientHeader && "space-y-0")}>
+        <div className={hideClientHeader ? CLIENT_FILE_PAGE_FOCUS : CLIENT_FILE_PAGE}>
             {!hideClientHeader ? (
                 <ClientHeader
                     client={client}
@@ -319,11 +335,16 @@ export const ClientDetail: React.FC = () => {
                     onEditProfile={
                         clientIsLeft
                             ? undefined
-                            : () => navigate(`/dashboard/clients/${clientId}/edit`)
+                            : () =>
+                                  navigate(`/dashboard/clients/${clientId}/edit`, {
+                                      state: returnToStateFromView(location),
+                                  })
                     }
                     breadcrumbItems={breadcrumbItems}
                     onSaveQuickNote={clientIsLeft ? undefined : saveQuickNote}
                     isSavingQuickNote={isSavingQuickNote}
+                    onBack={goBack}
+                    onQuickNoteDirtyChange={setQuickNoteDirty}
                 />
             ) : null}
 
@@ -338,22 +359,34 @@ export const ClientDetail: React.FC = () => {
 
             {/* Tabs — barra de pestañas según spec (TabsBar reutilizable) */}
             {!hideClientTabsBar && (
+            <div className={CLIENT_HEADER_TABS_STICKY}>
             <TabsBar
-                items={TABS}
+                items={TABS.map((tab) =>
+                    tab.id === "daily-coherence" && !isLg
+                        ? { ...tab, label: "Coherencia" }
+                        : tab,
+                )}
                 value={activeTab}
                 onChange={(id) => setActiveTab(id as TabId)}
                 ariaLabel="Tabs del cliente"
             />
+            </div>
             )}
 
-            {/* Tab Content — espacio vertical según spec (pb-8 ya en main) */}
-            <div className={cn("pb-8", !hideClientHeader && "pt-2")}>
+            {/* Tab Content — el aire inferior vive en CLIENT_FILE_PAGE, también bajo la zona de peligro */}
+            <div className={!hideClientHeader ? CLIENT_FILE_TAB_PANEL : undefined}>
                 {renderTabContent()}
             </div>
 
-            {!skipTrainerProfile && client ? (
+            {!skipTrainerProfile && client && (isLg || activeTab === "overview") ? (
                 <ClientServiceZone client={client} onUnlink={handleClientUnlinked} />
             ) : null}
+
+            <DiscardUnsavedChangesModal
+                isOpen={leaveGuard.isAsking}
+                onConfirm={leaveGuard.discard}
+                onCancel={leaveGuard.stay}
+            />
 
             {!skipTrainerProfile ? (
                 <>

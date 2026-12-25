@@ -14,8 +14,9 @@ import { PLATFORM_PAGE_TITLE_H1 } from "@/components/ui/surface/platformPremiumP
 /** Breadcrumb + bloque identidad + volver (stack en estrecho). */
 export const SESSION_DETAIL_MOBILE_BLOCK = "flex flex-col gap-3";
 
+/** Bajo lg el móvil usa Volver; la ruta se queda en escritorio. */
 export const SESSION_DETAIL_BREADCRUMB =
-    "flex min-w-0 items-center gap-1 text-sm text-muted-foreground";
+    "hidden min-w-0 items-center gap-1 text-sm text-muted-foreground lg:flex";
 
 export const SESSION_DETAIL_BREADCRUMB_LINK = "hover:text-foreground";
 

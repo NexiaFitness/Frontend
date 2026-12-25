@@ -14,7 +14,10 @@
  */
 
 import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
+import { returnToStateFromView } from "@/lib/sessionDetailNavigation";
+import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
+import { useDashboardScreenBack } from "@/hooks/useDashboardScreenBack";
 import { ArrowLeft, Pencil } from "lucide-react";
 import type { TrainingPlan } from "@nexia/shared/types/training";
 import type { Client } from "@nexia/shared/types/client";
@@ -70,6 +73,8 @@ export const TrainingPlanHeader: React.FC<TrainingPlanHeaderProps> = ({
     isSavingDescription = false,
 }) => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const goBack = useDashboardScreenBack("/dashboard/training-plans");
     const [descriptionOpen, setDescriptionOpen] = useState(false);
     const [descriptionDraft, setDescriptionDraft] = useState("");
 
@@ -127,6 +132,9 @@ export const TrainingPlanHeader: React.FC<TrainingPlanHeaderProps> = ({
 
     return (
         <div className={TRAINING_PLAN_HEADER_SHELL}>
+            <div className="lg:hidden">
+                <PlatformHeaderBackButton onClick={goBack} />
+            </div>
             {breadcrumbItems.length > 0 ? (
                 <Breadcrumbs
                     items={breadcrumbItems}
@@ -169,7 +177,8 @@ export const TrainingPlanHeader: React.FC<TrainingPlanHeaderProps> = ({
                                     size="sm"
                                     onClick={() =>
                                         navigate(
-                                            `/dashboard/clients/${volverAlClienteClientId}?tab=planning`
+                                            `/dashboard/clients/${volverAlClienteClientId}?tab=planning`,
+                                            { state: returnToStateFromView(location) },
                                         )
                                     }
                                     aria-label="Volver al cliente"
@@ -236,6 +245,7 @@ export const TrainingPlanHeader: React.FC<TrainingPlanHeaderProps> = ({
                     {plan.client_id ? (
                         <Link
                             to={`/dashboard/clients/${plan.client_id}`}
+                            state={returnToStateFromView(location)}
                             className="mt-0.5 block break-words font-medium text-primary hover:underline"
                         >
                             {displayClientName ?? "Ver perfil"}

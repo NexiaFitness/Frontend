@@ -3,7 +3,7 @@
  */
 
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigateClientFileHref } from "@/hooks/useClientFileNavigate";
 import {
     Activity,
     AlertTriangle,
@@ -71,7 +71,7 @@ export const ClientOverviewKpiRow: React.FC<ClientOverviewKpiRowProps> = ({
     chips,
     loadingFlags,
 }) => {
-    const navigate = useNavigate();
+    const navigateClientFile = useNavigateClientFileHref();
     const visible = chips.filter((c) => !c.hidden);
 
     return (
@@ -102,7 +102,7 @@ export const ClientOverviewKpiRow: React.FC<ClientOverviewKpiRowProps> = ({
                                 !chip.href && "cursor-default",
                             )}
                             disabled={!chip.href || isLoading}
-                            onClick={() => chip.href && navigate(chip.href)}
+                            onClick={() => chip.href && navigateClientFile(chip.href)}
                         >
                             <KPICard
                                 value={parsed.value}

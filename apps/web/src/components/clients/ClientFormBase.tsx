@@ -17,7 +17,7 @@
  * @since v4.6.0
  */
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Activity, Ruler, Target, User } from "lucide-react";
 import type { ClientFormData, ClientFormErrors } from "@nexia/shared/types/client";
 import { useClientForm } from "@nexia/shared/hooks/clients/useClientForm";
@@ -43,6 +43,7 @@ export interface ClientFormBaseProps {
     initialData: ClientFormData;
     clientId?: number;
     onSubmitSuccess?: () => void;
+    onDirtyChange?: (dirty: boolean) => void;
 }
 
 const EDIT_SECTIONS: { id: ClientFormSectionId; title: string }[] = [
@@ -110,12 +111,16 @@ export const ClientFormBase: React.FC<ClientFormBaseProps> = ({
     initialData,
     clientId,
     onSubmitSuccess,
+    onDirtyChange,
 }) => {
-    const { formData, errors, updateField, handleSubmit, isSubmitting } = useClientForm({
+    const { formData, errors, updateField, handleSubmit, isSubmitting, isDirty } = useClientForm({
         mode,
         clientId,
         initialData,
     });
+    useEffect(() => {
+        onDirtyChange?.(isDirty);
+    }, [isDirty, onDirtyChange]);
     const isLg = useIsLgViewport();
     const [openSections, setOpenSections] = useState<Record<ClientFormSectionId, boolean>>({
         personal: true,

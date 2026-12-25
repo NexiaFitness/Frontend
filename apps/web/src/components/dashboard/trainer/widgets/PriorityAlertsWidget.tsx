@@ -4,11 +4,13 @@
 
 import React, { useMemo, useCallback } from "react";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowUpRight } from "lucide-react";
 import { ClientAvatar } from "@/components/ui/avatar";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { useDashboardAlerts, useGetCurrentTrainerProfileQuery } from "@nexia/shared";
+import { useIsLgViewport } from "@/hooks/athlete/useIsLgViewport";
+import { openClientFile } from "@/lib/clientFileNavigation";
 import type { FatigueAlertSeverity, FatigueAlertType } from "@nexia/shared/types/training";
 import { useGetTrainerClientsQuery } from "@nexia/shared/api/clientsApi";
 import type { RootState } from "@nexia/shared/store";
@@ -33,6 +35,8 @@ import {
 
 export const PriorityAlertsWidget: React.FC = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const isLg = useIsLgViewport();
     const { isAuthenticated } = useSelector((state: RootState) => state.auth);
     const { alerts, isLoading: isLoadingAlerts } = useDashboardAlerts();
     const { data: trainerProfile } = useGetCurrentTrainerProfileQuery(undefined, {
@@ -79,10 +83,14 @@ export const PriorityAlertsWidget: React.FC = () => {
     const handleAlertClick = useCallback(
         (clientId: number) => {
             if (!validClientIds.has(clientId)) return;
-            navigate(`/dashboard/clients/${clientId}?focus=alerts`);
+            openClientFile(navigate, location, `/dashboard/clients/${clientId}?focus=alerts`);
         },
-        [navigate, validClientIds],
+        [location, navigate, validClientIds],
     );
+
+    if (!isLg && !isLoadingAlerts && validAlerts.length === 0) {
+        return null;
+    }
 
     if (isLoadingAlerts) {
         return (

@@ -3,7 +3,8 @@
  */
 
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { returnToStateFromView } from "@/lib/sessionDetailNavigation";
 import { Button } from "@/components/ui/buttons";
 import {
     CLIENT_LIST_LEFT_NAME,
@@ -33,6 +34,7 @@ interface LeftClientsSectionProps {
 
 export const LeftClientsSection: React.FC<LeftClientsSectionProps> = ({ orgId, people }) => {
     const [pending, setPending] = useState<LeftPerson | null>(null);
+    const location = useLocation();
 
     if (people.length === 0) return null;
 
@@ -51,6 +53,7 @@ export const LeftClientsSection: React.FC<LeftClientsSectionProps> = ({ orgId, p
                             </p>
                             <Link
                                 to={`/dashboard/clients/${person.id}`}
+                                state={returnToStateFromView(location)}
                                 className={CLIENT_LIST_LEFT_RECORD_LINK}
                             >
                                 {LEFT_VIEW_RECORD}

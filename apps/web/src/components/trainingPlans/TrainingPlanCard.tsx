@@ -6,7 +6,7 @@
  */
 
 import React, { useMemo, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useOpenClientFile } from "@/hooks/useClientFileNavigate";
 import { Check } from "lucide-react";
 import { ClientAvatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/buttons";
@@ -64,7 +64,7 @@ export const TrainingPlanCard: React.FC<TrainingPlanCardProps> = ({
     client,
     clientDisplayName,
 }) => {
-    const navigate = useNavigate();
+    const openClientFile = useOpenClientFile();
 
     const sessionsTotal = plan.sessions_total ?? 0;
     const sessionsCompleted = plan.sessions_completed ?? 0;
@@ -138,8 +138,8 @@ export const TrainingPlanCard: React.FC<TrainingPlanCardProps> = ({
 
     const openPlan = useCallback((): void => {
         if (plan.client_id == null) return;
-        navigate(`/dashboard/clients/${plan.client_id}?tab=planning`);
-    }, [navigate, plan.client_id]);
+        openClientFile(`/dashboard/clients/${plan.client_id}?tab=planning`);
+    }, [openClientFile, plan.client_id]);
 
     const planTitle = plan.name?.trim() || "Plan sin nombre";
     const dateRangeLabel = formatPlanDateRange(plan.start_date, plan.end_date);

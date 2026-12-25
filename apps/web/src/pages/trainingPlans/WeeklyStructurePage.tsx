@@ -76,7 +76,9 @@ export const WeeklyStructurePage: React.FC = () => {
             return;
         }
         if (plan?.client_id) {
-            navigate(`/dashboard/clients/${plan.client_id}?tab=planning&plan=${planId}`);
+            navigate(`/dashboard/clients/${plan.client_id}?tab=planning&plan=${planId}`, {
+                state: location.state,
+            });
         } else {
             navigate(`/dashboard/training-plans/${planId}`);
         }

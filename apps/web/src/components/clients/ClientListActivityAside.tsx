@@ -3,7 +3,7 @@
  */
 
 import React, { useCallback, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useOpenClientFile } from "@/hooks/useClientFileNavigate";
 import type { RecentActivityItem } from "@nexia/shared/types/client";
 import { LoadingSpinner } from "@/components/ui/feedback";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
@@ -51,15 +51,15 @@ export const ClientListActivityAside: React.FC<ClientListActivityAsideProps> = (
     items,
     isLoading = false,
 }) => {
-    const navigate = useNavigate();
+    const openClientFile = useOpenClientFile();
     const safeItems = useMemo(() => items.slice(0, 10), [items]);
 
     const handleClick = useCallback(
         (item: RecentActivityItem) => {
             const href = activityHref(item);
-            if (href) navigate(href);
+            if (href) openClientFile(href);
         },
-        [navigate],
+        [openClientFile],
     );
 
     return (

@@ -32,19 +32,19 @@ describe("nexiaSegmentedScrollMaskClass", () => {
 
     it("al inicio el degradado empieza opaco", () => {
         const mask = nexiaSegmentedScrollMaskClass({ start: false, end: true });
-        expect(mask).toContain("to_right,black,black_calc(100%-12px),transparent");
-        expect(mask).not.toContain("transparent,black_12px");
+        expect(mask).toContain("to_right,black,black_calc(100%-16px),transparent");
+        expect(mask).not.toContain("transparent,black_16px");
     });
 
     it("al final desvanece el inicio y deja el extremo opaco", () => {
         const mask = nexiaSegmentedScrollMaskClass({ start: true, end: false });
-        expect(mask).toContain("to_right,transparent,black_12px,black)");
-        expect(mask).not.toContain("calc(100%-12px)");
+        expect(mask).toContain("to_right,transparent,black_16px,black)");
+        expect(mask).not.toContain("calc(100%-16px)");
     });
 
     it("en el medio desvanece los dos bordes", () => {
         expect(nexiaSegmentedScrollMaskClass({ start: true, end: true })).toContain(
-            "transparent,black_12px,black_calc(100%-12px),transparent",
+            "transparent,black_16px,black_calc(100%-16px),transparent",
         );
     });
 });

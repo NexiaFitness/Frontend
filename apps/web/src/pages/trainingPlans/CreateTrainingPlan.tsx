@@ -13,7 +13,8 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useScrollDashboardWhenReady } from "@/hooks/useScrollDashboardWhenReady";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { openClientFile } from "@/lib/clientFileNavigation";
 import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
 import { Button } from "@/components/ui/buttons";
 import { useToast } from "@/components/ui/feedback";
@@ -142,6 +143,7 @@ function formatDate(dateString: string | null | undefined): string {
 
 export const CreateTrainingPlan: React.FC = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const [searchParams] = useSearchParams();
     const { showSuccess, showError } = useToast();
 
@@ -329,7 +331,11 @@ export const CreateTrainingPlan: React.FC = () => {
 
             setTimeout(() => {
                 if (clientId) {
-                    navigate(`/dashboard/clients/${clientId}?tab=planning&plan=${result.id}`);
+                    openClientFile(
+                        navigate,
+                        location,
+                        `/dashboard/clients/${clientId}?tab=planning&plan=${result.id}`,
+                    );
                 } else {
                     navigate(`/dashboard/training-plans/${result.id}`);
                 }

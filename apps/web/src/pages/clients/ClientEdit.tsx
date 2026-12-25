@@ -10,9 +10,9 @@
  * @since v4.5.0
  */
 
-import React from "react";
+import React, { useState } from "react";
 import { useScrollDashboardWhenReady } from "@/hooks/useScrollDashboardWhenReady";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { LoadingSpinner } from "@/components/ui/feedback/LoadingSpinner";
 import { Alert } from "@/components/ui/feedback/Alert";
 import { useGetClientQuery } from "@nexia/shared/api/clientsApi";
@@ -24,11 +24,23 @@ import { useClientServiceStatus } from "@/hooks/clients/useClientServiceStatus";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PageTitle } from "@/components/dashboard/shared/PageTitle";
 import { PLATFORM_ONBOARDING_PAGE_EYEBROW } from "@/components/ui/forms/platformFormPresentation";
+import { CLIENT_EDIT_PAGE } from "@/components/clients/detail/clientHeaderPresentation";
+import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
+import { DiscardUnsavedChangesModal } from "@/components/ui/modals";
+import { useDashboardScreenBack } from "@/hooks/useDashboardScreenBack";
+import { useUnsavedLeaveGuard } from "@/hooks/useUnsavedLeaveGuard";
+import { navigateDashboardBack } from "@/lib/sessionDetailNavigation";
+
 export const ClientEdit: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const location = useLocation();
     const clientId = parseInt(id || "0", 10);
     const clientIsLeft = useClientServiceStatus(clientId) === "left";
+    const filePath = `/dashboard/clients/${clientId}`;
+    const goBack = useDashboardScreenBack(filePath);
+    const [formDirty, setFormDirty] = useState(false);
+    const leaveGuard = useUnsavedLeaveGuard(formDirty);
 
     const { data: client, isLoading, error } = useGetClientQuery(clientId, {
         skip: !id || isNaN(clientId),
@@ -71,26 +83,32 @@ export const ClientEdit: React.FC = () => {
         );
     }
 
-    // Success handler
     const handleSuccess = () => {
-        navigate(`/dashboard/clients/${clientId}`);
+        leaveGuard.leaveWithoutAsking(() => {
+            navigateDashboardBack(navigate, location.state, filePath);
+        });
     };
 
     // Handler para desvincular cliente
     const handleUnlinkSuccess = () => {
-        navigate("/dashboard/clients", { replace: true });
+        leaveGuard.leaveWithoutAsking(() => {
+            navigate("/dashboard/clients", { replace: true });
+        });
     };
 
     const breadcrumbItems = [
         { label: "Dashboard", path: "/dashboard" },
         { label: "Clientes", path: "/dashboard/clients" },
-        { label: `${client.nombre} ${client.apellidos}`, path: `/dashboard/clients/${clientId}` },
+        { label: `${client.nombre} ${client.apellidos}`, path: filePath },
         { label: "Editar perfil", active: true },
     ];
 
     return (
-        <div className="space-y-8 pb-8 pt-1">
+        <div className={CLIENT_EDIT_PAGE}>
             <div className="flex min-w-0 flex-col gap-4">
+                <div className="lg:hidden">
+                    <PlatformHeaderBackButton onClick={goBack} />
+                </div>
                 <Breadcrumbs items={breadcrumbItems} />
                 <p className={PLATFORM_ONBOARDING_PAGE_EYEBROW}>Onboarding · Cliente</p>
                 <PageTitle
@@ -101,14 +119,22 @@ export const ClientEdit: React.FC = () => {
 
             {clientIsLeft ? null : (
                 <>
-                    <ClientEditForm client={client} onSuccess={handleSuccess} />
+                    <ClientEditForm
+                        client={client}
+                        onSuccess={handleSuccess}
+                        onDirtyChange={setFormDirty}
+                    />
                     <ClientEquipmentSection clientId={clientId} />
                 </>
             )}
 
             <ClientServiceZone client={client} onUnlink={handleUnlinkSuccess} />
+
+            <DiscardUnsavedChangesModal
+                isOpen={leaveGuard.isAsking}
+                onConfirm={leaveGuard.discard}
+                onCancel={leaveGuard.stay}
+            />
         </div>
     );
 };
-
-

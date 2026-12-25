@@ -42,6 +42,6 @@ describe("SegmentedScroll", () => {
         expect(el.className).toContain(
             nexiaSegmentedScrollMaskClass({ start: false, end: true }),
         );
-        expect(el.className).not.toContain("transparent,black_12px");
+        expect(el.className).not.toContain("transparent,black_16px");
     });
 });

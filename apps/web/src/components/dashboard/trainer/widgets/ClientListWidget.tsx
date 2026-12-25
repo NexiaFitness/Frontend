@@ -4,6 +4,7 @@
 
 import React, { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { useOpenClientFile } from "@/hooks/useClientFileNavigate";
 import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
 import {
     useGetClientsWithMetricsQuery,
@@ -28,6 +29,7 @@ import {
 
 export const ClientListWidget: React.FC = () => {
     const navigate = useNavigate();
+    const openClientFile = useOpenClientFile();
     const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
     const isTrainerScope = user?.role === "trainer" || user?.role === "admin";
     const { data: trainerProfile } = useGetCurrentTrainerProfileQuery(undefined, {
@@ -87,7 +89,7 @@ export const ClientListWidget: React.FC = () => {
                             key={client.id}
                             client={client}
                             hasRecentActivity={activeClientIds.has(client.id)}
-                            onClick={() => navigate(`/dashboard/clients/${client.id}`)}
+                            onClick={() => openClientFile(`/dashboard/clients/${client.id}`)}
                         />
                     ))}
                 </div>

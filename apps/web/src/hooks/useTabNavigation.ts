@@ -52,6 +52,11 @@ export interface UseTabNavigationOptions<T extends string> {
      * Si el query coincide con una clave, se reemplaza en la URL por el valor canónico.
      */
     tabAliases?: Partial<Record<string, T>>;
+    /**
+     * Si true, cambiar de tab reemplaza la URL. El atrás del navegador sale de
+     * la pantalla, no recorre pestañas. La ficha de cliente lo usa.
+     */
+    replaceHistory?: boolean;
 }
 
 export interface UseTabNavigationReturn<T extends string> {
@@ -92,6 +97,7 @@ export function useTabNavigation<T extends string>(
         paramName = "tab",
         updateUrl = true,
         tabAliases,
+        replaceHistory = false,
     } = options;
 
     const [searchParams, setSearchParams] = useSearchParams();
@@ -144,7 +150,7 @@ export function useTabNavigation<T extends string>(
         if (!pair || !validTabs.includes(pair.canonical)) return;
         const next = new URLSearchParams(searchParams);
         next.set(paramName, pair.canonical);
-        setSearchParams(next, { replace: true });
+        setSearchParams(next, { replace: true, state: location.state });
     }, [
         updateUrl,
         tabAliases,
@@ -153,6 +159,7 @@ export function useTabNavigation<T extends string>(
         paramName,
         setSearchParams,
         validTabs,
+        location.state,
     ]);
 
     const [activeTab, setActiveTabState] = useState<T>(getInitialTab);
@@ -190,10 +197,13 @@ export function useTabNavigation<T extends string>(
             if (updateUrl) {
                 const newSearchParams = new URLSearchParams(searchParams);
                 newSearchParams.set(paramName, tab);
-                setSearchParams(newSearchParams);
+                setSearchParams(newSearchParams, {
+                    replace: replaceHistory,
+                    state: location.state,
+                });
             }
         },
-        [validTabs, updateUrl, searchParams, paramName, setSearchParams]
+        [validTabs, updateUrl, searchParams, paramName, setSearchParams, replaceHistory, location.state]
     );
 
     const isValid = validTabs.includes(activeTab);

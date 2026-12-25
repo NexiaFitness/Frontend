@@ -8,6 +8,7 @@ import { Trash2 } from "lucide-react";
 import { useClientDetailHomeNavigation } from "@/hooks/clients/useClientDetailHomeNavigation";
 import type { Client } from "@nexia/shared/types/client";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
 import type { BlockAuthorMode } from "./blockAuthoringModel";
 import {
     buildBlockAuthoringBreadcrumbs,
@@ -83,6 +84,9 @@ export const BlockAuthoringFocusHeader: React.FC<Props> = ({
             className={cn(AUTHORING_FOCUS_SHELL_CLASS, "scroll-mt-4")}
             data-testid="block-authoring-focus-header"
         >
+            <div className="lg:hidden">
+                <PlatformHeaderBackButton onClick={onExit} />
+            </div>
             <Breadcrumbs items={breadcrumbItems} />
 
             <div className={AUTHORING_FOCUS_TOP_ROW_CLASS}>

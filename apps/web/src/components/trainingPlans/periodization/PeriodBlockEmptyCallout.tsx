@@ -6,7 +6,9 @@
  */
 
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { isTrainerClientFilePath } from "@/lib/clientFileNavigation";
+import { returnToStateFromView } from "@/lib/sessionDetailNavigation";
 import { cn } from "@/lib/utils";
 import { PeriodBlockEmptyIconDecoration } from "./PeriodBlockEmptyIconDecoration";
 import {
@@ -36,6 +38,8 @@ export const PeriodBlockEmptyCallout: React.FC<PeriodBlockEmptyCalloutProps> = (
     const showPlanningCta =
         action == null && clientId != null && clientId > 0;
     const planningHref = showPlanningCta ? `/dashboard/clients/${clientId}?tab=planning` : "";
+    const location = useLocation();
+    const stayOnFile = isTrainerClientFilePath(location.pathname);
 
     return (
         <div
@@ -54,7 +58,12 @@ export const PeriodBlockEmptyCallout: React.FC<PeriodBlockEmptyCalloutProps> = (
                 <div className="flex flex-wrap items-center justify-center gap-2">{action}</div>
             ) : (
                 showPlanningCta && (
-                    <Link to={planningHref} className={periodBlockEmptyCalloutOutlineCtaClassName}>
+                    <Link
+                        to={planningHref}
+                        replace={stayOnFile}
+                        state={stayOnFile ? location.state : returnToStateFromView(location)}
+                        className={periodBlockEmptyCalloutOutlineCtaClassName}
+                    >
                         Ir a planificación
                     </Link>
                 )

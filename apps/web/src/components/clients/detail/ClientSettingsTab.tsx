@@ -16,7 +16,8 @@
  */
 
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { returnToStateFromView } from "@/lib/sessionDetailNavigation";
 import type { Client } from "@nexia/shared/types/client";
 import { Button } from "@/components/ui/buttons";
 import { TYPOGRAPHY } from "@/utils/typography";
@@ -32,9 +33,12 @@ export const ClientSettingsTab: React.FC<ClientSettingsTabProps> = ({
     onDelete,
 }) => {
     const navigate = useNavigate();
+    const location = useLocation();
 
     const handleEdit = () => {
-        navigate(`/dashboard/clients/${client.id}/edit`);
+        navigate(`/dashboard/clients/${client.id}/edit`, {
+            state: returnToStateFromView(location),
+        });
     };
 
     return (

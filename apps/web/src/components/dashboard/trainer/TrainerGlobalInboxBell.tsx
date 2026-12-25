@@ -7,7 +7,7 @@ import { Bell } from "lucide-react";
 import { useTrainerInbox } from "@nexia/shared/hooks/dashboard/useTrainerInbox";
 import {
     CLIENT_INBOX_BELL_BADGE,
-    CLIENT_INBOX_BELL_BUTTON,
+    TRAINER_GLOBAL_INBOX_BELL_BUTTON,
 } from "@/components/clients/detail/clientInboxPresentation";
 import { TrainerInboxPanel } from "@/components/clients/detail/TrainerInboxPanel";
 
@@ -25,7 +25,7 @@ export const TrainerGlobalInboxBell: React.FC = () => {
             <button
                 type="button"
                 onClick={() => setPanelOpen(true)}
-                className={CLIENT_INBOX_BELL_BUTTON}
+                className={TRAINER_GLOBAL_INBOX_BELL_BUTTON}
                 aria-label={ariaLabel}
                 data-testid="trainer-global-inbox-bell"
             >

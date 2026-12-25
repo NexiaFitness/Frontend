@@ -3,7 +3,7 @@
  */
 
 import React, { useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigateClientFileHref } from "@/hooks/useClientFileNavigate";
 import type { TrainingPlan } from "@nexia/shared/types/training";
 import { Button } from "@/components/ui/buttons";
 import { LoadingSpinner } from "@/components/ui/feedback/LoadingSpinner";
@@ -32,7 +32,7 @@ export const ClientPlansSection: React.FC<ClientPlansSectionProps> = ({
     onViewPlan,
     embedded = false,
 }) => {
-    const navigate = useNavigate();
+    const navigateClientFile = useNavigateClientFileHref();
 
     const sortedPlans = useMemo(
         () => sortClientTrainingPlansForDisplay(trainingPlans ?? []),
@@ -62,7 +62,7 @@ export const ClientPlansSection: React.FC<ClientPlansSectionProps> = ({
         if (onViewPlan) {
             onViewPlan(planId);
         } else {
-            navigate(`/dashboard/clients/${clientId}?tab=planning&plan=${planId}`);
+            navigateClientFile(`/dashboard/clients/${clientId}?tab=planning&plan=${planId}`);
         }
     };
 

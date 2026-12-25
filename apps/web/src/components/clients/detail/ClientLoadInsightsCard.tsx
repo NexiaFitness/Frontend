@@ -171,6 +171,8 @@ export const ClientLoadInsightsCard: React.FC<ClientLoadInsightsCardProps> = ({ 
                     {extraSignals > 0 && (
                         <Link
                             to={`/dashboard/clients/${clientId}?tab=progress&subtab=performance`}
+                            replace
+                            state={location.state}
                             className="text-xs font-medium text-primary hover:underline"
                         >
                             +{extraSignals} señales más — ver historial gym
@@ -205,6 +207,8 @@ export const ClientLoadInsightsCard: React.FC<ClientLoadInsightsCardProps> = ({ 
                     {data.data_source !== "legacy" && (
                         <Link
                             to={`/dashboard/clients/${clientId}?tab=progress&subtab=performance`}
+                            replace
+                            state={location.state}
                             className="text-xs font-medium text-primary hover:underline"
                         >
                             Ver historial por ejercicio
