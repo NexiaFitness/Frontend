@@ -141,7 +141,7 @@ export function useSubTabNavigation<T extends string>(
             if (updateUrl) {
                 const newSearchParams = new URLSearchParams(searchParams);
                 newSearchParams.set(paramName, subTab);
-                setSearchParams(newSearchParams, { replace: true });
+                setSearchParams(newSearchParams);
             }
         },
         [

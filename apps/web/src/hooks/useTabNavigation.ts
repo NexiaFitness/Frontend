@@ -190,7 +190,7 @@ export function useTabNavigation<T extends string>(
             if (updateUrl) {
                 const newSearchParams = new URLSearchParams(searchParams);
                 newSearchParams.set(paramName, tab);
-                setSearchParams(newSearchParams, { replace: true });
+                setSearchParams(newSearchParams);
             }
         },
         [validTabs, updateUrl, searchParams, paramName, setSearchParams]
