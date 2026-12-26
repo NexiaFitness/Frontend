@@ -11,4 +11,3 @@ export { ClientProgressTab } from "./ClientProgressTab";
 export { ClientSetHistoryPanel } from "./ClientSetHistoryPanel";
 export { ClientSessionsTab } from "./ClientSessionsTab";
 export { ClientNutritionTab } from "./ClientNutritionTab";
-export { ClientSettingsTab } from "./ClientSettingsTab";

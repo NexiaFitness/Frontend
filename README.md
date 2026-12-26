@@ -166,12 +166,10 @@ frontend/
 │       │   │   │   │   ├── ClientOverviewTab.tsx
 │       │   │   │   │   ├── ClientProgressTab.tsx
 │       │   │   │   │   ├── ClientSessionsTab.tsx
-│       │   │   │   │   ├── ClientSettingsTab.tsx
 │       │   │   │   │   ├── ClientTestingTab.tsx
 │       │   │   │   │   ├── ProgressForm.tsx
 │       │   │   │   │   ├── __tests__
 │       │   │   │   │   │   ├── ClientOverviewTab.test.tsx
-│       │   │   │   │   │   ├── ClientSettingsTab.test.tsx
 │       │   │   │   │   │   └── ProgressForm.test.tsx
 │       │   │   │   │   └── index.ts
 │   │   │   │   ├── fatigue/                     # Fatigue alerts components
