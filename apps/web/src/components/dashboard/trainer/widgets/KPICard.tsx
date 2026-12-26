@@ -29,6 +29,7 @@ import {
     TRAINER_DASHBOARD_KPI_TREND_UP,
     TRAINER_DASHBOARD_KPI_VALUE,
 } from "@/components/dashboard/trainer/trainerDashboardPresentation";
+import { TRAINER_HOME_KPI_COMPACT as COMPACT } from "@/components/dashboard/trainer/trainerHomePresentation";
 
 export type KPICardColor = "primary" | "success" | "warning" | "destructive" | "info";
 
@@ -41,13 +42,21 @@ interface KPICardProps {
     color?: KPICardColor;
     isLoading?: boolean;
     className?: string;
+    /** Bajo lg, versión corta: el Inicio la usa para que las cifras no saquen el día de la pantalla. */
+    compactBelowLg?: boolean;
 }
 
-function TrendBadge({ trend }: { trend: string }) {
+function TrendBadge({ trend, textClassName }: { trend: string; textClassName?: string }) {
     const trendNum = trainerDashboardTrendNumber(trend);
     if (trendNum == null || !trainerDashboardTrendIsNumeric(trend)) {
         return (
-            <span className={cn(TRAINER_DASHBOARD_KPI_TREND, "min-w-0 shrink whitespace-normal font-medium")}>
+            <span
+                className={cn(
+                    TRAINER_DASHBOARD_KPI_TREND,
+                    "min-w-0 shrink whitespace-normal font-medium",
+                    textClassName,
+                )}
+            >
                 <span className={TRAINER_DASHBOARD_KPI_TREND_NEUTRAL}>{trend}</span>
             </span>
         );
@@ -83,13 +92,16 @@ export const KPICard: React.FC<KPICardProps> = ({
     color = "primary",
     isLoading,
     className,
+    compactBelowLg = false,
 }) => {
+    const compact = compactBelowLg ? COMPACT : null;
+
     if (isLoading) {
         return (
-            <div className={cn(TRAINER_DASHBOARD_KPI_CARD, "animate-pulse", className)}>
+            <div className={cn(TRAINER_DASHBOARD_KPI_CARD, compact?.shell, "animate-pulse", className)}>
                 <NexiaGlassAccentRim />
                 <div className={TRAINER_DASHBOARD_KPI_BODY}>
-                    <div className={cn(TRAINER_DASHBOARD_KPI_TEXT_STACK, "flex-1")}>
+                    <div className={cn(TRAINER_DASHBOARD_KPI_TEXT_STACK, compact?.stack, "flex-1")}>
                         <div className="h-3 w-20 rounded bg-muted/50" />
                         <div className="h-8 w-14 rounded bg-muted/50" />
                         <div className={TRAINER_DASHBOARD_KPI_FOOTER_ROW}>
@@ -97,7 +109,7 @@ export const KPICard: React.FC<KPICardProps> = ({
                             <div className="h-3 w-10 rounded bg-muted/40" />
                         </div>
                     </div>
-                    <div className={cn(TRAINER_DASHBOARD_KPI_ICON_WRAP, "size-10 animate-pulse bg-muted/40")} />
+                    <div className={cn(TRAINER_DASHBOARD_KPI_ICON_WRAP, compact?.icon, "size-10 animate-pulse bg-muted/40")} />
                 </div>
             </div>
         );
@@ -106,24 +118,26 @@ export const KPICard: React.FC<KPICardProps> = ({
     const hasTrend = trend.length > 0;
 
     return (
-        <article className={cn(TRAINER_DASHBOARD_KPI_CARD, className)}>
+        <article className={cn(TRAINER_DASHBOARD_KPI_CARD, compact?.shell, className)}>
             <NexiaGlassAccentRim />
             <div className={TRAINER_DASHBOARD_KPI_BODY}>
-                <div className={TRAINER_DASHBOARD_KPI_TEXT_STACK}>
-                    <p className={TRAINER_DASHBOARD_KPI_LABEL}>{label}</p>
-                    <p className={TRAINER_DASHBOARD_KPI_VALUE}>{value}</p>
+                <div className={cn(TRAINER_DASHBOARD_KPI_TEXT_STACK, compact?.stack)}>
+                    <p className={cn(TRAINER_DASHBOARD_KPI_LABEL, compact?.label)}>{label}</p>
+                    <p className={cn(TRAINER_DASHBOARD_KPI_VALUE, compact?.value)}>{value}</p>
                     {hasTrend ? (
                         <div className={TRAINER_DASHBOARD_KPI_FOOTER_ROW}>
                             <span className={TRAINER_DASHBOARD_KPI_FOOTER_INNER}>
-                                <span className={TRAINER_DASHBOARD_KPI_DESCRIPTION}>{description}</span>
-                                <TrendBadge trend={trend} />
+                                <span className={cn(TRAINER_DASHBOARD_KPI_DESCRIPTION, compact?.description)}>
+                                    {description}
+                                </span>
+                                <TrendBadge trend={trend} textClassName={compact?.trendText} />
                             </span>
                         </div>
                     ) : (
-                        <p className={TRAINER_DASHBOARD_KPI_DESCRIPTION_SOLO}>{description}</p>
+                        <p className={cn(TRAINER_DASHBOARD_KPI_DESCRIPTION_SOLO, compact?.description)}>{description}</p>
                     )}
                 </div>
-                <div className={cn(TRAINER_DASHBOARD_KPI_ICON_WRAP, TRAINER_DASHBOARD_KPI_COLOR[color])}>
+                <div className={cn(TRAINER_DASHBOARD_KPI_ICON_WRAP, compact?.icon, TRAINER_DASHBOARD_KPI_COLOR[color])}>
                     <Icon className={TRAINER_DASHBOARD_KPI_ICON} aria-hidden />
                 </div>
             </div>

@@ -2,8 +2,8 @@
  * TrainerDashboard.tsx — Panel principal del entrenador (premium).
  *
  * Doc: DESIGN_PREMIUM.md · trainerDashboardPresentation.ts
- * Bajo lg el DOM es atención → hoy → clientes → KPI. En lg+ la rejilla
- * recupera el orden de escritorio. Hoy incluye citas en todos los anchos.
+ * Un solo orden en todos los anchos: cifras, atención y dos columnas (hoy y clientes; actividad
+ * y facturación) que en el móvil se apilan. Las alturas no se igualan: ver trainerHomePresentation.
  */
 
 import React, { useState, useEffect } from "react";
@@ -24,21 +24,18 @@ import {
     TRAINER_DASHBOARD_ERROR,
     TRAINER_DASHBOARD_ERROR_TEXT,
     TRAINER_DASHBOARD_GLOW,
-    TRAINER_DASHBOARD_HOME,
-    TRAINER_DASHBOARD_HOME_ACTIVITY,
-    TRAINER_DASHBOARD_HOME_ALERTS,
-    TRAINER_DASHBOARD_HOME_BILLING,
-    TRAINER_DASHBOARD_HOME_CLIENTS,
-    TRAINER_DASHBOARD_HOME_ERROR,
-    TRAINER_DASHBOARD_HOME_KPI,
-    TRAINER_DASHBOARD_HOME_TODAY,
-    TRAINER_DASHBOARD_KPI_GRID,
     TRAINER_DASHBOARD_PAGE,
     TRAINER_DASHBOARD_STACK,
     trainerDashboardAdherenceValue,
     trainerDashboardSatisfactionValue,
     trainerDashboardTrendLabel,
 } from "@/components/dashboard/trainer/trainerDashboardPresentation";
+import {
+    TRAINER_HOME,
+    TRAINER_HOME_COLUMN,
+    TRAINER_HOME_COLUMNS,
+    TRAINER_HOME_KPI_GRID,
+} from "@/components/dashboard/trainer/trainerHomePresentation";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import {
     useClientStats,
@@ -88,80 +85,75 @@ export const TrainerDashboard: React.FC = () => {
                 <EmailVerificationBanner user={user} />
                 <CompleteProfileBanner user={user} isProfileComplete={isProfileComplete} />
 
-                <div className={TRAINER_DASHBOARD_HOME}>
-                    <div className={TRAINER_DASHBOARD_HOME_ALERTS}>
-                        <PriorityAlertsWidget />
-                    </div>
-
-                    <div className={TRAINER_DASHBOARD_HOME_TODAY}>
-                        <TodaySessionsWidget />
-                    </div>
-
-                    <div className={TRAINER_DASHBOARD_HOME_CLIENTS}>
-                        <ClientListWidget />
-                    </div>
-
-                    <div className={TRAINER_DASHBOARD_HOME_KPI}>
-                        <div className={TRAINER_DASHBOARD_KPI_GRID}>
-                            <KPICard
-                                value={getTotalClients()}
-                                trend=""
-                                label="Total de Clientes"
-                                description="en el contexto activo"
-                                icon={Users}
-                                color="primary"
-                                isLoading={isLoadingStats}
-                            />
-                            <KPICard
-                                value={clientImprovement.value}
-                                trend={trainerDashboardTrendLabel(clientImprovement.trend)}
-                                label={clientImprovement.label}
-                                description={clientImprovement.description}
-                                icon={TrendingUp}
-                                color="success"
-                                isLoading={clientImprovement.isLoading}
-                            />
-                            <KPICard
-                                value={trainerDashboardSatisfactionValue(
-                                    clientSatisfaction.rating,
-                                    clientSatisfaction.periodReady,
-                                )}
-                                trend={
-                                    clientSatisfaction.periodReady
-                                        ? trainerDashboardTrendLabel(clientSatisfaction.trend)
-                                        : ""
-                                }
-                                label="Satisfacción del Cliente"
-                                description={TRAINER_DASHBOARD_COPY.window28}
-                                icon={Smile}
-                                color="info"
-                                isLoading={clientSatisfaction.isLoading}
-                            />
-                            <KPICard
-                                value={trainerDashboardAdherenceValue(planAdherence.value, planAdherence.status)}
-                                trend={trainerDashboardTrendLabel(planAdherence.trend)}
-                                label="Adherencia al Plan"
-                                description={TRAINER_DASHBOARD_COPY.window28}
-                                icon={ClipboardCheck}
-                                color="primary"
-                                isLoading={planAdherence.isLoading}
-                            />
-                        </div>
+                <div className={TRAINER_HOME}>
+                    <div className={TRAINER_HOME_KPI_GRID}>
+                        <KPICard
+                            compactBelowLg
+                            value={getTotalClients()}
+                            trend=""
+                            label="Total de Clientes"
+                            description="en el contexto activo"
+                            icon={Users}
+                            color="primary"
+                            isLoading={isLoadingStats}
+                        />
+                        <KPICard
+                            compactBelowLg
+                            value={clientImprovement.value}
+                            trend={trainerDashboardTrendLabel(clientImprovement.trend)}
+                            label={clientImprovement.label}
+                            description={clientImprovement.description}
+                            icon={TrendingUp}
+                            color="success"
+                            isLoading={clientImprovement.isLoading}
+                        />
+                        <KPICard
+                            compactBelowLg
+                            value={trainerDashboardSatisfactionValue(
+                                clientSatisfaction.rating,
+                                clientSatisfaction.periodReady,
+                            )}
+                            trend={
+                                clientSatisfaction.periodReady
+                                    ? trainerDashboardTrendLabel(clientSatisfaction.trend)
+                                    : ""
+                            }
+                            label="Satisfacción del Cliente"
+                            description={TRAINER_DASHBOARD_COPY.window28}
+                            icon={Smile}
+                            color="info"
+                            isLoading={clientSatisfaction.isLoading}
+                        />
+                        <KPICard
+                            compactBelowLg
+                            value={trainerDashboardAdherenceValue(planAdherence.value, planAdherence.status)}
+                            trend={trainerDashboardTrendLabel(planAdherence.trend)}
+                            label="Adherencia al Plan"
+                            description={TRAINER_DASHBOARD_COPY.window28}
+                            icon={ClipboardCheck}
+                            color="primary"
+                            isLoading={planAdherence.isLoading}
+                        />
                     </div>
 
                     {isErrorStats ? (
-                        <div className={cn(TRAINER_DASHBOARD_ERROR, TRAINER_DASHBOARD_HOME_ERROR)}>
+                        <div className={TRAINER_DASHBOARD_ERROR}>
                             <NexiaGlassAccentRim />
                             <p className={TRAINER_DASHBOARD_ERROR_TEXT}>{TRAINER_DASHBOARD_COPY.statsError}</p>
                         </div>
                     ) : null}
 
-                    <div className={TRAINER_DASHBOARD_HOME_ACTIVITY}>
-                        <RecentActivityWidget />
-                    </div>
+                    <PriorityAlertsWidget />
 
-                    <div className={TRAINER_DASHBOARD_HOME_BILLING}>
-                        <BillingWidget />
+                    <div className={TRAINER_HOME_COLUMNS}>
+                        <div className={TRAINER_HOME_COLUMN}>
+                            <TodaySessionsWidget />
+                            <ClientListWidget />
+                        </div>
+                        <div className={TRAINER_HOME_COLUMN}>
+                            <RecentActivityWidget />
+                            <BillingWidget />
+                        </div>
                     </div>
                 </div>
             </div>

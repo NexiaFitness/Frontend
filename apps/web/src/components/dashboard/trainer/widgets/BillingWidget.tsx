@@ -1,29 +1,17 @@
 /**
- * BillingWidget — Facturación del dashboard. Aún no hay cobros: estado vacío.
+ * BillingWidget.tsx — Facturación del Inicio. Aún no hay cobros: título y una línea.
  * Contexto: el endpoint de cifras fijas no se llama desde aquí.
- * Notas: mismo cristal y título que el resto de tarjetas del dashboard.
+ * Notas de mantenimiento: compacta mientras no haya datos; al haberlos, usa TrainerHomeCard.
+ * @author Frontend Team
+ * @since v6.2.0
  */
 
 import React from "react";
-import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
-import {
-    TRAINER_DASHBOARD_COPY,
-    TRAINER_DASHBOARD_WIDGET,
-    TRAINER_DASHBOARD_WIDGET_EMPTY_INLINE,
-    TRAINER_DASHBOARD_WIDGET_HEADER,
-    TRAINER_DASHBOARD_WIDGET_TITLE,
-} from "@/components/dashboard/trainer/trainerDashboardPresentation";
+import { TRAINER_DASHBOARD_COPY } from "@/components/dashboard/trainer/trainerDashboardPresentation";
+import { TrainerHomeCard } from "./TrainerHomeCard";
 
-export const BillingWidget: React.FC = () => {
-    return (
-        <section className={TRAINER_DASHBOARD_WIDGET} aria-labelledby="trainer-billing-title">
-            <NexiaGlassAccentRim />
-            <div className={TRAINER_DASHBOARD_WIDGET_HEADER}>
-                <h2 id="trainer-billing-title" className={TRAINER_DASHBOARD_WIDGET_TITLE}>
-                    {TRAINER_DASHBOARD_COPY.billingTitle}
-                </h2>
-            </div>
-            <p className={TRAINER_DASHBOARD_WIDGET_EMPTY_INLINE}>{TRAINER_DASHBOARD_COPY.billingEmpty}</p>
-        </section>
-    );
-};
+export const BillingWidget: React.FC = () => (
+    <TrainerHomeCard title={TRAINER_DASHBOARD_COPY.billingTitle} className="gap-0">
+        <p className="-mt-1.5 pb-1.5 text-sm text-muted-foreground">{TRAINER_DASHBOARD_COPY.billingEmpty}</p>
+    </TrainerHomeCard>
+);
