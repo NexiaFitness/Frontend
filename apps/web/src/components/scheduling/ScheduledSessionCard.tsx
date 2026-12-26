@@ -1,19 +1,16 @@
 /**
- * ScheduledSessionCard.tsx — Una cita dentro de un día del calendario de la agenda.
- *
- * Contexto: ScheduledSessionCalendar. A 375 px la celda mide unos 44 px: solo cabe la hora, y el
- * cliente se lee en la lista de debajo (ScheduledSessionMonthList).
- * Notas: el estado va por color, con la leyenda del calendario; el lector de pantalla lo oye entero.
- *
- * @author NEXIA Frontend Team
- * @since v1.0.0
- * @updated v9.2.0 — Botón propio, hora completa, cliente y estado por color
+ * ScheduledSessionCard.tsx — Una cita dentro de un día del mes de escritorio.
+ * Contexto: ScheduledSessionCalendar. En la celda caben la hora y el cliente; el tipo va en el día.
+ * Notas de mantenimiento: el estado va por color y por el nombre accesible. La cancelada no se tacha:
+ * el color y la leyenda ya lo dicen, y el tachado partía el nombre.
+ * @author Frontend Team
+ * @since 9.3.0
  */
 
 import React from "react";
 import {
     appointmentClientLabel,
-    scheduledSessionTypeLabel,
+    SESSION_STATUS,
     type ScheduledSession,
 } from "@nexia/shared/types/scheduling";
 import { cn } from "@/lib/utils";
@@ -22,6 +19,12 @@ import {
     scheduledSessionHour,
     scheduledSessionStatus,
 } from "./scheduledSessionPresentation";
+import {
+    TRAINER_AGENDA_CHIP,
+    TRAINER_AGENDA_CHIP_CANCELLED,
+    TRAINER_AGENDA_CHIP_HOUR,
+    TRAINER_AGENDA_CHIP_NAME,
+} from "./trainerAgendaPresentation";
 
 interface ScheduledSessionCardProps {
     session: ScheduledSession;
@@ -30,27 +33,23 @@ interface ScheduledSessionCardProps {
 
 export const ScheduledSessionCard: React.FC<ScheduledSessionCardProps> = ({ session, onClick }) => {
     const client = appointmentClientLabel(session);
+    const isCancelled = session.status === SESSION_STATUS.CANCELLED;
     return (
         <button
             type="button"
-            onClick={onClick}
+            onClick={(event) => {
+                event.stopPropagation();
+                onClick();
+            }}
             aria-label={scheduledSessionAriaLabel(session)}
             className={cn(
-                "pointer-events-auto block w-full rounded border px-0.5 py-1 text-center transition-colors",
-                "hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                "md:px-1.5 md:text-left",
-                scheduledSessionStatus(session.status).cell
+                TRAINER_AGENDA_CHIP,
+                scheduledSessionStatus(session.status).cell,
+                isCancelled && TRAINER_AGENDA_CHIP_CANCELLED,
             )}
         >
-            <span className="block text-[10px] font-semibold leading-tight tabular-nums md:text-xs">
-                {scheduledSessionHour(session)}
-            </span>
-            <span className="hidden text-xs font-medium leading-tight text-foreground [overflow-wrap:anywhere] md:block">
-                {client}
-            </span>
-            <span className="hidden truncate text-[10px] leading-tight text-muted-foreground md:block">
-                {scheduledSessionTypeLabel(session.session_type)}
-            </span>
+            <span className={TRAINER_AGENDA_CHIP_HOUR}>{scheduledSessionHour(session)}</span>
+            <span className={TRAINER_AGENDA_CHIP_NAME}>{client}</span>
         </button>
     );
 };

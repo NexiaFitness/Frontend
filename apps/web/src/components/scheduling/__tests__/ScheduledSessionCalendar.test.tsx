@@ -1,7 +1,7 @@
 /**
- * ScheduledSessionCalendar.test.tsx — Cada cita dice con quién es, también en móvil.
+ * ScheduledSessionCalendar.test.tsx — El mes de escritorio elige el día y abre la cita.
  * @author Frontend Team
- * @since 9.2.0
+ * @since 9.3.0
  */
 
 import { fireEvent, render, screen, within } from "@testing-library/react";
@@ -33,40 +33,69 @@ function appointment(partial: Partial<ScheduledSession>): ScheduledSession {
     };
 }
 
-function calendar(sessions: ScheduledSession[], onSessionClick = vi.fn()) {
+function calendar(
+    sessions: ScheduledSession[],
+    onSessionClick = vi.fn(),
+    onSelectDay = vi.fn(),
+) {
     render(
         <ScheduledSessionCalendar
             sessions={sessions}
             currentMonth={new Date(2026, 11, 1)}
+            selectedDay="2026-12-23"
             onMonthChange={vi.fn()}
+            onSelectDay={onSelectDay}
             onSessionClick={onSessionClick}
         />,
     );
-    return onSessionClick;
+    return { onSessionClick, onSelectDay };
 }
 
 describe("ScheduledSessionCalendar", () => {
     it("la celda dice la hora y el cliente", () => {
         calendar([appointment({})]);
         const cell = screen.getByRole("button", {
-            name: "Editar cita: 10:00, Lia Costa, Entrenamiento, Agendada",
+            name: "Abrir cita: 10:00, Lia Costa, Entrenamiento, Agendada",
         });
         expect(within(cell).getByText("Lia Costa")).toBeInTheDocument();
     });
 
-    it("la lista del mes va por día y hora, y abre la cita", () => {
-        const late = appointment({ id: 2, client_name: "Ana Ruiz", start_time: "18:00:00" });
-        const last = appointment({ id: 3, client_name: "Noa Gil", scheduled_date: "2026-12-31" });
-        const open = calendar([last, late, appointment({})]);
+    it("pulsar el día lo elige, y no crea una cita", () => {
+        const { onSelectDay } = calendar([]);
+        fireEvent.click(screen.getByRole("button", { name: "Ver el 28 de diciembre" }));
+        expect(onSelectDay).toHaveBeenCalledWith("2026-12-28");
+    });
 
-        const rows = within(screen.getByRole("list", { name: "Citas del mes" })).getAllByRole("button");
-        expect(rows.map((row) => row.textContent)).toEqual([
-            expect.stringContaining("Lia Costa"),
-            expect.stringContaining("Ana Ruiz"),
-            expect.stringContaining("Noa Gil"),
+    it("la cita de la celda se abre", () => {
+        const session = appointment({});
+        const { onSessionClick } = calendar([session]);
+        fireEvent.click(
+            screen.getByRole("button", { name: "Abrir cita: 10:00, Lia Costa, Entrenamiento, Agendada" }),
+        );
+        expect(onSessionClick).toHaveBeenCalledWith(session);
+    });
+
+    it("la cancelada se ve y no cuenta como cita del mes", () => {
+        calendar([
+            appointment({}),
+            appointment({ id: 2, status: "cancelled", start_time: "18:00:00", client_name: "Ana Ruiz" }),
         ]);
-        fireEvent.click(rows[2]);
-        expect(open).toHaveBeenCalledWith(last);
+        expect(screen.getByText("1 cita este mes · 1 cancelada")).toBeInTheDocument();
+        expect(screen.getByText("Cancelada")).toBeInTheDocument();
+        expect(
+            screen.getByRole("button", { name: "Abrir cita: 18:00, Ana Ruiz, Entrenamiento, Cancelada" }).className,
+        ).not.toMatch(/line-through/);
+    });
+
+    it("si el día no cabe, el resto se abre eligiendo el día", () => {
+        const { onSelectDay } = calendar([
+            appointment({ id: 1, start_time: "09:00:00" }),
+            appointment({ id: 2, start_time: "11:00:00", client_name: "Ana Ruiz" }),
+            appointment({ id: 3, start_time: "13:00:00", client_name: "Noa Gil" }),
+        ]);
+        fireEvent.click(screen.getByRole("button", { name: "1 más" }));
+        expect(onSelectDay).toHaveBeenCalledWith("2026-12-28");
+        expect(screen.queryByText("Noa Gil")).not.toBeInTheDocument();
     });
 
     it("sin permiso para ver al cliente no se inventa un nombre", () => {

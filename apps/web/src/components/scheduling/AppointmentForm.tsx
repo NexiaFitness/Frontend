@@ -20,12 +20,14 @@ import {
 import { ClientAvatar } from "@/components/ui/avatar";
 import { Alert } from "@/components/ui/feedback";
 import { FormCombobox, FormField, Input, Textarea } from "@/components/ui/forms";
+import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { AppointmentFieldError } from "./AppointmentFieldError";
 import { AppointmentWhenSection } from "./AppointmentWhenSection";
 import {
     APPOINTMENT_CARD,
     APPOINTMENT_CARD_TITLE,
     APPOINTMENT_CLIENT_NAME,
+    APPOINTMENT_CLIENT_PLACEHOLDER,
     APPOINTMENT_CLIENT_ROW,
     APPOINTMENT_CLIENT_TEXT,
     APPOINTMENT_COPY,
@@ -49,6 +51,7 @@ const DetailsSection: React.FC<{ form: AppointmentFormState }> = ({ form }) => {
     const { draft, change, errors } = form;
     return (
         <section className={APPOINTMENT_CARD} aria-label={APPOINTMENT_COPY.details}>
+            <NexiaGlassAccentRim />
             <h2 className={APPOINTMENT_CARD_TITLE}>{APPOINTMENT_COPY.details}</h2>
             <div className={APPOINTMENT_GRID_2}>
                 <FormField label="Tipo" required variant="premium" className={APPOINTMENT_TOUCH_CONTROL}>
@@ -110,14 +113,19 @@ const Summary: React.FC<{ form: AppointmentFormState; client: AppointmentClient 
     const day = draft.date ? appointmentDay(draft.date) : null;
     return (
         <aside className={APPOINTMENT_SUMMARY} aria-label={APPOINTMENT_COPY.summary}>
+            <NexiaGlassAccentRim />
             <h2 className={APPOINTMENT_CARD_TITLE}>{APPOINTMENT_COPY.summary}</h2>
             <div className={APPOINTMENT_CLIENT_ROW}>
                 {client ? (
                     <ClientAvatar clientId={client.id} nombre={client.nombre} apellidos={client.apellidos} />
-                ) : null}
+                ) : (
+                    <div className={APPOINTMENT_CLIENT_PLACEHOLDER} aria-hidden>
+                        ?
+                    </div>
+                )}
                 <div className={APPOINTMENT_CLIENT_TEXT}>
-                    <p className={APPOINTMENT_CLIENT_NAME}>
-                        {client ? `${client.nombre} ${client.apellidos}`.trim() : "Falta el cliente"}
+                    <p className={client ? APPOINTMENT_CLIENT_NAME : APPOINTMENT_MUTED}>
+                        {client ? `${client.nombre} ${client.apellidos}`.trim() : APPOINTMENT_COPY.noClient}
                     </p>
                     <p className={APPOINTMENT_MUTED}>{what.join(" · ")}</p>
                 </div>

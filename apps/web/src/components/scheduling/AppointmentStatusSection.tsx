@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { Button, type ButtonVariant } from "@/components/ui/buttons";
 import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
 import { NEXIA_FOCUS_HOME } from "@/components/ui/surface/layerPresentation";
+import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { useFocusHome } from "@/hooks/ui/useFocusHome";
 import { scheduledSessionStatus } from "./scheduledSessionPresentation";
 import {
@@ -69,6 +70,7 @@ export const AppointmentStatusSection: React.FC<AppointmentStatusSectionProps> =
     if (form.isChanged) notes.push(APPOINTMENT_COPY.savesChanges);
     return (
         <section ref={zoneRef} className={APPOINTMENT_CARD} aria-label={APPOINTMENT_COPY.status}>
+            <NexiaGlassAccentRim />
             <h2 data-focus-home tabIndex={-1} className={cn(APPOINTMENT_CARD_TITLE, NEXIA_FOCUS_HOME)}>
                 {APPOINTMENT_COPY.status}
             </h2>

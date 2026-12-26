@@ -7,6 +7,7 @@
  *   teclado y devuelve el foco al botón al cerrar.
  *   Dentro de un modal no abre otro encima y Escape cierra solo la lista.
  * - DatePickerButton: Escape cierra el calendario, no el modal.
+ * - TimePickerButton: Escape cierra la lista, no el modal.
  * - LineListInput: Intro crea línea, Borrar en vacía la quita, pegar varias líneas reparte,
  *   no supera el máximo.
  * - NexiaSectionCard: en móvil se pliega con resumen y contador de errores.
@@ -23,6 +24,7 @@ import { splitPastedLines } from "@nexia/shared";
 import { NexiaSwitch } from "../NexiaSwitch";
 import { NexiaSearchPicker } from "../NexiaSearchPicker";
 import { DatePickerButton } from "../DatePickerButton";
+import { TimePickerButton } from "../TimePickerButton";
 import { NexiaPremiumModal } from "@/components/ui/modals";
 import { LineListInput } from "../LineListInput";
 import { NexiaSectionCard } from "@/components/ui/surface/NexiaSectionCard";
@@ -165,6 +167,25 @@ describe("DatePickerButton", () => {
         expect(screen.getByRole("dialog", { name: "Seleccionar fecha" })).toBeInTheDocument();
         await user.keyboard("{Escape}");
         expect(screen.queryByRole("dialog", { name: "Seleccionar fecha" })).not.toBeInTheDocument();
+        expect(onClose).not.toHaveBeenCalled();
+        expect(trigger).toHaveFocus();
+    });
+});
+
+describe("TimePickerButton", () => {
+    it("Escape cierra la lista y no el modal que lo contiene", async () => {
+        const user = userEvent.setup();
+        const onClose = vi.fn();
+        render(
+            <NexiaPremiumModal isOpen onClose={onClose} title="Cambiar hora">
+                <TimePickerButton label="Hora de inicio" value="10:00" onChange={vi.fn()} />
+            </NexiaPremiumModal>
+        );
+        const trigger = screen.getByRole("button", { name: "Hora de inicio" });
+        await user.click(trigger);
+        expect(screen.getByRole("listbox", { name: "Seleccionar hora" })).toBeInTheDocument();
+        await user.keyboard("{Escape}");
+        expect(screen.queryByRole("listbox", { name: "Seleccionar hora" })).not.toBeInTheDocument();
         expect(onClose).not.toHaveBeenCalled();
         expect(trigger).toHaveFocus();
     });

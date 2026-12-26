@@ -25,7 +25,7 @@ import {
 } from "@nexia/shared/types/scheduling";
 import { scheduledSessionDay } from "./scheduledSessionPresentation";
 
-export const APPOINTMENT_PAGE = cn(PLATFORM_PAGE_WITH_FIXED_FOOTER, "px-4 lg:px-8");
+export const APPOINTMENT_PAGE = PLATFORM_PAGE_WITH_FIXED_FOOTER;
 export const APPOINTMENT_LAYOUT = "grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-5";
 export const APPOINTMENT_SECTIONS = "grid min-w-0 gap-4 lg:gap-5";
 export const APPOINTMENT_CARD = cn(
@@ -36,11 +36,24 @@ export const APPOINTMENT_CARD = cn(
 export const APPOINTMENT_SUMMARY = cn(APPOINTMENT_CARD, "hidden lg:sticky lg:top-4 lg:block");
 export const APPOINTMENT_CARD_TITLE = PLATFORM_FORM_SECTION_TITLE;
 export const APPOINTMENT_LOADING = PLATFORM_LOADING_ROW;
+export const APPOINTMENT_LOADING_CARD = "min-h-[12rem] w-full";
 export const APPOINTMENT_FOOTER = PLATFORM_DASHBOARD_FOOTER_ROW;
 
 export const APPOINTMENT_CLIENT_ROW = "flex flex-wrap items-center gap-3";
 export const APPOINTMENT_CLIENT_TEXT = "min-w-0 flex-1";
 export const APPOINTMENT_CLIENT_NAME = "break-words text-base font-semibold text-foreground";
+export const APPOINTMENT_CLIENT_EMPTY = cn(
+    "flex flex-col gap-3 rounded-lg border border-dashed border-primary/30 bg-primary/5 p-3",
+    "sm:flex-row sm:items-center",
+);
+export const APPOINTMENT_CLIENT_EMPTY_MARK = cn(
+    "flex size-10 shrink-0 items-center justify-center rounded-full",
+    "bg-primary/15 text-sm font-bold text-primary",
+);
+export const APPOINTMENT_CLIENT_PLACEHOLDER = cn(
+    "flex size-9 shrink-0 items-center justify-center rounded-full",
+    "bg-muted text-xs font-bold text-muted-foreground",
+);
 export const APPOINTMENT_TOUCH_BUTTON = "min-h-touch sm:min-h-0";
 export const APPOINTMENT_WIDE_BUTTON = "min-h-touch w-full sm:min-h-0 sm:w-auto";
 
@@ -55,6 +68,7 @@ export const APPOINTMENT_HOURS = "grid grid-cols-4 gap-2 sm:grid-cols-6 xl:grid-
 export const APPOINTMENT_OTHER = "max-w-xs";
 /** Los controles miden 36 px; en el móvil se tocan a 44. */
 export const APPOINTMENT_TOUCH_CONTROL = "[&_button]:min-h-touch sm:[&_button]:min-h-0";
+export const APPOINTMENT_TIME_PICKER = cn(APPOINTMENT_OTHER, APPOINTMENT_TOUCH_CONTROL);
 export const APPOINTMENT_TOUCH_INPUT = "min-h-touch sm:min-h-0";
 
 export const APPOINTMENT_STATUS_NOTES = "space-y-1";
@@ -126,7 +140,10 @@ export const APPOINTMENT_COPY = {
     summary: "Resumen",
     chooseClient: "Elegir cliente",
     changeClient: "Cambiar",
+    clientEmptyTitle: "Elige a quién es la cita",
+    clientEmptyHint: "Sin cliente no se puede crear.",
     clientMissing: "Elige un cliente.",
+    noClient: "Sin cliente",
     clientSearch: "Nombre, apellidos o correo",
     clientSearching: "Buscando...",
     clientNone: "No llevas clientes en esta empresa",
@@ -140,7 +157,7 @@ export const APPOINTMENT_COPY = {
     free: "Estás libre",
     taken: "Esa hora está ocupada",
     checkFailed: "No se ha podido comprobar si estás libre.",
-    noHour: "Falta la hora",
+    noHour: "Sin hora",
     noProfile: "Para dar citas necesitas una ficha de entrenador en esta empresa.",
     notFound: "No encontramos esta cita.",
 } as const;

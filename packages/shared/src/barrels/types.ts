@@ -119,6 +119,10 @@ export {
     SESSION_LOCATION,
     scheduledSessionTypeLabel,
     sessionLocationLabel,
+    appointmentsOfMonth,
+    isLiveAppointment,
+    appointmentsOnDay,
+    liveAppointmentCount,
 } from "../types/scheduling";
 export type {
     ChartView,

@@ -2,7 +2,8 @@
  * AppointmentClientSection.tsx — Con quién es la cita.
  * Contexto: en Nueva se elige; en Editar se enseña, porque el cliente de una cita no se cambia.
  * Notas de mantenimiento: la búsqueda la hace el servidor (useAppointmentClient). Un fallo se dice
- * aquí sin quitar el formulario ni lo que ya se haya escrito.
+ * aquí sin quitar el formulario ni lo que ya se haya escrito. Sin cliente, la tarjeta enseña el
+ * hueco y la acción: no un botón suelto en una franja vacía.
  * @author Frontend Team
  * @since 9.2.0
  */
@@ -19,6 +20,8 @@ import { AppointmentFieldError } from "./AppointmentFieldError";
 import {
     APPOINTMENT_CARD,
     APPOINTMENT_CARD_TITLE,
+    APPOINTMENT_CLIENT_EMPTY,
+    APPOINTMENT_CLIENT_EMPTY_MARK,
     APPOINTMENT_CLIENT_NAME,
     APPOINTMENT_CLIENT_ROW,
     APPOINTMENT_CLIENT_TEXT,
@@ -65,23 +68,49 @@ export const AppointmentClientPicker: React.FC<{ choice: AppointmentClientChoice
         <Section>
             {choice.linkNotice ? <Alert variant="warning">{choice.linkNotice}</Alert> : null}
             {choice.error ? <Alert variant="error">{getMutationErrorMessage(choice.error)}</Alert> : null}
-            <div className={APPOINTMENT_CLIENT_ROW}>
-                {client ? <Who client={client} /> : null}
-                <Button
-                    ref={buttonRef}
-                    type="button"
-                    variant={client ? "ghost-primary" : "outline-primary"}
-                    size="sm"
-                    className={client ? APPOINTMENT_TOUCH_BUTTON : APPOINTMENT_WIDE_BUTTON}
-                    aria-haspopup="dialog"
-                    aria-expanded={isOpen}
-                    isLoading={choice.isLinkLoading}
-                    disabled={choice.isLinkLoading}
-                    onClick={() => setIsOpen((open) => !open)}
-                >
-                    {client ? APPOINTMENT_COPY.changeClient : APPOINTMENT_COPY.chooseClient}
-                </Button>
-            </div>
+            {client ? (
+                <div className={APPOINTMENT_CLIENT_ROW}>
+                    <Who client={client} />
+                    <Button
+                        ref={buttonRef}
+                        type="button"
+                        variant="ghost-primary"
+                        size="sm"
+                        className={APPOINTMENT_TOUCH_BUTTON}
+                        aria-haspopup="dialog"
+                        aria-expanded={isOpen}
+                        isLoading={choice.isLinkLoading}
+                        disabled={choice.isLinkLoading}
+                        onClick={() => setIsOpen((open) => !open)}
+                    >
+                        {APPOINTMENT_COPY.changeClient}
+                    </Button>
+                </div>
+            ) : (
+                <div className={APPOINTMENT_CLIENT_EMPTY}>
+                    <div className={APPOINTMENT_CLIENT_EMPTY_MARK} aria-hidden>
+                        ?
+                    </div>
+                    <div className={APPOINTMENT_CLIENT_TEXT}>
+                        <p className={APPOINTMENT_CLIENT_NAME}>{APPOINTMENT_COPY.clientEmptyTitle}</p>
+                        <p className={APPOINTMENT_MUTED}>{APPOINTMENT_COPY.clientEmptyHint}</p>
+                    </div>
+                    <Button
+                        ref={buttonRef}
+                        type="button"
+                        variant="outline-primary"
+                        size="sm"
+                        className={APPOINTMENT_WIDE_BUTTON}
+                        aria-haspopup="dialog"
+                        aria-expanded={isOpen}
+                        isLoading={choice.isLinkLoading}
+                        disabled={choice.isLinkLoading}
+                        onClick={() => setIsOpen((open) => !open)}
+                    >
+                        {APPOINTMENT_COPY.chooseClient}
+                    </Button>
+                </div>
+            )}
             <NexiaSearchPicker
                 title={APPOINTMENT_COPY.chooseClient}
                 options={choice.options}

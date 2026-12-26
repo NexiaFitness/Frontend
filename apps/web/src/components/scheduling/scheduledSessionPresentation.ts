@@ -40,7 +40,7 @@ const STATUS: Record<SessionStatus, StatusLook> = {
     },
     [SESSION_STATUS.CANCELLED]: {
         label: "Cancelada",
-        cell: "border-destructive/40 bg-destructive/10 text-destructive line-through",
+        cell: "border-destructive/35 bg-destructive/10 text-destructive",
         tag: "bg-destructive/15 text-destructive",
     },
 };
@@ -49,8 +49,21 @@ export function scheduledSessionStatus(status: SessionStatus): StatusLook {
     return STATUS[status];
 }
 
+export function scheduledSessionClock(time: string | null | undefined): string {
+    if (time == null || String(time).length < 4) return "—";
+    return String(time).slice(0, 5);
+}
+
 export function scheduledSessionHour(session: ScheduledSession): string {
-    return session.start_time.slice(0, 5);
+    return scheduledSessionClock(session.start_time);
+}
+
+/** Rango de cita en HH:mm, sin segundos. */
+export function scheduledSessionTimeRange(
+    start: string | null | undefined,
+    end: string | null | undefined,
+): string {
+    return `${scheduledSessionClock(start)}–${scheduledSessionClock(end)}`;
 }
 
 export function scheduledSessionDay(
@@ -62,7 +75,7 @@ export function scheduledSessionDay(
 
 export function scheduledSessionAriaLabel(session: ScheduledSession): string {
     return [
-        `Editar cita: ${scheduledSessionHour(session)}`,
+        `Abrir cita: ${scheduledSessionHour(session)}`,
         appointmentClientLabel(session),
         scheduledSessionTypeLabel(session.session_type),
         scheduledSessionStatus(session.status).label,

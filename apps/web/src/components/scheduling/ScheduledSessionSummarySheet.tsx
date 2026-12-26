@@ -1,10 +1,9 @@
 /**
  * ScheduledSessionSummarySheet.tsx — Resumen de una cita en hoja inferior.
  * Contexto: en móvil el toque abre el resumen; Editar lleva a la página de edición.
- * Notas de mantenimiento: escritorio no monta esta hoja. Las notas de la cita se muestran
- * como notas de la cita, sin leyendas internas.
+ * Notas de mantenimiento: escritorio no monta esta hoja. Cerrar y el fondo cierran sin navegar.
  * @author Frontend Team
- * @since 2026-12-25
+ * @since 9.3.0
  */
 
 import React from "react";
@@ -21,6 +20,16 @@ import {
     scheduledSessionHour,
     scheduledSessionStatus,
 } from "./scheduledSessionPresentation";
+import {
+    TRAINER_AGENDA_COPY,
+    TRAINER_AGENDA_SHEET_FACT,
+    TRAINER_AGENDA_SHEET_FACTS,
+    TRAINER_AGENDA_SHEET_FOOTER,
+    TRAINER_AGENDA_SHEET_LABEL,
+    TRAINER_AGENDA_SHEET_LINK,
+    TRAINER_AGENDA_SHEET_VALUE,
+    TRAINER_AGENDA_WIDE,
+} from "./trainerAgendaPresentation";
 
 export interface ScheduledSessionSummarySheetProps {
     session: ScheduledSession | null;
@@ -30,9 +39,9 @@ export interface ScheduledSessionSummarySheetProps {
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
     return (
-        <div className="flex items-baseline justify-between gap-4 border-t border-border/60 py-3 first:border-t-0">
-            <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="text-right text-sm font-medium text-foreground">{children}</dd>
+        <div className={TRAINER_AGENDA_SHEET_FACT}>
+            <dt className={TRAINER_AGENDA_SHEET_LABEL}>{label}</dt>
+            <dd className={TRAINER_AGENDA_SHEET_VALUE}>{children}</dd>
         </div>
     );
 }
@@ -50,6 +59,7 @@ export const ScheduledSessionSummarySheet: React.FC<ScheduledSessionSummarySheet
         day: "numeric",
         month: "long",
     })} · ${scheduledSessionHour(session)}–${session.end_time.slice(0, 5)}`;
+    const meetingLink = session.meeting_link?.trim() ?? "";
 
     return (
         <BottomSheet
@@ -58,20 +68,31 @@ export const ScheduledSessionSummarySheet: React.FC<ScheduledSessionSummarySheet
             title={appointmentClientLabel(session)}
             subtitle={when}
             footer={
-                <Button
-                    type="button"
-                    className="min-h-touch w-full"
-                    onClick={() => onEdit(session)}
-                >
-                    Editar
-                </Button>
+                <div className={TRAINER_AGENDA_SHEET_FOOTER}>
+                    <Button type="button" variant="ghost-primary" className={TRAINER_AGENDA_WIDE} onClick={onClose}>
+                        {TRAINER_AGENDA_COPY.close}
+                    </Button>
+                    <Button type="button" variant="primary" className={TRAINER_AGENDA_WIDE} onClick={() => onEdit(session)}>
+                        {TRAINER_AGENDA_COPY.edit}
+                    </Button>
+                </div>
             }
         >
-            <dl>
+            <dl className={TRAINER_AGENDA_SHEET_FACTS}>
                 <Fact label="Tipo">{scheduledSessionTypeLabel(session.session_type)}</Fact>
                 <Fact label="Estado">{status.label}</Fact>
-                {session.location ? (
-                    <Fact label="Lugar">{sessionLocationLabel(session.location)}</Fact>
+                {session.location ? <Fact label="Lugar">{sessionLocationLabel(session.location)}</Fact> : null}
+                {meetingLink ? (
+                    <Fact label={TRAINER_AGENDA_COPY.meetingLink}>
+                        <a
+                            href={meetingLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={TRAINER_AGENDA_SHEET_LINK}
+                        >
+                            {TRAINER_AGENDA_COPY.joinMeeting}
+                        </a>
+                    </Fact>
                 ) : null}
                 {session.notes?.trim() ? <Fact label="Notas">{session.notes}</Fact> : null}
             </dl>

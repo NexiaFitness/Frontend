@@ -259,7 +259,7 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
                                 onClick={handlePreviousMonth}
                                 disabled={previousMonthBlocked}
                                 aria-label="Mes anterior"
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-primary/30 bg-transparent text-primary opacity-80 transition-all hover:border-primary/50 hover:bg-primary/10 hover:opacity-100 disabled:pointer-events-none disabled:opacity-30"
+                                className="inline-flex size-11 items-center justify-center rounded-md border border-primary/30 bg-transparent text-primary opacity-80 transition-all hover:border-primary/50 hover:bg-primary/10 hover:opacity-100 disabled:pointer-events-none disabled:opacity-30 sm:size-9"
                             >
                                 <ChevronLeft className="h-4 w-4" />
                             </button>
@@ -271,7 +271,7 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
                                 onClick={handleNextMonth}
                                 disabled={nextMonthBlocked}
                                 aria-label="Mes siguiente"
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-primary/30 bg-transparent text-primary opacity-80 transition-all hover:border-primary/50 hover:bg-primary/10 hover:opacity-100 disabled:pointer-events-none disabled:opacity-30"
+                                className="inline-flex size-11 items-center justify-center rounded-md border border-primary/30 bg-transparent text-primary opacity-80 transition-all hover:border-primary/50 hover:bg-primary/10 hover:opacity-100 disabled:pointer-events-none disabled:opacity-30 sm:size-9"
                             >
                                 <ChevronRight className="h-4 w-4" />
                             </button>
@@ -299,11 +299,11 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
                                 month_grid: "w-full border-collapse",
                                 weekdays: "flex w-full",
                                 weekday:
-                                    "flex h-9 w-9 flex-1 items-center justify-center text-[0.7rem] font-medium uppercase tracking-wide text-muted-foreground",
+                                    "flex min-h-touch min-w-touch flex-1 items-center justify-center text-[0.7rem] font-medium uppercase tracking-wide text-muted-foreground sm:h-9 sm:min-h-0 sm:w-9 sm:min-w-0",
                                 week: "mt-1 flex w-full",
-                                day: "relative flex h-9 w-9 flex-1 items-center justify-center p-0 text-sm",
+                                day: "relative flex min-h-touch min-w-touch flex-1 items-center justify-center p-0 text-sm sm:h-9 sm:min-h-0 sm:w-9 sm:min-w-0",
                                 day_button: cn(
-                                    "inline-flex h-9 w-9 items-center justify-center rounded-md p-0 font-normal",
+                                    "inline-flex min-h-touch min-w-touch items-center justify-center rounded-md p-0 font-normal sm:h-9 sm:min-h-0 sm:w-9 sm:min-w-0",
                                     "transition-colors hover:bg-primary/10 hover:text-primary",
                                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                                 ),

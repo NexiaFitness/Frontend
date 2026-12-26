@@ -1,29 +1,24 @@
 /**
- * SchedulingPage.tsx — Página principal de programación de sesiones agendadas
- *
- * Contexto:
- * - Vista consolidada para gestionar citas agendadas con clientes
- * - Layout: Calendario mensual (65%) + Sidebar (35%)
- * - Funcionalidades: Ver, crear, editar, eliminar sesiones agendadas
- * - Usa ScheduledSession (citas), NO TrainingSession (sesiones de entrenamiento)
- *
- * @author NEXIA Frontend Team
- * @since v1.0.0
+ * SchedulingPage.tsx — Agenda del entrenador.
+ * Contexto: /dashboard/scheduling. En móvil y tableta el mes elige el día; en escritorio el mes
+ * enseña las citas y el día queda al lado. Crear siempre pasa por Nueva cita.
+ * Notas de mantenimiento: las canceladas se listan y no cuentan como citas vivas.
+ * @author Frontend Team
+ * @since 9.3.0
  */
 
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { PageTitle } from "@/components/dashboard/shared";
-import { LoadingSpinner, Alert } from "@/components/ui/feedback";
+import { Alert, extractHttpStatus } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/buttons";
 import {
     localMonthRange,
-    toLocalISO,
     useGetScheduledSessions,
     useUpcomingScheduledSession,
     getMutationErrorMessage,
 } from "@nexia/shared";
-
+import { appointmentsOfMonth, appointmentsOnDay } from "@nexia/shared/types/scheduling";
 import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
 import type { RootState } from "@nexia/shared/store";
 import type { ScheduledSession } from "@nexia/shared/types/scheduling";
@@ -33,47 +28,78 @@ import {
     TrainerAvailabilitySection,
 } from "@/components/scheduling";
 import { ScheduledSessionSummarySheet } from "@/components/scheduling/ScheduledSessionSummarySheet";
+import { TrainerAgendaDayPanel } from "@/components/scheduling/TrainerAgendaDayPanel";
+import { TrainerAgendaMonthPicker } from "@/components/scheduling/TrainerAgendaMonthPicker";
+import { TrainerAgendaSkeleton } from "@/components/scheduling/TrainerAgendaSkeleton";
+import {
+    TRAINER_AGENDA_ALERT,
+    TRAINER_AGENDA_COPY,
+    TRAINER_AGENDA_DESKTOP_GRID,
+    TRAINER_AGENDA_HEADER,
+    TRAINER_AGENDA_HEADER_CTA,
+    TRAINER_AGENDA_PAGE,
+    TRAINER_AGENDA_SIDE,
+    TRAINER_AGENDA_STACK,
+    TRAINER_AGENDA_SUBTITLE,
+    TRAINER_AGENDA_TITLE,
+    TRAINER_AGENDA_TITLE_WRAP,
+    TRAINER_AGENDA_TOUCH,
+    trainerAgendaShowsUpcoming,
+} from "@/components/scheduling/trainerAgendaPresentation";
 import { useIsLgViewport } from "@/hooks/athlete/useIsLgViewport";
+import { useTrainerAgendaBoard } from "@/hooks/trainer/useTrainerAgendaBoard";
 
 export const SchedulingPage: React.FC = () => {
     const navigate = useNavigate();
     const { user } = useSelector((state: RootState) => state.auth);
-    const { data: trainerProfile, isLoading: isLoadingProfile } = useGetCurrentTrainerProfileQuery(undefined, {
+    const {
+        data: trainerProfile,
+        isLoading: isLoadingProfile,
+        isError: isErrorProfile,
+        error: profileError,
+        refetch: refetchProfile,
+    } = useGetCurrentTrainerProfileQuery(undefined, {
         skip: !user || user.role !== "trainer",
     });
 
     const trainerId = trainerProfile?.id ?? 0;
-
-    const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
-    const [summarySession, setSummarySession] = useState<ScheduledSession | null>(null);
     const isLg = useIsLgViewport();
+    const board = useTrainerAgendaBoard();
 
-    // Calcular rango de fechas del mes actual
-    const monthRange = useMemo(() => localMonthRange(currentMonth), [currentMonth]);
+    const monthRange = useMemo(() => localMonthRange(board.currentMonth), [board.currentMonth]);
 
-    // Obtener sesiones del mes actual
     const {
         sessions,
         isLoading: isLoadingSessions,
         isError: isErrorSessions,
         error: sessionsError,
+        refetch: refetchSessions,
     } = useGetScheduledSessions({
         trainer_id: trainerId,
         start_date: monthRange.start_date,
         end_date: monthRange.end_date,
     });
 
-    // Obtener próxima sesión
     const {
         upcomingSession,
         isLoading: isLoadingUpcoming,
         isError: isErrorUpcoming,
+        refetch: refetchUpcoming,
     } = useUpcomingScheduledSession({
         trainer_id: trainerId,
     });
 
-    const handleDateClick = (date: Date) => {
-        navigate(`/dashboard/scheduling/new?date=${toLocalISO(date)}`);
+    const monthSessions = useMemo(
+        () => appointmentsOfMonth(sessions, board.monthKey),
+        [sessions, board.monthKey],
+    );
+    const daySessions = useMemo(
+        () => appointmentsOnDay(monthSessions, board.selectedDay),
+        [monthSessions, board.selectedDay],
+    );
+
+    const openNew = (dayISO: string) => {
+        navigate(`/dashboard/scheduling/new?date=${dayISO}`);
     };
 
     const handleSessionClick = (session: ScheduledSession) => {
@@ -81,78 +107,131 @@ export const SchedulingPage: React.FC = () => {
             navigate(`/dashboard/scheduling/${session.id}/edit`);
             return;
         }
-        setSummarySession(session);
+        board.setSummarySession(session);
     };
 
     const handleEditSession = (session: ScheduledSession) => {
-        setSummarySession(null);
+        board.setSummarySession(null);
         navigate(`/dashboard/scheduling/${session.id}/edit`);
     };
 
-    const handleMonthChange = (date: Date) => {
-        setCurrentMonth(date);
+    const retryAgenda = () => {
+        void refetchProfile();
+        void refetchSessions();
+        void refetchUpcoming();
     };
 
-    // Sin la ficha no se han pedido las citas: aún no se puede decir que no haya.
-    const isLoading = isLoadingProfile || isLoadingSessions || isLoadingUpcoming;
+    const isLoading = isLoadingProfile || (trainerId > 0 && (isLoadingSessions || isLoadingUpcoming));
+    const noProfile = isErrorProfile && extractHttpStatus(profileError) === 404;
+
+    const upcoming = (
+        <UpcomingScheduledSessionCard
+            session={upcomingSession}
+            isError={isErrorUpcoming}
+            onSessionClick={upcomingSession ? () => handleSessionClick(upcomingSession) : undefined}
+        />
+    );
+
+    const dayPanel = (
+        <TrainerAgendaDayPanel
+            dayISO={board.selectedDay}
+            todayISO={board.todayISO}
+            sessions={daySessions}
+            onSessionClick={handleSessionClick}
+            onScheduleDay={openNew}
+        />
+    );
+
+    const availability = trainerId > 0 ? <TrainerAvailabilitySection trainerId={trainerId} /> : null;
+    const showUpcoming = trainerAgendaShowsUpcoming(upcomingSession?.scheduled_date, board.selectedDay);
 
     return (
-        <>
-            <PageTitle
-                title="Agenda"
-                subtitle="Gestiona tus citas y disponibilidad"
-                className="mb-6"
-            />
-
-                <div className="px-4 lg:px-8 pb-12 lg:pb-20">
-                    {isLoading ? (
-                        <div className="flex items-center justify-center min-h-[400px]">
-                            <LoadingSpinner size="lg" />
-                        </div>
-                    ) : isErrorSessions ? (
-                        <div className="p-6">
-                            <Alert variant="error">
-                                {getMutationErrorMessage(sessionsError)}
-                            </Alert>
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                            {/* Columna Izquierda: Calendario (2 de 3 columnas en desktop) */}
-                            <div className="lg:col-span-2">
-                                <ScheduledSessionCalendar
-                                    sessions={sessions}
-                                    currentMonth={currentMonth}
-                                    onMonthChange={handleMonthChange}
-                                    onDateClick={handleDateClick}
-                                    onSessionClick={handleSessionClick}
-                                />
-                            </div>
-
-                            {/* Columna Derecha: Sidebar (1 de 3 columnas) */}
-                            <div className="space-y-6">
-                                {/* Mi Disponibilidad */}
-                                {trainerId > 0 && (
-                                    <TrainerAvailabilitySection trainerId={trainerId} />
-                                )}
-
-                                {/* Próxima Sesión */}
-                                <UpcomingScheduledSessionCard
-                                    session={upcomingSession}
-                                    isError={isErrorUpcoming}
-                                    onSessionClick={upcomingSession ? () => handleSessionClick(upcomingSession) : undefined}
-                                />
-
-
-                            </div>
-                        </div>
-                    )}
+        <div className={TRAINER_AGENDA_PAGE}>
+            <div className={TRAINER_AGENDA_HEADER}>
+                <div className={TRAINER_AGENDA_TITLE_WRAP}>
+                    <h1 className={TRAINER_AGENDA_TITLE}>{TRAINER_AGENDA_COPY.title}</h1>
+                    <p className={TRAINER_AGENDA_SUBTITLE}>{TRAINER_AGENDA_COPY.subtitle}</p>
                 </div>
+                {trainerId > 0 ? (
+                    <Button
+                        type="button"
+                        variant="primary"
+                        className={TRAINER_AGENDA_HEADER_CTA}
+                        onClick={() => openNew(board.selectedDay)}
+                    >
+                        {TRAINER_AGENDA_COPY.newAppointment}
+                    </Button>
+                ) : null}
+            </div>
+
+            {isLoading ? (
+                <TrainerAgendaSkeleton />
+            ) : isErrorProfile && !noProfile ? (
+                <div className={TRAINER_AGENDA_ALERT}>
+                    <Alert
+                        variant="error"
+                        action={
+                            <Button type="button" variant="ghost-primary" size="sm" className={TRAINER_AGENDA_TOUCH} onClick={retryAgenda}>
+                                {TRAINER_AGENDA_COPY.retry}
+                            </Button>
+                        }
+                    >
+                        {getMutationErrorMessage(profileError) || TRAINER_AGENDA_COPY.profileError}
+                    </Alert>
+                </div>
+            ) : noProfile || trainerId <= 0 ? (
+                <Alert variant="error">{TRAINER_AGENDA_COPY.noProfile}</Alert>
+            ) : isErrorSessions ? (
+                <div className={TRAINER_AGENDA_STACK}>
+                    <Alert
+                        variant="error"
+                        action={
+                            <Button type="button" variant="ghost-primary" size="sm" className={TRAINER_AGENDA_TOUCH} onClick={retryAgenda}>
+                                {TRAINER_AGENDA_COPY.retry}
+                            </Button>
+                        }
+                    >
+                        {getMutationErrorMessage(sessionsError) || TRAINER_AGENDA_COPY.loadError}
+                    </Alert>
+                    {availability}
+                </div>
+            ) : isLg ? (
+                <div className={TRAINER_AGENDA_DESKTOP_GRID}>
+                    <ScheduledSessionCalendar
+                        sessions={monthSessions}
+                        currentMonth={board.currentMonth}
+                        selectedDay={board.selectedDay}
+                        onMonthChange={board.changeMonth}
+                        onSelectDay={board.selectDay}
+                        onSessionClick={handleSessionClick}
+                    />
+                    <div className={TRAINER_AGENDA_SIDE}>
+                        {dayPanel}
+                        {showUpcoming ? upcoming : null}
+                        {availability}
+                    </div>
+                </div>
+            ) : (
+                <div className={TRAINER_AGENDA_STACK}>
+                    {dayPanel}
+                    <TrainerAgendaMonthPicker
+                        currentMonth={board.currentMonth}
+                        selectedDay={board.selectedDay}
+                        todayISO={board.todayISO}
+                        sessions={monthSessions}
+                        onMonthChange={board.changeMonth}
+                        onSelectDay={board.selectDay}
+                    />
+                    {showUpcoming ? upcoming : null}
+                    {availability}
+                </div>
+            )}
+
             <ScheduledSessionSummarySheet
-                session={summarySession}
-                onClose={() => setSummarySession(null)}
+                session={board.summarySession}
+                onClose={() => board.setSummarySession(null)}
                 onEdit={handleEditSession}
             />
-        </>
+        </div>
     );
 };
-

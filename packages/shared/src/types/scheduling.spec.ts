@@ -8,6 +8,9 @@ import { describe, expect, it } from "vitest";
 import {
     appointmentClientLabel,
     appointmentsOfMonth,
+    appointmentsOnDay,
+    isLiveAppointment,
+    liveAppointmentCount,
     scheduledSessionTypeLabel,
     sessionLocationLabel,
     type ScheduledSession,
@@ -45,5 +48,16 @@ describe("citas de la agenda", () => {
             at(5, "2026-11-30", "08:00:00"),
         ];
         expect(appointmentsOfMonth(rows, "2026-12").map((row) => row.id)).toEqual([4, 3, 1]);
+    });
+
+    it("un día ordena por hora y la cancelada no cuenta como viva", () => {
+        const rows = [
+            { id: 1, scheduled_date: "2026-12-28", start_time: "18:00:00", status: "scheduled" },
+            { id: 2, scheduled_date: "2026-12-28", start_time: "09:00:00", status: "cancelled" },
+            { id: 3, scheduled_date: "2026-12-29", start_time: "10:00:00", status: "confirmed" },
+        ] as ScheduledSession[];
+        expect(appointmentsOnDay(rows, "2026-12-28").map((row) => row.id)).toEqual([2, 1]);
+        expect(isLiveAppointment(rows[1])).toBe(false);
+        expect(liveAppointmentCount(rows)).toBe(2);
     });
 });

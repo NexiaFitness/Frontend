@@ -1,12 +1,13 @@
 /**
- * UpcomingScheduledSessionCard.tsx — Card para mostrar próxima sesión agendada
- *
- * @author NEXIA Frontend Team
- * @since v1.0.0
- * @updated v8.1.0 — Migrado a design tokens
+ * UpcomingScheduledSessionCard.tsx — Próxima cita de la agenda del entrenador.
+ * Contexto: SchedulingPage. Un toque abre el resumen en móvil y la edición en escritorio.
+ * Notas de mantenimiento: si no se ha podido leer, no se dice que no hay citas.
+ * @author Frontend Team
+ * @since 9.3.0
  */
 
 import React from "react";
+import { ChevronRight } from "lucide-react";
 import {
     appointmentClientLabel,
     scheduledSessionTypeLabel,
@@ -14,11 +15,30 @@ import {
     type ScheduledSession,
 } from "@nexia/shared/types/scheduling";
 import { cn } from "@/lib/utils";
-import { scheduledSessionDay, scheduledSessionHour, scheduledSessionStatus } from "./scheduledSessionPresentation";
+import { NEXIA_ROW_CHEVRON } from "@/components/ui/surface/platformPremiumPresentation";
+import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
+import {
+    scheduledSessionAriaLabel,
+    scheduledSessionDay,
+    scheduledSessionStatus,
+    scheduledSessionTimeRange,
+} from "./scheduledSessionPresentation";
+import {
+    TRAINER_AGENDA_CARD,
+    TRAINER_AGENDA_COPY,
+    TRAINER_AGENDA_EMPTY_COPY,
+    TRAINER_AGENDA_ROW_META,
+    TRAINER_AGENDA_ROW_NAME,
+    TRAINER_AGENDA_SECTION_LABEL,
+    TRAINER_AGENDA_STATUS_TAG,
+    TRAINER_AGENDA_UPCOMING_BUTTON,
+    TRAINER_AGENDA_UPCOMING_DATE,
+    TRAINER_AGENDA_UPCOMING_HEAD,
+    TRAINER_AGENDA_UPCOMING_TIME,
+} from "./trainerAgendaPresentation";
 
 interface UpcomingScheduledSessionCardProps {
     session: ScheduledSession | null;
-    /** No se ha podido leer: no es lo mismo que no tener ninguna. */
     isError?: boolean;
     onSessionClick?: () => void;
 }
@@ -30,70 +50,60 @@ export const UpcomingScheduledSessionCard: React.FC<UpcomingScheduledSessionCard
 }) => {
     if (!session) {
         return (
-            <div className="rounded-lg bg-surface border border-border/50 p-5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                    Próxima cita
-                </h3>
-                <p className="text-sm text-muted-foreground italic">
-                    {isError ? "No se ha podido leer tu próxima cita." : "No tienes citas próximas"}
+            <section className={TRAINER_AGENDA_CARD} aria-label={TRAINER_AGENDA_COPY.upcoming}>
+                <NexiaGlassAccentRim />
+                <h2 className={TRAINER_AGENDA_SECTION_LABEL}>{TRAINER_AGENDA_COPY.upcoming}</h2>
+                <p className={TRAINER_AGENDA_EMPTY_COPY}>
+                    {isError ? TRAINER_AGENDA_COPY.upcomingError : TRAINER_AGENDA_COPY.upcomingEmpty}
+                </p>
+            </section>
+        );
+    }
+
+    const status = scheduledSessionStatus(session.status);
+    const body = (
+        <>
+            <NexiaGlassAccentRim />
+            <div className={TRAINER_AGENDA_UPCOMING_HEAD}>
+                <h2 className={TRAINER_AGENDA_SECTION_LABEL}>{TRAINER_AGENDA_COPY.upcoming}</h2>
+                {onSessionClick ? <ChevronRight className={NEXIA_ROW_CHEVRON} aria-hidden /> : null}
+            </div>
+            <div>
+                <p className={TRAINER_AGENDA_UPCOMING_DATE}>
+                    {scheduledSessionDay(session, { month: "short", day: "numeric" })}
+                </p>
+                <p className={TRAINER_AGENDA_UPCOMING_TIME}>
+                    {scheduledSessionTimeRange(session.start_time, session.end_time)}
                 </p>
             </div>
+            <p className={TRAINER_AGENDA_ROW_NAME}>{appointmentClientLabel(session)}</p>
+            <div className={TRAINER_AGENDA_ROW_META}>
+                {scheduledSessionTypeLabel(session.session_type)}
+                <span className={cn(TRAINER_AGENDA_STATUS_TAG, status.tag)}>{status.label}</span>
+            </div>
+            {session.location ? (
+                <p className={TRAINER_AGENDA_EMPTY_COPY}>{sessionLocationLabel(session.location)}</p>
+            ) : null}
+            {session.notes?.trim() ? <p className={TRAINER_AGENDA_EMPTY_COPY}>{session.notes}</p> : null}
+        </>
+    );
+
+    if (!onSessionClick) {
+        return (
+            <section className={TRAINER_AGENDA_CARD} aria-label={TRAINER_AGENDA_COPY.upcoming}>
+                {body}
+            </section>
         );
     }
 
     return (
-        <div
-            className={`rounded-lg bg-surface border border-border/50 p-5 transition-colors ${
-                onSessionClick ? "cursor-pointer hover:border-primary/30" : ""
-            }`}
+        <button
+            type="button"
             onClick={onSessionClick}
+            aria-label={`Próxima cita: ${scheduledSessionAriaLabel(session)}`}
+            className={TRAINER_AGENDA_UPCOMING_BUTTON}
         >
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                Próxima cita
-            </h3>
-
-            <div className="space-y-2">
-                <div>
-                    <p className="text-2xl font-bold text-foreground mb-1">
-                        {scheduledSessionDay(session, { month: "short", day: "numeric" })}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                        {scheduledSessionHour(session)} - {session.end_time.slice(0, 5)}
-                    </p>
-                </div>
-
-                <p className="truncate text-sm font-medium text-foreground">{appointmentClientLabel(session)}</p>
-
-                <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-medium text-foreground">
-                        {scheduledSessionTypeLabel(session.session_type)}
-                    </span>
-                    <span
-                        className={cn(
-                            "text-xs px-2 py-1 rounded-full font-medium",
-                            scheduledSessionStatus(session.status).tag
-                        )}
-                    >
-                        {scheduledSessionStatus(session.status).label}
-                    </span>
-                </div>
-
-                {session.location && (
-                    <p className="text-xs text-muted-foreground flex items-center gap-1">
-                        <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        {sessionLocationLabel(session.location)}
-                    </p>
-                )}
-
-                {session.notes && (
-                    <p className="text-xs text-muted-foreground line-clamp-2">
-                        {session.notes}
-                    </p>
-                )}
-            </div>
-        </div>
+            {body}
+        </button>
     );
 };

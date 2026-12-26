@@ -59,6 +59,7 @@ export const TimePickerButton: React.FC<TimePickerButtonProps> = ({
 }) => {
     const [open, setOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
+    const triggerRef = useRef<HTMLButtonElement>(null);
     const selectedRef = useRef<HTMLButtonElement>(null);
 
     const slots = generateSlots(step, minTime, maxTime);
@@ -74,8 +75,21 @@ export const TimePickerButton: React.FC<TimePickerButtonProps> = ({
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, [open]);
 
+    // Escape cierra la lista y nada más: en captura, antes de que lo lea el modal.
     useEffect(() => {
-        if (open && selectedRef.current) {
+        if (!open) return undefined;
+        const handleEscapeKey = (event: KeyboardEvent) => {
+            if (event.key !== "Escape") return;
+            event.preventDefault();
+            setOpen(false);
+            triggerRef.current?.focus();
+        };
+        document.addEventListener("keydown", handleEscapeKey, true);
+        return () => document.removeEventListener("keydown", handleEscapeKey, true);
+    }, [open]);
+
+    useEffect(() => {
+        if (open && typeof selectedRef.current?.scrollIntoView === "function") {
             selectedRef.current.scrollIntoView({ block: "center" });
         }
     }, [open]);
@@ -83,6 +97,7 @@ export const TimePickerButton: React.FC<TimePickerButtonProps> = ({
     return (
         <div ref={containerRef} className={cn("relative w-full", className)}>
             <button
+                ref={triggerRef}
                 type="button"
                 onClick={() => !disabled && setOpen(!open)}
                 disabled={disabled}
@@ -91,7 +106,7 @@ export const TimePickerButton: React.FC<TimePickerButtonProps> = ({
                 aria-expanded={open}
                 className={cn(
                     "inline-flex items-center gap-1.5 w-full justify-start",
-                    "h-9 px-3 text-xs font-medium rounded-md",
+                    "min-h-touch px-3 text-xs font-medium rounded-md sm:h-9 sm:min-h-0",
                     "border border-border bg-surface hover:bg-surface-2",
                     "transition-all duration-200 ease-out",
                     "focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.15)]",
@@ -123,7 +138,7 @@ export const TimePickerButton: React.FC<TimePickerButtonProps> = ({
                                     setOpen(false);
                                 }}
                                 className={cn(
-                                    "w-full px-3 py-1.5 text-left text-sm transition-colors",
+                                    "min-h-touch w-full px-3 py-2 text-left text-sm transition-colors sm:min-h-0 sm:py-1.5",
                                     isSelected
                                         ? "bg-primary/10 text-primary font-medium"
                                         : "text-foreground hover:bg-accent hover:text-accent-foreground"

@@ -34,6 +34,7 @@ interface UseUpcomingScheduledSessionResult {
     isLoading: boolean;
     isError: boolean;
     error: unknown;
+    refetch: () => void;
 }
 
 export const useUpcomingScheduledSession = (
@@ -47,6 +48,7 @@ export const useUpcomingScheduledSession = (
         isLoading,
         isError,
         error,
+        refetch,
     } = useGetScheduledSessionsQuery(
         {
             trainer_id: params?.trainer_id ?? null,
@@ -101,6 +103,7 @@ export const useUpcomingScheduledSession = (
         isLoading,
         isError,
         error,
+        refetch,
     };
 };
 

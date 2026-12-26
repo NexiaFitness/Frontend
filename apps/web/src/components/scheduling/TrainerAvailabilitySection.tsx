@@ -1,11 +1,9 @@
 /**
- * TrainerAvailabilitySection.tsx — Sección "Mi Disponibilidad" en sidebar de SchedulingPage
+ * TrainerAvailabilitySection.tsx — Horario de trabajo del entrenador en la agenda.
  * Contexto: de este horario salen las horas libres de una cita.
  * Notas de mantenimiento: si algo no se guarda, se dice aquí; nunca solo en la consola.
- *
- * @author NEXIA Frontend Team
- * @since v1.0.0
- * @updated v8.1.0 — Migrado a design tokens
+ * @author Frontend Team
+ * @since 9.3.0
  */
 
 import React, { useState } from "react";
@@ -13,6 +11,8 @@ import { Button } from "@/components/ui/buttons";
 import { Input, FormCombobox, FormField, Checkbox } from "@/components/ui/forms";
 import { Alert } from "@/components/ui/feedback";
 import { NexiaPremiumConfirmModal } from "@/components/ui/modals";
+import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
+import { NexiaSkeletonLine } from "@/components/ui/skeleton";
 import { getMutationErrorMessage } from "@nexia/shared";
 import {
     useGetTrainerAvailabilityQuery,
@@ -25,12 +25,31 @@ import {
     appointmentMinutes,
 } from "@nexia/shared/utils/scheduling/appointmentTimes";
 import type { TrainerAvailabilityOut } from "@nexia/shared/types/scheduling";
+import {
+    TRAINER_AGENDA_CARD,
+    TRAINER_AGENDA_COPY,
+    TRAINER_AGENDA_EMPTY_COPY,
+    TRAINER_AGENDA_ERROR,
+    TRAINER_AGENDA_FORM,
+    TRAINER_AGENDA_FORM_ACTIONS,
+    TRAINER_AGENDA_FORM_TIMES,
+    TRAINER_AGENDA_LOADING_STACK,
+    TRAINER_AGENDA_SECTION_LABEL,
+    TRAINER_AGENDA_SKELETON_LINE_NARROW,
+    TRAINER_AGENDA_SKELETON_LINE_WIDE,
+    TRAINER_AGENDA_SLOT,
+    TRAINER_AGENDA_SLOT_ACTIONS,
+    TRAINER_AGENDA_SLOT_DATE,
+    TRAINER_AGENDA_SLOT_DAY,
+    TRAINER_AGENDA_SLOT_LIST,
+    TRAINER_AGENDA_SLOT_TIME,
+    TRAINER_AGENDA_TOUCH,
+    TRAINER_AGENDA_WIDE,
+} from "./trainerAgendaPresentation";
 
 const FORM_VARIANT = "premium" as const;
 
-const DAY_NAMES = [
-    "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo",
-] as const;
+const DAY_NAMES = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"] as const;
 
 const DAY_OPTIONS = DAY_NAMES.map((name, idx) => ({
     value: idx.toString(),
@@ -41,9 +60,7 @@ interface TrainerAvailabilitySectionProps {
     trainerId: number;
 }
 
-export const TrainerAvailabilitySection: React.FC<TrainerAvailabilitySectionProps> = ({
-    trainerId,
-}) => {
+export const TrainerAvailabilitySection: React.FC<TrainerAvailabilitySectionProps> = ({ trainerId }) => {
     const [showAddForm, setShowAddForm] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
@@ -51,7 +68,7 @@ export const TrainerAvailabilitySection: React.FC<TrainerAvailabilitySectionProp
 
     const { data: slots = [], isLoading } = useGetTrainerAvailabilityQuery(
         { trainer_id: trainerId, skip: 0, limit: 100 },
-        { skip: trainerId <= 0 }
+        { skip: trainerId <= 0 },
     );
 
     const [createSlot, { isLoading: isCreating }] = useCreateTrainerAvailabilityMutation();
@@ -113,20 +130,20 @@ export const TrainerAvailabilitySection: React.FC<TrainerAvailabilitySectionProp
     };
 
     return (
-        <div className="rounded-lg bg-surface border border-border/50 p-5">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">
-                Mi Disponibilidad
-            </h3>
+        <section className={TRAINER_AGENDA_CARD} aria-label={TRAINER_AGENDA_COPY.availability}>
+            <NexiaGlassAccentRim />
+            <h2 className={TRAINER_AGENDA_SECTION_LABEL}>{TRAINER_AGENDA_COPY.availability}</h2>
 
             {isLoading ? (
-                <p className="text-sm text-muted-foreground italic">Cargando...</p>
+                <div role="status" aria-label={TRAINER_AGENDA_COPY.availabilityLoading} className={TRAINER_AGENDA_LOADING_STACK}>
+                    <NexiaSkeletonLine className={TRAINER_AGENDA_SKELETON_LINE_WIDE} />
+                    <NexiaSkeletonLine className={TRAINER_AGENDA_SKELETON_LINE_NARROW} />
+                </div>
             ) : (
                 <>
-                    <div className="space-y-3">
+                    <div className={TRAINER_AGENDA_SLOT_LIST}>
                         {activeSlots.length === 0 ? (
-                            <p className="text-sm text-muted-foreground italic">
-                                Aún no has indicado a qué horas trabajas.
-                            </p>
+                            <p className={TRAINER_AGENDA_EMPTY_COPY}>{TRAINER_AGENDA_COPY.availabilityEmpty}</p>
                         ) : (
                             activeSlots.map((slot) => (
                                 <AvailabilitySlotCard
@@ -144,25 +161,21 @@ export const TrainerAvailabilitySection: React.FC<TrainerAvailabilitySectionProp
                     </div>
 
                     {saveError ? (
-                        <Alert variant="error" className="mt-3">
+                        <Alert variant="error" className={TRAINER_AGENDA_ERROR}>
                             {saveError}
                         </Alert>
                     ) : null}
 
                     {showAddForm ? (
-                        <AddSlotForm
-                            onCancel={() => add(false)}
-                            onSubmit={handleCreate}
-                            isLoading={isCreating}
-                        />
+                        <AddSlotForm onCancel={() => add(false)} onSubmit={handleCreate} isLoading={isCreating} />
                     ) : (
                         <Button
-                            variant="outline"
+                            variant="outline-primary"
                             size="sm"
                             onClick={() => add(true)}
-                            className="w-full mt-4"
+                            className={TRAINER_AGENDA_WIDE}
                         >
-                            Añadir horario
+                            {TRAINER_AGENDA_COPY.addSlot}
                         </Button>
                     )}
                 </>
@@ -176,12 +189,12 @@ export const TrainerAvailabilitySection: React.FC<TrainerAvailabilitySectionProp
                         if (deleteConfirmId) handleDelete(deleteConfirmId);
                     }}
                     isLoading={isDeleting}
-                    title="Eliminar horario"
-                    description="Dejará de contar como hora disponible. Tus citas no cambian."
-                    confirmLabel="Eliminar"
+                    title={TRAINER_AGENDA_COPY.deleteSlotTitle}
+                    description={TRAINER_AGENDA_COPY.deleteSlotBody}
+                    confirmLabel={TRAINER_AGENDA_COPY.remove}
                 />
             ) : null}
-        </div>
+        </section>
     );
 };
 
@@ -218,34 +231,60 @@ const AvailabilitySlotCard: React.FC<AvailabilitySlotCardProps> = ({
 
     if (isEditing) {
         return (
-            <div className="border border-border rounded-lg p-3 space-y-3">
-                <FormField label="Día" variant={FORM_VARIANT}>
+            <div className={TRAINER_AGENDA_FORM}>
+                <FormField label={TRAINER_AGENDA_COPY.day} variant={FORM_VARIANT}>
                     <FormCombobox
                         size="sm"
                         variant={FORM_VARIANT}
                         value={dayOfWeek.toString()}
                         onChange={(next) => setDayOfWeek(parseInt(next, 10))}
                         options={DAY_OPTIONS}
-                        ariaLabel="Día"
+                        ariaLabel={TRAINER_AGENDA_COPY.day}
                     />
                 </FormField>
-                <div className="grid grid-cols-2 gap-2">
-                    <Input variant={FORM_VARIANT} label="Desde" type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} size="sm" />
-                    <Input variant={FORM_VARIANT} label="Hasta" type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} size="sm" />
+                <div className={TRAINER_AGENDA_FORM_TIMES}>
+                    <Input
+                        variant={FORM_VARIANT}
+                        label={TRAINER_AGENDA_COPY.from}
+                        type="time"
+                        value={startTime}
+                        onChange={(e) => setStartTime(e.target.value)}
+                        size="sm"
+                    />
+                    <Input
+                        variant={FORM_VARIANT}
+                        label={TRAINER_AGENDA_COPY.until}
+                        type="time"
+                        value={endTime}
+                        onChange={(e) => setEndTime(e.target.value)}
+                        size="sm"
+                    />
                 </div>
-                <Checkbox label="Se repite cada semana" checked={isRecurring} onChange={(e) => setIsRecurring(e.target.checked)} />
-                <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={onCancelEdit} disabled={isSaving}>
-                        Cancelar
+                <Checkbox
+                    label={TRAINER_AGENDA_COPY.repeats}
+                    checked={isRecurring}
+                    onChange={(e) => setIsRecurring(e.target.checked)}
+                />
+                <div className={TRAINER_AGENDA_FORM_ACTIONS}>
+                    <Button variant="ghost-primary" size="sm" className={TRAINER_AGENDA_TOUCH} onClick={onCancelEdit} disabled={isSaving}>
+                        {TRAINER_AGENDA_COPY.cancel}
                     </Button>
                     <Button
                         variant="primary"
                         size="sm"
-                        onClick={() => onSave({ day_of_week: dayOfWeek, start_time: startTime, end_time: endTime, is_recurring: isRecurring })}
+                        className={TRAINER_AGENDA_TOUCH}
+                        onClick={() =>
+                            onSave({
+                                day_of_week: dayOfWeek,
+                                start_time: startTime,
+                                end_time: endTime,
+                                is_recurring: isRecurring,
+                            })
+                        }
                         isLoading={isSaving}
                         disabled={isSaving}
                     >
-                        Guardar
+                        {TRAINER_AGENDA_COPY.save}
                     </Button>
                 </div>
             </div>
@@ -253,32 +292,22 @@ const AvailabilitySlotCard: React.FC<AvailabilitySlotCardProps> = ({
     }
 
     return (
-        <div className="border border-border/50 rounded-lg p-3 flex items-center justify-between hover:border-primary/30 transition-colors">
+        <div className={TRAINER_AGENDA_SLOT}>
             <div>
-                <span className="font-medium text-foreground">{dayName}</span>
-                <span className="text-muted-foreground text-sm ml-2">
+                <span className={TRAINER_AGENDA_SLOT_DAY}>{dayName}</span>
+                <span className={TRAINER_AGENDA_SLOT_TIME}>
                     {slot.start_time.slice(0, 5)} – {slot.end_time.slice(0, 5)}
                 </span>
-                {slot.specific_date && !slot.is_recurring && (
-                    <span className="text-xs text-muted-foreground block">{slot.specific_date}</span>
-                )}
+                {slot.specific_date && !slot.is_recurring ? (
+                    <span className={TRAINER_AGENDA_SLOT_DATE}>{slot.specific_date}</span>
+                ) : null}
             </div>
-            <div className="flex gap-1">
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={onStartEdit}
-                    className="text-muted-foreground hover:text-foreground border-0 shadow-none hover:bg-surface-2"
-                >
-                    Editar
+            <div className={TRAINER_AGENDA_SLOT_ACTIONS}>
+                <Button variant="ghost-primary" size="sm" className={TRAINER_AGENDA_TOUCH} onClick={onStartEdit}>
+                    {TRAINER_AGENDA_COPY.edit}
                 </Button>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={onDeleteClick}
-                    className="text-destructive hover:text-destructive border-0 shadow-none hover:bg-destructive/10"
-                >
-                    Eliminar
+                <Button variant="outline-destructive" size="sm" className={TRAINER_AGENDA_TOUCH} onClick={onDeleteClick}>
+                    {TRAINER_AGENDA_COPY.remove}
                 </Button>
             </div>
         </div>
@@ -305,34 +334,60 @@ const AddSlotForm: React.FC<AddSlotFormProps> = ({ onCancel, onSubmit, isLoading
     const [isRecurring, setIsRecurring] = useState(true);
 
     return (
-        <div className="border border-border rounded-lg p-3 mt-3 space-y-3">
-            <FormField label="Día" variant={FORM_VARIANT}>
+        <div className={TRAINER_AGENDA_FORM}>
+            <FormField label={TRAINER_AGENDA_COPY.day} variant={FORM_VARIANT}>
                 <FormCombobox
                     size="sm"
                     variant={FORM_VARIANT}
                     value={dayOfWeek.toString()}
                     onChange={(next) => setDayOfWeek(parseInt(next, 10))}
                     options={DAY_OPTIONS}
-                    ariaLabel="Día"
+                    ariaLabel={TRAINER_AGENDA_COPY.day}
                 />
             </FormField>
-            <div className="grid grid-cols-2 gap-2">
-                <Input variant={FORM_VARIANT} label="Desde" type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} size="sm" />
-                <Input variant={FORM_VARIANT} label="Hasta" type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} size="sm" />
+            <div className={TRAINER_AGENDA_FORM_TIMES}>
+                <Input
+                    variant={FORM_VARIANT}
+                    label={TRAINER_AGENDA_COPY.from}
+                    type="time"
+                    value={startTime}
+                    onChange={(e) => setStartTime(e.target.value)}
+                    size="sm"
+                />
+                <Input
+                    variant={FORM_VARIANT}
+                    label={TRAINER_AGENDA_COPY.until}
+                    type="time"
+                    value={endTime}
+                    onChange={(e) => setEndTime(e.target.value)}
+                    size="sm"
+                />
             </div>
-            <Checkbox label="Se repite cada semana" checked={isRecurring} onChange={(e) => setIsRecurring(e.target.checked)} />
-            <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={onCancel} disabled={isLoading}>
-                    Cancelar
+            <Checkbox
+                label={TRAINER_AGENDA_COPY.repeats}
+                checked={isRecurring}
+                onChange={(e) => setIsRecurring(e.target.checked)}
+            />
+            <div className={TRAINER_AGENDA_FORM_ACTIONS}>
+                <Button variant="ghost-primary" size="sm" className={TRAINER_AGENDA_TOUCH} onClick={onCancel} disabled={isLoading}>
+                    {TRAINER_AGENDA_COPY.cancel}
                 </Button>
                 <Button
                     variant="primary"
                     size="sm"
-                    onClick={() => onSubmit({ day_of_week: dayOfWeek, start_time: startTime, end_time: endTime, is_recurring: isRecurring })}
+                    className={TRAINER_AGENDA_TOUCH}
+                    onClick={() =>
+                        onSubmit({
+                            day_of_week: dayOfWeek,
+                            start_time: startTime,
+                            end_time: endTime,
+                            is_recurring: isRecurring,
+                        })
+                    }
                     isLoading={isLoading}
                     disabled={isLoading}
                 >
-                    Añadir
+                    {TRAINER_AGENDA_COPY.add}
                 </Button>
             </div>
         </div>

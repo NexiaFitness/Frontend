@@ -14,6 +14,7 @@ import { splitFreeHours } from "@nexia/shared/utils/scheduling/appointmentTimes"
 import { Button } from "@/components/ui/buttons";
 import { Alert } from "@/components/ui/feedback";
 import { DatePickerButton, FormField, Input, TimePickerButton } from "@/components/ui/forms";
+import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { AppointmentFieldError } from "./AppointmentFieldError";
 import {
     APPOINTMENT_CARD,
@@ -25,6 +26,7 @@ import {
     APPOINTMENT_HOURS,
     APPOINTMENT_MUTED,
     APPOINTMENT_OTHER,
+    APPOINTMENT_TIME_PICKER,
     APPOINTMENT_TOUCH_CONTROL,
     APPOINTMENT_TOUCH_INPUT,
     appointmentChoiceClass,
@@ -155,7 +157,7 @@ const HourField: React.FC<{ form: AppointmentFormState }> = ({ form }) => {
                         aria-label="Hora de inicio"
                         value={draft.startTime}
                         onChange={(startTime) => form.change({ startTime })}
-                        className={`${APPOINTMENT_OTHER} ${APPOINTMENT_TOUCH_CONTROL}`}
+                        className={APPOINTMENT_TIME_PICKER}
                     />
                 </FormField>
             ) : hasOffer ? (
@@ -197,6 +199,7 @@ const HourCheck: React.FC<{ form: AppointmentFormState }> = ({ form }) => {
 
 export const AppointmentWhenSection: React.FC<{ form: AppointmentFormState }> = ({ form }) => (
     <section className={APPOINTMENT_CARD} aria-label={APPOINTMENT_COPY.when}>
+        <NexiaGlassAccentRim />
         <h2 className={APPOINTMENT_CARD_TITLE}>{APPOINTMENT_COPY.when}</h2>
         <FormField label="Día" required variant="premium" className={APPOINTMENT_TOUCH_CONTROL}>
             <DatePickerButton

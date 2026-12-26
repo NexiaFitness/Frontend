@@ -15,6 +15,7 @@
  */
 
 import React, { useMemo } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"] as const;
@@ -96,23 +97,19 @@ export const BaseMonthCalendar: React.FC<BaseMonthCalendarProps> = ({
                     <button
                         type="button"
                         onClick={prevMonth}
-                        className="p-1.5 rounded-md hover:bg-surface-2 text-muted-foreground transition-colors"
+                        className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         aria-label="Mes anterior"
                     >
-                        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-                        </svg>
+                        <ChevronLeft className="size-4" aria-hidden />
                     </button>
-                    <h4 className="text-sm font-semibold capitalize text-foreground">{monthLabel}</h4>
+                    <h2 className="text-sm font-semibold capitalize text-foreground">{monthLabel}</h2>
                     <button
                         type="button"
                         onClick={nextMonth}
-                        className="p-1.5 rounded-md hover:bg-surface-2 text-muted-foreground transition-colors"
+                        className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         aria-label="Mes siguiente"
                     >
-                        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                        </svg>
+                        <ChevronRight className="size-4" aria-hidden />
                     </button>
                 </div>
                 {headerRight}

@@ -29,7 +29,7 @@ export const AppointmentPageFrame: React.FC<AppointmentPageFrameProps> = ({ titl
         <div className={APPOINTMENT_PAGE}>
             <div className={PLATFORM_PAGE_HEADER}>
                 <PageTitle title={title} subtitle={subtitle} className={PLATFORM_PAGE_TITLE_WRAP} />
-                <PlatformHeaderBackButton onClick={() => navigate(APPOINTMENT_AGENDA)} label="Volver al calendario" />
+                <PlatformHeaderBackButton onClick={() => navigate(APPOINTMENT_AGENDA)} label="Volver a la agenda" />
             </div>
             {children}
             {exit ? (

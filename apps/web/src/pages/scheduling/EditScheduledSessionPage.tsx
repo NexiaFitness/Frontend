@@ -33,9 +33,11 @@ import {
     APPOINTMENT_COPY,
     APPOINTMENT_FOOTER,
     APPOINTMENT_LOADING,
+    APPOINTMENT_LOADING_CARD,
 } from "@/components/scheduling/appointmentFormPresentation";
 import { Button } from "@/components/ui/buttons";
-import { Alert, LoadingSpinner, extractHttpStatus, useToast } from "@/components/ui/feedback";
+import { Alert, extractHttpStatus, useToast } from "@/components/ui/feedback";
+import { NexiaSkeletonCard } from "@/components/ui/skeleton";
 import { useAppointmentExit } from "@/hooks/trainer/useAppointmentExit";
 
 const TITLE = "Editar cita";
@@ -125,7 +127,7 @@ const EditAppointment: React.FC<EditAppointmentProps> = ({ session, isRefreshing
             />
             <DashboardFixedFooter>
                 <div className={APPOINTMENT_FOOTER}>
-                    <Button type="button" variant="ghost" size="sm" onClick={exit.leave} disabled={isSaving}>
+                    <Button type="button" variant="ghost-primary" size="sm" onClick={exit.leave} disabled={isSaving}>
                         Descartar
                     </Button>
                     <Button
@@ -175,8 +177,8 @@ export const EditScheduledSessionPage: React.FC = () => {
                         : getMutationErrorMessage(appointment.error)}
                 </Alert>
             ) : (
-                <div className={APPOINTMENT_LOADING}>
-                    <LoadingSpinner size="md" />
+                <div className={APPOINTMENT_LOADING} role="status" aria-label="Cargando la cita">
+                    <NexiaSkeletonCard className={APPOINTMENT_LOADING_CARD} />
                 </div>
             )}
         </AppointmentPageFrame>

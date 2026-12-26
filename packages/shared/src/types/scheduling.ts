@@ -107,6 +107,23 @@ export function appointmentsOfMonth(sessions: readonly ScheduledSession[], month
         .sort((a, b) => moment(a).localeCompare(moment(b)));
 }
 
+/** Una cita cancelada ya no ocupa hora: no cuenta como cita viva. */
+export function isLiveAppointment(session: Pick<ScheduledSession, "status">): boolean {
+    return session.status !== SESSION_STATUS.CANCELLED;
+}
+
+/** Citas de un día (`YYYY-MM-DD`), por hora. Incluye las canceladas para no perder el rastro. */
+export function appointmentsOnDay(sessions: readonly ScheduledSession[], day: string): ScheduledSession[] {
+    const key = day.slice(0, 10);
+    return sessions
+        .filter((session) => session.scheduled_date.slice(0, 10) === key)
+        .sort((a, b) => a.start_time.localeCompare(b.start_time));
+}
+
+export function liveAppointmentCount(sessions: readonly ScheduledSession[]): number {
+    return sessions.filter(isLiveAppointment).length;
+}
+
 // ========================================
 // REQUEST/RESPONSE TYPES
 // ========================================

@@ -142,6 +142,8 @@ describe("Nueva cita", () => {
     it("no trae hora puesta ni lugar, y dice qué falta sin crear nada", async () => {
         await openNew(`date=${DAY}`);
         await screen.findByRole("button", { name: "09:00" });
+        expect(screen.getByText("Elige a quién es la cita")).toBeInTheDocument();
+        expect(screen.getByText("Sin cliente no se puede crear.")).toBeInTheDocument();
         expect(screen.getByLabelText("Lugar")).toHaveTextContent("Sin indicar");
         fireEvent.click(button("Crear cita"));
         expect(screen.getByText("Elige una hora.")).toBeInTheDocument();
@@ -227,8 +229,9 @@ describe("Nueva cita", () => {
         expect(screen.getByText(/Es la agenda de otro entrenador/)).toBeInTheDocument();
     });
 
-    it("«Cancelar» es neutro: no borra nada", async () => {
+    it("«Cancelar» es de la app y no borra nada", async () => {
         await openNew();
+        expect(button("Cancelar").className).toMatch(/text-primary/);
         expect(button("Cancelar").className).not.toMatch(/destructive/);
     });
 
@@ -240,7 +243,7 @@ describe("Nueva cita", () => {
 
         await openNew();
         fireEvent.change(screen.getByLabelText("Notas"), { target: { value: "Rodilla" } });
-        for (const exit of ["Cancelar", "Volver al calendario"]) {
+        for (const exit of ["Cancelar", "Volver a la agenda"]) {
             fireEvent.click(button(exit));
             const asked = await screen.findByRole("dialog");
             expect(asked).toHaveTextContent("Tienes cambios sin guardar");
@@ -338,11 +341,12 @@ describe("Editar cita", () => {
     it("volver al calendario con cambios pregunta; «Descartar» ya lo dice y sale", async () => {
         await openEdit();
         fireEvent.change(screen.getByLabelText("Notas"), { target: { value: "Rodilla" } });
-        fireEvent.click(button("Volver al calendario"));
+        fireEvent.click(button("Volver a la agenda"));
         expect(await screen.findByRole("dialog")).toHaveTextContent("Tienes cambios sin guardar");
         hasNotLeft();
         fireEvent.click(button("Seguir editando"));
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+        expect(button("Descartar").className).toMatch(/text-primary/);
         fireEvent.click(button("Descartar"));
         expect(await isAtAgenda()).toBeInTheDocument();
     });
