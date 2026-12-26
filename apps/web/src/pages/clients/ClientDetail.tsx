@@ -350,14 +350,7 @@ export const ClientDetail: React.FC = () => {
                                   })
                     }
                     breadcrumbItems={breadcrumbItems}
-                    onSaveQuickNote={clientIsLeft ? undefined : saveQuickNote}
-                    isSavingQuickNote={isSavingQuickNote}
                     onBack={goBack}
-                    quickNoteOpen={quickNoteUi.open}
-                    quickNoteDraft={quickNoteUi.draft}
-                    onQuickNoteDraftChange={quickNoteUi.setDraft}
-                    onToggleQuickNote={quickNoteUi.toggle}
-                    onCloseQuickNote={quickNoteUi.close}
                 />
             ) : null}
 
@@ -391,7 +384,7 @@ export const ClientDetail: React.FC = () => {
                 {renderTabContent()}
             </div>
 
-            {!skipTrainerProfile && client && (isLg || activeTab === "overview") ? (
+            {!skipTrainerProfile && client && activeTab === "overview" ? (
                 <ClientServiceZone client={client} onUnlink={handleClientUnlinked} />
             ) : null}
 

@@ -24,7 +24,6 @@ import {
     OVERVIEW_KPI_DESCRIPTIONS,
     OVERVIEW_ZONE_TITLES,
 } from "./clientOverviewPresentation";
-import { TYPOGRAPHY } from "@/utils/typography";
 import { cn } from "@/lib/utils";
 
 const CHIP_ICONS: Record<OverviewStatChipId, LucideIcon> = {
@@ -79,9 +78,6 @@ export const ClientOverviewKpiRow: React.FC<ClientOverviewKpiRowProps> = ({
             data-testid="client-overview-kpi-section"
             aria-label={OVERVIEW_ZONE_TITLES.kpiSection}
         >
-            <h3 className={`${TYPOGRAPHY.dashboardViewHeading} mb-4 text-foreground`}>
-                {OVERVIEW_ZONE_TITLES.kpiSection}
-            </h3>
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
                 {visible.map((chip) => {
                     const Icon = CHIP_ICONS[chip.id];

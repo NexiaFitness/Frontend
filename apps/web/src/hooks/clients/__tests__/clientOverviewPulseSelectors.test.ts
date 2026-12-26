@@ -97,6 +97,42 @@ describe("clientOverviewPulseSelectors", () => {
         expect(rows[1].kind).toBe("signal");
     });
 
+    it("buildStatChips uses the next appointment when it comes first", () => {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
+        const day = String(tomorrow.getDate()).padStart(2, "0");
+        const tomorrowIso = `${tomorrow.getFullYear()}-${month}-${day}`;
+        const chips = buildStatChips(
+            baseInput({
+                scheduledAppointments: [
+                    {
+                        id: 9,
+                        trainer_id: 1,
+                        client_id: 1,
+                        client_name: "Diana",
+                        scheduled_date: tomorrowIso,
+                        start_time: "18:00:00",
+                        end_time: "19:00:00",
+                        duration_minutes: 60,
+                        session_type: "training",
+                        status: "scheduled",
+                        notes: null,
+                        location: null,
+                        meeting_link: null,
+                        reminder_sent: false,
+                        created_at: "2026-12-01T00:00:00",
+                        updated_at: "2026-12-01T00:00:00",
+                        is_active: true,
+                    },
+                ],
+            }),
+        );
+        const next = chips.find((c) => c.id === "next_session");
+        expect(next?.value).toContain("18:00");
+        expect(next?.value).not.toBe("No programada");
+    });
+
     it("buildStatChips marks monotony warning above 2.0", () => {
         const chips = buildStatChips(
             baseInput({
@@ -200,9 +236,12 @@ describe("clientOverviewPulseSelectors", () => {
     it("findLastCompletedSession ignores future sessions", () => {
         const tomorrow = new Date();
         tomorrow.setDate(tomorrow.getDate() + 1);
+        const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
+        const day = String(tomorrow.getDate()).padStart(2, "0");
+        const tomorrowIso = `${tomorrow.getFullYear()}-${month}-${day}`;
         const session = findLastCompletedSession([
             createMockTrainingSession({
-                session_date: tomorrow.toISOString().slice(0, 10),
+                session_date: tomorrowIso,
                 status: "completed",
             }),
         ]);

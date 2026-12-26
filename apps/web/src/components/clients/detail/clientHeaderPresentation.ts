@@ -137,10 +137,8 @@ export const CLIENT_HEADER_PREF_TOGGLE = cn(
 export const CLIENT_HEADER_PREF_SUMMARY =
     "min-w-0 truncate text-xs text-muted-foreground";
 
-/** Preferencias y observaciones viven en Resumen bajo lg; en cabecera solo desde lg. */
-export const CLIENT_HEADER_DESKTOP_PROFILE = "hidden lg:flex lg:flex-col lg:gap-5";
-
-export const CLIENT_OVERVIEW_PROFILE = "flex flex-col gap-4 lg:hidden";
+/** Preferencias y observaciones viven en Resumen, en todos los tamaños. */
+export const CLIENT_OVERVIEW_PROFILE = "flex flex-col gap-4";
 
 export const CLIENT_HEADER_TABS_STICKY = cn(
     "sticky top-0 z-20 -mx-1 bg-background/95 py-2 backdrop-blur",

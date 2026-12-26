@@ -20,8 +20,9 @@ import { useClientExecutedLoadTrend } from "@nexia/shared/hooks/clients/useClien
 import { useWeeklyMetricsV2, useMetricsAlertsV2, useMonthlyMetricsV2 } from "@nexia/shared/hooks/metrics";
 import { LoadingSpinner, Alert, NexiaSemanticIcon } from "@/components/ui/feedback";
 import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
-import { PageTitle } from "@/components/dashboard/shared";
 import { SegmentButton } from "@/components/ui/buttons";
+import { ClientFileMetricCard } from "./ClientFileMetricCard";
+import type { MetricCardColor } from "@nexia/shared/types/coherence";
 import { ClientProgressRecordsSection } from "./ClientProgressRecordsSection";
 import { useClientViewScope } from "./clientViewScope";
 import { ClientSetHistoryPanel } from "./ClientSetHistoryPanel";
@@ -94,8 +95,6 @@ function MetricsPeriodSelector({
         </div>
     );
 }
-type MetricCardColor = "blue" | "green" | "orange" | "red";
-
 interface NormalizedWorkloadDataPoint {
     date: string;
     workload_score: number | null;
@@ -109,39 +108,6 @@ interface WorkloadTooltipPayloadItem {
     value?: number;
     name?: string;
 }
-
-// ========================================
-// HELPER COMPONENTS
-// ========================================
-
-interface MetricCardProps {
-    title: string;
-    value: string;
-    subtitle?: string;
-    color?: MetricCardColor;
-}
-
-const COLOR_CLASSES: Record<MetricCardColor, string> = {
-    blue: "bg-primary/10 border-primary/30 text-primary",
-    green: "bg-success/10 border-success/30 text-success",
-    orange: "bg-warning/10 border-warning/30 text-warning",
-    red: "bg-destructive/10 border-destructive/30 text-destructive",
-};
-
-const MetricCardComponent: React.FC<MetricCardProps> = ({
-    title,
-    value,
-    subtitle,
-    color = "blue",
-}) => (
-    <div className={`rounded-lg border p-4 ${COLOR_CLASSES[color]}`}>
-        <p className="text-sm font-medium opacity-75">{title}</p>
-        <p className="mt-1 text-2xl font-bold">{value}</p>
-        {subtitle && <p className="mt-1 text-xs opacity-75">{subtitle}</p>}
-    </div>
-);
-
-const MetricCard = React.memo(MetricCardComponent);
 
 // ========================================
 // HELPERS
@@ -451,12 +417,9 @@ const ClientProgressTabComponent: React.FC<ClientProgressTabProps> = ({
     // ── Render ─────────────────────────────────────────
     return (
         <div className="w-full space-y-8">
-            {/* Header */}
-            <PageTitle
-                titleAs="h2"
-                title="Progreso del Cliente"
-                subtitle="Evolución corporal y rendimiento gym — tonnage, historial por ejercicio y PR"
-            />
+            <p className="text-sm text-muted-foreground">
+                Evolución corporal y rendimiento gym — tonnage, historial por ejercicio y PR
+            </p>
 
             {/* Sub-tab chips */}
             <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Tabs progreso">
@@ -493,7 +456,7 @@ const ClientProgressTabComponent: React.FC<ClientProgressTabProps> = ({
                     {/* Metric cards */}
                     {!isNotFoundError && (
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-                            <MetricCard
+                            <ClientFileMetricCard
                                 title="Peso Actual"
                                 value={latestWeight ? `${latestWeight} kg` : "N/A"}
                                 subtitle={
@@ -503,19 +466,19 @@ const ClientProgressTabComponent: React.FC<ClientProgressTabProps> = ({
                                 }
                                 color="blue"
                             />
-                            <MetricCard
+                            <ClientFileMetricCard
                                 title="IMC Actual"
                                 value={latestBmi ? latestBmi.toFixed(1) : "N/A"}
                                 subtitle={bmiChange != null ? `${bmiChange >= 0 ? "+" : ""}${bmiChange.toFixed(1)}` : undefined}
                                 color="green"
                             />
-                            <MetricCard
+                            <ClientFileMetricCard
                                 title="Fatiga Promedio"
                                 value={avgPreFatigue ? avgPreFatigue.toFixed(1) : "N/A"}
                                 subtitle={`Pre: ${avgPreFatigue?.toFixed(1) ?? "—"} · Post: ${avgPostFatigue?.toFixed(1) ?? "—"}`}
                                 color="orange"
                             />
-                            <MetricCard
+                            <ClientFileMetricCard
                                 title="Nivel de Riesgo"
                                 value={currentRiskLabel}
                                 color={riskColorMap[currentRiskLevel ?? ""] ?? "blue"}
@@ -1017,9 +980,9 @@ const ClientProgressTabComponent: React.FC<ClientProgressTabProps> = ({
                     {/* Summary metrics — solo con CID */}
                     {cidChartConfig && cidSummary && (
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                            <MetricCard title="CID Total" value={cidSummary.total} color="blue" />
-                            <MetricCard title="CID Promedio" value={cidSummary.avg} color="green" />
-                            <MetricCard
+                            <ClientFileMetricCard title="CID Total" value={cidSummary.total} color="blue" />
+                            <ClientFileMetricCard title="CID Promedio" value={cidSummary.avg} color="green" />
+                            <ClientFileMetricCard
                                 title="Sesiones Procesadas"
                                 value={cidSummary.sessions.toString()}
                                 color="blue"

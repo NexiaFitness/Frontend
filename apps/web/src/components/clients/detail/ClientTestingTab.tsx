@@ -452,7 +452,7 @@ export const ClientTestingTab: React.FC<ClientTestingTabProps> = ({ clientId }) 
                     />
                 </div>
                 <RecordWriteButton
-                    variant="ghost-primary"
+                    variant="primary"
                     size="sm"
                     onClick={() => goToRegisterEvaluation()}
                     className="shrink-0"

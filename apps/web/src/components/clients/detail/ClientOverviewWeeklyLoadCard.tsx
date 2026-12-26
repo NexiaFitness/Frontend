@@ -67,7 +67,6 @@ export const ClientOverviewWeeklyLoadCard: React.FC<
                             ? ` · ${summary.sessions_extra_completed} extra`
                             : ""}
                     </h4>
-                    <p className="text-xs text-muted-foreground">{WEEKLY_LOAD_COPY.sectionHint}</p>
                 </div>
             </div>
 
@@ -127,8 +126,6 @@ export const ClientOverviewWeeklyLoadCard: React.FC<
                     </div>
                 </div>
             )}
-
-            <p className="hidden text-xs text-muted-foreground lg:block">{WEEKLY_LOAD_COPY.formulaNote}</p>
         </article>
     );
 };

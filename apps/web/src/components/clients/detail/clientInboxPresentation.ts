@@ -8,7 +8,7 @@ import {
     CLIENT_HEADER_INBOX_BELL_ICON,
 } from "./clientHeaderPresentation";
 
-/** Bandeja del cliente: sobre de 44 px bajo lg, ghost como el lápiz. Escritorio: campana circular. */
+/** Bandeja del cliente: sobre en todos los tamaños. Bajo lg, 44 px ghost como el lápiz. */
 export const CLIENT_INBOX_BELL_BUTTON = cn(
     CLIENT_HEADER_INBOX_BELL,
     "max-lg:mr-0 max-lg:h-11 max-lg:w-11 max-lg:border-0 max-lg:bg-transparent",
@@ -17,18 +17,27 @@ export const CLIENT_INBOX_BELL_BUTTON = cn(
 
 export const CLIENT_INBOX_BELL_ICON = CLIENT_HEADER_INBOX_BELL_ICON;
 
-export const CLIENT_INBOX_BELL_ICON_DESKTOP = "hidden lg:block";
-
-export const CLIENT_INBOX_BELL_ICON_MOBILE = "lg:hidden";
-
 /** Campana global del shell: siempre circular, no hereda el botón etiquetado de la ficha. */
 export const TRAINER_GLOBAL_INBOX_BELL_BUTTON = CLIENT_HEADER_INBOX_BELL;
 
-export const CLIENT_INBOX_BELL_BADGE = cn(
+const CLIENT_INBOX_BADGE_BASE = cn(
     "pointer-events-none absolute -right-1 -top-1 z-[1]",
     "flex h-[18px] min-w-[18px] items-center justify-center rounded-full",
-    "bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground",
-    "shadow-[0_0_8px] shadow-primary/60 ring-2 ring-card",
+    "px-1 text-[10px] font-bold leading-none ring-2 ring-card",
+);
+
+/** Campana global: primary. */
+export const CLIENT_INBOX_BELL_BADGE = cn(
+    CLIENT_INBOX_BADGE_BASE,
+    "bg-primary text-primary-foreground",
+    "shadow-[0_0_8px] shadow-primary/60",
+);
+
+/** Sobre de la ficha: warning, mensaje del atleta (DESIGN_PREMIUM §3). */
+export const CLIENT_INBOX_MAIL_BADGE = cn(
+    CLIENT_INBOX_BADGE_BASE,
+    "bg-warning text-warning-foreground",
+    "shadow-[0_0_8px] shadow-warning/60",
 );
 
 export const CLIENT_INBOX_PANEL_HEADER = "flex items-start justify-between gap-3 border-b border-border px-5 py-4";

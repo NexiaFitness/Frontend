@@ -14,7 +14,13 @@ import type {
     TrainingSession,
 } from "@nexia/shared/types/training";
 import type { TrainingPlanRecommendationsResponse } from "@nexia/shared/types/trainingRecommendations";
+import type { ScheduledSession } from "@nexia/shared/types/scheduling";
 import type { RiskLevel } from "@nexia/shared/types/training";
+import {
+    findNextClientEvent,
+    findUpcomingSession,
+    formatNextClientEventValue,
+} from "./clientOverviewUpcoming";
 import { fatigueRiskLabel } from "@nexia/shared/utils/clients/fatigueRiskLabel";
 import type { InjuryWithDetails } from "@nexia/shared/types/injuries";
 import type { ClientRatingOut } from "@nexia/shared/types/client";
@@ -50,6 +56,7 @@ export interface BuildOverviewViewModelInput {
     avgPostFatigue?: number | null;
     currentRiskLevel?: RiskLevel | null;
     sessions?: TrainingSession[];
+    scheduledAppointments?: ScheduledSession[];
     loadInsights?: ClientLoadInsights | null;
     activeInjuries?: InjuryWithDetails[];
     testResults?: PhysicalTestResultOut[];
@@ -79,12 +86,6 @@ function formatPlanDateRange(start: string, end: string): string {
     return `${fmt(start)} – ${fmt(end)}`;
 }
 
-function startOfToday(): Date {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return today;
-}
-
 function localTodayIsoDate(): string {
     const today = new Date();
     const month = String(today.getMonth() + 1).padStart(2, "0");
@@ -96,23 +97,7 @@ function sessionDateIso(value: string): string {
     return value.slice(0, 10);
 }
 
-export function findUpcomingSession(
-    sessions: TrainingSession[],
-): TrainingSession | null {
-    const today = startOfToday();
-    const filtered = sessions.filter(
-        (s) =>
-            s.session_date &&
-            new Date(s.session_date) >= today &&
-            s.status !== "cancelled" && s.status !== "completed" && s.status !== "skipped",
-    );
-    if (!filtered.length) return null;
-    return [...filtered].sort(
-        (a, b) =>
-            new Date(a.session_date!).getTime() -
-            new Date(b.session_date!).getTime(),
-    )[0];
-}
+export { findUpcomingSession };
 
 export function findLastCompletedSession(
     sessions: TrainingSession[],
@@ -198,8 +183,18 @@ function adherenceTone(pct: number): OverviewStatChipTone {
 }
 
 export function buildStatChips(input: BuildOverviewViewModelInput): OverviewStatChip[] {
-    const { clientId, coherence, latestWeight, weightChange, avgPreFatigue, avgPostFatigue, currentRiskLevel, sessions = [] } = input;
-    const upcoming = findUpcomingSession(sessions);
+    const {
+        clientId,
+        coherence,
+        latestWeight,
+        weightChange,
+        avgPreFatigue,
+        avgPostFatigue,
+        currentRiskLevel,
+        sessions = [],
+        scheduledAppointments = [],
+    } = input;
+    const nextEvent = findNextClientEvent(sessions, scheduledAppointments);
     const adherence = coherence?.adherence_percentage ?? null;
     const monotony = coherence?.monotony ?? null;
     const highMonotony = monotony != null && monotony > MONOTONY_HIGH_THRESHOLD;
@@ -218,10 +213,7 @@ export function buildStatChips(input: BuildOverviewViewModelInput): OverviewStat
               ? avgPreFatigue.toFixed(1)
               : "—";
 
-    const nextSessionValue =
-        upcoming?.session_date != null
-            ? formatDateShort(upcoming.session_date)
-            : "No programada";
+    const nextSessionValue = formatNextClientEventValue(nextEvent);
 
     return [
         {

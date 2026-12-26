@@ -45,7 +45,7 @@ export const OVERVIEW_COMMS_COPY = {
 
 export const OVERVIEW_ACTIVITY_LABELS = {
     lastSession: "Última sesión",
-    loadBridge: "Puente carga",
+    loadBridge: "Últimas cargas",
     signal: "Señal de carga",
     completedBadge: "Completada",
     viewExecution: "Ver ejecución",

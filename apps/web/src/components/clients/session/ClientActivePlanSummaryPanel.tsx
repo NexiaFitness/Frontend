@@ -15,11 +15,7 @@ import { Link, useLocation } from "react-router-dom";
 import {
   CalendarDays,
   Target,
-  CheckCircle2,
-  Clock,
-  XCircle,
   ArrowUpRight,
-  Activity,
   Calendar,
 } from "lucide-react";
 import type { ActivePlanByClientOut } from "@nexia/shared/types/training";
@@ -27,6 +23,9 @@ import type { PlanPeriodBlock } from "@nexia/shared/types/planningCargas";
 import type { TrainingSession } from "@nexia/shared/types/trainingSessions";
 import type { ScheduledSession } from "@nexia/shared/types/scheduling";
 import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
+import { scheduledSessionTimeRange } from "@/components/scheduling/scheduledSessionPresentation";
+import { countPlanSessions } from "./clientPlanSessionCounters";
+import { ClientPlanSessionCounterGrid } from "./ClientPlanSessionCounterGrid";
 import { getPhysicalQualityColor } from "@nexia/shared/utils/physicalQualityColors";
 import { GOAL_LABEL_ES, toneFromGoal } from "@/components/trainingPlans/goalLabels";
 import { QualityShareBar } from "@/components/trainingPlans/periodization/QualityShareBar";
@@ -154,25 +153,10 @@ export const ClientActivePlanSummaryPanel: React.FC<
     [periodBlocks, todayISO],
   );
 
-  const sessionCounters = useMemo(() => {
-    let planned = 0;
-    let completed = 0;
-    let cancelled = 0;
-    for (const s of planSessions) {
-      switch (s.status) {
-        case "planned":
-          planned++;
-          break;
-        case "completed":
-          completed++;
-          break;
-        case "cancelled":
-          cancelled++;
-          break;
-      }
-    }
-    return { total: planSessions.length, planned, completed, cancelled };
-  }, [planSessions]);
+  const sessionCounters = useMemo(
+    () => countPlanSessions(planSessions),
+    [planSessions],
+  );
 
   const goalLabel =
     GOAL_LABEL_ES[activePlan.display_goal] ??
@@ -226,62 +210,7 @@ export const ClientActivePlanSummaryPanel: React.FC<
 
       <div className="border-t border-border/40" />
 
-      {/* ---- Session counters ---- */}
-      <div className="space-y-2">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Sesiones del plan
-        </p>
-        <div className="grid grid-cols-2 gap-2">
-          <div className="flex items-center gap-2 rounded-md bg-primary/5 px-3 py-2">
-            <Activity className="h-4 w-4 text-primary shrink-0" aria-hidden />
-            <div>
-              <p className="text-lg font-bold text-foreground leading-none">
-                {sessionCounters.total}
-              </p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">Total</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 rounded-md bg-success/5 px-3 py-2">
-            <CheckCircle2
-              className="h-4 w-4 text-success shrink-0"
-              aria-hidden
-            />
-            <div>
-              <p className="text-lg font-bold text-foreground leading-none">
-                {sessionCounters.completed}
-              </p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">
-                Completadas
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 rounded-md bg-warning/5 px-3 py-2">
-            <Clock className="h-4 w-4 text-warning shrink-0" aria-hidden />
-            <div>
-              <p className="text-lg font-bold text-foreground leading-none">
-                {sessionCounters.planned}
-              </p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">
-                Planificadas
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 rounded-md bg-destructive/5 px-3 py-2">
-            <XCircle
-              className="h-4 w-4 text-destructive shrink-0"
-              aria-hidden
-            />
-            <div>
-              <p className="text-lg font-bold text-foreground leading-none">
-                {sessionCounters.cancelled}
-              </p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">
-                Canceladas
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ClientPlanSessionCounterGrid counters={sessionCounters} />
 
       <div className="border-t border-border/40" />
 
@@ -396,7 +325,7 @@ export const ClientActivePlanSummaryPanel: React.FC<
                             aria-hidden
                           />
                           {formatDateShort(s.scheduled_date)} ·{" "}
-                          {s.start_time}–{s.end_time}
+                          {scheduledSessionTimeRange(s.start_time, s.end_time)}
                         </p>
                         <p className="text-[10px] text-muted-foreground mt-0.5">
                           {SESSION_TYPE_LABELS[s.session_type] ??

@@ -28,11 +28,8 @@ import { PeriodBlockEmptyIconDecoration } from "@/components/trainingPlans/perio
 import { periodBlockDashedShellClassName } from "@/components/trainingPlans/periodization/periodBlockEmptyCallout.styles";
 import { cn } from "@/lib/utils";
 import { coherenceDashboardTooltipStyle } from "@/lib/coherenceChartTheme";
-import type {
-    MetricCardProps,
-    MetricCardColor,
-    MonotonyWeekData,
-} from "@nexia/shared/types/coherence";
+import type { MonotonyWeekData } from "@nexia/shared/types/coherence";
+import { ClientFileMetricCard } from "./ClientFileMetricCard";
 import {
     monotonyChartEmptyMessage,
     monotonyMetricCard,
@@ -91,37 +88,6 @@ const CHART_TOOLTIP_STYLE: React.CSSProperties = {
 };
 
 // ========================================
-// COMPONENTES HELPER
-// ========================================
-
-const MetricCardComponent: React.FC<MetricCardProps> = ({
-    title,
-    value,
-    subtitle,
-    color = "blue",
-}) => {
-    const colorClasses: Record<MetricCardColor, string> = {
-        blue: "bg-primary/10 border-primary/30 text-primary",
-        green: "bg-success/10 border-success/30 text-success",
-        orange: "bg-warning/10 border-warning/30 text-warning",
-        red: "bg-destructive/10 border-destructive/30 text-destructive",
-    };
-
-    const selectedColor: MetricCardColor = color || "blue";
-
-    return (
-        <div className={`rounded-lg border p-4 ${colorClasses[selectedColor]}`}>
-            <p className="text-sm font-medium opacity-75">{title}</p>
-            <p className="mt-1 text-2xl font-bold">{value}</p>
-            {subtitle && <p className="mt-1 text-xs opacity-75">{subtitle}</p>}
-        </div>
-    );
-};
-
-// Memoizar MetricCard para evitar re-renders innecesarios
-const MetricCard = React.memo(MetricCardComponent);
-
-// ========================================
 // COMPONENTES DE GRÁFICOS MEMOIZADOS
 // ========================================
 
@@ -158,18 +124,7 @@ const AdherenceChartComponent: React.FC<AdherenceChartProps> = ({
         pieData = data;
     }
 
-    const legendFormatter: LegendProps["formatter"] = (value) => (
-        <span
-            style={{
-                color:
-                    value === "Completadas"
-                        ? ADHERENCE_COMPLETED_FILL
-                        : "hsl(var(--muted-foreground))",
-            }}
-        >
-            {value}
-        </span>
-    );
+    const legendFormatter: LegendProps["formatter"] = (value) => String(value);
 
     const sessionsSubtitle =
         sessionsTotal > 0
@@ -818,12 +773,9 @@ const ClientDailyCoherenceTabComponent: React.FC<ClientDailyCoherenceTabProps> =
 
     return (
         <div className="w-full space-y-8">
-            <div>
-                <h2 className="text-lg font-semibold text-foreground">Coherencia Diaria</h2>
-                <p className="mt-0.5 text-sm text-muted-foreground">
-                    Análisis de adherencia, percepción de esfuerzo y carga de entrenamiento
-                </p>
-            </div>
+            <p className="text-sm text-muted-foreground">
+                Análisis de adherencia, percepción de esfuerzo y carga de entrenamiento
+            </p>
 
             <div className="w-full space-y-4">
                 <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Periodo">
@@ -903,25 +855,25 @@ const ClientDailyCoherenceTabComponent: React.FC<ClientDailyCoherenceTabProps> =
             <>
             {/* Cards de métricas principales */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <MetricCard
+                <ClientFileMetricCard
                     title="Adherencia"
                     value={`${data.adherence_percentage}%`}
                     subtitle={`${data.sessions_completed}/${data.sessions_total} sesiones`}
                     color="blue"
                 />
-                <MetricCard
-                    title="sRPE Promedio"
+                <ClientFileMetricCard
+                    title="Esfuerzo medio"
                     value={data.average_srpe.toFixed(1)}
                     subtitle="Escala 1-10"
                     color="green"
                 />
-                <MetricCard
+                <ClientFileMetricCard
                     title="Monotonía"
                     value={monotonyCard.value}
                     subtitle={monotonyCard.subtitle}
                     color={monotonyCard.color}
                 />
-                <MetricCard
+                <ClientFileMetricCard
                     title="Carga"
                     value={strainCard.value}
                     subtitle={strainCard.subtitle}

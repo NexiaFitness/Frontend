@@ -1,5 +1,5 @@
 /**
- * ClientOverviewLoadBridge.tsx — Puente carga max 2 señales (UX-OVERVIEW v2 F2).
+ * ClientOverviewLoadBridge.tsx — Últimas cargas, máximo 2 señales (UX-OVERVIEW v2 F2).
  */
 
 import React from "react";

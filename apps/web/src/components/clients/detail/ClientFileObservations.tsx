@@ -1,6 +1,6 @@
 /**
  * ClientFileObservations.tsx — Observaciones y nota rápida de la ficha.
- * Contexto: cabecera en lg; Resumen bajo lg. Si hay notas, se ven. Si no, «Sin observaciones».
+ * Contexto: Resumen, en todos los tamaños. Si hay notas, se ven. Si no, «Sin observaciones».
  * La nota rápida avisa al padre cuando el borrador tiene texto, para no salir sin preguntar.
  *
  * @author Frontend Team

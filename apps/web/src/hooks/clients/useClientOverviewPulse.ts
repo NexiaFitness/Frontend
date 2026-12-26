@@ -18,6 +18,8 @@ import {
     useGetClientTrainingPlanWeeklySummaryQuery,
 } from "@nexia/shared/api/clientsApi";
 import { useGetClientHabitInsightsQuery } from "@nexia/shared/api/habitsApi";
+import { useGetScheduledSessionsQuery } from "@nexia/shared/api/schedulingApi";
+import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 import {
     useGetActivePlanByClientQuery,
     useGetTrainingPlanRecommendationsQuery,
@@ -85,6 +87,21 @@ export function useClientOverviewPulse(
         { skip },
     );
 
+    const todayIso = toLocalISO(new Date());
+    const {
+        data: scheduledAppointments = [],
+        isLoading: isLoadingAppointments,
+        refetch: refetchAppointments,
+    } = useGetScheduledSessionsQuery(
+        {
+            client_id: isValidClientId ? clientId : null,
+            start_date: todayIso,
+            skip: 0,
+            limit: 100,
+        },
+        { skip },
+    );
+
     const {
         data: loadInsights,
         isLoading: isLoadingLoadInsights,
@@ -147,7 +164,7 @@ export function useClientOverviewPulse(
             coherence: isLoadingCoherence,
             progress: isLoadingProgress,
             fatigue: isLoadingFatigue,
-            sessions: isLoadingSessions,
+            sessions: isLoadingSessions || isLoadingAppointments,
             loadInsights: isLoadingLoadInsights,
             injuries: isLoadingInjuries,
             tests: isLoadingTests,
@@ -160,6 +177,7 @@ export function useClientOverviewPulse(
             isLoadingProgress,
             isLoadingFatigue,
             isLoadingSessions,
+            isLoadingAppointments,
             isLoadingLoadInsights,
             isLoadingInjuries,
             isLoadingTests,
@@ -170,7 +188,10 @@ export function useClientOverviewPulse(
     );
 
     const isLoading =
-        isLoadingCoherence || isLoadingSessions || isLoadingLoadInsights;
+        isLoadingCoherence ||
+        isLoadingSessions ||
+        isLoadingAppointments ||
+        isLoadingLoadInsights;
 
     const isError = isCoherenceError || isSessionsError || isLoadInsightsError;
 
@@ -193,6 +214,7 @@ export function useClientOverviewPulse(
                 avgPostFatigue,
                 currentRiskLevel,
                 sessions,
+                scheduledAppointments,
                 loadInsights: loadInsights ?? null,
                 activeInjuries,
                 testResults,
@@ -215,6 +237,7 @@ export function useClientOverviewPulse(
             avgPostFatigue,
             currentRiskLevel,
             sessions,
+            scheduledAppointments,
             loadInsights,
             activeInjuries,
             testResults,
@@ -233,6 +256,7 @@ export function useClientOverviewPulse(
         void refetchProgress();
         void refetchFatigue();
         void refetchSessions();
+        void refetchAppointments();
         void refetchLoadInsights();
         void refetchTests();
         void refetchHabits();
@@ -244,6 +268,7 @@ export function useClientOverviewPulse(
         refetchProgress,
         refetchFatigue,
         refetchSessions,
+        refetchAppointments,
         refetchLoadInsights,
         refetchTests,
         refetchHabits,

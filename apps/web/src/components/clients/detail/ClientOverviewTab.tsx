@@ -3,8 +3,7 @@
  *
  * Orden canónico (paridad main / producción): KPIs → Acción → Comunicación →
  * Recomendaciones → Actividad → Relación. No reordenar sin petición explícita del usuario.
- * Bajo lg, Preferencias y Observaciones van justo después de los KPIs: la cabecera
- * deja de llevarlos para que las pestañas y el contenido suban.
+ * Preferencias y Observaciones van justo después de los KPIs, en todos los tamaños.
  */
 
 import React, { useEffect, useRef } from "react";
@@ -128,26 +127,24 @@ export const ClientOverviewTab: React.FC<ClientOverviewTabProps> = ({
             <section className="space-y-8">
                 <ClientOverviewKpiRow chips={vm.statChips} loadingFlags={vm.loadingFlags} />
 
-                {!isLg ? (
-                    <div className={CLIENT_OVERVIEW_PROFILE}>
-                        <ClientFilePreferences
-                            client={client}
-                            serviceStatus={serviceStatus}
-                            compact
-                        />
-                        <ClientFileObservations
-                            client={client}
-                            compact
-                            onSaveQuickNote={onSaveQuickNote}
-                            isSavingQuickNote={isSavingQuickNote}
-                            quickNoteOpen={quickNoteOpen}
-                            quickNoteDraft={quickNoteDraft}
-                            onQuickNoteDraftChange={onQuickNoteDraftChange}
-                            onToggleQuickNote={onToggleQuickNote}
-                            onCloseQuickNote={onCloseQuickNote}
-                        />
-                    </div>
-                ) : null}
+                <div className={CLIENT_OVERVIEW_PROFILE}>
+                    <ClientFilePreferences
+                        client={client}
+                        serviceStatus={serviceStatus}
+                        compact={!isLg}
+                    />
+                    <ClientFileObservations
+                        client={client}
+                        compact={!isLg}
+                        onSaveQuickNote={onSaveQuickNote}
+                        isSavingQuickNote={isSavingQuickNote}
+                        quickNoteOpen={quickNoteOpen}
+                        quickNoteDraft={quickNoteDraft}
+                        onQuickNoteDraftChange={onQuickNoteDraftChange}
+                        onToggleQuickNote={onToggleQuickNote}
+                        onCloseQuickNote={onCloseQuickNote}
+                    />
+                </div>
 
                 <ClientOverviewWeeklyLoadCard
                     weeklySummary={vm.weeklyPlanSummary ?? undefined}

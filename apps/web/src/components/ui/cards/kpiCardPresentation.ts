@@ -45,7 +45,8 @@ export const KPI_CARD_TEXT_STACK = "flex min-w-0 flex-1 flex-col gap-2 sm:pr-14"
 export const KPI_CARD_LABEL = cn(ATHLETE_SECTION_LABEL, "min-h-[2.125rem] xl:min-h-0");
 
 /** `text-3xl` parte «Sin datos» cuando hay cuatro tarjetas en una fila mediana. */
-export const KPI_CARD_VALUE = "text-2xl font-bold tabular-nums text-foreground xl:text-3xl";
+export const KPI_CARD_VALUE =
+    "break-words text-2xl font-bold tabular-nums text-foreground xl:text-3xl";
 
 /** Tinte opcional en mini-métricas (filas centro, tablas); la cifra del KPI usa siempre `KPI_CARD_VALUE`. */
 export const KPI_VALUE_TONE: Record<NexiaTone, string> = {

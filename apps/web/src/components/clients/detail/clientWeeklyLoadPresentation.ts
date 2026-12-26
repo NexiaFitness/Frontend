@@ -9,19 +9,15 @@ import { PLATFORM_SECTION_LABEL } from "@/components/ui/surface/platformPremiumP
 
 export const WEEKLY_LOAD_COPY = {
     sectionTitle: "Carga esta semana",
-    sectionHint:
-        "Índice 0–10: volumen ejecutado o, en cardio, duración y esfuerzo (RPE) del feedback.",
     planRow: "Del plan (ejecutado)",
     extraRow: "Sesiones extra",
     estimatedRow: "Estimado (sin registro ejecutado)",
-    totalRow: "Suma índice ejecutado (exceso 25 %)",
+    totalRow: "Total de la semana",
     intensityNote: "Intensidad media (RPE o registro), independiente del índice de volumen.",
     excessTitle: "Exceso por extras",
     excessDetail:
         "La carga acumulada de sesiones extra supera el 25 % de la carga ejecutada del plan esta semana. Revisa fatiga y volumen total.",
     noData: "Aún no hay sesiones completadas esta semana para calcular carga.",
-    formulaNote:
-        "Cardio: carga = min(10, (minutos/40) × (RPE/10) × 10). Ejemplo: 40 min a RPE 8 → 8,0.",
 } as const;
 
 export const WEEKLY_LOAD_SHELL = cn(

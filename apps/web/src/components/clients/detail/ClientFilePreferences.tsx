@@ -1,7 +1,7 @@
 /**
- * ClientFilePreferences.tsx — Preferencias del cliente en cabecera (lg) o en Resumen (bajo lg).
- * Contexto: ClientHeader y ClientOverviewTab. Los textos salen de clientHeaderModel.
- * Bajo lg la fila se pliega y el resumen muestra objetivo y días; el dato no desaparece.
+ * ClientFilePreferences.tsx — Preferencias del cliente en Resumen.
+ * Contexto: ClientOverviewTab. Los textos salen de clientHeaderModel.
+ * En compacto la fila se pliega y el resumen muestra objetivo y días; el dato no desaparece.
  *
  * @author Frontend Team
  * @since 2026-12-25

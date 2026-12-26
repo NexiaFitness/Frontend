@@ -3,7 +3,7 @@
  *
  * Tipografía NEXIA_PORTAL_* (paridad atleta); superficies trainer sin glass.
  * Bajo lg: Volver, bandeja y editar en una fila; avatar, nombre y meta debajo.
- * Preferencias y observaciones viven en Resumen bajo lg y en esta cabecera desde lg.
+ * Preferencias y observaciones viven en Resumen, en todos los tamaños.
  */
 
 import React from "react";
@@ -14,16 +14,12 @@ import { Button } from "@/components/ui/buttons";
 import { ClientAvatar } from "@/components/ui/avatar";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/ui/Breadcrumbs";
 import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
-import { NexiaPremiumDivider } from "@/components/ui/surface/NexiaPremiumDivider";
 import { ClientInboxBell } from "./ClientInboxBell";
-import { ClientFileObservations } from "./ClientFileObservations";
-import { ClientFilePreferences } from "./ClientFilePreferences";
 import { useIsLgViewport } from "@/hooks/athlete/useIsLgViewport";
 import { cn } from "@/lib/utils";
 import {
     CLIENT_HEADER_AVATAR_RING,
     CLIENT_HEADER_DESKTOP_ACTIONS_WRAP,
-    CLIENT_HEADER_DESKTOP_PROFILE,
     CLIENT_HEADER_EDIT_ICON_BUTTON,
     CLIENT_HEADER_EDIT_LABELED_BUTTON,
     CLIENT_HEADER_HEADING_BLOCK,
@@ -50,14 +46,7 @@ interface ClientHeaderProps {
     serviceStatus?: ServiceStatus;
     onEditProfile?: () => void;
     breadcrumbItems?: BreadcrumbItem[];
-    onSaveQuickNote?: (text: string) => Promise<boolean>;
-    isSavingQuickNote?: boolean;
     onBack?: () => void;
-    quickNoteOpen: boolean;
-    quickNoteDraft: string;
-    onQuickNoteDraftChange: (text: string) => void;
-    onToggleQuickNote: () => void;
-    onCloseQuickNote: () => void;
 }
 
 export const ClientHeader: React.FC<ClientHeaderProps> = ({
@@ -66,14 +55,7 @@ export const ClientHeader: React.FC<ClientHeaderProps> = ({
     serviceStatus,
     onEditProfile,
     breadcrumbItems,
-    onSaveQuickNote,
-    isSavingQuickNote = false,
     onBack,
-    quickNoteOpen,
-    quickNoteDraft,
-    onQuickNoteDraftChange,
-    onToggleQuickNote,
-    onCloseQuickNote,
 }) => {
     const isLg = useIsLgViewport();
     const clientId = clientIdProp ?? client.id;
@@ -169,28 +151,6 @@ export const ClientHeader: React.FC<ClientHeaderProps> = ({
                     </div>
                 </div>
             </div>
-
-            {isLg ? (
-                <div className={CLIENT_HEADER_DESKTOP_PROFILE}>
-                    <NexiaPremiumDivider className="w-full" />
-                    <ClientFilePreferences
-                        client={client}
-                        serviceStatus={serviceStatus}
-                        compact={false}
-                    />
-                    <ClientFileObservations
-                        client={client}
-                        compact={false}
-                        onSaveQuickNote={onSaveQuickNote}
-                        isSavingQuickNote={isSavingQuickNote}
-                        quickNoteOpen={quickNoteOpen}
-                        quickNoteDraft={quickNoteDraft}
-                        onQuickNoteDraftChange={onQuickNoteDraftChange}
-                        onToggleQuickNote={onToggleQuickNote}
-                        onCloseQuickNote={onCloseQuickNote}
-                    />
-                </div>
-            ) : null}
         </div>
     );
 };

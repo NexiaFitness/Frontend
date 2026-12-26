@@ -121,6 +121,7 @@ describe("ClientOverviewTab", () => {
             http.get("*/training-plans/active-by-client/:clientId", () =>
                 HttpResponse.json(null, { status: 200 }),
             ),
+            http.get("*/scheduling/sessions", () => HttpResponse.json([], { status: 200 })),
         );
     });
 
