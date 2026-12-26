@@ -11,13 +11,7 @@ import {
 import { createMockTrainingSession } from "@/test-utils/fixtures/clients";
 import type { ScheduledSession } from "@nexia/shared/types/scheduling";
 
-function localIso(daysFromToday: number): string {
-    const date = new Date();
-    date.setDate(date.getDate() + daysFromToday);
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${date.getFullYear()}-${month}-${day}`;
-}
+const NOW = new Date(2026, 11, 26, 9, 0, 0);
 
 function appointment(overrides: Partial<ScheduledSession>): ScheduledSession {
     return {
@@ -25,7 +19,7 @@ function appointment(overrides: Partial<ScheduledSession>): ScheduledSession {
         trainer_id: 1,
         client_id: 1,
         client_name: "Diana",
-        scheduled_date: localIso(1),
+        scheduled_date: "2026-12-27",
         start_time: "18:00:00",
         end_time: "19:00:00",
         duration_minutes: 60,
@@ -47,11 +41,12 @@ describe("clientOverviewUpcoming", () => {
         const next = findNextClientEvent(
             [
                 createMockTrainingSession({
-                    session_date: localIso(3),
+                    session_date: "2026-12-29",
                     status: "planned",
                 }),
             ],
-            [appointment({ scheduled_date: localIso(1), start_time: "10:00:00" })],
+            [appointment({ scheduled_date: "2026-12-27", start_time: "10:00:00" })],
+            NOW,
         );
         expect(next?.kind).toBe("appointment");
         expect(formatNextClientEventValue(next)).toContain("10:00");
@@ -59,9 +54,34 @@ describe("clientOverviewUpcoming", () => {
 
     it("ignora citas canceladas", () => {
         expect(
-            findUpcomingAppointment([
-                appointment({ status: "cancelled", scheduled_date: localIso(1) }),
-            ]),
+            findUpcomingAppointment(
+                [appointment({ status: "cancelled", scheduled_date: "2026-12-27" })],
+                NOW,
+            ),
         ).toBeNull();
+    });
+
+    it("salta la cita de hoy cuya hora ya pasó", () => {
+        expect(
+            findUpcomingAppointment(
+                [appointment({ scheduled_date: "2026-12-26", start_time: "08:00:00" })],
+                NOW,
+            ),
+        ).toBeNull();
+    });
+
+    it("una sesión de hoy sin hora no adelanta a una cita que aún no ha llegado", () => {
+        const next = findNextClientEvent(
+            [
+                createMockTrainingSession({
+                    session_date: "2026-12-26",
+                    session_time: null,
+                    status: "planned",
+                }),
+            ],
+            [appointment({ scheduled_date: "2026-12-26", start_time: "10:00:00" })],
+            NOW,
+        );
+        expect(next?.kind).toBe("appointment");
     });
 });

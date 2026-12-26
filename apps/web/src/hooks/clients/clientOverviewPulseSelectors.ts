@@ -67,6 +67,7 @@ export interface BuildOverviewViewModelInput {
     habitInsights?: HabitInsightsOut | null;
     ratings?: ClientRatingOut[];
     isError?: boolean;
+    now?: Date;
 }
 
 function formatDateShort(dateStr: string): string {
@@ -193,8 +194,9 @@ export function buildStatChips(input: BuildOverviewViewModelInput): OverviewStat
         currentRiskLevel,
         sessions = [],
         scheduledAppointments = [],
+        now = new Date(),
     } = input;
-    const nextEvent = findNextClientEvent(sessions, scheduledAppointments);
+    const nextEvent = findNextClientEvent(sessions, scheduledAppointments, now);
     const adherence = coherence?.adherence_percentage ?? null;
     const monotony = coherence?.monotony ?? null;
     const highMonotony = monotony != null && monotony > MONOTONY_HIGH_THRESHOLD;

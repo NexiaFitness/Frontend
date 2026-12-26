@@ -198,6 +198,10 @@ export {
     type TrainerTodayPhase,
     type TrainerTodayTimeline,
 } from "../utils/trainerTodayTimeline";
+export {
+    appointmentStartsAt,
+    findUpcomingAppointment,
+} from "../utils/scheduling/upcomingAppointment";
 export { sortFatigueAlerts } from "../utils/sortFatigueAlerts";
 export {
     buildClientInboxItemsFromNotifications,

@@ -3,9 +3,8 @@
  *
  * Contexto:
  * - Obtiene la próxima cita por hacer (ni cancelada ni completada)
- * - Filtra sesiones futuras (fecha >= hoy)
+ * - La hora la marca useCurrentTime: con la pantalla abierta, al pasar la hora deja de ser la próxima
  * - Ordena por fecha/hora ascendente
- * - Útil para mostrar próxima cita destacada
  *
  * Uso:
  * ```tsx
@@ -21,8 +20,9 @@
 import { useMemo } from "react";
 import { useGetScheduledSessionsQuery } from "../../api/schedulingApi";
 import type { ScheduledSession } from "../../types/scheduling";
-import { appointmentHoldsHour } from "../../utils/scheduling/appointmentStatus";
+import { findUpcomingAppointment } from "../../utils/scheduling/upcomingAppointment";
 import { toLocalISO } from "../../utils/periodBlockOverlap";
+import { useCurrentTime } from "./useCurrentTime";
 
 interface UseUpcomingScheduledSessionParams {
     trainer_id?: number | null;
@@ -40,8 +40,8 @@ interface UseUpcomingScheduledSessionResult {
 export const useUpcomingScheduledSession = (
     params?: UseUpcomingScheduledSessionParams
 ): UseUpcomingScheduledSessionResult => {
-    // Calcular fecha de hoy en formato ISO (YYYY-MM-DD)
-    const today = useMemo(() => toLocalISO(new Date()), []);
+    const now = useCurrentTime();
+    const today = toLocalISO(now);
 
     const {
         data: sessions = [],
@@ -62,41 +62,10 @@ export const useUpcomingScheduledSession = (
         }
     );
 
-    // Filtrar y ordenar sesiones futuras no canceladas
-    const upcomingSession = useMemo(() => {
-        const now = new Date();
-        now.setHours(0, 0, 0, 0);
-
-        const futureSessions = sessions
-            .filter((session) => {
-                // Una cita cancelada o ya hecha no es la próxima
-                if (!appointmentHoldsHour(session.status)) {
-                    return false;
-                }
-
-                // Filtrar sesiones futuras o de hoy
-                const sessionDate = new Date(session.scheduled_date);
-                sessionDate.setHours(0, 0, 0, 0);
-
-                // Si es hoy, verificar hora
-                if (sessionDate.getTime() === now.getTime()) {
-                    const [hours, minutes] = session.start_time.split(":").map(Number);
-                    const sessionDateTime = new Date();
-                    sessionDateTime.setHours(hours, minutes, 0, 0);
-                    return sessionDateTime >= new Date();
-                }
-
-                return sessionDate >= now;
-            })
-            .sort((a, b) => {
-                // Ordenar por fecha y hora ascendente
-                const dateA = new Date(`${a.scheduled_date}T${a.start_time}`);
-                const dateB = new Date(`${b.scheduled_date}T${b.start_time}`);
-                return dateA.getTime() - dateB.getTime();
-            });
-
-        return futureSessions[0] || null;
-    }, [sessions]);
+    const upcomingSession = useMemo(
+        () => findUpcomingAppointment(sessions, now),
+        [sessions, now],
+    );
 
     return {
         upcomingSession,
@@ -106,4 +75,3 @@ export const useUpcomingScheduledSession = (
         refetch,
     };
 };
-

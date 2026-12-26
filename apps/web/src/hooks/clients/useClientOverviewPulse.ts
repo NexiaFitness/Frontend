@@ -19,6 +19,7 @@ import {
 } from "@nexia/shared/api/clientsApi";
 import { useGetClientHabitInsightsQuery } from "@nexia/shared/api/habitsApi";
 import { useGetScheduledSessionsQuery } from "@nexia/shared/api/schedulingApi";
+import { useCurrentTime } from "@nexia/shared/hooks/scheduling/useCurrentTime";
 import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 import {
     useGetActivePlanByClientQuery,
@@ -87,10 +88,12 @@ export function useClientOverviewPulse(
         { skip },
     );
 
-    const todayIso = toLocalISO(new Date());
+    const now = useCurrentTime();
+    const todayIso = toLocalISO(now);
     const {
         data: scheduledAppointments = [],
         isLoading: isLoadingAppointments,
+        isError: isAppointmentsError,
         refetch: refetchAppointments,
     } = useGetScheduledSessionsQuery(
         {
@@ -193,7 +196,8 @@ export function useClientOverviewPulse(
         isLoadingAppointments ||
         isLoadingLoadInsights;
 
-    const isError = isCoherenceError || isSessionsError || isLoadInsightsError;
+    const isError =
+        isCoherenceError || isSessionsError || isAppointmentsError || isLoadInsightsError;
 
     const progressIsRealError =
         progressError &&
@@ -225,6 +229,7 @@ export function useClientOverviewPulse(
                 habitInsights,
                 ratings,
                 isError: isError || Boolean(progressIsRealError),
+                now,
             }),
         [
             clientId,
@@ -249,6 +254,7 @@ export function useClientOverviewPulse(
             ratings,
             isError,
             progressIsRealError,
+            now,
         ],
     );
 

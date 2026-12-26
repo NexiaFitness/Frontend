@@ -78,7 +78,7 @@ export const ClientOverviewKpiRow: React.FC<ClientOverviewKpiRowProps> = ({
             data-testid="client-overview-kpi-section"
             aria-label={OVERVIEW_ZONE_TITLES.kpiSection}
         >
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
                 {visible.map((chip) => {
                     const Icon = CHIP_ICONS[chip.id];
                     const parsed =

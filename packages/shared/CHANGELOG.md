@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 10.2.4 — 2026-12-26
+
+### Added
+
+- `findUpcomingAppointment`: la próxima cita por hacer recibe el momento actual. La agenda y la ficha usan la misma regla; una cita cuya hora ya pasó deja de ser la próxima.
+
 ## 10.2.3 — 2026-12-26
 
 ### Changed
