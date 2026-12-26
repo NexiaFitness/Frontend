@@ -93,7 +93,7 @@ describe("ScheduledSessionCalendar", () => {
             appointment({ id: 2, start_time: "11:00:00", client_name: "Ana Ruiz" }),
             appointment({ id: 3, start_time: "13:00:00", client_name: "Noa Gil" }),
         ]);
-        fireEvent.click(screen.getByRole("button", { name: "Ver 1 cita más el 28 de diciembre" }));
+        fireEvent.click(screen.getByRole("button", { name: "1 más el 28 de diciembre" }));
         expect(onSelectDay).toHaveBeenCalledWith("2026-12-28");
         expect(screen.queryByText("Noa Gil")).not.toBeInTheDocument();
     });
@@ -112,7 +112,7 @@ describe("ScheduledSessionCalendar", () => {
         expect(screen.getByText("Cliente 2")).toBeInTheDocument();
         expect(screen.queryByText("Cliente 3")).not.toBeInTheDocument();
         expect(screen.queryByText("Cliente 7")).not.toBeInTheDocument();
-        fireEvent.click(screen.getByRole("button", { name: "Ver 5 citas más el 28 de diciembre" }));
+        fireEvent.click(screen.getByRole("button", { name: "5 más el 28 de diciembre" }));
         expect(onSelectDay).toHaveBeenCalledWith("2026-12-28");
     });
 
@@ -131,7 +131,40 @@ describe("ScheduledSessionCalendar", () => {
         expect(chips[0]).toHaveAccessibleName("Abrir cita: 18:00, Lia Costa, Entrenamiento, Agendada");
         expect(chips[1]).toHaveAccessibleName("Abrir cita: 19:00, Noa Gil, Entrenamiento, Agendada");
         expect(screen.queryByText("Ana Ruiz")).not.toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Ver 1 cita más el 28 de diciembre" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "1 cancelada el 28 de diciembre" })).toHaveTextContent(
+            "1 cancelada",
+        );
+    });
+
+    it("si lo oculto está todo cancelado, el resto lo dice", () => {
+        calendar(
+            [1, 2, 3, 4, 5, 6, 7].map((id) =>
+                appointment({
+                    id,
+                    status: "cancelled",
+                    start_time: `${String(8 + id).padStart(2, "0")}:00:00`,
+                    client_name: `Cliente ${id}`,
+                }),
+            ),
+        );
+        const more = screen.getByRole("button", { name: "5 canceladas el 28 de diciembre" });
+        expect(more).toHaveTextContent("5 canceladas");
+        expect(more.getAttribute("aria-label")?.startsWith("5 canceladas")).toBe(true);
+    });
+
+    it("si entre lo oculto hay una viva, sigue diciendo N más", () => {
+        calendar([
+            appointment({ id: 1, start_time: "09:00:00", client_name: "Lia Costa" }),
+            appointment({ id: 2, start_time: "11:00:00", client_name: "Ana Ruiz" }),
+            appointment({
+                id: 3,
+                status: "cancelled",
+                start_time: "13:00:00",
+                client_name: "Noa Gil",
+            }),
+            appointment({ id: 4, start_time: "15:00:00", client_name: "Eva Sol" }),
+        ]);
+        expect(screen.getByRole("button", { name: "2 más el 28 de diciembre" })).toHaveTextContent("2 más");
     });
 
     it("un día solo con canceladas lo dice al elegirlo", () => {

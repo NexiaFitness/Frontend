@@ -2,7 +2,7 @@
  * ScheduledSessionCalendar.tsx — Mes de escritorio de la agenda del entrenador.
  * Contexto: SchedulingPage desde lg. El día se elige; la cita se abre. Crear va por Nueva cita.
  * Notas de mantenimiento: el mes es un mapa de altura fija. Caben dos chips compactos; el resto
- * es «N más» y elige el día. El recuento cuenta citas vivas. Las canceladas se ven y no suman.
+ * es «N más» o «N canceladas» y elige el día. El recuento cuenta citas vivas. Las canceladas se ven y no suman.
  * Hoy es un círculo; el día elegido es el marco de la celda. No se pintan los dos como el mismo estado.
  * @author Frontend Team
  * @since 9.3.0
@@ -42,6 +42,7 @@ import {
     TRAINER_AGENDA_MONTH_META,
     trainerAgendaDayAria,
     trainerAgendaMoreOnDayAria,
+    trainerAgendaMoreOnDayVisible,
 } from "./trainerAgendaPresentation";
 
 export interface ScheduledSessionCalendarProps {
@@ -96,7 +97,9 @@ export const ScheduledSessionCalendar: React.FC<ScheduledSessionCalendarProps> =
         const cancelled = daySessions.length - live;
         const isSelected = day.dateISO === selectedDay;
         const visible = daySessions.slice(0, TRAINER_AGENDA_DESKTOP_CHIP_LIMIT);
-        const hidden = daySessions.length - visible.length;
+        const hiddenSessions = daySessions.slice(TRAINER_AGENDA_DESKTOP_CHIP_LIMIT);
+        const hidden = hiddenSessions.length;
+        const moreVisible = trainerAgendaMoreOnDayVisible(hidden, liveAppointmentCount(hiddenSessions));
 
         return (
             <div
@@ -141,9 +144,9 @@ export const ScheduledSessionCalendar: React.FC<ScheduledSessionCalendarProps> =
                                 event.stopPropagation();
                                 onSelectDay(day.dateISO);
                             }}
-                            aria-label={trainerAgendaMoreOnDayAria(day.dateISO, hidden)}
+                            aria-label={trainerAgendaMoreOnDayAria(day.dateISO, moreVisible)}
                         >
-                            {TRAINER_AGENDA_COPY.moreOnDay(hidden)}
+                            {moreVisible}
                         </button>
                     ) : null}
                 </div>
