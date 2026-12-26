@@ -8,9 +8,12 @@
 
 import React from "react";
 import {
+    Activity,
     AlertTriangle,
     CheckCircle2,
     Flame,
+    Gauge,
+    Scale,
     Target,
     type LucideIcon,
 } from "lucide-react";
@@ -22,6 +25,20 @@ const COLOR_TO_KPI: Record<MetricCardColor, KPICardColor> = {
     green: "success",
     orange: "warning",
     red: "destructive",
+};
+
+const TITLE_TO_ICON: Record<string, LucideIcon> = {
+    Adherencia: Target,
+    "Esfuerzo medio": Flame,
+    Monotonía: Activity,
+    Carga: Gauge,
+    "Peso Actual": Scale,
+    "IMC Actual": Activity,
+    "Fatiga Promedio": Flame,
+    "Nivel de Riesgo": AlertTriangle,
+    "CID Total": Gauge,
+    "CID Promedio": Activity,
+    "Sesiones Procesadas": CheckCircle2,
 };
 
 const COLOR_TO_ICON: Record<MetricCardColor, LucideIcon> = {
@@ -49,7 +66,7 @@ export const ClientFileMetricCard: React.FC<ClientFileMetricCardProps> = ({
         trend=""
         label={title}
         description={subtitle ?? ""}
-        icon={COLOR_TO_ICON[color]}
+        icon={TITLE_TO_ICON[title] ?? COLOR_TO_ICON[color]}
         color={COLOR_TO_KPI[color]}
         className="h-full"
     />

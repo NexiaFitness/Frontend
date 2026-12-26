@@ -181,6 +181,7 @@ const AdherenceChartComponent: React.FC<AdherenceChartProps> = ({
                                 fontSize: "11px",
                                 paddingTop: 4,
                                 width: "100%",
+                                color: "hsl(var(--muted-foreground))",
                             }}
                         />
                     </PieChart>
@@ -669,7 +670,6 @@ const ClientDailyCoherenceTabComponent: React.FC<ClientDailyCoherenceTabProps> =
     const resolvingActiveBlock = periodType === "training_block" && activeBlockCtx.isLoading;
     const resolvingCoherence = !isQuerySkipped && isLoading;
 
-
     // Los datos ya vienen transformados del hook con etiquetas legibles en item.week
     const enhancedMonotonyData = useMemo(() => {
         if (!data.monotony_by_week || data.monotony_by_week.length === 0) {
@@ -925,7 +925,7 @@ const ClientDailyCoherenceTabComponent: React.FC<ClientDailyCoherenceTabProps> =
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <div className="min-w-0 rounded-lg bg-surface p-5">
                     <h3 className="mb-4 text-sm font-semibold">Monotonía</h3>
-                    {hasMonotonyData ? (
+                    {hasMonotonyData && periodType !== "week" ? (
                         <MonotonyChart
                             data={enhancedMonotonyData}
                             onTooltipLabel={renderPeriodTooltipLabel}
