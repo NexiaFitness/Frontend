@@ -19,4 +19,15 @@ export const getFatigueAlertsUnreadHandler = http.get(
     }
 );
 
-export const fatigueHandlers = [getFatigueAlertsHandler, getFatigueAlertsUnreadHandler];
+export const getFatigueAlertsUnresolvedHandler = http.get(
+    "*/fatigue/fatigue-alerts/unresolved/",
+    async () => {
+        return HttpResponse.json([], { status: 200 });
+    }
+);
+
+export const fatigueHandlers = [
+    getFatigueAlertsHandler,
+    getFatigueAlertsUnreadHandler,
+    getFatigueAlertsUnresolvedHandler,
+];

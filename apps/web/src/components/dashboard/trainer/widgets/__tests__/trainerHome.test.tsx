@@ -2,6 +2,7 @@
  * trainerHome.test.tsx — Inicio del entrenador: atención, Hoy, clientes y actividad.
  * Cómo reproducir: pnpm -F web exec vitest run src/components/dashboard/trainer/widgets
  * Contexto: respuestas de red con MSW. Un fallo nunca puede leerse como «no hay nada».
+ * Más de 400 líneas: es la tabla de casos del Inicio; partirla por widget duplicaría el día.
  */
 
 import { act, screen, waitFor, within } from "@testing-library/react";
@@ -23,7 +24,7 @@ import { PriorityAlertsWidget } from "../PriorityAlertsWidget";
 import { RecentActivityWidget } from "../RecentActivityWidget";
 import { TodaySessionsWidget } from "../TodaySessionsWidget";
 
-const ALERTS = "*/fatigue/fatigue-alerts/unread/";
+const ALERTS = "*/fatigue/fatigue-alerts/unresolved/";
 const failure = () => HttpResponse.json({ detail: "error" }, { status: 500 });
 
 const alert = (id: number, severity: FatigueAlert["severity"], clientId = id): FatigueAlert => ({
@@ -183,6 +184,14 @@ describe("Requiere atención", () => {
             "aria-expanded",
             "true",
         );
+    });
+
+    it("enseña una alerta grave ya leída, si sigue sin resolver", async () => {
+        respondAlerts([{ ...alert(1, "high", 1), is_read: true, client_name: "Diana Flores Soto" }]);
+        render(<PriorityAlertsWidget />);
+
+        expect(await screen.findByText("Diana Flores Soto")).toBeInTheDocument();
+        expect(screen.queryByText(TRAINER_HOME_COPY.alertsClearTitle)).not.toBeInTheDocument();
     });
 
     it("nombra la alerta con el nombre del servidor aunque falle el directorio", async () => {

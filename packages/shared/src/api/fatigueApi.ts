@@ -21,6 +21,14 @@ export const fatigueApi = baseApi.injectEndpoints({
             providesTags: ["FatigueAlert"],
         }),
 
+        getUnresolvedFatigueAlerts: builder.query<FatigueAlert[], void>({
+            query: () => ({
+                url: "/fatigue/fatigue-alerts/unresolved/",
+                method: "GET",
+            }),
+            providesTags: ["FatigueAlert"],
+        }),
+
         getClientFatigueAlerts: builder.query<FatigueAlert[], number>({
             query: () => ({
                 url: "/fatigue/fatigue-alerts/",
@@ -113,6 +121,7 @@ export const fatigueApi = baseApi.injectEndpoints({
 
 export const {
     useGetUnreadFatigueAlertsQuery,
+    useGetUnresolvedFatigueAlertsQuery,
     useGetClientFatigueAlertsQuery,
     useCreateFatigueAlertMutation,
     useMarkFatigueAlertAsReadMutation,

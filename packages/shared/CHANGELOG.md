@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 10.2.5 — 2026-12-26
+
+### Added
+
+- `GET /fatigue/fatigue-alerts/unresolved/`: alertas abiertas, leídas o no. El Inicio deja de pedir solo las no leídas. `unread/` no cambia.
+
 ## 10.2.4 — 2026-12-26
 
 ### Added

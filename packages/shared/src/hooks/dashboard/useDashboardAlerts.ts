@@ -3,7 +3,7 @@
  *
  * Contexto:
  * - Filtra alertas según reglas UX: solo mostrar alertas que requieren acción inmediata
- * - Consume useGetUnreadFatigueAlertsQuery y aplica filtrado en frontend
+ * - Consume useGetUnresolvedFatigueAlertsQuery: leídas o no, mientras sigan abiertas
  * - Regla UX: SOLO mostrar alertas de fatiga alta (recovery_needed con severity high/critical)
  * - NO mostrar: fatiga media, cancelaciones, desviaciones (se muestran en otros lugares)
  * - Dashboard muestra solo alertas NO RESUELTAS (is_resolved = false)
@@ -17,11 +17,12 @@
  * @since v6.2.0
  * @updated v6.3.0 - Filtrado por is_resolved en lugar de is_read
  * @updated 10.2.0 - Lo más grave primero; `refetch` para reintentar tras un error
+ * @updated 10.2.5 - Pide las no resueltas, no las no leídas. unread/ sigue igual.
  */
 
 import { useMemo } from "react";
 import { useSelector } from "react-redux";
-import { useGetUnreadFatigueAlertsQuery } from "../../api/fatigueApi";
+import { useGetUnresolvedFatigueAlertsQuery } from "../../api/fatigueApi";
 import type { RootState } from "../../store";
 import type { FatigueAlert } from "../../types/training";
 import { sortFatigueAlerts } from "../../utils/sortFatigueAlerts";
@@ -73,7 +74,7 @@ export interface UseDashboardAlertsResult {
 export function useDashboardAlerts(): UseDashboardAlertsResult {
     const { isAuthenticated } = useSelector((state: RootState) => state.auth);
 
-    const { data: allAlerts, isLoading, error, refetch } = useGetUnreadFatigueAlertsQuery(undefined, {
+    const { data: allAlerts, isLoading, error, refetch } = useGetUnresolvedFatigueAlertsQuery(undefined, {
         skip: !isAuthenticated,
     });
 
