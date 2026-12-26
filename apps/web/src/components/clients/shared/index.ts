@@ -1,7 +1,7 @@
 /**
  * shared/index.ts — Exports de componentes compartidos de clientes
  *
- * Componentes visuales reutilizables entre ClientOnboarding y ClientEditForm.
+ * Componentes visuales reutilizables del formulario de cliente (alta por invitación y edición).
  * Estos componentes solo contienen UI, la lógica reside en packages/shared.
  *
  * @since v4.6.0

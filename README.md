@@ -156,9 +156,6 @@ frontend/
 │       │   │   │   ├── ClientFilters.tsx
 │       │   │   │   ├── ClientFormBase.tsx
 │       │   │   │   ├── ClientStats.tsx
-│       │   │   │   ├── charts
-│       │   │   │   │   ├── SomatotipoChart.tsx
-│       │   │   │   │   └── index.ts
 │       │   │   │   ├── detail
 │       │   │   │   │   ├── ClientDailyCoherenceTab.tsx
 │       │   │   │   │   ├── ClientHeader.tsx
@@ -190,10 +187,6 @@ frontend/
 │   │   │   │   │   ├── DeleteClientModal.tsx
 │   │   │   │   │   ├── EditProgressModal.tsx   # Modal para editar registros de progreso
 │   │   │   │   │   └── index.ts
-│       │   │   │   ├── onboarding
-│       │   │   │   │   ├── ClientOnboardingForm.tsx
-│       │   │   │   │   └── __tests__
-│       │   │   │   │       └── ClientOnboardingForm.test.tsx
 │   │   │   │   ├── shared/                      # Shared form components (unified architecture)
 │   │   │   │   │   ├── AnthropometricMetrics.tsx # Métricas antropométricas
 │   │   │   │   │   ├── Experience.tsx          # Experiencia + frecuencia + duración
@@ -202,8 +195,6 @@ frontend/
 │   │   │   │   │   ├── PhysicalMetrics.tsx     # Edad, peso, altura
 │   │   │   │   │   ├── TrainingGoals.tsx       # Objetivos + fecha_definicion + descripcion
 │   │   │   │   │   └── index.ts
-│   │   │   │   ├── steps/                       # Onboarding-specific steps
-│   │   │   │   │   └── Review.tsx              # Step 6: Revisión final antes de crear
 │   │   │   │   ├── ClientCard.tsx              # Tarjeta de cliente para lista
 │   │   │   │   ├── ClientFilters.tsx           # Componente de filtros
 │   │   │   │   ├── ClientFormBase.tsx          # Componente base unificado (create/edit)
@@ -370,7 +361,6 @@ frontend/
 │   │   │   │   ├── ClientEdit.tsx               # Página de edición de cliente
 │   │   │   │   ├── ClientFilters.tsx
 │   │   │   │   ├── ClientList.tsx               # Lista paginada de clientes con filtros
-│   │   │   │   ├── ClientOnboarding.tsx         # Wizard completo de onboarding (7 steps)
 │   │   │   │   ├── ClientStats.tsx
 │   │   │   │   └── index.ts
 │   │   │   ├── dashboard/
@@ -516,7 +506,6 @@ frontend/
 │   │   │   │   ├── useClientDetail.ts
 │   │   │   │   ├── useClientFatigue.ts
 │   │   │   │   ├── useClientForm.ts
-│   │   │   │   ├── useClientOnboarding.ts
 │   │   │   │   ├── useClientPreview.ts
 │   │   │   │   ├── useClientProgress.ts
 │   │   │   │   ├── useClientStats.ts

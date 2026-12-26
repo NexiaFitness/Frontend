@@ -2,7 +2,7 @@
  * ClientFormBase.tsx — Componente base unificado para formularios de cliente
  *
  * Contexto:
- * - Unifica la UI de ClientOnboarding y ClientEditForm
+ * - Unifica la UI de alta y de ClientEditForm
  * - Usa useClientForm hook para lógica compartida
  * - Renderiza todos los componentes compartidos siempre visibles
  * - Compatible con modo 'create' y 'edit'
