@@ -362,7 +362,7 @@ describe("Editar cita", () => {
 
     it("el botón se enciende solo al llegar la hora", async () => {
         vi.useRealTimers();
-        vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+        vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
         clockAt("09:59");
         await openEdit();
         expect(button("Marcar como completada")).toBeDisabled();
