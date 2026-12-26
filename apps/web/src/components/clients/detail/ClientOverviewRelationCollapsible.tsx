@@ -7,7 +7,9 @@ import React from "react";
 import type { ClientRatingOut } from "@nexia/shared/types/client";
 import type { HabitInsightsOut } from "@nexia/shared/types/habits";
 import { CollapsibleFormGroup } from "@/components/ui/forms/CollapsibleFormGroup";
+import { ClientOverviewQueryError } from "./ClientOverviewQueryError";
 import {
+    OVERVIEW_QUERY_ERROR,
     OVERVIEW_SECTION_SHELL,
     OVERVIEW_ZONE_TITLES,
 } from "./clientOverviewPresentation";
@@ -17,6 +19,8 @@ import { TYPOGRAPHY } from "@/utils/typography";
 export interface ClientOverviewRelationCollapsibleProps {
     habitInsights: HabitInsightsOut | null;
     lastRating: ClientRatingOut | null;
+    isError?: boolean;
+    onRetry?: () => void;
 }
 
 function formatRatingDate(iso: string): string {
@@ -29,16 +33,23 @@ function formatRatingDate(iso: string): string {
 
 export const ClientOverviewRelationCollapsible: React.FC<
     ClientOverviewRelationCollapsibleProps
-> = ({ habitInsights, lastRating }) => {
+> = ({ habitInsights, lastRating, isError = false, onRetry }) => {
     const showHabits = (habitInsights?.active_habits ?? 0) > 0;
 
     return (
         <div className={OVERVIEW_SECTION_SHELL} data-testid="client-overview-relation">
             <CollapsibleFormGroup
                 title={OVERVIEW_ZONE_TITLES.relation}
-                defaultOpen={false}
+                defaultOpen={isError}
             >
-                <div className="space-y-6 pt-2">
+                {isError ? (
+                    <ClientOverviewQueryError
+                        testId="client-overview-relation-error"
+                        message={OVERVIEW_QUERY_ERROR.relation}
+                        onRetry={() => onRetry?.()}
+                    />
+                ) : (
+                    <div className="space-y-6 pt-2">
                     <div>
                         <p className={TYPOGRAPHY.labelSmall}>Satisfacción</p>
                         {lastRating ? (
@@ -78,7 +89,8 @@ export const ClientOverviewRelationCollapsible: React.FC<
                             </div>
                         </div>
                     )}
-                </div>
+                    </div>
+                )}
             </CollapsibleFormGroup>
         </div>
     );

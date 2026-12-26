@@ -10,9 +10,11 @@ import type {
     ClientLoadSignal,
 } from "@nexia/shared/types/clientLoadInsights";
 import { LoadingSpinner } from "@/components/ui/feedback";
+import { ClientOverviewQueryError } from "./ClientOverviewQueryError";
 import {
     OVERVIEW_ACTIVITY_LABELS,
     OVERVIEW_HOVER_CARD,
+    OVERVIEW_QUERY_ERROR,
     OVERVIEW_SECTION_SHELL,
     clientTabPath,
     formatOverviewRecentLoad,
@@ -28,6 +30,7 @@ export interface ClientOverviewLoadBridgeProps {
     loadInsights: ClientLoadInsights | null | undefined;
     isLoading?: boolean;
     isError?: boolean;
+    onRetry?: () => void;
 }
 
 function SignalIcon({ signal }: { signal: ClientLoadSignal }) {
@@ -42,6 +45,7 @@ export const ClientOverviewLoadBridge: React.FC<ClientOverviewLoadBridgeProps> =
     loadInsights,
     isLoading = false,
     isError = false,
+    onRetry,
 }) => {
     if (isLoading) {
         return (
@@ -54,7 +58,17 @@ export const ClientOverviewLoadBridge: React.FC<ClientOverviewLoadBridgeProps> =
         );
     }
 
-    if (isError || !loadInsights) {
+    if (isError) {
+        return (
+            <ClientOverviewQueryError
+                testId="client-overview-load-bridge"
+                message={OVERVIEW_QUERY_ERROR.loadBridge}
+                onRetry={() => onRetry?.()}
+            />
+        );
+    }
+
+    if (!loadInsights) {
         return null;
     }
 

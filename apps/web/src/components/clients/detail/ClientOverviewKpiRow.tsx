@@ -15,13 +15,16 @@ import {
 } from "lucide-react";
 import { KPICard } from "@/components/dashboard/trainer/widgets";
 import type {
+    ClientOverviewPulseErrorFlags,
     ClientOverviewPulseLoadingFlags,
     OverviewStatChip,
     OverviewStatChipId,
 } from "@/hooks/clients/clientOverviewPulse.types";
+import { ClientOverviewQueryError } from "./ClientOverviewQueryError";
 import {
     OVERVIEW_CHIP_TONE_TO_KPI,
     OVERVIEW_KPI_DESCRIPTIONS,
+    OVERVIEW_QUERY_ERROR,
     OVERVIEW_ZONE_TITLES,
 } from "./clientOverviewPresentation";
 import { cn } from "@/lib/utils";
@@ -61,14 +64,38 @@ function chipLoading(
     }
 }
 
+function chipError(
+    id: OverviewStatChipId,
+    flags: ClientOverviewPulseErrorFlags,
+): boolean {
+    switch (id) {
+        case "adherence":
+        case "monotony":
+            return flags.coherence;
+        case "weight":
+            return flags.progress;
+        case "fatigue":
+        case "risk":
+            return flags.fatigue;
+        case "next_session":
+            return flags.sessions || flags.appointments;
+        default:
+            return false;
+    }
+}
+
 export interface ClientOverviewKpiRowProps {
     chips: OverviewStatChip[];
     loadingFlags: ClientOverviewPulseLoadingFlags;
+    errorFlags: ClientOverviewPulseErrorFlags;
+    onRetryChip: (id: OverviewStatChipId) => void;
 }
 
 export const ClientOverviewKpiRow: React.FC<ClientOverviewKpiRowProps> = ({
     chips,
     loadingFlags,
+    errorFlags,
+    onRetryChip,
 }) => {
     const navigateClientFile = useNavigateClientFileHref();
     const visible = chips.filter((c) => !c.hidden);
@@ -86,6 +113,19 @@ export const ClientOverviewKpiRow: React.FC<ClientOverviewKpiRowProps> = ({
                             ? parseWeightChip(chip.value)
                             : { value: chip.value, trend: "" };
                     const isLoading = chipLoading(chip.id, loadingFlags);
+                    const isError = chipError(chip.id, errorFlags);
+
+                    if (isError) {
+                        return (
+                            <ClientOverviewQueryError
+                                key={chip.id}
+                                compact
+                                testId={`client-overview-kpi-error-${chip.id}`}
+                                message={`${chip.label}: ${OVERVIEW_QUERY_ERROR.kpi}`}
+                                onRetry={() => onRetryChip(chip.id)}
+                            />
+                        );
+                    }
 
                     return (
                         <button

@@ -9,6 +9,7 @@ import React from "react";
 import { AlertTriangle, Gauge } from "lucide-react";
 import type { TrainingPlanWeeklySummary } from "@nexia/shared/types/trainingAnalytics";
 import { LoadingSpinner } from "@/components/ui/feedback";
+import { ClientOverviewQueryError } from "./ClientOverviewQueryError";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { TYPOGRAPHY } from "@/utils/typography";
 import { cn } from "@/lib/utils";
@@ -20,16 +21,18 @@ import {
     WEEKLY_LOAD_SHELL,
     formatLoadIndex,
 } from "./clientWeeklyLoadPresentation";
+import { OVERVIEW_QUERY_ERROR } from "./clientOverviewPresentation";
 
 export interface ClientOverviewWeeklyLoadCardProps {
     weeklySummary: TrainingPlanWeeklySummary | undefined;
     isLoading?: boolean;
     isError?: boolean;
+    onRetry?: () => void;
 }
 
 export const ClientOverviewWeeklyLoadCard: React.FC<
     ClientOverviewWeeklyLoadCardProps
-> = ({ weeklySummary, isLoading = false, isError = false }) => {
+> = ({ weeklySummary, isLoading = false, isError = false, onRetry }) => {
     if (isLoading) {
         return (
             <div
@@ -41,7 +44,17 @@ export const ClientOverviewWeeklyLoadCard: React.FC<
         );
     }
 
-    if (isError || !weeklySummary?.has_active_plan) {
+    if (isError) {
+        return (
+            <ClientOverviewQueryError
+                testId="client-overview-weekly-load"
+                message={OVERVIEW_QUERY_ERROR.weeklyLoad}
+                onRetry={() => onRetry?.()}
+            />
+        );
+    }
+
+    if (!weeklySummary?.has_active_plan) {
         return null;
     }
 

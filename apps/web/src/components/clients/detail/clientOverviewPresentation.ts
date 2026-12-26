@@ -69,6 +69,19 @@ export function formatOverviewRecentLoad(load: {
     return parts.join(" · ");
 }
 
+export const OVERVIEW_QUERY_ERROR = {
+    retry: "Reintentar",
+    kpi: "No se pudo cargar este indicador.",
+    weeklyLoad: "No se pudo cargar la carga semanal.",
+    lastSession: "No se pudo cargar la última sesión.",
+    loadBridge: "No se pudieron cargar las últimas cargas.",
+    plan: "No se pudo cargar el plan activo.",
+    relation: "No se pudo cargar la relación y el seguimiento.",
+    comms: "No se pudo cargar la comunicación con el atleta.",
+    alerts: "No se pudieron cargar las alertas.",
+    recommendations: "No se pudieron cargar las recomendaciones.",
+} as const;
+
 export const OVERVIEW_STAT_CHIP_LABELS = {
     adherence: "Adherencia",
     monotony: "Monotonía",

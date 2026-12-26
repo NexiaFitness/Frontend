@@ -9,8 +9,10 @@ import { ClientNoActivePlanEmpty } from "./ClientNoActivePlanEmpty";
 import { Badge } from "@/components/ui/Badge";
 import { LoadingSpinner } from "@/components/ui/feedback";
 import type { OverviewPlanCompact } from "@/hooks/clients/clientOverviewPulse.types";
+import { ClientOverviewQueryError } from "./ClientOverviewQueryError";
 import {
     OVERVIEW_ACTION_CARD,
+    OVERVIEW_QUERY_ERROR,
     OVERVIEW_ZONE_TITLES,
     clientTabPath,
 } from "./clientOverviewPresentation";
@@ -21,6 +23,8 @@ export interface ClientOverviewPlanCardProps {
     clientId: number;
     plan: OverviewPlanCompact;
     isLoading?: boolean;
+    isError?: boolean;
+    onRetry?: () => void;
     embedded?: boolean;
     /** En Resumen, junto a las alertas: misma altura mínima. */
     paired?: boolean;
@@ -33,6 +37,8 @@ export const ClientOverviewPlanCard: React.FC<ClientOverviewPlanCardProps> = ({
     clientId,
     plan,
     isLoading = false,
+    isError = false,
+    onRetry,
     embedded = false,
     paired = false,
     planAlignedWithObjective = false,
@@ -52,6 +58,17 @@ export const ClientOverviewPlanCard: React.FC<ClientOverviewPlanCardProps> = ({
             <div className={cn(shell, "flex items-center justify-center")}>
                 <LoadingSpinner size="md" />
             </div>
+        );
+    }
+
+    if (isError) {
+        return (
+            <ClientOverviewQueryError
+                testId="client-overview-plan-error"
+                message={OVERVIEW_QUERY_ERROR.plan}
+                onRetry={() => onRetry?.()}
+                className={cn(embedded && "h-full", paired && "min-h-[280px]")}
+            />
         );
     }
 

@@ -36,6 +36,7 @@ export interface UseCoherenceReturn {
     colors: readonly string[];
     isLoading: boolean;
     isError: boolean;
+    refetch: () => void;
     /** True cuando la query RTK va en skip (p. ej. training_block sin fechas válidas o clientId inválido). */
     isQuerySkipped: boolean;
 }
@@ -390,7 +391,7 @@ export const useCoherence = (
     const skipForTrainingBlock = periodType === "training_block" && !hasValidBackendWindow;
     const skipQuery = clientId <= 0 || skipForTrainingBlock;
 
-    const { data: backendData, isLoading, isError } = useGetClientCoherenceQuery(
+    const { data: backendData, isLoading, isError, refetch } = useGetClientCoherenceQuery(
         {
             clientId,
             week,
@@ -478,6 +479,9 @@ export const useCoherence = (
         colors,
         isLoading: skipQuery ? false : isLoading,
         isError: skipQuery ? false : isError,
+        refetch: () => {
+            if (!skipQuery) void refetch();
+        },
         isQuerySkipped: skipQuery,
     };
 };

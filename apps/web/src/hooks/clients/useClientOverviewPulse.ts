@@ -1,6 +1,7 @@
 /**
  * useClientOverviewPulse.ts — Orquestador view-model cockpit tab Resumen (UX-OVERVIEW).
  * Contexto: centraliza queries RTK/hooks; componentes solo renderizan el view-model.
+ * Justificación >400 líneas: un solo orquestador de las peticiones del Resumen; partirlo duplicaría el contrato de error y reintento.
  */
 
 import { useCallback, useMemo } from "react";
@@ -29,6 +30,8 @@ import { buildOverviewViewModel } from "./clientOverviewPulseSelectors";
 import type {
     ClientOverviewPulseViewModel,
     ClientOverviewPulseLoadingFlags,
+    ClientOverviewPulseErrorFlags,
+    OverviewStatChipId,
 } from "./clientOverviewPulse.types";
 
 export interface UseClientOverviewPulseOptions {
@@ -58,6 +61,7 @@ export function useClientOverviewPulse(
         data: coherenceData,
         isLoading: isLoadingCoherence,
         isError: isCoherenceError,
+        refetch: refetchCoherence,
     } = useCoherence(isValidClientId ? clientId : 0, undefined, undefined, undefined, "week");
 
     const {
@@ -75,6 +79,7 @@ export function useClientOverviewPulse(
         avgPostFatigue,
         currentRiskLevel,
         isLoading: isLoadingFatigue,
+        error: fatigueError,
         refetch: refetchFatigue,
     } = useClientFatigue(isValidClientId ? clientId : 0);
 
@@ -115,6 +120,7 @@ export function useClientOverviewPulse(
     const {
         data: weeklyPlanSummary,
         isLoading: isLoadingWeeklyLoad,
+        isError: isWeeklyLoadError,
         refetch: refetchWeeklyLoad,
     } = useGetClientTrainingPlanWeeklySummaryQuery(
         { clientId: isValidClientId ? clientId : 0 },
@@ -138,20 +144,29 @@ export function useClientOverviewPulse(
         { skip },
     );
 
-    const { data: habitInsights, refetch: refetchHabits } = useGetClientHabitInsightsQuery(
+    const {
+        data: habitInsights,
+        isError: isHabitsError,
+        refetch: refetchHabits,
+    } = useGetClientHabitInsightsQuery(
         { clientId: isValidClientId ? clientId : 0 },
         { skip },
     );
 
-    const { data: ratings = [], refetch: refetchRatings } = useGetClientRatingsQuery(
+    const {
+        data: ratings = [],
+        isError: isRatingsError,
+        refetch: refetchRatings,
+    } = useGetClientRatingsQuery(
         { clientId: isValidClientId ? clientId : 0, skip: 0, limit: 50 },
         { skip },
     );
 
-    const { data: activePlan, refetch: refetchActivePlan } = useGetActivePlanByClientQuery(
-        clientId,
-        { skip },
-    );
+    const {
+        data: activePlan,
+        isError: isActivePlanError,
+        refetch: refetchActivePlan,
+    } = useGetActivePlanByClientQuery(clientId, { skip });
 
     const {
         data: recommendations,
@@ -204,6 +219,33 @@ export function useClientOverviewPulse(
         typeof progressError === "object" &&
         "status" in progressError &&
         progressError.status !== 404;
+
+    const errorFlags: ClientOverviewPulseErrorFlags = useMemo(
+        () => ({
+            coherence: isCoherenceError,
+            progress: Boolean(progressIsRealError),
+            fatigue: Boolean(fatigueError),
+            sessions: isSessionsError,
+            appointments: isAppointmentsError,
+            loadInsights: isLoadInsightsError,
+            weeklyLoad: isWeeklyLoadError,
+            activePlan: isActivePlanError,
+            habits: isHabitsError,
+            ratings: isRatingsError,
+        }),
+        [
+            isCoherenceError,
+            progressIsRealError,
+            fatigueError,
+            isSessionsError,
+            isAppointmentsError,
+            isLoadInsightsError,
+            isWeeklyLoadError,
+            isActivePlanError,
+            isHabitsError,
+            isRatingsError,
+        ],
+    );
 
     const viewModelCore = useMemo(
         () =>
@@ -259,6 +301,7 @@ export function useClientOverviewPulse(
     );
 
     const refetch = useCallback(() => {
+        void refetchCoherence();
         void refetchProgress();
         void refetchFatigue();
         void refetchSessions();
@@ -271,6 +314,7 @@ export function useClientOverviewPulse(
         void refetchRecommendations();
         void refetchWeeklyLoad();
     }, [
+        refetchCoherence,
         refetchProgress,
         refetchFatigue,
         refetchSessions,
@@ -284,14 +328,75 @@ export function useClientOverviewPulse(
         refetchWeeklyLoad,
     ]);
 
+    const retryChip = useCallback(
+        (id: OverviewStatChipId) => {
+            if (id === "adherence" || id === "monotony") {
+                void refetchCoherence();
+                return;
+            }
+            if (id === "weight") {
+                void refetchProgress();
+                return;
+            }
+            if (id === "fatigue" || id === "risk") {
+                void refetchFatigue();
+                return;
+            }
+            void refetchSessions();
+            void refetchAppointments();
+        },
+        [refetchAppointments, refetchCoherence, refetchFatigue, refetchProgress, refetchSessions],
+    );
+
+    const retryWeeklyLoad = useCallback(() => {
+        void refetchWeeklyLoad();
+    }, [refetchWeeklyLoad]);
+
+    const retrySessions = useCallback(() => {
+        void refetchSessions();
+    }, [refetchSessions]);
+
+    const retryLoadInsights = useCallback(() => {
+        void refetchLoadInsights();
+    }, [refetchLoadInsights]);
+
+    const retryActivePlan = useCallback(() => {
+        void refetchActivePlan();
+    }, [refetchActivePlan]);
+
+    const retryRelation = useCallback(() => {
+        void refetchHabits();
+        void refetchRatings();
+    }, [refetchHabits, refetchRatings]);
+
     return useMemo(
         () => ({
             ...viewModelCore,
             weeklyPlanSummary: weeklyPlanSummary ?? null,
             isLoading,
             loadingFlags,
+            errorFlags,
             refetch,
+            retryChip,
+            retryWeeklyLoad,
+            retrySessions,
+            retryLoadInsights,
+            retryActivePlan,
+            retryRelation,
         }),
-        [viewModelCore, weeklyPlanSummary, isLoading, loadingFlags, refetch],
+        [
+            viewModelCore,
+            weeklyPlanSummary,
+            isLoading,
+            loadingFlags,
+            errorFlags,
+            refetch,
+            retryChip,
+            retryWeeklyLoad,
+            retrySessions,
+            retryLoadInsights,
+            retryActivePlan,
+            retryRelation,
+        ],
     );
 }

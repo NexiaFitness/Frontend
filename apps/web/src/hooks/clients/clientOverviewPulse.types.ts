@@ -68,6 +68,19 @@ export interface ClientOverviewPulseLoadingFlags {
     weeklyLoad: boolean;
 }
 
+export interface ClientOverviewPulseErrorFlags {
+    coherence: boolean;
+    progress: boolean;
+    fatigue: boolean;
+    sessions: boolean;
+    appointments: boolean;
+    loadInsights: boolean;
+    weeklyLoad: boolean;
+    activePlan: boolean;
+    habits: boolean;
+    ratings: boolean;
+}
+
 export interface ClientOverviewPulseViewModel {
     isLoading: boolean;
     isError: boolean;
@@ -85,5 +98,12 @@ export interface ClientOverviewPulseViewModel {
     habitInsights: HabitInsightsOut | null;
     lastRating: ClientRatingOut | null;
     loadingFlags: ClientOverviewPulseLoadingFlags;
+    errorFlags: ClientOverviewPulseErrorFlags;
     refetch: () => void;
+    retryChip: (id: OverviewStatChipId) => void;
+    retryWeeklyLoad: () => void;
+    retrySessions: () => void;
+    retryLoadInsights: () => void;
+    retryActivePlan: () => void;
+    retryRelation: () => void;
 }

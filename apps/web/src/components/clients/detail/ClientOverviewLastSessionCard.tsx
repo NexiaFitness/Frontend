@@ -12,11 +12,13 @@ import type { TrainingSession } from "@nexia/shared/types/training";
 import { labelSessionType } from "@nexia/shared";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/buttons";
+import { ClientOverviewQueryError } from "./ClientOverviewQueryError";
 import {
     OVERVIEW_ACTIVITY_CARD_CLASS,
     OVERVIEW_ACTIVITY_LABELS,
     OVERVIEW_EMPTY_CARD_CLASS,
     OVERVIEW_HOVER_CARD,
+    OVERVIEW_QUERY_ERROR,
     OVERVIEW_SECTION_SHELL,
     clientTabPath,
 } from "./clientOverviewPresentation";
@@ -28,6 +30,8 @@ export interface ClientOverviewLastSessionCardProps {
     clientId: number;
     session: TrainingSession | null;
     isLoading?: boolean;
+    isError?: boolean;
+    onRetry?: () => void;
 }
 
 function formatDate(dateStr: string): string {
@@ -41,6 +45,8 @@ export const ClientOverviewLastSessionCard: React.FC<ClientOverviewLastSessionCa
     clientId,
     session,
     isLoading = false,
+    isError = false,
+    onRetry,
 }) => {
     const navigate = useNavigate();
     const location = useLocation();
@@ -56,6 +62,16 @@ export const ClientOverviewLastSessionCard: React.FC<ClientOverviewLastSessionCa
                 <div className="h-4 w-32 rounded bg-surface-2" />
                 <div className="h-6 w-48 rounded bg-surface-2" />
             </div>
+        );
+    }
+
+    if (isError) {
+        return (
+            <ClientOverviewQueryError
+                testId="client-overview-last-session"
+                message={OVERVIEW_QUERY_ERROR.lastSession}
+                onRetry={() => onRetry?.()}
+            />
         );
     }
 

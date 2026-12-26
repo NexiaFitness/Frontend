@@ -168,6 +168,13 @@ export const ClientAlertsSection: React.FC<ClientAlertsSectionProps> = ({
                 <Alert variant="error">
                     Error al cargar las alertas. Por favor, intenta de nuevo.
                 </Alert>
+                <button
+                    type="button"
+                    className="mt-3 min-h-touch text-sm font-medium text-primary"
+                    onClick={() => refetch()}
+                >
+                    Reintentar
+                </button>
             </div>
         );
     }

@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 10.2.6 — 2026-12-26
+
+### Added
+
+- `useCoherence` expone `refetch`. El Resumen de la ficha puede reintentar adherencia y monotonía sin recargar el resto.
+
 ## 10.2.5 — 2026-12-26
 
 ### Added

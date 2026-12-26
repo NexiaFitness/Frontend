@@ -24,6 +24,7 @@ import {
 import {
     getClientTrainingSessionsHandler,
     getClientTrainingSessionsEmptyHandler,
+    getClientTrainingSessionsErrorHandler,
 } from "@/test-utils/mocks/handlers/clients/sessions";
 import {
     getClientTestResultsHandler,
@@ -362,27 +363,106 @@ describe("ClientOverviewTab", () => {
         }, { timeout: 10000 });
     });
 
-    it("handles coherence API error gracefully", async () => {
+    it("shows retry on adherence when coherence fails, without emptying next session", async () => {
         server.use(getClientCoherenceErrorHandler);
         render(<ClientOverviewTab {...overviewProps} clientId={1} />);
         await waitFor(() => {
-            expect(screen.getByTestId("client-overview-kpi-section")).toBeInTheDocument();
+            expect(screen.getByTestId("client-overview-kpi-error-adherence")).toBeInTheDocument();
         }, { timeout: 10000 });
+        expect(screen.getByTestId("client-overview-kpi-error-monotony")).toBeInTheDocument();
+        expect(screen.queryByTestId("client-overview-kpi-error-next_session")).not.toBeInTheDocument();
+        expect(screen.getAllByRole("button", { name: /reintentar/i }).length).toBeGreaterThan(0);
     });
 
-    it("handles progress API error gracefully", async () => {
+    it("shows retry on weight when progress fails", async () => {
         server.use(getClientProgressHistoryErrorHandler);
         render(<ClientOverviewTab {...overviewProps} clientId={1} />);
         await waitFor(() => {
-            expect(screen.getByTestId("client-overview-kpi-section")).toBeInTheDocument();
+            expect(screen.getByTestId("client-overview-kpi-error-weight")).toBeInTheDocument();
         }, { timeout: 10000 });
     });
 
-    it("handles fatigue API error gracefully", async () => {
+    it("shows retry on fatigue and risk when fatigue fails", async () => {
         server.use(getClientFatigueAnalysisErrorHandler);
         render(<ClientOverviewTab {...overviewProps} clientId={1} />);
         await waitFor(() => {
-            expect(screen.getByTestId("client-overview-kpi-section")).toBeInTheDocument();
+            expect(screen.getByTestId("client-overview-kpi-error-fatigue")).toBeInTheDocument();
+        }, { timeout: 10000 });
+        expect(screen.getByTestId("client-overview-kpi-error-risk")).toBeInTheDocument();
+    });
+
+    it("does not read a failed appointments request as no next session", async () => {
+        server.use(
+            http.get("*/scheduling/sessions", () =>
+                HttpResponse.json({ detail: "Error fetching appointments" }, { status: 500 }),
+            ),
+        );
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
+        await waitFor(() => {
+            expect(screen.getByTestId("client-overview-kpi-error-next_session")).toBeInTheDocument();
+        }, { timeout: 10000 });
+        expect(screen.queryByText(/no programada/i)).not.toBeInTheDocument();
+        expect(screen.queryByTestId("client-overview-load-bridge")).toHaveTextContent(
+            /aún no hay cargas|últimas cargas/i,
+        );
+    });
+
+    it("retries appointments from the next session indicator", async () => {
+        let failAppointments = true;
+        server.use(
+            http.get("*/scheduling/sessions", () => {
+                if (failAppointments) {
+                    return HttpResponse.json({ detail: "Error fetching appointments" }, { status: 500 });
+                }
+                return HttpResponse.json([], { status: 200 });
+            }),
+        );
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
+        const retry = await screen.findByRole("button", { name: /reintentar/i }, { timeout: 10000 });
+        failAppointments = false;
+        await userEvent.click(retry);
+        await waitFor(() => {
+            expect(screen.queryByTestId("client-overview-kpi-error-next_session")).not.toBeInTheDocument();
+        }, { timeout: 10000 });
+        expect(screen.getByRole("button", { name: /próxima sesión/i })).toBeInTheDocument();
+    });
+
+    it("shows retry on last session when sessions fail", async () => {
+        server.use(getClientTrainingSessionsErrorHandler);
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
+        await waitFor(() => {
+            expect(screen.getByTestId("client-overview-last-session")).toHaveTextContent(
+                /no se pudo cargar la última sesión/i,
+            );
+        }, { timeout: 10000 });
+        expect(screen.getByTestId("client-overview-kpi-error-next_session")).toBeInTheDocument();
+    });
+
+    it("shows retry on weekly load when that request fails", async () => {
+        server.use(
+            http.get("*/clients/:clientId/training-plan/weekly", () =>
+                HttpResponse.json({ detail: "Error fetching weekly load" }, { status: 500 }),
+            ),
+        );
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
+        await waitFor(() => {
+            expect(screen.getByTestId("client-overview-weekly-load")).toHaveTextContent(
+                /no se pudo cargar la carga semanal/i,
+            );
+        }, { timeout: 10000 });
+    });
+
+    it("shows retry on load bridge when load insights fail", async () => {
+        server.use(
+            http.get("*/clients/:clientId/load-insights", () =>
+                HttpResponse.json({ detail: "Error fetching load insights" }, { status: 500 }),
+            ),
+        );
+        render(<ClientOverviewTab {...overviewProps} clientId={1} />);
+        await waitFor(() => {
+            expect(screen.getByTestId("client-overview-load-bridge")).toHaveTextContent(
+                /no se pudieron cargar las últimas cargas/i,
+            );
         }, { timeout: 10000 });
     });
 });

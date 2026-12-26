@@ -8,6 +8,7 @@ import { MessageSquare, ChevronDown, ChevronUp } from "lucide-react";
 import { returnToStateFromView } from "@/lib/sessionDetailNavigation";
 import { Badge } from "@/components/ui/Badge";
 import { LoadingSpinner } from "@/components/ui/feedback";
+import { ClientOverviewQueryError } from "./ClientOverviewQueryError";
 import {
     useGetClientFeedbackQuery,
     useGetClientTrainingSessionsQuery,
@@ -19,6 +20,7 @@ import {
     OVERVIEW_COMMS_COPY,
     OVERVIEW_COMMS_OK,
     OVERVIEW_COMMS_PENDING,
+    OVERVIEW_QUERY_ERROR,
     OVERVIEW_SECTION_SHELL,
     OVERVIEW_ZONE_TITLES,
 } from "./clientOverviewPresentation";
@@ -146,7 +148,12 @@ export const ClientAthleteCommsSection: React.FC<ClientAthleteCommsSectionProps>
     const location = useLocation();
     const [expanded, setExpanded] = useState(false);
 
-    const { data: feedbackList = [], isLoading } = useGetClientFeedbackQuery(
+    const {
+        data: feedbackList = [],
+        isLoading,
+        isError,
+        refetch,
+    } = useGetClientFeedbackQuery(
         { clientId, limit: 5 },
         { skip: !clientId },
     );
@@ -208,6 +215,18 @@ export const ClientAthleteCommsSection: React.FC<ClientAthleteCommsSectionProps>
             >
                 <LoadingSpinner size="md" />
             </section>
+        );
+    }
+
+    if (isError) {
+        return (
+            <ClientOverviewQueryError
+                testId="client-comms-section"
+                message={OVERVIEW_QUERY_ERROR.comms}
+                onRetry={() => {
+                    void refetch();
+                }}
+            />
         );
     }
 

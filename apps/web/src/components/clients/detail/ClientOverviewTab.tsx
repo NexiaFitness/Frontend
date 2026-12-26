@@ -125,7 +125,12 @@ export const ClientOverviewTab: React.FC<ClientOverviewTabProps> = ({
         <>
             <h2 className="sr-only">{OVERVIEW_ZONE_TITLES.pageTitle}</h2>
             <section className="space-y-8">
-                <ClientOverviewKpiRow chips={vm.statChips} loadingFlags={vm.loadingFlags} />
+                <ClientOverviewKpiRow
+                    chips={vm.statChips}
+                    loadingFlags={vm.loadingFlags}
+                    errorFlags={vm.errorFlags}
+                    onRetryChip={vm.retryChip}
+                />
 
                 <div className={CLIENT_OVERVIEW_PROFILE}>
                     <ClientFilePreferences
@@ -149,13 +154,16 @@ export const ClientOverviewTab: React.FC<ClientOverviewTabProps> = ({
                 <ClientOverviewWeeklyLoadCard
                     weeklySummary={vm.weeklyPlanSummary ?? undefined}
                     isLoading={vm.loadingFlags.weeklyLoad}
-                    isError={false}
+                    isError={vm.errorFlags.weeklyLoad}
+                    onRetry={vm.retryWeeklyLoad}
                 />
 
                 <ClientOverviewTopSection
                     clientId={clientId}
                     plan={vm.planCompact}
                     isLoadingPlans={isLoadingPlans}
+                    isPlanError={vm.errorFlags.activePlan}
+                    onRetryPlan={vm.retryActivePlan}
                     alertsSectionRef={alertsSectionRef}
                     planAlignedWithObjective={vm.recommendationsMode === "compact_ok"}
                     onPlanificar={onPlanificar}
@@ -193,12 +201,15 @@ export const ClientOverviewTab: React.FC<ClientOverviewTabProps> = ({
                             clientId={clientId}
                             session={vm.lastCompletedSession}
                             isLoading={vm.loadingFlags.sessions}
+                            isError={vm.errorFlags.sessions}
+                            onRetry={vm.retrySessions}
                         />
                         <ClientOverviewLoadBridge
                             clientId={clientId}
                             loadInsights={vm.loadInsights}
                             isLoading={vm.loadingFlags.loadInsights}
-                            isError={vm.isError}
+                            isError={vm.errorFlags.loadInsights}
+                            onRetry={vm.retryLoadInsights}
                         />
                     </div>
                 </section>
@@ -207,6 +218,8 @@ export const ClientOverviewTab: React.FC<ClientOverviewTabProps> = ({
                     <ClientOverviewRelationCollapsible
                         habitInsights={vm.habitInsights}
                         lastRating={vm.lastRating}
+                        isError={vm.errorFlags.habits || vm.errorFlags.ratings}
+                        onRetry={vm.retryRelation}
                     />
                 )}
             </section>

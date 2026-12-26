@@ -14,6 +14,8 @@ export interface ClientOverviewTopSectionProps {
     clientId: number;
     plan: OverviewPlanCompact;
     isLoadingPlans?: boolean;
+    isPlanError?: boolean;
+    onRetryPlan?: () => void;
     alertsSectionRef?: React.RefObject<HTMLDivElement>;
     planAlignedWithObjective?: boolean;
     onPlanificar?: () => void;
@@ -24,6 +26,8 @@ export const ClientOverviewTopSection: React.FC<ClientOverviewTopSectionProps> =
     clientId,
     plan,
     isLoadingPlans = false,
+    isPlanError = false,
+    onRetryPlan,
     alertsSectionRef,
     planAlignedWithObjective = false,
     onPlanificar,
@@ -32,9 +36,9 @@ export const ClientOverviewTopSection: React.FC<ClientOverviewTopSectionProps> =
     const internalRef = useRef<HTMLDivElement>(null);
     const sectionRef = alertsSectionRef ?? internalRef;
 
-    const { alerts, isLoading: isLoadingAlerts } = useFatigueAlerts(clientId);
+    const { alerts, isLoading: isLoadingAlerts, isError: isAlertsError } = useFatigueAlerts(clientId);
     const unresolvedCount = alerts.filter((a) => !a.is_resolved).length;
-    const hasAlerts = !isLoadingAlerts && unresolvedCount > 0;
+    const hasAlerts = !isLoadingAlerts && (unresolvedCount > 0 || isAlertsError);
 
     return (
         <section data-testid="client-overview-top-section">
@@ -57,6 +61,8 @@ export const ClientOverviewTopSection: React.FC<ClientOverviewTopSectionProps> =
                     clientId={clientId}
                     plan={plan}
                     isLoading={isLoadingPlans}
+                    isError={isPlanError}
+                    onRetry={onRetryPlan}
                     embedded
                     paired={hasAlerts}
                     planAlignedWithObjective={planAlignedWithObjective}

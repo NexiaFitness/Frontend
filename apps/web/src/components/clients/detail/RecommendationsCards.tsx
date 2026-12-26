@@ -39,6 +39,7 @@ export const RecommendationsCards: React.FC<RecommendationsCardsProps> = ({
         isLoading,
         isError,
         error,
+        refetch,
     } = useGetTrainingPlanRecommendationsQuery(
         { clientId, planGoal },
         { skip: !clientId || clientId <= 0 }
@@ -66,6 +67,15 @@ export const RecommendationsCards: React.FC<RecommendationsCardsProps> = ({
                     <h3 className="text-sm font-semibold text-foreground">Recomendaciones de plan</h3>
                 </div>
                 <p className="text-sm text-destructive">{message}</p>
+                <button
+                    type="button"
+                    className="min-h-touch text-sm font-medium text-primary"
+                    onClick={() => {
+                        void refetch();
+                    }}
+                >
+                    Reintentar
+                </button>
             </div>
         );
     }
