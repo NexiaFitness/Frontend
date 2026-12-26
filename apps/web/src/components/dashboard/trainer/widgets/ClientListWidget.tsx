@@ -1,109 +1,96 @@
 /**
- * ClientListWidget — Mis clientes (dashboard premium).
+ * ClientListWidget.tsx — Mis clientes en el Inicio: los seis primeros y la salida a la lista.
+ * Contexto: comparte la actividad con RecentActivityWidget para marcar quién se ha movido hoy.
+ * Notas de mantenimiento: `overflow-visible` porque las pistas de las métricas salen de la tarjeta.
+ * @author Frontend Team
+ * @since v6.2.0
  */
 
 import React, { useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useGetClientsWithMetricsQuery } from "@nexia/shared/api/clientsApi";
 import { useOpenClientFile } from "@/hooks/useClientFileNavigate";
-import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
+import { useTrainerClientDirectory } from "@/hooks/trainer/useTrainerClientDirectory";
+import { useTrainerRecentActivity } from "@/hooks/trainer/useTrainerRecentActivity";
+import { TRAINER_DASHBOARD_COPY } from "@/components/dashboard/trainer/trainerDashboardPresentation";
 import {
-    useGetClientsWithMetricsQuery,
-    useGetRecentActivityQuery,
-} from "@nexia/shared/api/clientsApi";
-import { useSelector } from "react-redux";
-import type { RootState } from "@nexia/shared/store";
-import type { ClientListItem } from "@nexia/shared/types/client";
-import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
-import { cn } from "@/lib/utils";
+    TRAINER_HOME_COPY,
+    TRAINER_HOME_LIST,
+    TRAINER_HOME_LIST_ENTRY,
+    TRAINER_HOME_NOTE,
+    TRAINER_HOME_SKELETON_ROW,
+} from "@/components/dashboard/trainer/trainerHomePresentation";
 import { ClientListCard } from "./ClientListCard";
-import { TrainerDashboardWidgetFooter } from "./TrainerDashboardWidgetFooter";
-import {
-    TRAINER_DASHBOARD_COPY,
-    TRAINER_DASHBOARD_EMPTY_TITLE,
-    TRAINER_DASHBOARD_LIST,
-    TRAINER_DASHBOARD_LOADING_BLOCK,
-    TRAINER_DASHBOARD_WIDGET,
-    TRAINER_DASHBOARD_WIDGET_HINT,
-    TRAINER_DASHBOARD_WIDGET_TITLE,
-} from "@/components/dashboard/trainer/trainerDashboardPresentation";
+import { TrainerHomeCard, TrainerHomeError, TrainerHomeLink } from "./TrainerHomeCard";
+
+const CLIENTS_SHOWN = 6;
+const RECENT_MS = 24 * 60 * 60 * 1000;
 
 export const ClientListWidget: React.FC = () => {
-    const navigate = useNavigate();
     const openClientFile = useOpenClientFile();
-    const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
-    const isTrainerScope = user?.role === "trainer" || user?.role === "admin";
-    const { data: trainerProfile } = useGetCurrentTrainerProfileQuery(undefined, {
-        skip: !isAuthenticated || !isTrainerScope,
-    });
-
-    const { data, isLoading } = useGetClientsWithMetricsQuery(
-        {
-            trainer_id: trainerProfile?.id ?? 0,
-            page: 1,
-            page_size: 6,
-        },
-        { skip: !isTrainerScope || !trainerProfile?.id },
+    const directory = useTrainerClientDirectory();
+    const { trainerId } = directory;
+    const roster = useGetClientsWithMetricsQuery(
+        { trainer_id: trainerId ?? 0, page: 1, page_size: CLIENTS_SHOWN },
+        { skip: trainerId == null },
     );
-
-    const { data: activityData } = useGetRecentActivityQuery(
-        { limit: 30, trainer_id: trainerProfile?.id },
-        { skip: !isTrainerScope || !trainerProfile?.id, pollingInterval: 60_000 },
-    );
+    const { items: activity } = useTrainerRecentActivity();
 
     const activeClientIds = useMemo(() => {
-        const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-        const ids = new Set<number>();
-        for (const item of activityData?.items ?? []) {
-            if (item.client_id && new Date(item.timestamp).getTime() >= cutoff) {
-                ids.add(item.client_id);
-            }
-        }
-        return ids;
-    }, [activityData?.items]);
-
-    const items: ClientListItem[] = data?.items ?? [];
-
-    if (isLoading) {
-        return (
-            <section className={TRAINER_DASHBOARD_WIDGET}>
-                <NexiaGlassAccentRim />
-                <div className={TRAINER_DASHBOARD_LOADING_BLOCK} />
-            </section>
+        const cutoff = Date.now() - RECENT_MS;
+        return new Set(
+            activity.flatMap(({ client_id, timestamp }) =>
+                client_id && new Date(timestamp).getTime() >= cutoff ? [client_id] : [],
+            ),
         );
-    }
+    }, [activity]);
 
-    return (
-        <section className={cn(TRAINER_DASHBOARD_WIDGET, "overflow-visible")}>
-            <NexiaGlassAccentRim />
-            <h2 className={TRAINER_DASHBOARD_WIDGET_TITLE}>{TRAINER_DASHBOARD_COPY.clientsTitle}</h2>
-            <p className={TRAINER_DASHBOARD_WIDGET_HINT}>{TRAINER_DASHBOARD_COPY.clientsHint}</p>
+    const profileFailed = trainerId == null && directory.isError;
 
-            {items.length === 0 ? (
-                <p className={cn(TRAINER_DASHBOARD_EMPTY_TITLE, "py-4 text-center text-muted-foreground")}>
-                    {TRAINER_DASHBOARD_COPY.noClients}
-                </p>
-            ) : (
-                <div className={TRAINER_DASHBOARD_LIST}>
-                    {items.map((client) => (
+    const renderClients = () => {
+        if (profileFailed || (roster.isError && !roster.data)) {
+            return (
+                <TrainerHomeError
+                    message={TRAINER_HOME_COPY.clientsError}
+                    onRetry={() => (profileFailed ? directory.refetch() : void roster.refetch())}
+                />
+            );
+        }
+        if (!roster.data) {
+            return (
+                <div aria-hidden>
+                    <div className={TRAINER_HOME_SKELETON_ROW} />
+                    <div className={TRAINER_HOME_SKELETON_ROW} />
+                    <div className={TRAINER_HOME_SKELETON_ROW} />
+                </div>
+            );
+        }
+        if (roster.data.items.length === 0) {
+            return <p className={TRAINER_HOME_NOTE}>{TRAINER_DASHBOARD_COPY.noClients}</p>;
+        }
+        return (
+            <ul className={TRAINER_HOME_LIST}>
+                {roster.data.items.map((client) => (
+                    <li key={client.id} className={TRAINER_HOME_LIST_ENTRY}>
                         <ClientListCard
-                            key={client.id}
                             client={client}
                             hasRecentActivity={activeClientIds.has(client.id)}
                             onClick={() => openClientFile(`/dashboard/clients/${client.id}`)}
                         />
-                    ))}
-                </div>
-            )}
+                    </li>
+                ))}
+            </ul>
+        );
+    };
 
-            <TrainerDashboardWidgetFooter
-                items={[
-                    {
-                        id: "clients",
-                        label: TRAINER_DASHBOARD_COPY.viewAllClients,
-                        onClick: () => navigate("/dashboard/clients"),
-                    },
-                ]}
-            />
-        </section>
+    return (
+        <TrainerHomeCard
+            title={TRAINER_DASHBOARD_COPY.clientsTitle}
+            className="overflow-visible"
+            actions={
+                <TrainerHomeLink to="/dashboard/clients">{TRAINER_DASHBOARD_COPY.viewAllClients}</TrainerHomeLink>
+            }
+        >
+            {renderClients()}
+        </TrainerHomeCard>
     );
 };
