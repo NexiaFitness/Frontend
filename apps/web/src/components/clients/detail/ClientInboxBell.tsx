@@ -1,6 +1,6 @@
 /**
  * ClientInboxBell.tsx — Bandeja del cliente en la cabecera de ficha (F1).
- * Sobre con contador warning en todos los tamaños. Distinto de la campana global.
+ * Sobre sin círculo; la cifra warning va al lado. Distinto de la campana global.
  */
 
 import React, { useEffect, useState } from "react";

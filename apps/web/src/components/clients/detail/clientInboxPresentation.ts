@@ -8,11 +8,16 @@ import {
     CLIENT_HEADER_INBOX_BELL_ICON,
 } from "./clientHeaderPresentation";
 
-/** Bandeja del cliente: sobre en todos los tamaños. Bajo lg, 44 px ghost como el lápiz. */
+/**
+ * Sobre de la ficha: icono y cifra, sin círculo ni relleno.
+ * Bajo lg, 44 px de toque. La campana global no usa este token.
+ */
 export const CLIENT_INBOX_BELL_BUTTON = cn(
-    CLIENT_HEADER_INBOX_BELL,
-    "max-lg:mr-0 max-lg:h-11 max-lg:w-11 max-lg:border-0 max-lg:bg-transparent",
-    "max-lg:hover:bg-primary/10 max-lg:active:bg-primary/15",
+    "inline-flex shrink-0 items-center justify-center gap-1",
+    "min-h-touch min-w-touch px-1.5 text-primary",
+    "lg:min-h-9 lg:min-w-0 lg:px-1",
+    "transition-colors hover:bg-primary/10 active:bg-primary/15",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
 );
 
 export const CLIENT_INBOX_BELL_ICON = CLIENT_HEADER_INBOX_BELL_ICON;
@@ -33,12 +38,9 @@ export const CLIENT_INBOX_BELL_BADGE = cn(
     "shadow-[0_0_8px] shadow-primary/60",
 );
 
-/** Sobre de la ficha: warning, mensaje del atleta (DESIGN_PREMIUM §3). */
-export const CLIENT_INBOX_MAIL_BADGE = cn(
-    CLIENT_INBOX_BADGE_BASE,
-    "bg-warning text-warning-foreground",
-    "shadow-[0_0_8px] shadow-warning/60",
-);
+/** Cifra junto al sobre: warning, sin pastilla (DESIGN_PREMIUM §3). */
+export const CLIENT_INBOX_MAIL_BADGE =
+    "text-xs font-semibold tabular-nums leading-none text-warning";
 
 export const CLIENT_INBOX_PANEL_HEADER = "flex items-start justify-between gap-3 border-b border-border px-5 py-4";
 
