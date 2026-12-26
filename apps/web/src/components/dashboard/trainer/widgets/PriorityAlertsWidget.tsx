@@ -1,187 +1,137 @@
 /**
- * PriorityAlertsWidget — Alertas prioritarias (dashboard premium).
+ * PriorityAlertsWidget.tsx — Requiere atención: franja de alertas del Inicio.
+ * Contexto: crece a lo ancho. Tres de entrada y «Ver todas» abre el resto en la misma franja.
+ * Notas de mantenimiento: «Todo en orden» solo se dice con las dos peticiones respondidas. Con
+ * la lista de clientes incompleta (más de 50) no se descarta una alerta por no tener el nombre.
+ * @author Frontend Team
+ * @since v6.2.0
  */
 
-import React, { useMemo, useCallback } from "react";
-import { useSelector } from "react-redux";
-import { useLocation, useNavigate } from "react-router-dom";
-import { AlertTriangle } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { AlertTriangle, CheckCircle2, ChevronRight } from "lucide-react";
+import { useDashboardAlerts } from "@nexia/shared";
+import type { FatigueAlert } from "@nexia/shared/types/training";
 import { ClientAvatar } from "@/components/ui/avatar";
-import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
-import { useDashboardAlerts, useGetCurrentTrainerProfileQuery } from "@nexia/shared";
-import { useIsLgViewport } from "@/hooks/athlete/useIsLgViewport";
-import { openClientFile } from "@/lib/clientFileNavigation";
-import type { FatigueAlertSeverity, FatigueAlertType } from "@nexia/shared/types/training";
-import { useGetTrainerClientsQuery } from "@nexia/shared/api/clientsApi";
-import type { RootState } from "@nexia/shared/store";
 import { cn } from "@/lib/utils";
+import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
+import { useOpenClientFile } from "@/hooks/useClientFileNavigate";
 import {
-    TRAINER_DASHBOARD_ALERT_COUNT_BADGE,
-    TRAINER_DASHBOARD_COPY,
-    TRAINER_DASHBOARD_LIST,
-    TRAINER_DASHBOARD_LIST_ITEM_ALERT,
-    TRAINER_DASHBOARD_LIST_ITEM_META,
-    TRAINER_DASHBOARD_LIST_ITEM_NAME,
-    TRAINER_DASHBOARD_LOADING_BLOCK,
-    TRAINER_DASHBOARD_SEVERITY_BADGE,
-    TRAINER_DASHBOARD_WIDGET_BODY,
-    TRAINER_DASHBOARD_WIDGET_EMPTY_INLINE,
-    TRAINER_DASHBOARD_WIDGET_HEADER,
-    TRAINER_DASHBOARD_WIDGET_STRETCH,
-    TRAINER_DASHBOARD_WIDGET_TITLE,
-    TRAINER_DASHBOARD_WIDGET_TITLE_ROW,
-} from "@/components/dashboard/trainer/trainerDashboardPresentation";
-import { TrainerDashboardWidgetFooter } from "./TrainerDashboardWidgetFooter";
+    useTrainerClientDirectory,
+    type TrainerClientName,
+} from "@/hooks/trainer/useTrainerClientDirectory";
+import { TRAINER_DASHBOARD_COPY } from "@/components/dashboard/trainer/trainerDashboardPresentation";
+import {
+    TRAINER_HOME_ALERT_TYPE,
+    TRAINER_HOME_ALERTS_CLEAR,
+    TRAINER_HOME_ALERTS_LOADING,
+    TRAINER_HOME_ALERTS_PREVIEW,
+    TRAINER_HOME_CARD_TITLE,
+    TRAINER_HOME_COPY,
+    TRAINER_HOME_LINK,
+    TRAINER_HOME_ROW_BODY,
+    TRAINER_HOME_ROW_META,
+    TRAINER_HOME_SEVERITY,
+    trainerHomeAlertGrid,
+} from "@/components/dashboard/trainer/trainerHomePresentation";
+import { TrainerHomeCard, TrainerHomeError } from "./TrainerHomeCard";
+
+const AlertItem: React.FC<{
+    alert: FatigueAlert;
+    client: TrainerClientName | undefined;
+    onOpen: () => void;
+}> = ({ alert, client, onOpen }) => {
+    const severity = TRAINER_HOME_SEVERITY[alert.severity];
+    const name = client ? `${client.nombre} ${client.apellidos}`.trim() : `Cliente #${alert.client_id}`;
+
+    return (
+        <button type="button" className={severity.item} onClick={onOpen}>
+            <ClientAvatar clientId={alert.client_id} nombre={client?.nombre} apellidos={client?.apellidos} />
+            <span className={TRAINER_HOME_ROW_BODY}>
+                <span className="block break-words text-sm font-medium leading-snug text-foreground">{name}</span>
+                <span className={cn("block", TRAINER_HOME_ROW_META)}>
+                    <span className={severity.text}>{severity.label}</span>
+                    {` · ${TRAINER_HOME_ALERT_TYPE[alert.alert_type]}`}
+                </span>
+            </span>
+            <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        </button>
+    );
+};
 
 export const PriorityAlertsWidget: React.FC = () => {
-    const navigate = useNavigate();
-    const location = useLocation();
-    const isLg = useIsLgViewport();
-    const { isAuthenticated } = useSelector((state: RootState) => state.auth);
-    const { alerts, isLoading: isLoadingAlerts } = useDashboardAlerts();
-    const { data: trainerProfile } = useGetCurrentTrainerProfileQuery(undefined, {
-        skip: !isAuthenticated,
-    });
+    const openClientFile = useOpenClientFile();
+    const [expanded, setExpanded] = useState(false);
+    const { alerts, isLoading, error, refetch } = useDashboardAlerts();
+    const directory = useTrainerClientDirectory();
 
-    const { data: clientsData } = useGetTrainerClientsQuery(
-        { trainerId: trainerProfile?.id ?? 0, page: 1, per_page: 50 },
-        { skip: !trainerProfile?.id },
+    const visibleAlerts = useMemo(
+        () =>
+            directory.isComplete ? alerts.filter((alert) => directory.clients.has(alert.client_id)) : alerts,
+        [alerts, directory.clients, directory.isComplete],
     );
 
-    const clientMap = useMemo(() => {
-        const map = new Map<number, { nombre: string; apellidos: string }>();
-        const clients = clientsData?.items || [];
-        clients.forEach((client) => {
-            map.set(client.id, { nombre: client.nombre, apellidos: client.apellidos });
-        });
-        return map;
-    }, [clientsData]);
-
-    const clientNameMap = useMemo(() => {
-        const map = new Map<number, string>();
-        clientMap.forEach((v, id) => {
-            map.set(id, `${v.nombre} ${v.apellidos}`.trim());
-        });
-        return map;
-    }, [clientMap]);
-
-    const validClientIds = useMemo(() => {
-        const clients = clientsData?.items || [];
-        return new Set(clients.map((client) => client.id));
-    }, [clientsData]);
-
-    const getClientName = useCallback(
-        (clientId: number): string => clientNameMap.get(clientId) || `Cliente #${clientId}`,
-        [clientNameMap],
-    );
-
-    const validAlerts = useMemo(() => {
-        if (!alerts || alerts.length === 0) return [];
-        return alerts.filter((alert) => validClientIds.has(alert.client_id));
-    }, [alerts, validClientIds]);
-
-    const handleAlertClick = useCallback(
-        (clientId: number) => {
-            if (!validClientIds.has(clientId)) return;
-            openClientFile(navigate, location, `/dashboard/clients/${clientId}?focus=alerts`);
-        },
-        [location, navigate, validClientIds],
-    );
-
-    if (!isLg && !isLoadingAlerts && validAlerts.length === 0) {
-        return null;
+    if (error != null || directory.isError) {
+        return (
+            <TrainerHomeCard title={TRAINER_DASHBOARD_COPY.alertsTitle}>
+                <TrainerHomeError
+                    message={TRAINER_HOME_COPY.alertsError}
+                    onRetry={() => {
+                        if (error != null) refetch();
+                        if (directory.isError) directory.refetch();
+                    }}
+                />
+            </TrainerHomeCard>
+        );
     }
 
-    if (isLoadingAlerts) {
+    if (isLoading || directory.isLoading) {
+        return <div className={TRAINER_HOME_ALERTS_LOADING} aria-hidden />;
+    }
+
+    if (visibleAlerts.length === 0) {
         return (
-            <section className={TRAINER_DASHBOARD_WIDGET_STRETCH}>
+            <section className={TRAINER_HOME_ALERTS_CLEAR}>
                 <NexiaGlassAccentRim />
-                <div className={TRAINER_DASHBOARD_LOADING_BLOCK} />
+                <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden />
+                <h2 className={TRAINER_HOME_CARD_TITLE}>{TRAINER_HOME_COPY.alertsClearTitle}</h2>
+                <p className="text-sm text-muted-foreground">{TRAINER_HOME_COPY.alertsClearBody}</p>
             </section>
         );
     }
 
-    const getSeverityBadge = (severity: FatigueAlertSeverity) =>
-        TRAINER_DASHBOARD_SEVERITY_BADGE[severity] ?? TRAINER_DASHBOARD_SEVERITY_BADGE.default;
-
-    const getAlertTypeLabel = (type: FatigueAlertType) => {
-        switch (type) {
-            case "overtraining":
-                return "Sobreentrenamiento";
-            case "recovery_needed":
-                return "Recuperación Necesaria";
-            case "session_adjustment":
-                return "Ajuste de Sesión";
-            default:
-                return type;
-        }
-    };
-
-    const severityLabel = (severity: FatigueAlertSeverity) => {
-        if (severity === "critical") return "Crítica";
-        if (severity === "high" || severity === "medium") return "Media";
-        return "Baja";
-    };
+    const canExpand = visibleAlerts.length > TRAINER_HOME_ALERTS_PREVIEW;
+    const shown = expanded ? visibleAlerts : visibleAlerts.slice(0, TRAINER_HOME_ALERTS_PREVIEW);
 
     return (
-        <section className={TRAINER_DASHBOARD_WIDGET_STRETCH}>
-            <NexiaGlassAccentRim />
-            <div className={TRAINER_DASHBOARD_WIDGET_HEADER}>
-                <div className={TRAINER_DASHBOARD_WIDGET_TITLE_ROW}>
-                    <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" aria-hidden />
-                    <h2 className={TRAINER_DASHBOARD_WIDGET_TITLE}>{TRAINER_DASHBOARD_COPY.alertsTitle}</h2>
-                </div>
-                <span className={TRAINER_DASHBOARD_ALERT_COUNT_BADGE}>{validAlerts.length} activas</span>
-            </div>
-
-            {validAlerts.length === 0 ? (
-                <p className={TRAINER_DASHBOARD_WIDGET_EMPTY_INLINE}>{TRAINER_DASHBOARD_COPY.noAlerts}</p>
-            ) : (
-                <div className={TRAINER_DASHBOARD_WIDGET_BODY}>
-                    <div className={TRAINER_DASHBOARD_LIST}>
-                        {validAlerts.slice(0, 3).map((alert) => {
-                            const client = clientMap.get(alert.client_id);
-                            return (
-                                <button
-                                    key={alert.id}
-                                    type="button"
-                                    onClick={() => handleAlertClick(alert.client_id)}
-                                    className={TRAINER_DASHBOARD_LIST_ITEM_ALERT}
-                                    aria-label={`Ver alerta de ${getClientName(alert.client_id)}`}
-                                >
-                                    <ClientAvatar
-                                        clientId={alert.client_id}
-                                        nombre={client?.nombre}
-                                        apellidos={client?.apellidos}
-                                        size="md"
-                                        className="h-9 w-9 shrink-0"
-                                    />
-                                    <div className="min-w-0 flex-1">
-                                        <p className={TRAINER_DASHBOARD_LIST_ITEM_NAME}>
-                                            {getClientName(alert.client_id)}
-                                        </p>
-                                        <p className={TRAINER_DASHBOARD_LIST_ITEM_META}>
-                                            {getAlertTypeLabel(alert.alert_type)}
-                                        </p>
-                                    </div>
-                                    <span className={cn("shrink-0", getSeverityBadge(alert.severity))}>
-                                        {severityLabel(alert.severity)}
-                                    </span>
-                                </button>
-                            );
-                        })}
-                    </div>
-                    <TrainerDashboardWidgetFooter
-                        items={[
-                            {
-                                id: "alerts",
-                                label: TRAINER_DASHBOARD_COPY.viewAll,
-                                onClick: () => navigate("/dashboard/clients"),
-                            },
-                        ]}
-                    />
-                </div>
-            )}
-        </section>
+        <TrainerHomeCard
+            title={TRAINER_DASHBOARD_COPY.alertsTitle}
+            icon={<AlertTriangle className="size-5 shrink-0 text-destructive" aria-hidden />}
+            count={visibleAlerts.length}
+            countTone="destructive"
+            actions={
+                canExpand ? (
+                    <button
+                        type="button"
+                        className={TRAINER_HOME_LINK}
+                        aria-expanded={expanded}
+                        onClick={() => setExpanded((open) => !open)}
+                    >
+                        {expanded ? TRAINER_HOME_COPY.showLess : TRAINER_HOME_COPY.showAll}
+                    </button>
+                ) : null
+            }
+        >
+            <ul className={trainerHomeAlertGrid(shown.length)}>
+                {shown.map((alert) => (
+                    <li key={alert.id} className="min-w-0">
+                        <AlertItem
+                            alert={alert}
+                            client={directory.clients.get(alert.client_id)}
+                            onOpen={() => openClientFile(`/dashboard/clients/${alert.client_id}?focus=alerts`)}
+                        />
+                    </li>
+                ))}
+            </ul>
+        </TrainerHomeCard>
     );
 };
