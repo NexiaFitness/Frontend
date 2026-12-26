@@ -1,7 +1,7 @@
 /**
  * SchedulingPage.tsx — Agenda del entrenador.
  * Contexto: /dashboard/scheduling. En móvil y tableta el mes elige el día; en escritorio el mes
- * enseña las citas y el día queda al lado. Crear siempre pasa por Nueva cita.
+ * es el mapa de ocupación y el día se lee en el panel. Crear siempre pasa por Nueva cita.
  * Notas de mantenimiento: las canceladas se listan y no cuentan como citas vivas.
  * @author Frontend Team
  * @since 9.3.0

@@ -10,7 +10,6 @@ import React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
     appointmentsOnDay,
-    isLiveAppointment,
     liveAppointmentCount,
     type ScheduledSession,
 } from "@nexia/shared/types/scheduling";
@@ -105,14 +104,15 @@ export const TrainerAgendaMonthPicker: React.FC<TrainerAgendaMonthPickerProps> =
                     const dayISO = toLocalISO(cell);
                     const daySessions = appointmentsOnDay(sessions, dayISO);
                     const live = liveAppointmentCount(daySessions);
-                    const hasCancelled = daySessions.some((session) => !isLiveAppointment(session));
+                    const cancelled = daySessions.length - live;
+                    const hasCancelled = cancelled > 0;
                     const isSelected = dayISO === selectedDay;
                     const isToday = dayISO === todayISO;
                     return (
                         <button
                             key={dayISO}
                             type="button"
-                            aria-label={trainerAgendaDayAria(dayISO, live)}
+                            aria-label={trainerAgendaDayAria(dayISO, live, cancelled)}
                             aria-pressed={isSelected}
                             onClick={() => onSelectDay(dayISO)}
                             className={cn(

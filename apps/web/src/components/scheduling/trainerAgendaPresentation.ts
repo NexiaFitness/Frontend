@@ -1,7 +1,8 @@
 /**
  * trainerAgendaPresentation.ts — Copy y clases de la agenda del entrenador.
  * Contexto: SchedulingPage, mes compacto, lista del día, próxima cita y disponibilidad.
- * Notas de mantenimiento: las Pages no inventan clases. El mes de escritorio reutiliza estos tokens.
+ * Notas de mantenimiento: las Pages no inventan clases. El mes de escritorio es un mapa de altura fija;
+ * caben dos chips y el resto del día se abre con «N más».
  * @author Frontend Team
  * @since 9.3.0
  */
@@ -177,8 +178,10 @@ export const TRAINER_AGENDA_SKELETON = "space-y-5";
 
 export const TRAINER_AGENDA_ALERT = "space-y-3";
 
+/** Altura fija: un día con 7 citas no puede estirar la semana. El detalle vive en el panel. */
 export const TRAINER_AGENDA_DESKTOP_CELL = cn(
-    "relative flex min-h-[7.25rem] flex-col gap-1 bg-surface p-1.5 transition-colors hover:bg-surface-2",
+    "relative flex h-[8.25rem] min-w-0 flex-col gap-0.5 overflow-hidden bg-surface p-1.5",
+    "transition-colors hover:bg-surface-2",
 );
 
 export const TRAINER_AGENDA_DESKTOP_CELL_SELECTED = "bg-primary/5 ring-1 ring-inset ring-primary/70";
@@ -196,22 +199,21 @@ export const TRAINER_AGENDA_DESKTOP_DAY_BUSY = "text-foreground";
 
 export const TRAINER_AGENDA_DESKTOP_DAY_IDLE = "text-muted-foreground";
 
-export const TRAINER_AGENDA_DESKTOP_CHIPS = "relative min-h-0 flex-1 space-y-1";
+export const TRAINER_AGENDA_DESKTOP_CHIPS = "flex min-h-0 min-w-0 flex-1 flex-col gap-0.5 overflow-hidden";
 
 export const TRAINER_AGENDA_CHIP = cn(
-    "block w-full rounded-md border px-1.5 py-1 text-left transition-colors",
+    "block w-full min-w-0 rounded-md border px-1 py-0.5 text-left transition-colors",
     "hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
 );
 
-export const TRAINER_AGENDA_CHIP_HOUR = "block text-xs font-semibold tabular-nums";
+export const TRAINER_AGENDA_CHIP_HOUR = "block text-[11px] font-semibold tabular-nums leading-none";
 
-export const TRAINER_AGENDA_CHIP_NAME = "block truncate text-xs font-medium leading-tight";
+export const TRAINER_AGENDA_CHIP_NAME = "mt-0.5 block truncate text-[11px] font-medium leading-none";
 
 export const TRAINER_AGENDA_CHIP_CANCELLED = "opacity-80";
 
-
 export const TRAINER_AGENDA_CHIP_MORE = cn(
-    "block w-full rounded-md px-1.5 py-0.5 text-left text-[11px] font-medium text-primary",
+    "block w-full min-w-0 truncate rounded-md px-1 py-0.5 text-left text-[11px] font-medium text-primary",
     "hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
 );
 
@@ -261,6 +263,8 @@ export const TRAINER_AGENDA_COPY = {
     liveCount: (count: number) => (count === 1 ? "1 cita este mes" : `${count} citas este mes`),
     cancelledCount: (count: number) => (count === 1 ? "1 cancelada" : `${count} canceladas`),
     moreOnDay: (count: number) => (count === 1 ? "1 más" : `${count} más`),
+    moreOnDayAria: (count: number, dayLabel: string) =>
+        count === 1 ? `Ver 1 cita más el ${dayLabel}` : `Ver ${count} citas más el ${dayLabel}`,
     dayAppointments: (count: number) => (count === 1 ? "1 cita" : `${count} citas`),
 } as const;
 
@@ -291,14 +295,24 @@ export function trainerAgendaDayHeading(dayISO: string, todayISO: string): strin
     return dayISO === todayISO ? `Hoy, ${label}` : label;
 }
 
-export function trainerAgendaDayAria(dayISO: string, liveCount: number): string {
-    const date = new Date(`${dayISO}T00:00:00`);
-    const label = date.toLocaleDateString("es-ES", { day: "numeric", month: "long" });
-    if (liveCount <= 0) return `Ver el ${label}`;
-    return `Ver el ${label}, ${TRAINER_AGENDA_COPY.dayAppointments(liveCount)}`;
+export function trainerAgendaDayLabel(dayISO: string): string {
+    return new Date(`${dayISO}T00:00:00`).toLocaleDateString("es-ES", { day: "numeric", month: "long" });
 }
 
-/** Celdas del mes: huecos iniciales y días, semana de lunes a domingo. */
+export function trainerAgendaDayAria(dayISO: string, liveCount: number, cancelledCount = 0): string {
+    const label = trainerAgendaDayLabel(dayISO);
+    if (liveCount > 0 && cancelledCount > 0) {
+        return `Ver el ${label}, ${TRAINER_AGENDA_COPY.dayAppointments(liveCount)}, ${TRAINER_AGENDA_COPY.cancelledCount(cancelledCount)}`;
+    }
+    if (liveCount > 0) return `Ver el ${label}, ${TRAINER_AGENDA_COPY.dayAppointments(liveCount)}`;
+    if (cancelledCount > 0) return `Ver el ${label}, ${TRAINER_AGENDA_COPY.cancelledCount(cancelledCount)}`;
+    return `Ver el ${label}`;
+}
+
+export function trainerAgendaMoreOnDayAria(dayISO: string, hiddenCount: number): string {
+    return TRAINER_AGENDA_COPY.moreOnDayAria(hiddenCount, trainerAgendaDayLabel(dayISO));
+}
+
 /** La próxima cita se enseña cuando no es ya la del día elegido. */
 export function trainerAgendaShowsUpcoming(upcomingDate: string | undefined, selectedDay: string): boolean {
     if (!upcomingDate) return true;

@@ -1,7 +1,8 @@
 /**
  * ScheduledSessionCard.tsx — Una cita dentro de un día del mes de escritorio.
  * Contexto: ScheduledSessionCalendar. En la celda caben la hora y el cliente; el tipo va en el día.
- * Notas de mantenimiento: el estado va por color y por el nombre accesible. La cancelada no se tacha:
+ * Notas de mantenimiento: el chip es compacto (hora y cliente recortado) y la celda no crece.
+ * El nombre entero va en el aria-label, en el title y en la lista del día. La cancelada no se tacha:
  * el color y la leyenda ya lo dicen, y el tachado partía el nombre.
  * @author Frontend Team
  * @since 9.3.0
@@ -42,6 +43,7 @@ export const ScheduledSessionCard: React.FC<ScheduledSessionCardProps> = ({ sess
                 onClick();
             }}
             aria-label={scheduledSessionAriaLabel(session)}
+            title={`${scheduledSessionHour(session)} ${client}`}
             className={cn(
                 TRAINER_AGENDA_CHIP,
                 scheduledSessionStatus(session.status).cell,
