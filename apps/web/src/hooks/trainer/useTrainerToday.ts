@@ -3,6 +3,7 @@
  * Contexto: tarjeta Hoy del Inicio. Las reglas de orden y de fase viven en @nexia/shared.
  * Notas de mantenimiento: sesiones (GET /sessions) y citas (GET /scheduling/sessions) fallan por
  * separado; si falta una se dice cuál, porque un día a medias no puede parecer un día entero.
+ * Un sondeo de check-ins fallido no borra el último dato: el error solo cuenta si nunca llegó.
  * @author Frontend Team
  * @since 2026-12-26
  */
@@ -33,6 +34,7 @@ export interface TrainerToday {
     checkIns: {
         byId: ReturnType<typeof wellbeingBySessionId>;
         isLoading: boolean;
+        /** Falló y nunca hubo respuesta: la tarjeta avisa. Con dato previo se conserva. */
         isError: boolean;
     };
     isLoading: boolean;
@@ -83,6 +85,7 @@ export function useTrainerToday(): TrainerToday {
         buildTodayWellbeingQueryOptions(checkInIds),
     );
     const checkInById = useMemo(() => wellbeingBySessionId(checkIns.data?.items), [checkIns.data]);
+    const checkInsNeverLoaded = checkIns.isError && checkIns.data == null;
 
     const profileFailed = trainerId == null && directory.isError;
 
@@ -91,7 +94,11 @@ export function useTrainerToday(): TrainerToday {
         total: items.length,
         timeline,
         clients: directory.clients,
-        checkIns: { byId: checkInById, isLoading: checkIns.isLoading, isError: checkIns.isError },
+        checkIns: {
+            byId: checkInById,
+            isLoading: checkIns.data == null && checkIns.isLoading,
+            isError: checkInsNeverLoaded,
+        },
         isLoading: !profileFailed && (trainerId == null || sessions.isLoading || appointments.isLoading),
         sessionsFailed: profileFailed || sessions.isError,
         appointmentsFailed: profileFailed || appointments.isError,
@@ -102,7 +109,7 @@ export function useTrainerToday(): TrainerToday {
             }
             if (sessions.isError) void sessions.refetch();
             if (appointments.isError) appointments.refetch();
-            if (checkIns.isError) void checkIns.refetch();
+            if (checkInsNeverLoaded) void checkIns.refetch();
         },
     };
 }

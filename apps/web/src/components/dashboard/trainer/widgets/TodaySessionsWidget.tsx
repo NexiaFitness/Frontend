@@ -2,7 +2,8 @@
  * TodaySessionsWidget.tsx — Hoy: el día del entrenador respecto a la hora actual.
  * Contexto: Inicio. Datos y fases en useTrainerToday; cada fila, en TodayRow.
  * Notas de mantenimiento: lo pendiente se ve entero; solo se pliega lo hecho. Bajo lg la cita
- * abre el resumen; en lg+ va a edición, como en Agenda.
+ * abre el resumen; en lg+ va a edición, como en Agenda. Si el check-in nunca llegó, el aviso
+ * queda en la tarjeta: la fila no repite el error ni finge «Sin check-in».
  * @author Frontend Team
  * @since v6.2.0
  */
@@ -100,11 +101,13 @@ export const TodaySessionsWidget: React.FC = () => {
             client={day.clients.get(clientIdOf(item))}
             onOpen={() => openItem(item)}
         >
-            {item.kind === "training" && item.session.session_kind === "training" ? (
+            {item.kind === "training" &&
+            item.session.session_kind === "training" &&
+            !day.checkIns.isError ? (
                 <TrainerWellbeingCheckInBadgeView
                     checkIn={day.checkIns.byId.get(item.session.id) ?? null}
                     isLoading={day.checkIns.isLoading}
-                    isError={day.checkIns.isError}
+                    isError={false}
                     className="mt-1 w-fit"
                 />
             ) : null}

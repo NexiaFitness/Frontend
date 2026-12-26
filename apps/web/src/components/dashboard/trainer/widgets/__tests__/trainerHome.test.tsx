@@ -4,7 +4,7 @@
  * Contexto: respuestas de red con MSW. Un fallo nunca puede leerse como «no hay nada».
  */
 
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { render } from "@/test-utils/render";
@@ -118,11 +118,27 @@ const trainingSession = (
     ...partial,
 });
 
-const respondDay = (appointments: ScheduledSession[], sessions: SessionOut[] = []) =>
+const checkIn = (sessionId: number, level: 1 | 2 | 3) => ({
+    id: sessionId,
+    client_id: 1,
+    session_id: sessionId,
+    pre_fatigue_level: level,
+    risk_level: null,
+    recommendations: null,
+    analysis_date: "2026-12-26",
+    created_at: "2026-12-26T08:00:00",
+    updated_at: "2026-12-26T08:00:00",
+});
+
+const respondDay = (
+    appointments: ScheduledSession[],
+    sessions: SessionOut[] = [],
+    checkIns: ReturnType<typeof checkIn>[] = [],
+) =>
     server.use(
         http.get("*/scheduling/sessions", () => HttpResponse.json(appointments)),
         http.get("*/sessions", () => HttpResponse.json({ items: sessions, total: sessions.length })),
-        http.get("*/training-sessions/wellbeing-check-ins", () => HttpResponse.json({ items: [] })),
+        http.get("*/training-sessions/wellbeing-check-ins", () => HttpResponse.json({ items: checkIns })),
     );
 
 beforeEach(() => {
@@ -274,6 +290,66 @@ describe("Hoy", () => {
         expect(screen.getByRole("button", { name: /Diana Flores Soto/ })).toHaveTextContent("Programa");
         expect(screen.getByRole("button", { name: /Carlos Medina Vega/ })).toHaveTextContent("Fuera del plan");
         expect(screen.getByRole("button", { name: /Carlos Medina Vega/ })).toHaveTextContent("Sin hora");
+    });
+
+    it("si el check-in nunca llegó, avisa en la tarjeta y no lo repite en cada fila", async () => {
+        respondDay(
+            [],
+            [trainingSession({ id: 1, client_id: 1, client_name: "Diana Flores Soto" })],
+        );
+        server.use(http.get("*/training-sessions/wellbeing-check-ins", failure));
+        render(<TodaySessionsWidget />);
+
+        expect(await screen.findByText(TRAINER_HOME_COPY.checkInsError)).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: TRAINER_HOME_COPY.retry })).toBeInTheDocument();
+        expect(screen.queryByText("No se pudo cargar el check-in")).not.toBeInTheDocument();
+        expect(screen.queryByText("Sin check-in")).not.toBeInTheDocument();
+        expect(screen.getByText("Diana Flores Soto")).toBeInTheDocument();
+
+        server.use(
+            http.get("*/training-sessions/wellbeing-check-ins", () =>
+                HttpResponse.json({ items: [checkIn(1, 2)] }),
+            ),
+        );
+        await userEvent.click(screen.getByRole("button", { name: TRAINER_HOME_COPY.retry }));
+        expect(await screen.findByText("Check-in: Normal")).toBeInTheDocument();
+        expect(screen.queryByText(TRAINER_HOME_COPY.checkInsError)).not.toBeInTheDocument();
+    });
+});
+
+describe("Hoy check-ins en vivo", () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date(2026, 11, 26, 11, 20));
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it("si el sondeo falla después, la fila sigue enseñando el último check-in", async () => {
+        respondDay(
+            [],
+            [trainingSession({ id: 1, client_id: 1, client_name: "Diana Flores Soto" })],
+            [checkIn(1, 2)],
+        );
+        render(<TodaySessionsWidget />);
+
+        await vi.waitFor(() => {
+            expect(screen.getByText("Check-in: Normal")).toBeInTheDocument();
+        });
+
+        let failedPolls = 0;
+        server.use(
+            http.get("*/training-sessions/wellbeing-check-ins", () => {
+                failedPolls += 1;
+                return failure();
+            }),
+        );
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(60_000);
+        });
+        await vi.waitFor(() => expect(failedPolls).toBeGreaterThan(0));
+        expect(screen.getByText("Check-in: Normal")).toBeInTheDocument();
+        expect(screen.queryByText(TRAINER_HOME_COPY.checkInsError)).not.toBeInTheDocument();
+        expect(screen.queryByText("No se pudo cargar el check-in")).not.toBeInTheDocument();
     });
 });
 
