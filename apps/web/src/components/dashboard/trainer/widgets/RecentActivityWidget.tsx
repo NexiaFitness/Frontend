@@ -3,11 +3,13 @@
  * Contexto: desde md llena el alto que dejan Hoy y Mis clientes, y desplaza el resto dentro.
  * Bajo md enseña tres y «Ver más».
  * Notas de mantenimiento: con pocas filas mide lo que su contenido; no se infla para cuadrar.
+ * El tiempo relativo avanza con useCurrentTime, el mismo reloj de Hoy.
  * @author Frontend Team
  * @since v6.2.0
  */
 
 import React, { useState } from "react";
+import { useCurrentTime } from "@nexia/shared";
 import type { RecentActivityItem } from "@nexia/shared/types/client";
 import { useOpenClientFile } from "@/hooks/useClientFileNavigate";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -35,8 +37,8 @@ import {
 } from "@/components/dashboard/trainer/trainerHomePresentation";
 import { TrainerHomeCard, TrainerHomeError } from "./TrainerHomeCard";
 
-function elapsed(timestamp: string): string {
-    const minutes = Math.floor((Date.now() - new Date(timestamp).getTime()) / 60_000);
+function elapsed(timestamp: string, now: Date): string {
+    const minutes = Math.floor((now.getTime() - new Date(timestamp).getTime()) / 60_000);
     if (minutes < 1) return "Ahora";
     if (minutes < 60) return `${minutes} min`;
     const hours = Math.floor(minutes / 60);
@@ -51,7 +53,11 @@ function activityHref(item: RecentActivityItem): string | null {
         : `/dashboard/clients/${item.client_id}`;
 }
 
-const ActivityRow: React.FC<{ item: RecentActivityItem; onOpen: (href: string) => void }> = ({ item, onOpen }) => {
+const ActivityRow: React.FC<{
+    item: RecentActivityItem;
+    now: Date;
+    onOpen: (href: string) => void;
+}> = ({ item, now, onOpen }) => {
     const href = activityHref(item);
     const content = (
         <>
@@ -59,7 +65,7 @@ const ActivityRow: React.FC<{ item: RecentActivityItem; onOpen: (href: string) =
             <span className={TRAINER_HOME_ACTIVITY_TEXT}>
                 <span className={TRAINER_HOME_ACTIVITY_ACTOR}>{item.actor_name}</span> {item.description}
             </span>
-            <span className={TRAINER_HOME_ACTIVITY_TIME}>{elapsed(item.timestamp)}</span>
+            <span className={TRAINER_HOME_ACTIVITY_TIME}>{elapsed(item.timestamp, now)}</span>
         </>
     );
 
@@ -76,6 +82,7 @@ export const RecentActivityWidget: React.FC = () => {
     const isMd = useMediaQuery("(min-width: 768px)");
     const [expanded, setExpanded] = useState(false);
     const { items, isLoading, isError, refetch } = useTrainerRecentActivity();
+    const now = useCurrentTime();
 
     const limit = expanded ? TRAINER_HOME_ACTIVITY_EXPANDED : TRAINER_HOME_ACTIVITY_PREVIEW;
     const visible = isMd ? items : items.slice(0, limit);
@@ -99,7 +106,7 @@ export const RecentActivityWidget: React.FC = () => {
                 <ul className={cn(TRAINER_HOME_LIST, isElastic && TRAINER_HOME_LIST_SCROLL)}>
                     {visible.map((item) => (
                         <li key={item.id} className={cn("shrink-0", TRAINER_HOME_LIST_ENTRY)}>
-                            <ActivityRow item={item} onOpen={openClientFile} />
+                            <ActivityRow item={item} now={now} onOpen={openClientFile} />
                         </li>
                     ))}
                 </ul>

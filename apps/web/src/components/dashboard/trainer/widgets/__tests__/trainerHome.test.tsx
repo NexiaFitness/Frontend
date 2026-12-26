@@ -414,3 +414,36 @@ describe("Actividad reciente", () => {
         expect(screen.queryByText(TRAINER_DASHBOARD_COPY.noActivity)).not.toBeInTheDocument();
     });
 });
+
+describe("Actividad reciente en vivo", () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date(2026, 11, 26, 11, 20, 10));
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it("el tiempo relativo avanza al cambiar de minuto", async () => {
+        server.use(
+            http.get("*/clients/recent-activity", () =>
+                HttpResponse.json({
+                    items: [
+                        { ...activity(1), timestamp: new Date(2026, 11, 26, 11, 20, 10).toISOString() },
+                    ],
+                    total: 1,
+                }),
+            ),
+        );
+        render(<RecentActivityWidget />);
+
+        await vi.waitFor(() => {
+            expect(screen.getByText("Ahora")).toBeInTheDocument();
+        });
+
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(110_000);
+        });
+        await vi.waitFor(() => {
+            expect(screen.getByText("1 min")).toBeInTheDocument();
+        });
+    });
+});
