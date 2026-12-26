@@ -29,6 +29,7 @@ const failure = () => HttpResponse.json({ detail: "error" }, { status: 500 });
 const alert = (id: number, severity: FatigueAlert["severity"], clientId = id): FatigueAlert => ({
     id,
     client_id: clientId,
+    client_name: `Nombre${clientId} Prueba`,
     trainer_id: 1,
     fatigue_analysis_id: null,
     alert_type: "recovery_needed",
@@ -155,20 +156,15 @@ describe("Requiere atención", () => {
         expect(await screen.findByText(TRAINER_HOME_COPY.alertsClearTitle)).toBeInTheDocument();
     });
 
-    it("si fallan las alertas o la lista de clientes, lo dice y deja reintentar", async () => {
+    it("si fallan las alertas, lo dice y deja reintentar", async () => {
         server.use(http.get(ALERTS, failure));
-        const { unmount } = render(<PriorityAlertsWidget />);
+        render(<PriorityAlertsWidget />);
         expect(await screen.findByText(TRAINER_HOME_COPY.alertsError)).toBeInTheDocument();
         expect(screen.queryByText(TRAINER_HOME_COPY.alertsClearTitle)).not.toBeInTheDocument();
 
         respondAlerts([]);
         await userEvent.click(screen.getByRole("button", { name: TRAINER_HOME_COPY.retry }));
         expect(await screen.findByText(TRAINER_HOME_COPY.alertsClearTitle)).toBeInTheDocument();
-        unmount();
-
-        server.use(http.get("*/trainers/:trainerId/clients", failure));
-        render(<PriorityAlertsWidget />);
-        expect(await screen.findByText(TRAINER_HOME_COPY.alertsError)).toBeInTheDocument();
     });
 
     it("enseña tres, la crítica primero, y abre el resto en la misma franja", async () => {
@@ -189,12 +185,14 @@ describe("Requiere atención", () => {
         );
     });
 
-    it("con más de 50 clientes no esconde la alerta de quien no viene en la página", async () => {
-        respondRoster(2, true);
-        respondAlerts([alert(1, "critical", 90)]);
+    it("nombra la alerta con el nombre del servidor aunque falle el directorio", async () => {
+        server.use(http.get("*/trainers/:trainerId/clients", failure));
+        respondAlerts([{ ...alert(1, "critical", 90), client_name: "Nora Vidal" }]);
         render(<PriorityAlertsWidget />);
 
-        expect(await screen.findByText("Cliente #90")).toBeInTheDocument();
+        expect(await screen.findByText("Nora Vidal")).toBeInTheDocument();
+        expect(screen.queryByText("Cliente #90")).not.toBeInTheDocument();
+        expect(screen.queryByText(TRAINER_HOME_COPY.alertsError)).not.toBeInTheDocument();
     });
 });
 

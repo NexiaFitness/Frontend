@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 10.2.2 — 2026-12-26
+
+### Added
+
+- `FatigueAlert.client_name`: la alerta trae el nombre del cliente. El Inicio deja de resolverlo con el directorio de 50.
+
 ## 10.2.1 — 2026-12-26
 
 ### Added

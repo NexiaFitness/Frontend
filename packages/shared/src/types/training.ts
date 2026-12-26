@@ -399,6 +399,8 @@ export type FatigueAlertSeverity = "low" | "medium" | "high" | "critical";
 export interface FatigueAlert {
     id: number;
     client_id: number;
+    /** Nombre del cliente, servido con la alerta. El Inicio no depende del directorio. */
+    client_name: string | null;
     trainer_id: number;
     fatigue_analysis_id: number | null;
     alert_type: FatigueAlertType;

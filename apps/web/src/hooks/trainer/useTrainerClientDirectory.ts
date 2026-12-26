@@ -1,6 +1,6 @@
 /**
  * useTrainerClientDirectory.ts — Nombre de los clientes del entrenador, por id.
- * Contexto: alertas y sesiones del Inicio traen `client_id`; el nombre sale de aquí.
+ * Contexto: Hoy usa el directorio para el avatar y como respaldo si la sesión no trae nombre.
  * Notas de mantenimiento: el servidor sirve 50 por página. Con más clientes, `isComplete` es
  * falso: que un id no esté no significa que no sea suyo. Las tarjetas comparten esta petición.
  * @author Frontend Team

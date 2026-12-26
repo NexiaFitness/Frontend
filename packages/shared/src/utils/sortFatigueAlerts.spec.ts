@@ -14,6 +14,7 @@ function alert(
     return {
         id,
         client_id: id,
+        client_name: `Cliente ${id}`,
         trainer_id: 1,
         fatigue_analysis_id: null,
         alert_type: "recovery_needed",
