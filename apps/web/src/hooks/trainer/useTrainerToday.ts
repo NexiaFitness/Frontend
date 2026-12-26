@@ -9,7 +9,7 @@
  */
 
 import { useMemo } from "react";
-import { mergeTrainerTodayItems, useGetScheduledSessions } from "@nexia/shared";
+import { mergeTrainerTodayItems, useCurrentTime, useGetScheduledSessions } from "@nexia/shared";
 import { useGetSessionsQuery } from "@nexia/shared/api/sessionsApi";
 import {
     useGetWellbeingCheckInsBySessionsQuery,
@@ -21,7 +21,6 @@ import {
     type TrainerTodayTimeline,
 } from "@nexia/shared/utils/trainerTodayTimeline";
 import { buildTodayWellbeingQueryOptions } from "@/components/dashboard/trainer/trainerHomeLiveQuery";
-import { useMinuteClock } from "@/hooks/useMinuteClock";
 import { useTrainerClientDirectory, type TrainerClientDirectory } from "./useTrainerClientDirectory";
 
 const DAY_LIMIT = 20;
@@ -44,7 +43,7 @@ export interface TrainerToday {
 }
 
 export function useTrainerToday(): TrainerToday {
-    const now = useMinuteClock();
+    const now = useCurrentTime();
     const today = formatLocalDateOnly(now);
     const nowMinutes = now.getHours() * 60 + now.getMinutes();
     const directory = useTrainerClientDirectory();

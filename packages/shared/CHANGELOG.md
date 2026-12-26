@@ -1,6 +1,13 @@
 # Changelog — @nexia/shared
 
+## 10.2.3 — 2026-12-26
+
+### Changed
+
+- `useCurrentTime` se alinea con el minuto y se pone en hora al volver a la pestaña. El Inicio deja de tener un segundo reloj.
+
 ## 10.2.2 — 2026-12-26
+
 
 ### Added
 
