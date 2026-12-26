@@ -4,17 +4,22 @@
 
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, Info, Mail, UserPlus } from "lucide-react";
+import { Info, Mail, UserPlus } from "lucide-react";
 import { useClientInvite } from "@nexia/shared";
 import { Button } from "@/components/ui/buttons";
 import { Input } from "@/components/ui/forms";
 import { Alert } from "@/components/ui/feedback";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
+import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
+import {
+    PLATFORM_PAGE_HEADER,
+    PLATFORM_PAGE_TITLE_WRAP,
+} from "@/components/ui/surface/platformPremiumPresentation";
+import { useDashboardScreenBack } from "@/hooks/useDashboardScreenBack";
 import { cn } from "@/lib/utils";
 import {
     CLIENT_INVITE_ACTIONS,
     CLIENT_INVITE_ASIDE,
-    CLIENT_INVITE_BACK_LINK,
     CLIENT_INVITE_BODY,
     CLIENT_INVITE_FIELD_FULL,
     CLIENT_INVITE_FIELDS_GRID,
@@ -38,6 +43,7 @@ const FORM_VARIANT = "premium" as const;
 
 export const ClientInvitePage: React.FC = () => {
     const navigate = useNavigate();
+    const goBack = useDashboardScreenBack("/dashboard/clients");
     const {
         values,
         setField,
@@ -79,14 +85,10 @@ export const ClientInvitePage: React.FC = () => {
                     }}
                     aria-hidden
                 />
-                <button
-                    type="button"
-                    onClick={handleBackToList}
-                    className={CLIENT_INVITE_BACK_LINK}
-                >
-                    <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden />
-                    Volver a clientes
-                </button>
+                <div className={PLATFORM_PAGE_HEADER}>
+                    <div className={PLATFORM_PAGE_TITLE_WRAP} />
+                    <PlatformHeaderBackButton onClick={handleBackToList} />
+                </div>
 
                 <div className={`${CLIENT_INVITE_SUCCESS_CARD} mt-6 lg:mt-8 lg:max-w-2xl`}>
                     <NexiaGlassAccentRim />
@@ -140,25 +142,19 @@ export const ClientInvitePage: React.FC = () => {
                     aria-hidden
                 />
 
-                <button
-                    type="button"
-                    onClick={() => navigate("/dashboard/clients")}
-                    className={CLIENT_INVITE_BACK_LINK}
-                >
-                    <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden />
-                    Volver
-                </button>
-
-                <header className="mb-6 mt-5 space-y-2 lg:mb-8 lg:mt-6">
-                    <p className={CLIENT_INVITE_SECTION_LABEL}>Nuevo atleta</p>
-                    <h1 className="text-xl font-bold text-foreground sm:text-2xl lg:text-3xl">
-                        Invitar atleta
-                    </h1>
-                    <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground lg:text-base">
-                        Nombre y correo. El atleta recibirá un enlace para crear su cuenta y completar su
-                        perfil.
-                    </p>
-                </header>
+                <div className={PLATFORM_PAGE_HEADER}>
+                    <header className={`${PLATFORM_PAGE_TITLE_WRAP} space-y-2`}>
+                        <p className={CLIENT_INVITE_SECTION_LABEL}>Nuevo atleta</p>
+                        <h1 className="text-xl font-bold text-foreground sm:text-2xl lg:text-3xl">
+                            Invitar atleta
+                        </h1>
+                        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground lg:text-base">
+                            Nombre y correo. El atleta recibirá un enlace para crear su cuenta y completar su
+                            perfil.
+                        </p>
+                    </header>
+                    <PlatformHeaderBackButton onClick={goBack} />
+                </div>
 
                 <div className={CLIENT_INVITE_BODY}>
                     <form onSubmit={handleSubmit} className={CLIENT_INVITE_MAIN}>

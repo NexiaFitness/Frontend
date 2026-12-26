@@ -6,7 +6,6 @@
 import { cn } from "@/lib/utils";
 import { ATHLETE_PAGE_X } from "@/components/athlete/layout/athleteLayoutClasses";
 import {
-    ATHLETE_BACK_LINK,
     ATHLETE_SECTION_LABEL,
     ATHLETE_SETTINGS_CARD,
     ATHLETE_TRAINER_QUOTE_BLOCK,
@@ -89,8 +88,6 @@ export const CLIENT_INVITE_SUCCESS_CARD = cn(
     CLIENT_INVITE_GLASS_CARD,
     "border-success/25 bg-success/5",
 );
-
-export const CLIENT_INVITE_BACK_LINK = ATHLETE_BACK_LINK;
 
 export const CLIENT_INVITE_SECTION_LABEL = ATHLETE_SECTION_LABEL;
 
