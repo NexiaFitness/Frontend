@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import type { TrainerClientName } from "@/hooks/trainer/useTrainerClientDirectory";
 import {
     TRAINER_HOME_COPY,
+    TRAINER_HOME_NEXT_WHILE_BUSY,
     TRAINER_HOME_PHASE,
     TRAINER_HOME_ROW_BODY,
     TRAINER_HOME_ROW_META,
@@ -38,6 +39,8 @@ interface TodayRowProps {
     item: TrainerTodayItem;
     phase: TrainerTodayPhase | "done";
     minutesUntil?: number | null;
+    /** Hay otra en curso: esta no se destaca aunque sea la siguiente. */
+    isBusy?: boolean;
     client: TrainerClientName | undefined;
     onOpen: () => void;
     children?: React.ReactNode;
@@ -81,14 +84,23 @@ function rowText(item: TrainerTodayItem, client: TrainerClientName | undefined):
 }
 
 function phaseLabel(phase: TodayRowProps["phase"], minutesUntil: number | null | undefined): string[] {
-    if (phase === "current") return ["En curso"];
+    if (phase === "current") return [TRAINER_HOME_COPY.current];
+    if (phase === "overdue") return [TRAINER_HOME_COPY.overdue];
     if (phase === "next" && minutesUntil != null) return [formatMinutesUntil(minutesUntil)];
     return [];
 }
 
-export const TodayRow: React.FC<TodayRowProps> = ({ item, phase, minutesUntil, client, onOpen, children }) => {
+export const TodayRow: React.FC<TodayRowProps> = ({
+    item,
+    phase,
+    minutesUntil,
+    isBusy = false,
+    client,
+    onOpen,
+    children,
+}) => {
     const text = rowText(item, client);
-    const look = TRAINER_HOME_PHASE[phase];
+    const look = phase === "next" && isBusy ? TRAINER_HOME_NEXT_WHILE_BUSY : TRAINER_HOME_PHASE[phase];
     const tone = trainerHomeStatusTone(text.status);
 
     return (

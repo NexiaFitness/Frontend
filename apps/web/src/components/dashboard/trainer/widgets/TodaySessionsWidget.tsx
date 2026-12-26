@@ -86,6 +86,7 @@ export const TodaySessionsWidget: React.FC = () => {
 
     const { done, overdue, upcoming, untimed } = day.timeline;
     const hasPending = overdue.length + upcoming.length + untimed.length > 0;
+    const isBusy = upcoming.some(({ phase }) => phase === "current");
     const failure = failureMessage(day);
 
     const renderEntry = ({ item, phase, minutesUntil }: TrainerTodayEntry) => (
@@ -94,6 +95,7 @@ export const TodaySessionsWidget: React.FC = () => {
             item={item}
             phase={phase}
             minutesUntil={minutesUntil}
+            isBusy={isBusy}
             client={day.clients.get(clientIdOf(item))}
             onOpen={() => openItem(item)}
         >

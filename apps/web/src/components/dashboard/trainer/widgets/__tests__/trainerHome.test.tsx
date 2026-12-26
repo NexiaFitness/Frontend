@@ -183,6 +183,22 @@ describe("Hoy", () => {
         expect(screen.getByText("Cliente 1")).toBeInTheDocument();
     });
 
+    it("destaca solo la que está en curso y avisa de la que pasó sin cerrar", async () => {
+        respondDay([
+            appointment(1, "09:00:00", "10:00:00"),
+            appointment(2, "11:00:00", "12:00:00"),
+            appointment(3, "13:00:00", "14:00:00"),
+        ]);
+        render(<TodaySessionsWidget />);
+
+        const rowOf = async (name: string) => (await screen.findByText(name)).closest("button");
+        expect(await rowOf("Cliente 1")).toHaveTextContent(TRAINER_HOME_COPY.overdue);
+        expect(await rowOf("Cliente 2")).toHaveTextContent(TRAINER_HOME_COPY.current);
+        expect(await rowOf("Cliente 2")).toHaveClass("border-primary/30");
+        expect(await rowOf("Cliente 3")).toHaveTextContent("En 1 h 40 min");
+        expect(await rowOf("Cliente 3")).not.toHaveClass("border-primary/30");
+    });
+
     it("con todo hecho lo dice, en vez de dejar un hueco", async () => {
         respondDay([appointment(1, "09:00:00", "10:00:00", "completed")]);
         render(<TodaySessionsWidget />);

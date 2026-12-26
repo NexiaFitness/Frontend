@@ -37,6 +37,8 @@ export const TRAINER_HOME_COPY = {
     agenda: "Agenda",
     now: "Ahora",
     noTime: "Sin hora",
+    current: "En curso",
+    overdue: "Sin cerrar",
     nothingPending: "No queda nada pendiente hoy.",
     todayError: "No se pudo cargar el día.",
     sessionsError: "No se pudieron cargar las sesiones de entrenamiento.",
@@ -179,7 +181,7 @@ export function trainerHomeAlertGrid(count: number): string {
 }
 
 const ALERT_ITEM = cn(
-    "flex w-full min-w-0 min-h-[4rem] items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left",
+    "flex h-full w-full min-w-0 min-h-[4rem] items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left",
     "transition-colors motion-safe:active:scale-[0.995]",
     TRAINER_HOME_FOCUS,
     "rounded-xl",
@@ -245,6 +247,9 @@ const FOCUS_PHASE: PhaseLook = {
 };
 const QUIET_PHASE: PhaseLook = { ...PLAIN_PHASE, time: "text-muted-foreground" };
 
+/** Con una cita en curso, la siguiente solo lleva la hora en cyan: una fila destacada cada vez. */
+export const TRAINER_HOME_NEXT_WHILE_BUSY: PhaseLook = { ...PLAIN_PHASE, time: "text-primary" };
+
 export const TRAINER_HOME_PHASE: Record<TrainerTodayPhase | "done", PhaseLook> = {
     current: FOCUS_PHASE,
     next: FOCUS_PHASE,
@@ -304,7 +309,7 @@ export const TRAINER_HOME_STATUS_TEXT: Record<TrainerHomeTone, string> = {
 
 /* Mis clientes */
 
-export const TRAINER_HOME_ADHERENCE = "flex w-16 shrink-0 flex-col gap-1.5 lg:w-28";
+export const TRAINER_HOME_ADHERENCE = "flex w-12 shrink-0 flex-col gap-1.5 sm:w-16 lg:w-28";
 
 export const TRAINER_HOME_ADHERENCE_VALUE = "text-right text-[13px] font-semibold leading-none tabular-nums";
 
