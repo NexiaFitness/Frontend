@@ -53,17 +53,16 @@ export const ClientOverviewTopSection: React.FC<ClientOverviewTopSectionProps> =
                         hideContextualLinks
                     />
                 )}
-                <div className={hasAlerts ? undefined : "max-w-2xl"}>
-                    <ClientOverviewPlanCard
-                        clientId={clientId}
-                        plan={plan}
-                        isLoading={isLoadingPlans}
-                        embedded
-                        planAlignedWithObjective={planAlignedWithObjective}
-                        onPlanificar={onPlanificar}
-                        onViewPlan={onViewPlan}
-                    />
-                </div>
+                <ClientOverviewPlanCard
+                    clientId={clientId}
+                    plan={plan}
+                    isLoading={isLoadingPlans}
+                    embedded
+                    paired={hasAlerts}
+                    planAlignedWithObjective={planAlignedWithObjective}
+                    onPlanificar={onPlanificar}
+                    onViewPlan={onViewPlan}
+                />
             </div>
         </section>
     );

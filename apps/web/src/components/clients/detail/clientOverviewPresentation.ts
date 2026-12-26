@@ -108,9 +108,9 @@ export const OVERVIEW_CHIP_TONE_TO_KPI: Record<
 export const OVERVIEW_SECTION_SHELL =
     "rounded-lg border border-border bg-surface p-5";
 
-/** Card shell compartido alertas + plan */
+/** Card shell compartido alertas + plan. El mínimo de 280 px solo aplica cuando van en pareja. */
 export const OVERVIEW_ACTION_CARD =
-    "flex min-h-[280px] flex-col rounded-lg border border-border bg-surface p-5";
+    "flex flex-col rounded-lg border border-border bg-surface p-5";
 
 export const OVERVIEW_COMMS_PENDING =
     "border-l-[3px] border-l-warning";

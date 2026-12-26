@@ -265,7 +265,7 @@ export const ClientAlertsSection: React.FC<ClientAlertsSectionProps> = ({
             ref={sectionRef}
             className={cn(
                 embedded
-                    ? cn(OVERVIEW_ACTION_CARD, "h-full border-warning/30")
+                    ? cn(OVERVIEW_ACTION_CARD, "min-h-[280px] h-full border-warning/30")
                     : "rounded-lg border border-border bg-card p-6 shadow",
             )}
             id="client-alerts-section"

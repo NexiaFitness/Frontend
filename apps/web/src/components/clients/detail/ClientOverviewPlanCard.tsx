@@ -22,6 +22,8 @@ export interface ClientOverviewPlanCardProps {
     plan: OverviewPlanCompact;
     isLoading?: boolean;
     embedded?: boolean;
+    /** En Resumen, junto a las alertas: misma altura mínima. */
+    paired?: boolean;
     planAlignedWithObjective?: boolean;
     onPlanificar?: () => void;
     onViewPlan?: (planId: number) => void;
@@ -32,6 +34,7 @@ export const ClientOverviewPlanCard: React.FC<ClientOverviewPlanCardProps> = ({
     plan,
     isLoading = false,
     embedded = false,
+    paired = false,
     planAlignedWithObjective = false,
     onPlanificar,
     onViewPlan,
@@ -40,6 +43,7 @@ export const ClientOverviewPlanCard: React.FC<ClientOverviewPlanCardProps> = ({
     const shell = cn(
         OVERVIEW_ACTION_CARD,
         embedded && "h-full",
+        paired && "min-h-[280px]",
         plan.kind !== "none" && "border-primary/30",
     );
 
@@ -55,7 +59,7 @@ export const ClientOverviewPlanCard: React.FC<ClientOverviewPlanCardProps> = ({
         return (
             <ClientNoActivePlanEmpty
                 onPlanificar={onPlanificar}
-                className={cn(embedded && "min-h-[280px] h-full justify-center")}
+                className={cn(embedded && "h-full justify-center", paired && "min-h-[280px]")}
                 testId="client-overview-plan-empty"
             />
         );
