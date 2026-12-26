@@ -24,7 +24,7 @@ import {
     TRAINER_DASHBOARD_WIDGET_TITLE,
 } from "@/components/dashboard/trainer/trainerDashboardPresentation";
 import type { FatigueAlertSeverity, FatigueAlertType } from "@nexia/shared/types/training";
-import type { SessionKind } from "@nexia/shared/types/sessions";
+import type { SessionKind, SessionOut } from "@nexia/shared/types/sessions";
 import type { TrainerTodayPhase } from "@nexia/shared/utils/trainerTodayTimeline";
 
 export const TRAINER_HOME_COPY = {
@@ -43,6 +43,7 @@ export const TRAINER_HOME_COPY = {
     todayError: "No se pudo cargar el día.",
     sessionsError: "No se pudieron cargar las sesiones de entrenamiento.",
     appointmentsError: "No se pudieron cargar las citas.",
+    checkInsError: "No se pudieron cargar los check-ins.",
     clientsError: "No se pudieron cargar tus clientes.",
     noAdherence: "Sin datos",
     noPlan: "Sin plan activo",
@@ -290,6 +291,20 @@ export const TRAINER_HOME_SESSION_KIND: Record<SessionKind, string> = {
     training: "Programa",
     standalone: "Fuera del plan",
 };
+
+/**
+ * Programa solo si la sesión cuelga de un plan. Sin plan, TrainingSession y standalone
+ * se leen igual: Fuera del plan. Si el listado aún no trae training_plan_id, no se
+ * etiqueta todo como suelto.
+ */
+export function trainerHomeSessionKindLabel(
+    session: Pick<SessionOut, "session_kind" | "session_type" | "training_plan_id">,
+): string {
+    if (session.session_kind === "standalone" || session.training_plan_id === null) {
+        return TRAINER_HOME_SESSION_KIND.standalone;
+    }
+    return TRAINER_HOME_SESSION_KIND[session.session_kind] ?? session.session_type;
+}
 
 export const TRAINER_HOME_STATUS_TAG: Record<TrainerHomeTone, string> = {
     primary: "bg-primary/15 text-primary",

@@ -57,6 +57,7 @@ function failureMessage(day: TrainerToday): string | null {
     if (day.sessionsFailed && day.appointmentsFailed) return TRAINER_HOME_COPY.todayError;
     if (day.sessionsFailed) return TRAINER_HOME_COPY.sessionsError;
     if (day.appointmentsFailed) return TRAINER_HOME_COPY.appointmentsError;
+    if (day.checkIns.isError) return TRAINER_HOME_COPY.checkInsError;
     return null;
 }
 

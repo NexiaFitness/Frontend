@@ -15,6 +15,7 @@ import { createMockClient } from "@/test-utils/fixtures/clients";
 import type { FatigueAlert } from "@nexia/shared/types/training";
 import type { ScheduledSession } from "@nexia/shared/types/scheduling";
 import type { ClientListItem, RecentActivityItem } from "@nexia/shared/types/client";
+import type { SessionOut } from "@nexia/shared/types/sessions";
 import { TRAINER_DASHBOARD_COPY } from "@/components/dashboard/trainer/trainerDashboardPresentation";
 import { TRAINER_HOME_COPY } from "@/components/dashboard/trainer/trainerHomePresentation";
 import { ClientListCard } from "../ClientListCard";
@@ -97,10 +98,31 @@ function respondRoster(count: number, hasMore = false) {
 
 const respondAlerts = (alerts: FatigueAlert[]) => server.use(http.get(ALERTS, () => HttpResponse.json(alerts)));
 
-const respondDay = (appointments: ScheduledSession[]) =>
+const trainingSession = (
+    partial: Partial<SessionOut> & Pick<SessionOut, "id" | "client_name">,
+): SessionOut => ({
+    session_name: "Fuerza",
+    client_id: 1,
+    client_initials: "DF",
+    session_date: "2026-12-26",
+    session_time: "13:00:00",
+    session_type: "strength",
+    status: "planned",
+    planned_duration: 60,
+    exercises_count: 1,
+    session_kind: "training",
+    training_plan_id: 10,
+    created_at: "2026-12-26T08:00:00",
+    updated_at: "2026-12-26T08:00:00",
+    is_active: true,
+    ...partial,
+});
+
+const respondDay = (appointments: ScheduledSession[], sessions: SessionOut[] = []) =>
     server.use(
         http.get("*/scheduling/sessions", () => HttpResponse.json(appointments)),
-        http.get("*/sessions", () => HttpResponse.json({ items: [], total: 0 })),
+        http.get("*/sessions", () => HttpResponse.json({ items: sessions, total: sessions.length })),
+        http.get("*/training-sessions/wellbeing-check-ins", () => HttpResponse.json({ items: [] })),
     );
 
 beforeEach(() => {
@@ -224,6 +246,34 @@ describe("Hoy", () => {
 
         expect(await screen.findByText(TRAINER_HOME_COPY.appointmentsError)).toBeInTheDocument();
         expect(screen.queryByText(TRAINER_DASHBOARD_COPY.noTodayItems)).not.toBeInTheDocument();
+    });
+
+    it("una sesión con plan dice Programa y una sin plan dice Fuera del plan", async () => {
+        respondDay(
+            [],
+            [
+                trainingSession({
+                    id: 1,
+                    client_id: 1,
+                    client_name: "Diana Flores Soto",
+                    session_time: "13:00:00",
+                    training_plan_id: 10,
+                }),
+                trainingSession({
+                    id: 2,
+                    client_id: 2,
+                    client_name: "Carlos Medina Vega",
+                    session_time: null,
+                    training_plan_id: null,
+                }),
+            ],
+        );
+        render(<TodaySessionsWidget />);
+
+        expect(await screen.findByText("Diana Flores Soto")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /Diana Flores Soto/ })).toHaveTextContent("Programa");
+        expect(screen.getByRole("button", { name: /Carlos Medina Vega/ })).toHaveTextContent("Fuera del plan");
+        expect(screen.getByRole("button", { name: /Carlos Medina Vega/ })).toHaveTextContent("Sin hora");
     });
 });
 

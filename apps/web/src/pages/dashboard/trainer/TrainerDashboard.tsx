@@ -34,7 +34,9 @@ import {
     TRAINER_HOME,
     TRAINER_HOME_COLUMN,
     TRAINER_HOME_COLUMNS,
+    TRAINER_HOME_COPY,
     TRAINER_HOME_KPI_GRID,
+    TRAINER_HOME_LINK,
 } from "@/components/dashboard/trainer/trainerHomePresentation";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import {
@@ -56,6 +58,7 @@ export const TrainerDashboard: React.FC = () => {
         getTotalClients,
         isLoading: isLoadingStats,
         isError: isErrorStats,
+        refetch: refetchStats,
     } = useClientStats();
 
     const clientImprovement = useClientImprovement();
@@ -137,9 +140,12 @@ export const TrainerDashboard: React.FC = () => {
                     </div>
 
                     {isErrorStats ? (
-                        <div className={TRAINER_DASHBOARD_ERROR}>
+                        <div className={TRAINER_DASHBOARD_ERROR} role="alert">
                             <NexiaGlassAccentRim />
                             <p className={TRAINER_DASHBOARD_ERROR_TEXT}>{TRAINER_DASHBOARD_COPY.statsError}</p>
+                            <button type="button" className={TRAINER_HOME_LINK} onClick={() => void refetchStats()}>
+                                {TRAINER_HOME_COPY.retry}
+                            </button>
                         </div>
                     ) : null}
 

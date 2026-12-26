@@ -2,7 +2,7 @@
  * TodayRow.tsx — Una fila de Hoy: hora, cliente, qué es y en qué estado está.
  * Contexto: sirve igual para una sesión de entrenamiento y para una cita.
  * Notas de mantenimiento: bajo lg el estado va en la línea de datos para que el nombre no se
- * parta. El check-in solo existe en sesiones de programa y se enseña mientras está pendiente.
+ * parta. El check-in existe en toda TrainingSession, también sin plan.
  * @author Frontend Team
  * @since 2026-12-26
  */
@@ -25,12 +25,12 @@ import {
     TRAINER_HOME_ROW_BODY,
     TRAINER_HOME_ROW_META,
     TRAINER_HOME_ROW_NAME,
-    TRAINER_HOME_SESSION_KIND,
     TRAINER_HOME_STATUS_TAG,
     TRAINER_HOME_STATUS_TAG_BASE,
     TRAINER_HOME_STATUS_TEXT,
     TRAINER_HOME_TIME,
     TRAINER_HOME_TIME_NONE,
+    trainerHomeSessionKindLabel,
     trainerHomeStatusTone,
     trainerHomeTrainingStatusLabel,
 } from "@/components/dashboard/trainer/trainerHomePresentation";
@@ -75,7 +75,7 @@ function rowText(item: TrainerTodayItem, client: TrainerClientName | undefined):
         name: session.client_name?.trim() || directoryName,
         time: session.session_time?.slice(0, 5) ?? null,
         details: [
-            TRAINER_HOME_SESSION_KIND[session.session_kind] ?? session.session_type,
+            trainerHomeSessionKindLabel(session),
             ...(session.planned_duration == null ? [] : [`${session.planned_duration} min`]),
         ],
         status: session.status,

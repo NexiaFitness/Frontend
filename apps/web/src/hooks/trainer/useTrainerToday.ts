@@ -102,6 +102,7 @@ export function useTrainerToday(): TrainerToday {
             }
             if (sessions.isError) void sessions.refetch();
             if (appointments.isError) appointments.refetch();
+            if (checkIns.isError) void checkIns.refetch();
         },
     };
 }

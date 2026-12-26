@@ -39,7 +39,7 @@ export const TRAINER_DASHBOARD_COPY = {
     viewMoreActivity: "Ver más",
     noClients: "No tienes clientes aún",
     noActivity: "Sin actividad de clientes esta semana",
-    statsError: "No se pudieron cargar las estadísticas. Intenta recargar la página.",
+    statsError: "No se pudieron cargar las estadísticas.",
 } as const;
 
 export const TRAINER_DASHBOARD_PAGE = cn(
