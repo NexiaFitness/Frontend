@@ -27,6 +27,8 @@ export interface SessionOut {
     planned_duration: number | null;
     exercises_count: number;
     session_kind: SessionKind;
+    /** Plan of a TrainingSession. Null: plan-less training or standalone. */
+    training_plan_id?: number | null;
     created_at: string;
     updated_at: string;
     is_active: boolean;

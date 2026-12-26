@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 10.2.1 — 2026-12-26
+
+### Added
+
+- `SessionOut.training_plan_id`: el listado unificado distingue una sesión de programa de una TrainingSession sin plan. `session_kind` sigue diciendo a qué detalle navegar.
+
 ## 10.2.0 — 2026-12-26
 
 ### Added (Inicio del entrenador)
