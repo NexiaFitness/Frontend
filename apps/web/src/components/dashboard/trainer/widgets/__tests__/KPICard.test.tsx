@@ -57,6 +57,15 @@ describe("KPICard trend", () => {
         expect(text.textContent).not.toContain("%");
     });
 
+    it("la cifra no parte palabras y baja a text-xl bajo sm", () => {
+        render(<KPICard {...base} value="No programada" trend="" />);
+
+        const value = screen.getByText("No programada");
+        expect(value.className).toContain("break-normal");
+        expect(value.className).toContain("max-sm:text-xl");
+        expect(value.className).not.toContain("break-words");
+    });
+
     it("no publica un cero cuando el periodo no llega al mínimo", () => {
         expect(trainerDashboardAdherenceValue(0, "insufficient")).toBe(
             TRAINER_DASHBOARD_COPY.noPeriodData,

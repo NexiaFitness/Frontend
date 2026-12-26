@@ -2,6 +2,7 @@
  * KPICard — KPI premium dashboard entrenador (glass + rim).
  *
  * Tokens: trainerDashboardPresentation.ts
+ * La cifra no parte palabras: en dos columnas «programada» no cabe a 24 px.
  */
 
 import React from "react";
@@ -123,7 +124,15 @@ export const KPICard: React.FC<KPICardProps> = ({
             <div className={TRAINER_DASHBOARD_KPI_BODY}>
                 <div className={cn(TRAINER_DASHBOARD_KPI_TEXT_STACK, compact?.stack)}>
                     <p className={cn(TRAINER_DASHBOARD_KPI_LABEL, compact?.label)}>{label}</p>
-                    <p className={cn(TRAINER_DASHBOARD_KPI_VALUE, compact?.value)}>{value}</p>
+                    <p
+                        className={cn(
+                            TRAINER_DASHBOARD_KPI_VALUE,
+                            compact?.value,
+                            "break-normal max-sm:text-xl",
+                        )}
+                    >
+                        {value}
+                    </p>
                     {hasTrend ? (
                         <div className={TRAINER_DASHBOARD_KPI_FOOTER_ROW}>
                             <span className={TRAINER_DASHBOARD_KPI_FOOTER_INNER}>
