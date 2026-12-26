@@ -9,10 +9,10 @@ import { PLATFORM_SECTION_LABEL } from "@/components/ui/surface/platformPremiumP
 
 export const WEEKLY_LOAD_COPY = {
     sectionTitle: "Carga esta semana",
-    planRow: "Del plan (ejecutado)",
-    extraRow: "Sesiones extra",
-    estimatedRow: "Estimado (sin registro ejecutado)",
-    totalRow: "Total de la semana",
+    planRow: "Media del plan",
+    extraRow: "Media de las extras",
+    estimatedRow: "Media estimada (sin registro ejecutado)",
+    totalRow: "Suma de la semana",
     intensityNote: "Intensidad media (RPE o registro), independiente del índice de volumen.",
     excessTitle: "Exceso por extras",
     excessDetail:
