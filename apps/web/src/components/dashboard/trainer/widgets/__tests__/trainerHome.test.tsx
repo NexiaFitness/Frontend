@@ -1,0 +1,276 @@
+/**
+ * trainerHome.test.tsx — Inicio del entrenador: atención, Hoy, clientes y actividad.
+ * Cómo reproducir: pnpm -F web exec vitest run src/components/dashboard/trainer/widgets
+ * Contexto: respuestas de red con MSW. Un fallo nunca puede leerse como «no hay nada».
+ */
+
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { render } from "@/test-utils/render";
+import { server } from "@/test-utils/utils/msw";
+import { clearRouterMocks, mockNavigate, setAuthenticatedUser } from "@/test-utils/mocks";
+import { validTrainerUser } from "@/test-utils/fixtures/auth";
+import { createMockClient } from "@/test-utils/fixtures/clients";
+import type { FatigueAlert } from "@nexia/shared/types/training";
+import type { ScheduledSession } from "@nexia/shared/types/scheduling";
+import type { ClientListItem, RecentActivityItem } from "@nexia/shared/types/client";
+import { TRAINER_DASHBOARD_COPY } from "@/components/dashboard/trainer/trainerDashboardPresentation";
+import { TRAINER_HOME_COPY } from "@/components/dashboard/trainer/trainerHomePresentation";
+import { ClientListCard } from "../ClientListCard";
+import { PriorityAlertsWidget } from "../PriorityAlertsWidget";
+import { RecentActivityWidget } from "../RecentActivityWidget";
+import { TodaySessionsWidget } from "../TodaySessionsWidget";
+
+const ALERTS = "*/fatigue/fatigue-alerts/unread/";
+const failure = () => HttpResponse.json({ detail: "error" }, { status: 500 });
+
+const alert = (id: number, severity: FatigueAlert["severity"], clientId = id): FatigueAlert => ({
+    id,
+    client_id: clientId,
+    trainer_id: 1,
+    fatigue_analysis_id: null,
+    alert_type: "recovery_needed",
+    severity,
+    title: "",
+    message: "",
+    recommendations: null,
+    is_read: false,
+    is_resolved: false,
+    resolved_at: null,
+    resolved_by: null,
+    resolution_notes: null,
+    created_at: "2026-12-26T08:00:00",
+    updated_at: "2026-12-26T08:00:00",
+    is_active: true,
+});
+
+const appointment = (
+    id: number,
+    start: string,
+    end: string,
+    status: ScheduledSession["status"] = "scheduled",
+): ScheduledSession => ({
+    id,
+    trainer_id: 1,
+    client_id: 1,
+    client_name: `Cliente ${id}`,
+    scheduled_date: "2026-12-26",
+    start_time: start,
+    end_time: end,
+    duration_minutes: 60,
+    session_type: "training",
+    status,
+    notes: null,
+    location: null,
+    meeting_link: null,
+    reminder_sent: false,
+    created_at: "2026-12-24T08:00:00",
+    updated_at: "2026-12-24T08:00:00",
+    is_active: true,
+});
+
+const activity = (id: number): RecentActivityItem => ({
+    id,
+    type: "session_completed",
+    actor_name: `Atleta ${id}`,
+    description: "completó su sesión",
+    timestamp: new Date().toISOString(),
+    client_id: 1,
+});
+
+function respondRoster(count: number, hasMore = false) {
+    server.use(
+        http.get("*/trainers/:trainerId/clients", () =>
+            HttpResponse.json({
+                items: Array.from({ length: count }, (_, index) =>
+                    createMockClient({ id: index + 1, nombre: `Nombre${index + 1}`, apellidos: "Prueba" }),
+                ),
+                total: count,
+                page: 1,
+                page_size: 50,
+                has_more: hasMore,
+            }),
+        ),
+    );
+}
+
+const respondAlerts = (alerts: FatigueAlert[]) => server.use(http.get(ALERTS, () => HttpResponse.json(alerts)));
+
+const respondDay = (appointments: ScheduledSession[]) =>
+    server.use(
+        http.get("*/scheduling/sessions", () => HttpResponse.json(appointments)),
+        http.get("*/sessions", () => HttpResponse.json({ items: [], total: 0 })),
+    );
+
+beforeEach(() => {
+    clearRouterMocks();
+    setAuthenticatedUser(validTrainerUser);
+    respondRoster(8);
+});
+
+describe("Requiere atención", () => {
+    it("sin alertas dice que todo está en orden", async () => {
+        respondAlerts([]);
+        render(<PriorityAlertsWidget />);
+
+        expect(await screen.findByText(TRAINER_HOME_COPY.alertsClearTitle)).toBeInTheDocument();
+    });
+
+    it("si fallan las alertas o la lista de clientes, lo dice y deja reintentar", async () => {
+        server.use(http.get(ALERTS, failure));
+        const { unmount } = render(<PriorityAlertsWidget />);
+        expect(await screen.findByText(TRAINER_HOME_COPY.alertsError)).toBeInTheDocument();
+        expect(screen.queryByText(TRAINER_HOME_COPY.alertsClearTitle)).not.toBeInTheDocument();
+
+        respondAlerts([]);
+        await userEvent.click(screen.getByRole("button", { name: TRAINER_HOME_COPY.retry }));
+        expect(await screen.findByText(TRAINER_HOME_COPY.alertsClearTitle)).toBeInTheDocument();
+        unmount();
+
+        server.use(http.get("*/trainers/:trainerId/clients", failure));
+        render(<PriorityAlertsWidget />);
+        expect(await screen.findByText(TRAINER_HOME_COPY.alertsError)).toBeInTheDocument();
+    });
+
+    it("enseña tres, la crítica primero, y abre el resto en la misma franja", async () => {
+        respondAlerts([alert(1, "high"), alert(2, "high"), alert(3, "high"), alert(4, "critical")]);
+        render(<PriorityAlertsWidget />);
+
+        const items = await screen.findAllByRole("listitem");
+        expect(items).toHaveLength(3);
+        expect(items[0]).toHaveTextContent("Nombre4 Prueba");
+        expect(items[0]).toHaveTextContent("Crítica");
+        expect(items[1]).toHaveTextContent("Alta");
+
+        await userEvent.click(screen.getByRole("button", { name: TRAINER_HOME_COPY.showAll }));
+        expect(screen.getAllByRole("listitem")).toHaveLength(4);
+        expect(screen.getByRole("button", { name: TRAINER_HOME_COPY.showLess })).toHaveAttribute(
+            "aria-expanded",
+            "true",
+        );
+    });
+
+    it("con más de 50 clientes no esconde la alerta de quien no viene en la página", async () => {
+        respondRoster(2, true);
+        respondAlerts([alert(1, "critical", 90)]);
+        render(<PriorityAlertsWidget />);
+
+        expect(await screen.findByText("Cliente #90")).toBeInTheDocument();
+    });
+});
+
+describe("Hoy", () => {
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date(2026, 11, 26, 11, 20));
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it("pliega lo hecho, marca la hora y dice cuánto falta para la siguiente", async () => {
+        respondDay([
+            appointment(1, "09:00:00", "10:00:00", "completed"),
+            appointment(2, "12:00:00", "13:00:00", "confirmed"),
+            appointment(3, "18:00:00", "19:00:00"),
+        ]);
+        render(<TodaySessionsWidget />);
+
+        expect(await screen.findByText(/Ahora 11:20/)).toBeInTheDocument();
+        expect(screen.getByText(/En 40 min · Entrenamiento/)).toBeInTheDocument();
+        expect(screen.queryByText("Cliente 1")).not.toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole("button", { name: "1 completada" }));
+        expect(screen.getByText("Cliente 1")).toBeInTheDocument();
+    });
+
+    it("con todo hecho lo dice, en vez de dejar un hueco", async () => {
+        respondDay([appointment(1, "09:00:00", "10:00:00", "completed")]);
+        render(<TodaySessionsWidget />);
+
+        expect(await screen.findByText(TRAINER_HOME_COPY.nothingPending)).toBeInTheDocument();
+    });
+
+    it("sin nada, ofrece crear una cita", async () => {
+        respondDay([]);
+        render(<TodaySessionsWidget />);
+
+        expect(await screen.findByText(TRAINER_DASHBOARD_COPY.noTodayItems)).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: TRAINER_DASHBOARD_COPY.newAppointment })).toHaveAttribute(
+            "href",
+            "/dashboard/scheduling/new",
+        );
+    });
+
+    it("si faltan las citas lo avisa y no dice que el día está vacío", async () => {
+        respondDay([]);
+        server.use(http.get("*/scheduling/sessions", failure));
+        render(<TodaySessionsWidget />);
+
+        expect(await screen.findByText(TRAINER_HOME_COPY.appointmentsError)).toBeInTheDocument();
+        expect(screen.queryByText(TRAINER_DASHBOARD_COPY.noTodayItems)).not.toBeInTheDocument();
+    });
+});
+
+describe("Mis clientes", () => {
+    const client: ClientListItem = {
+        id: 1,
+        nombre: "Bruno",
+        apellidos: "Mendoza López",
+        mail: "bruno@test.com",
+        fatigue_level: null,
+        fatigue_level_numeric: null,
+        adherence_percentage: null,
+        last_satisfaction: null,
+        satisfaction_level: null,
+        last_satisfaction_date: null,
+        avg_satisfaction_recent: null,
+        satisfaction_trend: null,
+    };
+
+    it("sin adherencia dice «Sin datos» y no un cero", () => {
+        render(<ClientListCard client={client} onClick={() => undefined} />);
+
+        expect(screen.getByText(TRAINER_HOME_COPY.noAdherence)).toBeInTheDocument();
+        expect(screen.getByText(TRAINER_HOME_COPY.noPlan)).toBeInTheDocument();
+        expect(screen.queryByText(/0\s%/)).not.toBeInTheDocument();
+    });
+
+    it("un cero real sí se enseña", () => {
+        render(
+            <ClientListCard
+                client={{ ...client, adherence_percentage: 0, active_plan_name: "Hipertrofia" }}
+                onClick={() => undefined}
+            />,
+        );
+
+        expect(screen.getByText("0\u00A0%", { normalizer: (text) => text })).toBeInTheDocument();
+        expect(screen.getByText("Hipertrofia")).toBeInTheDocument();
+    });
+});
+
+describe("Actividad reciente", () => {
+    it("en el móvil enseña tres y abre el resto", async () => {
+        server.use(
+            http.get("*/clients/recent-activity", () =>
+                HttpResponse.json({ items: [1, 2, 3, 4, 5].map(activity), total: 5 }),
+            ),
+        );
+        render(<RecentActivityWidget />);
+
+        const card = await screen.findByRole("region", { name: TRAINER_DASHBOARD_COPY.activityTitle });
+        await waitFor(() => expect(within(card).getAllByRole("listitem")).toHaveLength(3));
+        await userEvent.click(within(card).getByRole("button", { name: TRAINER_DASHBOARD_COPY.viewMoreActivity }));
+        expect(within(card).getAllByRole("listitem")).toHaveLength(5);
+
+        await userEvent.click(within(card).getByRole("button", { name: /Atleta 1/ }));
+        expect(mockNavigate).toHaveBeenCalledWith("/dashboard/clients/1", expect.anything());
+    });
+
+    it("si falla la petición no dice que no hay actividad", async () => {
+        server.use(http.get("*/clients/recent-activity", failure));
+        render(<RecentActivityWidget />);
+
+        expect(await screen.findByText(TRAINER_HOME_COPY.activityError)).toBeInTheDocument();
+        expect(screen.queryByText(TRAINER_DASHBOARD_COPY.noActivity)).not.toBeInTheDocument();
+    });
+});
