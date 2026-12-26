@@ -3,7 +3,8 @@
  * Contexto: tarjeta Hoy del Inicio. Las reglas de orden y de fase viven en @nexia/shared.
  * Notas de mantenimiento: sesiones (GET /sessions) y citas (GET /scheduling/sessions) fallan por
  * separado; si falta una se dice cuál, porque un día a medias no puede parecer un día entero.
- * Un sondeo de check-ins fallido no borra el último dato: el error solo cuenta si nunca llegó.
+ * Un sondeo de check-ins fallido no borra el último dato: el error solo cuenta si nunca llegó
+ * para ESTA lista de sesiones. Si entra una sesión nueva, no se reutiliza el lote anterior.
  * @author Frontend Team
  * @since 2026-12-26
  */
@@ -83,8 +84,10 @@ export function useTrainerToday(): TrainerToday {
         checkInIds,
         buildTodayWellbeingQueryOptions(checkInIds),
     );
-    const checkInById = useMemo(() => wellbeingBySessionId(checkIns.data?.items), [checkIns.data]);
-    const checkInsNeverLoaded = checkIns.isError && checkIns.data == null;
+    const checkInData = checkIns.currentData;
+    const checkInById = useMemo(() => wellbeingBySessionId(checkInData?.items), [checkInData]);
+    const checkInsNeverLoaded = checkIns.isError && checkInData == null;
+    const checkInsPending = checkInData == null && (checkIns.isLoading || checkIns.isFetching);
 
     const profileFailed = trainerId == null && directory.isError;
 
@@ -95,7 +98,7 @@ export function useTrainerToday(): TrainerToday {
         clients: directory.clients,
         checkIns: {
             byId: checkInById,
-            isLoading: checkIns.data == null && checkIns.isLoading,
+            isLoading: checkInsPending,
             isError: checkInsNeverLoaded,
         },
         isLoading: !profileFailed && (trainerId == null || sessions.isLoading || appointments.isLoading),

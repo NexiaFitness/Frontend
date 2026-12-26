@@ -6,9 +6,15 @@
  */
 
 import { act, screen, waitFor, within } from "@testing-library/react";
+import { render as rtlRender } from "@testing-library/react";
+import { Provider } from "react-redux";
+import { BrowserRouter } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
+import { baseApi } from "@nexia/shared/api/baseApi";
 import { render } from "@/test-utils/render";
+import { createTestStore } from "@/test-utils/utils/store";
+import { ToastProvider } from "@/components/ui/feedback";
 import { server } from "@/test-utils/utils/msw";
 import { clearRouterMocks, mockNavigate, setAuthenticatedUser } from "@/test-utils/mocks";
 import { validTrainerUser } from "@/test-utils/fixtures/auth";
@@ -356,6 +362,57 @@ describe("Hoy check-ins en vivo", () => {
         await vi.waitFor(() => expect(failedPolls).toBeGreaterThan(0));
         expect(screen.getByText("Check-in: Normal")).toBeInTheDocument();
         expect(screen.queryByText(TRAINER_HOME_COPY.checkInsError)).not.toBeInTheDocument();
+        expect(screen.queryByText("No se pudo cargar el check-in")).not.toBeInTheDocument();
+    });
+
+    it("si aparece una sesión nueva y fallan los check-ins, no dice Sin check-in", async () => {
+        let sessions = [
+            trainingSession({ id: 1, client_id: 1, client_name: "Diana Flores Soto" }),
+        ];
+        server.use(
+            http.get("*/scheduling/sessions", () => HttpResponse.json([])),
+            http.get("*/sessions", () => HttpResponse.json({ items: sessions, total: sessions.length })),
+            http.get("*/training-sessions/wellbeing-check-ins", ({ request }) => {
+                const ids = new URL(request.url).searchParams.get("session_ids") ?? "";
+                if (ids.split(",").includes("2")) return failure();
+                return HttpResponse.json({ items: [checkIn(1, 2)] });
+            }),
+        );
+
+        const store = createTestStore();
+        rtlRender(
+            <Provider store={store}>
+                <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                    <ToastProvider>
+                        <TodaySessionsWidget />
+                    </ToastProvider>
+                </BrowserRouter>
+            </Provider>,
+        );
+
+        await vi.waitFor(() => {
+            expect(screen.getByText("Check-in: Normal")).toBeInTheDocument();
+        });
+
+        sessions = [
+            trainingSession({ id: 1, client_id: 1, client_name: "Diana Flores Soto" }),
+            trainingSession({
+                id: 2,
+                client_id: 2,
+                client_name: "Carlos Medina Vega",
+                session_time: null,
+                training_plan_id: null,
+            }),
+        ];
+        await act(async () => {
+            store.dispatch(baseApi.util.invalidateTags([{ type: "TrainingSession", id: "LIST_1" }]));
+        });
+
+        await vi.waitFor(() => {
+            expect(screen.getByText("Carlos Medina Vega")).toBeInTheDocument();
+        });
+        expect(screen.queryByText("Sin check-in")).not.toBeInTheDocument();
+        expect(screen.getByText(TRAINER_HOME_COPY.checkInsError)).toBeInTheDocument();
         expect(screen.queryByText("No se pudo cargar el check-in")).not.toBeInTheDocument();
     });
 });
