@@ -1,5 +1,14 @@
 # Changelog — @nexia/shared
 
+## 10.2.0 — 2026-12-26
+
+### Added (Inicio del entrenador)
+
+- `buildTrainerTodayTimeline`: coloca sesiones y citas respecto a la hora actual (hecho, sin cerrar, en curso, siguiente, sin hora). Es regla de negocio y la compartirá la app nativa.
+- `minutesOfDay` y `formatMinutesUntil`.
+- `sortFatigueAlerts`: lo más grave primero y, a igualdad, lo más reciente.
+- `useDashboardAlerts` devuelve `refetch` y entrega las alertas ordenadas.
+
 ## 10.1.0 — 2026-12-25
 
 ### Added

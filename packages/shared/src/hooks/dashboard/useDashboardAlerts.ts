@@ -16,6 +16,7 @@
  * @author Frontend Team
  * @since v6.2.0
  * @updated v6.3.0 - Filtrado por is_resolved en lugar de is_read
+ * @updated 10.2.0 - Lo más grave primero; `refetch` para reintentar tras un error
  */
 
 import { useMemo } from "react";
@@ -23,6 +24,7 @@ import { useSelector } from "react-redux";
 import { useGetUnreadFatigueAlertsQuery } from "../../api/fatigueApi";
 import type { RootState } from "../../store";
 import type { FatigueAlert } from "../../types/training";
+import { sortFatigueAlerts } from "../../utils/sortFatigueAlerts";
 
 export interface UseDashboardAlertsResult {
     /**
@@ -42,6 +44,8 @@ export interface UseDashboardAlertsResult {
      * Cantidad total de alertas filtradas
      */
     count: number;
+    /** Vuelve a pedir las alertas, p. ej. tras un error. */
+    refetch: () => void;
 }
 
 /**
@@ -69,7 +73,7 @@ export interface UseDashboardAlertsResult {
 export function useDashboardAlerts(): UseDashboardAlertsResult {
     const { isAuthenticated } = useSelector((state: RootState) => state.auth);
 
-    const { data: allAlerts, isLoading, error } = useGetUnreadFatigueAlertsQuery(undefined, {
+    const { data: allAlerts, isLoading, error, refetch } = useGetUnreadFatigueAlertsQuery(undefined, {
         skip: !isAuthenticated,
     });
 
@@ -83,7 +87,7 @@ export function useDashboardAlerts(): UseDashboardAlertsResult {
             return [];
         }
 
-        return allAlerts.filter((alert: FatigueAlert) => {
+        const actionable = allAlerts.filter((alert: FatigueAlert) => {
             // PRIMERO: Solo alertas NO RESUELTAS
             if (alert.is_resolved) {
                 return false;
@@ -101,6 +105,7 @@ export function useDashboardAlerts(): UseDashboardAlertsResult {
             // - overtraining (ya no se usa, pero por si acaso)
             return false;
         });
+        return sortFatigueAlerts(actionable);
     }, [allAlerts]);
 
     return {
@@ -108,6 +113,7 @@ export function useDashboardAlerts(): UseDashboardAlertsResult {
         isLoading,
         error: error ?? null,
         count: filteredAlerts.length,
+        refetch,
     };
 }
 
