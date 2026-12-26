@@ -114,7 +114,7 @@ const SCHED_STATUS_STYLES: Record<string, string> = {
 // ---------------------------------------------------------------------------
 
 export interface ClientActivePlanSummaryPanelProps {
-  /** Cliente desde cuyo tab se abre el panel (breadcrumbs / volver en detalle del plan). */
+  /** Cliente desde cuyo tab se abre el panel. */
   clientId: number;
   activePlan: ActivePlanByClientOut;
   periodBlocks: PlanPeriodBlock[];

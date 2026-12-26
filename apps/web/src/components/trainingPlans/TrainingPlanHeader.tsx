@@ -2,7 +2,7 @@
  * TrainingPlanHeader.tsx — Header del detalle del training plan
  *
  * Contexto:
- * - Misma estructura visual que ClientHeader: space-y-6, breadcrumbs, avatar + título + acciones,
+ * - Misma estructura visual que ClientHeader: space-y-6, Volver, avatar + título + acciones,
  *   rejilla 6 columnas, separadores border-border.
  * - Descripción inline: mínima huella visual. Solo ocupa espacio cuando el editor está abierto.
  *
@@ -25,9 +25,7 @@ import { getClientInitials } from "@nexia/shared";
 import { Button } from "@/components/ui/buttons";
 import { Textarea } from "@/components/ui/forms";
 import { ClientAvatar } from "@/components/ui/avatar";
-import { Breadcrumbs, type BreadcrumbItem } from "@/components/ui/Breadcrumbs";
 import {
-    TRAINING_PLAN_HEADER_BREADCRUMB,
     TRAINING_PLAN_HEADER_META,
     TRAINING_PLAN_HEADER_SHELL,
     TRAINING_PLAN_HEADER_TITLE,
@@ -38,7 +36,6 @@ interface TrainingPlanHeaderProps {
     /** Cliente asignado — datos para ClientAvatar y subtítulo */
     client?: Client | null;
     clientName?: string;
-    breadcrumbItems: BreadcrumbItem[];
     /** Abre el modal de asignar plan a cliente (desde detalle) */
     onAssignPlan?: () => void;
     /** Si existe, muestra botón "Volver al cliente" */
@@ -66,7 +63,6 @@ export const TrainingPlanHeader: React.FC<TrainingPlanHeaderProps> = ({
     plan,
     client,
     clientName,
-    breadcrumbItems,
     onAssignPlan,
     volverAlClienteClientId,
     onSaveDescriptionNote,
@@ -132,15 +128,9 @@ export const TrainingPlanHeader: React.FC<TrainingPlanHeaderProps> = ({
 
     return (
         <div className={TRAINING_PLAN_HEADER_SHELL}>
-            <div className="lg:hidden">
+            <div className="flex max-lg:justify-start lg:justify-end">
                 <PlatformHeaderBackButton onClick={goBack} />
             </div>
-            {breadcrumbItems.length > 0 ? (
-                <Breadcrumbs
-                    items={breadcrumbItems}
-                    className={TRAINING_PLAN_HEADER_BREADCRUMB}
-                />
-            ) : null}
 
             {/* Avatar + nombre + acciones */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-6">

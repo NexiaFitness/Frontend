@@ -1,5 +1,5 @@
 /**
- * blockAuthoringFocusContext.ts — Breadcrumbs y meta compacta del modo foco D-PAP.
+ * blockAuthoringFocusContext.ts — Meta compacta del modo foco D-PAP.
  */
 
 import {
@@ -10,9 +10,6 @@ import {
     type TrainingDayValue,
 } from "@nexia/shared";
 import type { Client } from "@nexia/shared/types/client";
-import type { BreadcrumbItem } from "@/components/ui/Breadcrumbs";
-import { buildClientTabPath } from "@/lib/trainingPlanNavigation";
-import type { BlockAuthorMode } from "./blockAuthoringModel";
 
 export interface ClientAuthoringMetaItem {
     label: string;
@@ -69,31 +66,4 @@ export function buildClientAuthoringMetaItems(
         },
     ];
     return candidates.filter((item) => isMeaningfulMetaValue(item.value));
-}
-
-export function buildBlockAuthoringBreadcrumbs(options: {
-    clientId: number;
-    clientName: string;
-    planId: number;
-    mode: BlockAuthorMode;
-}): BreadcrumbItem[] {
-    const { clientId, clientName, planId, mode } = options;
-    const planningPath = buildClientTabPath(clientId, {
-        tab: "planning",
-        planId,
-    });
-
-    return [
-        { label: "Dashboard", path: "/dashboard" },
-        { label: "Clientes", path: "/dashboard/clients" },
-        {
-            label: clientName,
-            path: buildClientTabPath(clientId, { tab: "overview" }),
-        },
-        { label: "Planificación", path: planningPath },
-        {
-            label: mode === "create" ? "Nuevo bloque" : "Editar bloque",
-            active: true,
-        },
-    ];
 }

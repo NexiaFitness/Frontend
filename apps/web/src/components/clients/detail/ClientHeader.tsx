@@ -3,6 +3,7 @@
  *
  * Tipografía NEXIA_PORTAL_* (paridad atleta); superficies trainer sin glass.
  * Bajo lg: Volver, bandeja y editar en una fila; avatar, nombre y meta debajo.
+ * Desde lg: Volver a la derecha, con bandeja y Editar perfil. Sin migas.
  * Preferencias y observaciones viven en Resumen, en todos los tamaños.
  */
 
@@ -12,7 +13,6 @@ import { useClientDetailHomeNavigation } from "@/hooks/clients/useClientDetailHo
 import type { Client } from "@nexia/shared/types/client";
 import { Button } from "@/components/ui/buttons";
 import { ClientAvatar } from "@/components/ui/avatar";
-import { Breadcrumbs, type BreadcrumbItem } from "@/components/ui/Breadcrumbs";
 import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
 import { ClientInboxBell } from "./ClientInboxBell";
 import { useIsLgViewport } from "@/hooks/athlete/useIsLgViewport";
@@ -45,7 +45,6 @@ interface ClientHeaderProps {
     clientId?: number;
     serviceStatus?: ServiceStatus;
     onEditProfile?: () => void;
-    breadcrumbItems?: BreadcrumbItem[];
     onBack?: () => void;
 }
 
@@ -54,7 +53,6 @@ export const ClientHeader: React.FC<ClientHeaderProps> = ({
     clientId: clientIdProp,
     serviceStatus,
     onEditProfile,
-    breadcrumbItems,
     onBack,
 }) => {
     const isLg = useIsLgViewport();
@@ -92,10 +90,6 @@ export const ClientHeader: React.FC<ClientHeaderProps> = ({
                         </div>
                     </div>
                 ) : null}
-                {breadcrumbItems && breadcrumbItems.length > 0 ? (
-                    <Breadcrumbs items={breadcrumbItems} />
-                ) : null}
-
                 <div className={CLIENT_HEADER_HERO_OUTER}>
                     <div className={CLIENT_HEADER_NAME_ROW}>
                         <button
@@ -139,6 +133,7 @@ export const ClientHeader: React.FC<ClientHeaderProps> = ({
                         </button>
                         {isLg ? (
                             <div className={CLIENT_HEADER_DESKTOP_ACTIONS_WRAP}>
+                                {onBack ? <PlatformHeaderBackButton onClick={onBack} /> : null}
                                 {inbox}
                                 {CLIENT_HEADER_SHOW_GENERATE_REPORT && (
                                     <Button variant="outline" size="sm" disabled>

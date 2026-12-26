@@ -8,7 +8,7 @@
  *
  * Responsabilidades:
  * - Cargar datos del plan con RTK Query
- * - Header compacto: breadcrumb Cliente > Planificación > [Plan], botón Cerrar
+ * - Header compacto: nombre del plan y botón Cerrar (única salida del panel)
  * - Tabs: Sesiones, Planificación, Hitos, Analítica
  *
  * @author Frontend Team
@@ -17,16 +17,11 @@
 
 import React, { useState, Suspense, lazy } from "react";
 import { useGetTrainingPlanQuery } from "@nexia/shared/api/trainingPlansApi";
-import { useGetClientQuery } from "@nexia/shared/api/clientsApi";
 import { Button } from "@/components/ui/buttons";
 import { LoadingSpinner } from "@/components/ui/feedback";
 import { ResourceQueryState } from "@/components/ui/feedback/ResourceQueryState";
 import { extractHttpStatus } from "@/components/ui/feedback/resourceQueryStateContract";
-import { Breadcrumbs, type BreadcrumbItem } from "@/components/ui/Breadcrumbs";
-import {
-    PLATFORM_PAGE_BREADCRUMB,
-    PLATFORM_PAGE_TITLE_H1,
-} from "@/components/ui/surface/platformPremiumPresentation";
+import { PLATFORM_PAGE_TITLE_H1 } from "@/components/ui/surface/platformPremiumPresentation";
 import {
     MilestonesTab,
     SessionsTab,
@@ -65,28 +60,6 @@ export const TrainingPlanDetailPanel: React.FC<TrainingPlanDetailPanelProps> = (
     const { data: plan, isLoading, isError, error, refetch } = useGetTrainingPlanQuery(planId, {
         skip: !planId || isNaN(planId),
     });
-
-    const { data: client } = useGetClientQuery(clientId, {
-        skip: !clientId,
-    });
-
-    const clientLabel = client
-        ? `${client.nombre} ${client.apellidos}`
-        : "Cliente";
-
-    const breadcrumbItems: BreadcrumbItem[] = [
-        { label: "Dashboard", path: "/dashboard" },
-        { label: "Clientes", path: "/dashboard/clients" },
-        {
-            label: clientLabel,
-            path: `/dashboard/clients/${clientId}`,
-        },
-        {
-            label: "Planificación",
-            path: `/dashboard/clients/${clientId}?tab=planning`,
-        },
-        ...(plan ? [{ label: plan.name, active: true } as BreadcrumbItem] : []),
-    ];
 
     if (isLoading) {
         return (
@@ -156,13 +129,15 @@ export const TrainingPlanDetailPanel: React.FC<TrainingPlanDetailPanelProps> = (
 
     return (
         <div className="flex h-full flex-col overflow-hidden">
-            {/* Header: breadcrumb + cerrar */}
+            {/* Header: título + Cerrar */}
             <div className="shrink-0 border-b border-border bg-card px-4 py-3 sm:px-6">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <Breadcrumbs
-                        items={breadcrumbItems}
-                        className={`min-w-0 ${PLATFORM_PAGE_BREADCRUMB}`}
-                    />
+                <div className="flex items-start justify-between gap-3">
+                    <h2
+                        className={`min-w-0 ${PLATFORM_PAGE_TITLE_H1}`}
+                        id="plan-detail-panel-title"
+                    >
+                        {plan.name}
+                    </h2>
                     <Button
                         variant="ghost-primary"
                         size="sm"
@@ -173,12 +148,6 @@ export const TrainingPlanDetailPanel: React.FC<TrainingPlanDetailPanelProps> = (
                         Cerrar
                     </Button>
                 </div>
-                <h2
-                    className={`mt-0 ${PLATFORM_PAGE_TITLE_H1}`}
-                    id="plan-detail-panel-title"
-                >
-                    {plan.name}
-                </h2>
             </div>
 
             {/* Tabs */}

@@ -15,7 +15,6 @@ import { useDispatch } from "react-redux";
 import type { AppDispatch } from "@nexia/shared/store";
 import { trainingSessionsApi } from "@nexia/shared/api/trainingSessionsApi";
 import {
-    ChevronRight,
     CalendarPlus,
     AlertTriangle,
     CheckCircle2,
@@ -76,9 +75,6 @@ import {
     SESSION_REVIEW_ALERT_HEADER,
     SESSION_REVIEW_ALERT_ITEM,
     SESSION_REVIEW_ALERT_PANEL,
-    SESSION_REVIEW_BREADCRUMB,
-    SESSION_REVIEW_BREADCRUMB_CURRENT,
-    SESSION_REVIEW_BREADCRUMB_LINK,
     SESSION_REVIEW_BLOCK_SCHEDULE_COMPLETE_CHIP,
     SESSION_REVIEW_BLOCK_SCHEDULE_COMPLETE_COPY,
     SESSION_REVIEW_CLIENT_META,
@@ -170,18 +166,6 @@ const SessionReviewHeader: React.FC<{
     return (
         <header className={SESSION_REVIEW_HERO}>
             <NexiaGlassAccentRim />
-            <nav className={cn(SESSION_REVIEW_BREADCRUMB, "relative z-[1]")} aria-label="Ruta">
-                <button type="button" onClick={onBack} className={SESSION_REVIEW_BREADCRUMB_LINK}>
-                    Sesiones
-                </button>
-                <ChevronRight className="size-4 shrink-0" aria-hidden />
-                <span className={cn(SESSION_REVIEW_BREADCRUMB_CURRENT, "max-w-[200px] sm:max-w-xs")}>
-                    {sessionTitle}
-                </span>
-                <ChevronRight className="size-4 shrink-0" aria-hidden />
-                <span className={SESSION_REVIEW_BREADCRUMB_CURRENT}>Revisión</span>
-            </nav>
-
             <div className={cn(SESSION_REVIEW_HERO_ROW, "relative z-[1]")}>
                 <div className={cn(SESSION_DETAIL_IDENTITY, "min-w-0 flex-1")}>
                     {isLoadingClient ? (

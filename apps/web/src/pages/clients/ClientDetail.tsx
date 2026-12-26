@@ -226,16 +226,6 @@ export const ClientDetail: React.FC = () => {
 
     const clientName = client ? `${client.nombre} ${client.apellidos}` : undefined;
 
-    // Breadcrumbs jerárquicos
-    const breadcrumbItems = [
-        { label: "Dashboard", path: "/dashboard" },
-        { label: "Clientes", path: "/dashboard/clients" },
-        { 
-            label: client ? `${client.nombre} ${client.apellidos}` : "Detalle de Cliente", 
-            active: true 
-        },
-    ];
-
     // Validación de ID
     if (!id || isNaN(clientId)) {
         return (
@@ -349,7 +339,6 @@ export const ClientDetail: React.FC = () => {
                                       state: returnToStateFromView(location),
                                   })
                     }
-                    breadcrumbItems={breadcrumbItems}
                     onBack={goBack}
                 />
             ) : null}

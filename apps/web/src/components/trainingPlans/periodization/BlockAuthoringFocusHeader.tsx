@@ -7,11 +7,8 @@ import React, { useMemo } from "react";
 import { Trash2 } from "lucide-react";
 import { useClientDetailHomeNavigation } from "@/hooks/clients/useClientDetailHomeNavigation";
 import type { Client } from "@nexia/shared/types/client";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
-import type { BlockAuthorMode } from "./blockAuthoringModel";
 import {
-    buildBlockAuthoringBreadcrumbs,
     buildClientAuthoringMetaItems,
     formatClientDisplayName,
 } from "./blockAuthoringFocusContext";
@@ -32,10 +29,7 @@ import {
 import { cn } from "@/lib/utils";
 
 interface Props {
-    clientId: number;
-    planId: number;
     clientProfile?: Client | null;
-    mode: BlockAuthorMode;
     blockStartDate?: string | null;
     blockEndDate?: string | null;
     taskSubtitle: string;
@@ -44,10 +38,7 @@ interface Props {
 }
 
 export const BlockAuthoringFocusHeader: React.FC<Props> = ({
-    clientId,
-    planId,
     clientProfile,
-    mode,
     blockStartDate = null,
     blockEndDate = null,
     taskSubtitle,
@@ -68,26 +59,14 @@ export const BlockAuthoringFocusHeader: React.FC<Props> = ({
         [clientProfile],
     );
 
-    const breadcrumbItems = useMemo(
-        () =>
-            buildBlockAuthoringBreadcrumbs({
-                clientId,
-                clientName,
-                planId,
-                mode,
-            }),
-        [clientId, clientName, planId, mode],
-    );
-
     return (
         <header
             className={cn(AUTHORING_FOCUS_SHELL_CLASS, "scroll-mt-4")}
             data-testid="block-authoring-focus-header"
         >
-            <div className="lg:hidden">
+            <div className="flex max-lg:justify-start lg:justify-end">
                 <PlatformHeaderBackButton onClick={onExit} />
             </div>
-            <Breadcrumbs items={breadcrumbItems} />
 
             <div className={AUTHORING_FOCUS_TOP_ROW_CLASS}>
                 <div className="min-w-0 flex-1 space-y-1">

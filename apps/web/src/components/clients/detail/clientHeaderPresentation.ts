@@ -60,7 +60,7 @@ export const CLIENT_FILE_TAB_PANEL = "pt-2";
 export const CLIENT_EDIT_PAGE = "space-y-8 pb-24 pt-1 lg:pb-10";
 
 /**
- * Bloque breadcrumbs + hero — gap ≥16px (breadcrumb → título).
+ * Bloque toolbar + hero.
  */
 export const CLIENT_HEADER_HEADING_BLOCK = "flex min-w-0 flex-col gap-4";
 

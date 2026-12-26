@@ -33,7 +33,7 @@ test.describe("Clients — Edit", () => {
     await expect(page).toHaveURL(/\/dashboard\/clients\/\d+$/, {
       timeout: 15_000,
     });
-    // Acotar al heading del detalle: el nombre aparece en breadcrumb y en h1; strict mode exige un único elemento
+    // Acotar al heading del detalle: strict mode exige un único elemento
     await expect(
       page.getByRole("heading", { level: 1 }).filter({ hasText: newName })
     ).toBeVisible({ timeout: 10_000 });

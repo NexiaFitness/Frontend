@@ -750,10 +750,7 @@ export const PlanBlockAuthoringSurface: React.FC<Props> = ({
         >
             <div className={AUTHORING_HEADER_CLASS}>
                 <BlockAuthoringFocusHeader
-                    clientId={clientId}
-                    planId={planId}
                     clientProfile={clientProfile}
-                    mode={mode}
                     blockStartDate={form.startDate}
                     blockEndDate={form.endDate}
                     taskSubtitle={subtitle}

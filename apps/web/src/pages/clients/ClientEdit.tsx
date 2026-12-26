@@ -21,9 +21,12 @@ import { ClientEquipmentSection } from "@/components/clients/ClientEquipmentSect
 import { Button } from "@/components/ui/buttons";
 import { ClientServiceZone } from "@/components/clients/ClientServiceZone";
 import { useClientServiceStatus } from "@/hooks/clients/useClientServiceStatus";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PageTitle } from "@/components/dashboard/shared/PageTitle";
 import { PLATFORM_ONBOARDING_PAGE_EYEBROW } from "@/components/ui/forms/platformFormPresentation";
+import {
+    PLATFORM_PAGE_HEADER,
+    PLATFORM_PAGE_TITLE_WRAP,
+} from "@/components/ui/surface/platformPremiumPresentation";
 import { CLIENT_EDIT_PAGE } from "@/components/clients/detail/clientHeaderPresentation";
 import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
 import { DiscardUnsavedChangesModal } from "@/components/ui/modals";
@@ -96,25 +99,17 @@ export const ClientEdit: React.FC = () => {
         });
     };
 
-    const breadcrumbItems = [
-        { label: "Dashboard", path: "/dashboard" },
-        { label: "Clientes", path: "/dashboard/clients" },
-        { label: `${client.nombre} ${client.apellidos}`, path: filePath },
-        { label: "Editar perfil", active: true },
-    ];
-
     return (
         <div className={CLIENT_EDIT_PAGE}>
-            <div className="flex min-w-0 flex-col gap-4">
-                <div className="lg:hidden">
-                    <PlatformHeaderBackButton onClick={goBack} />
+            <div className={PLATFORM_PAGE_HEADER}>
+                <div className={PLATFORM_PAGE_TITLE_WRAP}>
+                    <p className={PLATFORM_ONBOARDING_PAGE_EYEBROW}>Onboarding · Cliente</p>
+                    <PageTitle
+                        title="Editar perfil"
+                        subtitle="Modifica los datos personales, métricas antropométricas, parámetros de entrenamiento y notas del cliente."
+                    />
                 </div>
-                <Breadcrumbs items={breadcrumbItems} />
-                <p className={PLATFORM_ONBOARDING_PAGE_EYEBROW}>Onboarding · Cliente</p>
-                <PageTitle
-                    title="Editar perfil"
-                    subtitle="Modifica los datos personales, métricas antropométricas, parámetros de entrenamiento y notas del cliente."
-                />
+                <PlatformHeaderBackButton onClick={goBack} />
             </div>
 
             {clientIsLeft ? null : (

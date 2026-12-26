@@ -2,7 +2,7 @@
  * ClientOnboardingForm.tsx — Modern form for client creation.
  *
  * Layout: two-column (main form + sidebar) with card-based sections,
- * collapsible groups, breadcrumbs, and sticky footer.
+ * collapsible groups, Volver, and sticky footer.
  *
  * @author Frontend Team
  * @since v4.6.0
@@ -28,8 +28,11 @@ import {
     PLATFORM_ONBOARDING_PAGE_TITLE,
     PLATFORM_ONBOARDING_SIDEBAR_CARD,
 } from "@/components/ui/forms/platformFormPresentation";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Badge } from "@/components/ui/Badge";
+import {
+    PLATFORM_PAGE_HEADER,
+    PLATFORM_PAGE_TITLE_WRAP,
+} from "@/components/ui/surface/platformPremiumPresentation";
 import { FormSection } from "@/components/ui/forms/FormSection";
 import { PersonalInfo } from "../shared/PersonalInfo";
 import { PhysicalMetrics } from "../shared/PhysicalMetrics";
@@ -44,11 +47,6 @@ export interface ClientOnboardingFormProps {
     onSubmitSuccess?: (clientId: number) => void;
     onBackToDashboard?: () => void;
 }
-
-const BREADCRUMB_ITEMS = [
-    { label: "Clientes", path: "/dashboard/clients" },
-    { label: "Nuevo cliente", active: true },
-];
 
 const REQUIRED_FIELDS: (keyof ClientFormData)[] = [
     "nombre",
@@ -132,19 +130,18 @@ export const ClientOnboardingForm: React.FC<ClientOnboardingFormProps> = ({
         <>
             <div className="space-y-6 pb-24">
                 {/* Header */}
-                <div>
-                    <div className="mb-3 lg:hidden">
-                        <PlatformHeaderBackButton onClick={goBack} />
+                <div className={PLATFORM_PAGE_HEADER}>
+                    <div className={PLATFORM_PAGE_TITLE_WRAP}>
+                        <p className={PLATFORM_ONBOARDING_PAGE_EYEBROW}>Onboarding · Cliente</p>
+                        <div className="mt-1 flex flex-wrap items-center gap-3">
+                            <h1 className={PLATFORM_ONBOARDING_PAGE_TITLE}>Nuevo Cliente</h1>
+                            <Badge variant="subtle">Borrador</Badge>
+                        </div>
+                        <p className={PLATFORM_ONBOARDING_PAGE_SUBTITLE}>
+                            Completa la información para registrar al cliente
+                        </p>
                     </div>
-                    <Breadcrumbs items={BREADCRUMB_ITEMS} className="mb-3" />
-                    <p className={PLATFORM_ONBOARDING_PAGE_EYEBROW}>Onboarding · Cliente</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-3">
-                        <h1 className={PLATFORM_ONBOARDING_PAGE_TITLE}>Nuevo Cliente</h1>
-                        <Badge variant="subtle">Borrador</Badge>
-                    </div>
-                    <p className={PLATFORM_ONBOARDING_PAGE_SUBTITLE}>
-                        Completa la información para registrar al cliente
-                    </p>
+                    <PlatformHeaderBackButton onClick={goBack} />
                 </div>
 
                 {/* Two-column layout */}

@@ -15,7 +15,7 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useOpenClientFile } from "@/hooks/useClientFileNavigate";
-import { Calendar, ChevronRight, Clock, Timer } from "lucide-react";
+import { Calendar, Clock, Timer } from "lucide-react";
 import { Button } from "@/components/ui/buttons";
 import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
 import {
@@ -23,9 +23,6 @@ import {
     SESSION_DETAIL_AVATAR_INNER,
     SESSION_DETAIL_BADGE_ROW,
     SESSION_DETAIL_BODY,
-    SESSION_DETAIL_BREADCRUMB,
-    SESSION_DETAIL_BREADCRUMB_CURRENT,
-    SESSION_DETAIL_BREADCRUMB_LINK,
     SESSION_DETAIL_CLIENT,
     SESSION_DETAIL_HEADER,
     SESSION_DETAIL_MOBILE_BLOCK,
@@ -249,16 +246,6 @@ export const StandaloneSessionDetail: React.FC = () => {
     return (
         <div className="space-y-6">
             <div className={SESSION_DETAIL_MOBILE_BLOCK}>
-            <nav className={SESSION_DETAIL_BREADCRUMB} aria-label="Ruta">
-                <button type="button" className={SESSION_DETAIL_BREADCRUMB_LINK} onClick={goBack}>
-                    {backTarget?.includes("/clients/") && !backTarget.includes("/sessions/new")
-                        ? "Cliente"
-                        : "Sesiones"}
-                </button>
-                <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                <span className={SESSION_DETAIL_BREADCRUMB_CURRENT}>{sessionTitle}</span>
-            </nav>
-
             <div className={SESSION_DETAIL_HEADER}>
                 <div className={SESSION_DETAIL_IDENTITY}>
                     <span className={SESSION_DETAIL_AVATAR}>

@@ -40,15 +40,6 @@ export const SESSION_REVIEW_HERO = cn(
     "relative space-y-4 p-4 pt-5 sm:p-5 sm:pt-6",
 );
 
-export const SESSION_REVIEW_BREADCRUMB = cn(
-    "flex min-h-touch flex-wrap items-center gap-1.5 text-sm text-muted-foreground sm:min-h-0",
-);
-
-export const SESSION_REVIEW_BREADCRUMB_LINK =
-    "rounded-md px-0.5 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
-
-export const SESSION_REVIEW_BREADCRUMB_CURRENT = "truncate font-medium text-foreground";
-
 export const SESSION_REVIEW_HERO_ROW = cn(
     "flex flex-col gap-4",
     "md:flex-row md:items-start md:gap-5",

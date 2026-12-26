@@ -21,7 +21,6 @@ import { ResourceQueryState } from "@/components/ui/feedback/ResourceQueryState"
 import { resolveTrainingPlanDetailRedirect } from "@/lib/trainingPlanNavigation";
 import { AssignPlanModal } from "@/components/trainingPlans";
 import { TrainingPlanHeader } from "@/components/trainingPlans/TrainingPlanHeader";
-import type { BreadcrumbItem } from "@/components/ui/Breadcrumbs";
 
 export const TrainingPlanDetail: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -97,17 +96,10 @@ export const TrainingPlanDetail: React.FC = () => {
         );
     }
 
-    const breadcrumbItems: BreadcrumbItem[] = [
-        { label: "Dashboard", path: "/dashboard" },
-        { label: "Planificación", path: "/dashboard/training-plans" },
-        { label: plan.name, active: true },
-    ];
-
     return (
         <div className="space-y-8 pb-12" data-testid="training-plan-detail">
             <TrainingPlanHeader
                 plan={plan}
-                breadcrumbItems={breadcrumbItems}
                 onAssignPlan={() => setAssignModalOpen(true)}
             />
             <Alert
