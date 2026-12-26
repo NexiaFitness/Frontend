@@ -359,3 +359,7 @@ export const TRAINER_HOME_ACTIVITY_MORE = cn(
     TRAINER_HOME_FOCUS,
 );
 
+/** Facturación compacta: acerca la línea al título mientras no hay cobros. */
+export const TRAINER_HOME_BILLING_CARD = "gap-0";
+export const TRAINER_HOME_BILLING_EMPTY = "-mt-1.5 pb-1.5 text-sm text-muted-foreground";
+
