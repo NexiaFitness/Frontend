@@ -1,5 +1,15 @@
 # Changelog — @nexia/shared
 
+## 11.1.1 — 2026-12-27
+
+### Fixed
+
+- Cargas de una sesión completada: peso máximo y las reps de esa serie, no el máximo de reps de otra serie. Si no hay progreso de run, se leen `actual_weight` / `actual_reps` de esa sesión.
+
+### Removed
+
+- `buildSessionLoadsForDate` y `buildSessionLoadsWithComparison`: mezclaban tracking por fecha y ya no tenían consumidores.
+
 ## 11.1.0 — 2026-12-27
 
 ### Added

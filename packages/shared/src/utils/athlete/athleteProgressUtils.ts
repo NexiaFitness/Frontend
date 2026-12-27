@@ -386,33 +386,6 @@ export interface SessionLoadRow {
     weightDelta: number | null;
 }
 
-/** Cargas registradas en una fecha de sesión (progress_tracking). */
-export function buildSessionLoadsForDate(
-    tracking: ProgressTracking[],
-    sessionDate: string,
-    exerciseNames: ReadonlyMap<number, string>
-): SessionLoadRow[] {
-    const key = normalizeTrackingDateKey(sessionDate);
-    return tracking
-        .filter(
-            (row) =>
-                row.is_active !== false &&
-                normalizeTrackingDateKey(row.tracking_date) === key
-        )
-        .map((row) => ({
-            exerciseId: row.exercise_id,
-            exerciseName:
-                exerciseNames.get(row.exercise_id)?.trim() ||
-                row.exercise_name?.trim() ||
-                `Ejercicio #${row.exercise_id}`,
-            maxWeight: row.max_weight,
-            maxReps: row.max_reps,
-            previousWeight: null,
-            weightDelta: null,
-        }))
-        .sort((a, b) => a.exerciseName.localeCompare(b.exerciseName));
-}
-
 /** Sesión completada inmediatamente anterior a una fecha. */
 export function findPreviousCompletedSession(
     sessions: TrainingSession[],
@@ -427,44 +400,6 @@ export function findPreviousCompletedSession(
                 normalizeTrackingDateKey(s.session_date) < beforeKey
         )
         .sort((a, b) => (b.session_date ?? "").localeCompare(a.session_date ?? ""))[0];
-}
-
-/** Cargas de sesión + delta vs sesión anterior (mismo ejercicio). */
-export function buildSessionLoadsWithComparison(
-    tracking: ProgressTracking[],
-    sessions: TrainingSession[],
-    sessionDate: string,
-    exerciseNames: ReadonlyMap<number, string>
-): SessionLoadRow[] {
-    const current = buildSessionLoadsForDate(tracking, sessionDate, exerciseNames);
-    const previousSession = findPreviousCompletedSession(sessions, sessionDate);
-    if (!previousSession?.session_date) return current;
-
-    const previousByExercise = new Map<number, ProgressTracking>();
-    const prevKey = normalizeTrackingDateKey(previousSession.session_date);
-    for (const row of tracking) {
-        if (
-            row.is_active !== false &&
-            normalizeTrackingDateKey(row.tracking_date) === prevKey
-        ) {
-            previousByExercise.set(row.exercise_id, row);
-        }
-    }
-
-    return current.map((row) => {
-        const prev = previousByExercise.get(row.exerciseId);
-        const previousWeight =
-            prev?.max_weight != null && prev.max_weight > 0 ? prev.max_weight : null;
-        let weightDelta: number | null = null;
-        if (
-            row.maxWeight != null &&
-            row.maxWeight > 0 &&
-            previousWeight != null
-        ) {
-            weightDelta = Math.round((row.maxWeight - previousWeight) * 10) / 10;
-        }
-        return { ...row, previousWeight, weightDelta };
-    });
 }
 
 /** Sesión completada en la misma fecha que un registro de tracking. */
