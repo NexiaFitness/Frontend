@@ -51,6 +51,7 @@ export function useAthleteRunSessionMenu({
             navigate,
             location.state,
             `/dashboard/sessions/${sessionId}`,
+            true,
         );
     }, [location.state, navigate, sessionId]);
 

@@ -236,7 +236,7 @@ describe("AthleteSessionPreviewPage Volver", () => {
         vi.spyOn(window.history, "state", "get").mockReturnValue({ idx: 0 });
         renderPage();
         fireEvent.click(screen.getByRole("button", { name: /^Volver$/i }));
-        expect(navigate).toHaveBeenCalledWith("/dashboard/sessions");
+        expect(navigate).toHaveBeenCalledWith("/dashboard/sessions", { replace: true });
     });
 });
 

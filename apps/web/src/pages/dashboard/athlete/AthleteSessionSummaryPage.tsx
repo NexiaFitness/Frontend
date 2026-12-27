@@ -25,7 +25,7 @@ export const AthleteSessionSummaryPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const sessionId = Number(id);
     const navigate = useNavigate();
-    const goBack = useDashboardScreenBack(`/dashboard/sessions/${sessionId}`);
+    const goBack = useDashboardScreenBack(`/dashboard/sessions/${sessionId}`, true);
 
     const {
         report,

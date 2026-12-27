@@ -74,7 +74,7 @@ export const AthleteSessionFeedbackPage: React.FC = () => {
     const fromFinish = searchParams.get("from") === "finish";
     const previewPath = `/dashboard/sessions/${sessionId}`;
     const summaryPath = `/dashboard/sessions/${sessionId}/summary`;
-    const goBackToPreview = useDashboardScreenBack(previewPath);
+    const goBackToPreview = useDashboardScreenBack(previewPath, true);
     const goToSummary = () => navigate(summaryPath, { replace: true });
     const painRef = useRef<HTMLTextAreaElement>(null);
 

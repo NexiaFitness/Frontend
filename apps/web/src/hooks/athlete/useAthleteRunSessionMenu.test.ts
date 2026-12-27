@@ -61,7 +61,7 @@ describe("useAthleteRunSessionMenu navigation", () => {
             result.current.exitToSessionPreview();
         });
 
-        expect(navigate).toHaveBeenCalledWith("/dashboard/sessions/42");
+        expect(navigate).toHaveBeenCalledWith("/dashboard/sessions/42", { replace: true });
     });
 
     it("al terminar sustituye el run por el feedback", async () => {

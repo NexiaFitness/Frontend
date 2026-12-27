@@ -65,11 +65,14 @@ export function readSafeReturnTo(state: unknown): string | null {
  * restaura la pantalla anterior con su `state`. Empujar `state.from` clonaría
  * esa pantalla y perdería el origen (p. ej. ficha → editar → Volver).
  * Sin historial: `state.from`, o la sección por defecto.
+ * `replaceFallback`: sustituye la entrada actual para no dejar debajo una
+ * pantalla cuyo Volver haría `navigate(-1)` y reabriría el flujo (p. ej. /run).
  */
 export function navigateDashboardBack(
     navigate: NavigateFunction,
     state: unknown,
     fallbackPath: string,
+    replaceFallback = false,
 ): void {
     const idx = (window.history.state as { idx?: number } | null)?.idx;
     if (typeof idx === "number" && idx > 0) {
@@ -77,11 +80,12 @@ export function navigateDashboardBack(
         return;
     }
     const from = readSafeReturnTo(state);
-    if (from) {
-        navigate(from);
+    const destination = from ?? fallbackPath;
+    if (replaceFallback) {
+        navigate(destination, { replace: true });
         return;
     }
-    navigate(fallbackPath);
+    navigate(destination);
 }
 
 /**

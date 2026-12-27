@@ -40,4 +40,11 @@ describe("navigateDashboardBack", () => {
         navigateDashboardBack(navigate, null, "/dashboard/sessions");
         expect(navigate).toHaveBeenCalledWith("/dashboard/sessions");
     });
+
+    it("replaces the current entry when fallback must not stay under the next screen", () => {
+        const navigate = vi.fn();
+        vi.spyOn(window.history, "state", "get").mockReturnValue({ idx: 0 });
+        navigateDashboardBack(navigate, null, "/dashboard/sessions", true);
+        expect(navigate).toHaveBeenCalledWith("/dashboard/sessions", { replace: true });
+    });
 });

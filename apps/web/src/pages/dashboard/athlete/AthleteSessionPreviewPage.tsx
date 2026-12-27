@@ -76,7 +76,7 @@ export const AthleteSessionPreviewPage: React.FC = () => {
         (location.state as { from?: string } | null)?.from === ATHLETE_SESSION_NAV_FROM_AGENDA
             ? ATHLETE_SESSION_BACK_FROM_AGENDA_LABEL
             : "Volver";
-    const goBack = useDashboardScreenBack("/dashboard/sessions");
+    const goBack = useDashboardScreenBack("/dashboard/sessions", true);
     const { showToast } = useToast();
     const [wellbeingOpen, setWellbeingOpen] = useState(false);
     const [wellbeingAfterAction, setWellbeingAfterAction] = useState<"run" | "log" | null>(

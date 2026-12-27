@@ -7,10 +7,13 @@ import { useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { navigateDashboardBack } from "@/lib/sessionDetailNavigation";
 
-export function useDashboardScreenBack(fallbackPath: string): () => void {
+export function useDashboardScreenBack(
+    fallbackPath: string,
+    replaceFallback = false,
+): () => void {
     const navigate = useNavigate();
     const location = useLocation();
     return useCallback(() => {
-        navigateDashboardBack(navigate, location.state, fallbackPath);
-    }, [fallbackPath, location.state, navigate]);
+        navigateDashboardBack(navigate, location.state, fallbackPath, replaceFallback);
+    }, [fallbackPath, location.state, navigate, replaceFallback]);
 }

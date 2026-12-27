@@ -42,7 +42,7 @@ export const AthleteSessionRunPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const sessionId = Number(id);
     const navigate = useNavigate();
-    const goBack = useDashboardScreenBack(`/dashboard/sessions/${sessionId}`);
+    const goBack = useDashboardScreenBack(`/dashboard/sessions/${sessionId}`, true);
     const { showToast } = useToast();
     const isDesktop = useIsAthleteDesktopLayout();
     const { clientId } = useAthleteContext();
