@@ -40,8 +40,3 @@ export function structureDriftBadgeAriaLabel(count: number): string {
 export function buildEditSessionPath(sessionId: number): string {
     return `/dashboard/session-programming/edit-session/${sessionId}`;
 }
-
-export const STRUCTURE_DRIFT_EDIT_BANNER_TITLE = "Este día no tiene entreno en el bloque";
-
-export const STRUCTURE_DRIFT_EDIT_BANNER_BODY =
-    "La semana tipo del bloque no tiene patrones este día. Puedes seguir así, cambiar la fecha o añadir el día a la semana tipo.";
