@@ -105,7 +105,7 @@ export function formatConstructorDayLabel(ymd: string | null | undefined): strin
 }
 
 export function formatWeekAlertLastDay(remainingLabel: string): string {
-    return `Último día · quedan ${remainingLabel}`;
+    return `Último día · quedan ${remainingLabel} de la semana`;
 }
 
 export const VOLUME_CONSTRUCTOR_DRAFT_SUBTITLE =

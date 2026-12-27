@@ -119,6 +119,29 @@ describe("getSessionBlockWeekOccupancy", () => {
         ).toBe("Semana 1 de 1");
     });
 
+    it("el total es del bloque: no cambia según el día de la semana", () => {
+        const label = (sessionDateISO: string) =>
+            formatSessionBlockWeekLabel({
+                blockStartISO: "2026-12-21",
+                blockEndISO: "2026-12-31",
+                sessionDateISO,
+            });
+        expect(label("2026-12-21")).toBe("Semana 1 de 2");
+        expect(label("2026-12-27")).toBe("Semana 1 de 2");
+        expect(label("2026-12-29")).toBe("Semana 2 de 2");
+        expect(label("2027-01-01")).toBeNull();
+    });
+
+    it("el cambio de hora de marzo no resta un día", () => {
+        expect(
+            formatSessionBlockWeekLabel({
+                blockStartISO: "2026-03-23",
+                blockEndISO: "2026-04-05",
+                sessionDateISO: "2026-03-30",
+            }),
+        ).toBe("Semana 2 de 2");
+    });
+
     it("bloque 14 días mié→mar: el miércoles es Semana 1 de 2", () => {
         expect(
             formatSessionBlockWeekLabel({

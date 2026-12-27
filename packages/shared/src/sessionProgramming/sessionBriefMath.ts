@@ -23,7 +23,8 @@ function parseLocalIsoDate(dateStr: string): Date | null {
 
 function diffInDays(a: Date, b: Date): number {
     const oneDay = 24 * 60 * 60 * 1000;
-    return Math.floor((a.getTime() - b.getTime()) / oneDay);
+    // Redondeo, no truncado: el día del cambio de hora de marzo dura 23 horas.
+    return Math.round((a.getTime() - b.getTime()) / oneDay);
 }
 
 export interface BlockWeekInfo {

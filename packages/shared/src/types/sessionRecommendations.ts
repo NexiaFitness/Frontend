@@ -9,6 +9,8 @@
  * @since Fase 3 - Alineación documento canónico
  */
 
+import type { StructureCoverage } from "./trainingAnalytics";
+
 /** Contexto capacidad → bloque → objetivo (GET /training-sessions/recommendations) */
 export interface VolumeIntensityContextDto {
     client_capacity: {
@@ -105,6 +107,8 @@ export interface SessionDayRecommendations {
     missing_structure_week_ordinals?: number[] | null;
     /** El día ISO de session_date tiene al menos un patrón en la estructura */
     current_day_has_patterns?: boolean | null;
+    /** Días de entreno sin patrones. Un día que no está aquí ni tiene patrones es libre. */
+    structure_coverage?: StructureCoverage | null;
 }
 
 /** Respuesta sin plan activo */

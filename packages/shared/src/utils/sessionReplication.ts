@@ -15,6 +15,7 @@
  * @since v9.2.0
  */
 
+import { computeWeekOfBlock } from "../sessionProgramming/sessionBriefMath";
 import type {
     ReplicateSkipReason,
     SkippedConflictItem,
@@ -114,12 +115,19 @@ export function getSessionBlockWeekOccupancy({
     };
 }
 
-export function formatSessionBlockWeekLabel(
-    input: Omit<SessionReplicationWeekInput, "asOfDateISO">,
-): string | null {
-    const occupancy = getSessionBlockWeekOccupancy(input);
-    if (!occupancy) return null;
-    return `Semana ${occupancy.occupancyIndex} de ${occupancy.occupancyCount}`;
+/**
+ * «Semana 1 de 2» para una cabecera: semanas contadas desde el inicio del bloque, como en el
+ * detalle de sesión. El total es del bloque y no depende del día. Para replicar, en cambio,
+ * importa cuántas veces cabe ese día: getSessionBlockWeekOccupancy.
+ */
+export function formatSessionBlockWeekLabel({
+    blockStartISO,
+    blockEndISO,
+    sessionDateISO,
+}: Omit<SessionReplicationWeekInput, "asOfDateISO">): string | null {
+    if (sessionDateISO < blockStartISO || sessionDateISO > blockEndISO) return null;
+    const week = computeWeekOfBlock({ start_date: blockStartISO, end_date: blockEndISO }, sessionDateISO);
+    return week ? `Semana ${week.current} de ${week.total}` : null;
 }
 
 export interface ReplicationSkipPartition {
