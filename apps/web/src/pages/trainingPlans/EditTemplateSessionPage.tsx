@@ -1,7 +1,14 @@
 /**
- * EditTemplateSessionPage — Constructor de sesión dentro de una plantilla (PR5).
+ * EditTemplateSessionPage.tsx — Editor de una sesión dentro de una plantilla de plan.
  *
- * Reutiliza SessionConstructor + validateConstructorRows; persist vía template program API.
+ * Contexto: las filas, el buscador y la validación son los de Crear y Editar sesión
+ * (useSessionConstructorEditor + SessionConstructorSection); se guarda en la API de plantillas.
+ * Notas de mantenimiento: lo que llega del servidor entra con `loadRows` y no marca cambios; lo que
+ * toca el entrenador pasa por `editForm` o el constructor y activa la pregunta al salir.
+ *
+ * @author Frontend Team
+ * @since PR5
+ * @updated 10.5.0 — piezas comunes del constructor y aviso de cambios sin guardar
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -13,31 +20,21 @@ import {
     useReplaceTemplateProgramSessionBlocksMutation,
     useUpdateTemplateProgramSessionMutation,
 } from "@nexia/shared/api/templateProgramApi";
-import { useGetTrainingBlockTypesQuery } from "@nexia/shared/api/sessionProgrammingApi";
 import { useExerciseNamesByIds } from "@nexia/shared/hooks/exercises";
-import { exerciseDisplayName, getMutationErrorMessage } from "@nexia/shared";
+import { getMutationErrorMessage } from "@nexia/shared";
 import { useScrollDashboardWhenReady } from "@/hooks/useScrollDashboardWhenReady";
-import { usePreserveDashboardScrollOnConstructorPicker } from "@/hooks/usePreserveDashboardScrollOnConstructorPicker";
-import { useConstructorValidation } from "@/hooks/useConstructorValidation";
-import { useScrollToConstructorValidationIssue } from "@/hooks/useScrollToConstructorValidationIssue";
+import { useUnsavedLeaveGuard } from "@/hooks/useUnsavedLeaveGuard";
 import { Button } from "@/components/ui/buttons";
 import { LoadingSpinner, Alert, useToast } from "@/components/ui/feedback";
 import { Input, FormSelect, Textarea } from "@/components/ui/forms";
 import { PageTitle } from "@/components/dashboard/shared";
-import { TrainingBlockSelector } from "@/components/sessionProgramming/TrainingBlockSelector";
-import { SessionConstructor } from "@/components/sessionProgramming/SessionConstructor";
-import { ExercisePickerPanel } from "@/components/exercises/ExercisePickerPanel";
-import type { ConstructorRow } from "@/components/sessionProgramming/constructorTypes";
-import {
-    ConstructorValidationProvider,
-    applyExercisePickerSelection,
-    formatConstructorValidationToast,
-} from "@/components/sessionProgramming/constructor";
+import { SessionConstructorSection } from "@/components/sessionProgramming/editor/SessionConstructorSection";
 import { applyConstructorExerciseNames } from "@/components/sessionProgramming/constructor/utils/applyConstructorExerciseNames";
-import type { ExercisePickerOut } from "@nexia/shared/hooks/exercises";
+import { DiscardUnsavedChangesModal } from "@/components/ui/modals";
 import { DASHBOARD_FIXED_FOOTER_PADDING_CLASS } from "@/lib/dashboardScroll";
 import { cn } from "@/lib/utils";
 import { SESSION_TYPES } from "@/pages/sessionProgramming/sessionFormConstants";
+import { useSessionConstructorEditor } from "@/pages/sessionProgramming/useSessionConstructorEditor";
 import { constructorRowsToSessionContentContract } from "./constructorRowsToSessionContentContract";
 import { templateSessionBlocksToConstructorRows } from "./templateSessionBlocksToConstructorRows";
 
@@ -56,6 +53,10 @@ const DAY_OPTIONS = [
     { value: "7", label: "Domingo" },
 ];
 
+function dayLabel(day: number): string {
+    return (DAY_OPTIONS.find((option) => option.value === String(day))?.label ?? "").toLowerCase();
+}
+
 export const EditTemplateSessionPage: React.FC = () => {
     const navigate = useNavigate();
     const { templateId: templateIdParam, sessionId: sessionIdParam } = useParams<{
@@ -65,16 +66,18 @@ export const EditTemplateSessionPage: React.FC = () => {
     const templateId = parseInt(templateIdParam || "0", 10);
     const sessionId = parseInt(sessionIdParam || "0", 10);
 
-    const { showSuccess, showError, showWarning } = useToast();
-    const constructorValidation = useConstructorValidation();
-    const scrollToConstructorIssue = useScrollToConstructorValidationIssue();
+    const { showSuccess, showError } = useToast();
+    const [hasUserEdits, setHasUserEdits] = useState(false);
+    const leaveGuard = useUnsavedLeaveGuard(hasUserEdits);
+    const markEdited = useCallback(() => setHasUserEdits(true), []);
+    const editor = useSessionConstructorEditor(markEdited);
+    const { rows: constructorRows, loadRows } = editor;
 
     const { data: session, isLoading, isError } = useGetTemplateProgramSessionQuery(
         { templateId, sessionId },
         { skip: !templateId || !sessionId },
     );
 
-    const { data: blockTypes = [] } = useGetTrainingBlockTypesQuery({ skip: 0, limit: 100 });
     const savedExerciseIds = useMemo(
         () =>
             (session?.blocks ?? []).flatMap((block) =>
@@ -88,7 +91,6 @@ export const EditTemplateSessionPage: React.FC = () => {
     const [replaceBlocks, { isLoading: isReplacingBlocks }] =
         useReplaceTemplateProgramSessionBlocksMutation();
 
-    const [constructorRows, setConstructorRows] = useState<ConstructorRow[]>([]);
     const [formData, setFormData] = useState({
         sessionName: "",
         sessionType: "training",
@@ -100,25 +102,12 @@ export const EditTemplateSessionPage: React.FC = () => {
         notes: "",
     });
     const [formErrors, setFormErrors] = useState<Record<string, string>>({});
-    const [showExercisePickerModal, setShowExercisePickerModal] = useState(false);
-    const [targetRowIdForPicker, setTargetRowIdForPicker] = useState<string | null>(null);
-    const [targetExerciseSlotId, setTargetExerciseSlotId] = useState<string | null>(null);
+    const editForm = (patch: Partial<typeof formData>) => {
+        markEdited();
+        setFormData((prev) => ({ ...prev, ...patch }));
+    };
 
     useScrollDashboardWhenReady(!isLoading && !!session);
-    const { captureBeforePickerChange } = usePreserveDashboardScrollOnConstructorPicker(
-        showExercisePickerModal,
-        targetRowIdForPicker,
-    );
-
-    const handleAddExerciseRequest = useCallback(
-        (rowId: string, exerciseSlotId?: string) => {
-            captureBeforePickerChange(rowId);
-            setTargetRowIdForPicker(rowId);
-            setTargetExerciseSlotId(exerciseSlotId ?? null);
-            setShowExercisePickerModal(true);
-        },
-        [captureBeforePickerChange],
-    );
 
     useEffect(() => {
         if (!session) return;
@@ -134,34 +123,16 @@ export const EditTemplateSessionPage: React.FC = () => {
             plannedVolume: session.planned_volume != null ? String(session.planned_volume) : "",
             notes: session.notes ?? "",
         });
-        setConstructorRows(templateSessionBlocksToConstructorRows(session.blocks ?? []));
-    }, [session]);
+        loadRows(templateSessionBlocksToConstructorRows(session.blocks ?? []));
+    }, [session, loadRows]);
 
     useEffect(() => {
-        setConstructorRows((prev) => applyConstructorExerciseNames(prev, exerciseNameById));
-    }, [exerciseNameById, session]);
+        loadRows((prev) => applyConstructorExerciseNames(prev, exerciseNameById));
+    }, [exerciseNameById, session, loadRows]);
 
     const handleBack = useCallback(() => {
         navigate(`/dashboard/training-plans/templates/${templateId}/edit`);
     }, [navigate, templateId]);
-
-    const handleSelectFromPicker = useCallback(
-        (exercise: ExercisePickerOut) => {
-            if (!targetRowIdForPicker) return;
-            setConstructorRows((prev) =>
-                applyExercisePickerSelection(
-                    prev,
-                    targetRowIdForPicker,
-                    { id: exercise.id, name: exerciseDisplayName(exercise) },
-                    targetExerciseSlotId,
-                ),
-            );
-            setShowExercisePickerModal(false);
-            setTargetRowIdForPicker(null);
-            setTargetExerciseSlotId(null);
-        },
-        [targetRowIdForPicker, targetExerciseSlotId],
-    );
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -176,14 +147,7 @@ export const EditTemplateSessionPage: React.FC = () => {
             return;
         }
 
-        if (constructorRows.length > 0) {
-            const ctorResult = constructorValidation.validate(constructorRows);
-            if (!ctorResult.valid) {
-                showWarning(formatConstructorValidationToast(ctorResult.issues), 6000);
-                scrollToConstructorIssue(ctorResult.issues);
-                return;
-            }
-        }
+        if (!editor.checkRows()) return;
 
         try {
             await updateSession({
@@ -214,7 +178,7 @@ export const EditTemplateSessionPage: React.FC = () => {
             }).unwrap();
 
             showSuccess("Sesión de plantilla guardada.");
-            handleBack();
+            leaveGuard.leaveWithoutAsking(handleBack);
         } catch (err) {
             showError(getMutationErrorMessage(err));
         }
@@ -224,7 +188,7 @@ export const EditTemplateSessionPage: React.FC = () => {
     const subtitle = useMemo(
         () =>
             session
-                ? `Semana ${session.program_week} · día ${session.day_of_week}`
+                ? `Semana ${session.program_week} · ${dayLabel(session.day_of_week)}`
                 : undefined,
         [session],
     );
@@ -260,7 +224,7 @@ export const EditTemplateSessionPage: React.FC = () => {
                             <Input
                                 value={formData.sessionName}
                                 onChange={(e) =>
-                                    setFormData({ ...formData, sessionName: e.target.value })
+                                    editForm({ sessionName: e.target.value })
                                 }
                             />
                             {formErrors.sessionName ? (
@@ -272,7 +236,7 @@ export const EditTemplateSessionPage: React.FC = () => {
                             <FormSelect
                                 value={formData.sessionType}
                                 onChange={(e) =>
-                                    setFormData({ ...formData, sessionType: e.target.value })
+                                    editForm({ sessionType: e.target.value })
                                 }
                                 options={SESSION_TYPES}
                             />
@@ -284,7 +248,7 @@ export const EditTemplateSessionPage: React.FC = () => {
                                 min={1}
                                 value={formData.programWeek}
                                 onChange={(e) =>
-                                    setFormData({ ...formData, programWeek: e.target.value })
+                                    editForm({ programWeek: e.target.value })
                                 }
                             />
                         </div>
@@ -293,7 +257,7 @@ export const EditTemplateSessionPage: React.FC = () => {
                             <FormSelect
                                 value={formData.dayOfWeek}
                                 onChange={(e) =>
-                                    setFormData({ ...formData, dayOfWeek: e.target.value })
+                                    editForm({ dayOfWeek: e.target.value })
                                 }
                                 options={DAY_OPTIONS}
                             />
@@ -303,61 +267,19 @@ export const EditTemplateSessionPage: React.FC = () => {
                             <Textarea
                                 rows={2}
                                 value={formData.notes}
-                                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                                onChange={(e) => editForm({ notes: e.target.value })}
                             />
                         </div>
                     </div>
                 </div>
 
-                <TrainingBlockSelector
-                    selectedBlockTypeIds={[
-                        ...new Set(constructorRows.map((r) => r.blockTypeId).filter(Boolean)),
-                    ]}
-                    onSelect={(blockTypeId) => {
-                        if (!blockTypeId || !blockTypes.some((bt) => bt.id === blockTypeId)) return;
-                        setConstructorRows((prev) => [
-                            ...prev,
-                            {
-                                id: `row-${Date.now()}`,
-                                blockTypeId,
-                                setType: "single_set",
-                                sets: 3,
-                                rounds: null,
-                                timeCap: null,
-                                intervalSeconds: null,
-                                rest: 60,
-                                repsTipo: "reps",
-                                exercises: [],
-                            },
-                        ]);
-                    }}
+                <SessionConstructorSection
+                    editor={editor}
+                    blockQualitySlugs={[]}
+                    axialScore={null}
+                    clientId={null}
+                    activeInjuries={[]}
                 />
-
-                <ConstructorValidationProvider
-                    issuesByKey={constructorValidation.issuesByKey}
-                    onClearField={constructorValidation.clearFieldError}
-                >
-                    <SessionConstructor
-                        rows={constructorRows}
-                        blockTypes={blockTypes}
-                        onRowsChange={setConstructorRows}
-                        onAddExerciseRequest={handleAddExerciseRequest}
-                        activePickerRowId={targetRowIdForPicker}
-                        exercisePickerPanel={
-                            showExercisePickerModal ? (
-                                <ExercisePickerPanel
-                                    mode="inline"
-                                    isOpen
-                                    onClose={() => {
-                                        setShowExercisePickerModal(false);
-                                        setTargetRowIdForPicker(null);
-                                    }}
-                                    onSelect={handleSelectFromPicker}
-                                />
-                            ) : null
-                        }
-                    />
-                </ConstructorValidationProvider>
 
                 <div className="flex justify-end gap-3">
                     <Button type="button" variant="outline" onClick={handleBack} disabled={isSaving}>
@@ -368,6 +290,11 @@ export const EditTemplateSessionPage: React.FC = () => {
                     </Button>
                 </div>
             </form>
+            <DiscardUnsavedChangesModal
+                isOpen={leaveGuard.isAsking}
+                onConfirm={leaveGuard.discard}
+                onCancel={leaveGuard.stay}
+            />
         </div>
     );
 };
