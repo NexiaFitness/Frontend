@@ -1,6 +1,7 @@
 /**
  * useAthleteSessionsList.ts — Lista de sesiones atleta (V02).
  * Contexto: portal atleta F0.
+ * Notas: el entrenador puede crear sesiones mientras la lista está en caché; releer al montar y al foco.
  * @author Frontend Team
  * @since v6.1.0
  */
@@ -63,6 +64,8 @@ export function useAthleteSessionsList(): UseAthleteSessionsListResult {
             : 0,
         {
             skip: !clientId,
+            refetchOnMountOrArgChange: true,
+            refetchOnFocus: true,
         }
     );
 
@@ -72,7 +75,11 @@ export function useAthleteSessionsList(): UseAthleteSessionsListResult {
                 dateFrom: dateWindow.dateFrom,
                 dateTo: dateWindow.dateTo,
             },
-            { skip: !clientId }
+            {
+                skip: !clientId,
+                refetchOnMountOrArgChange: true,
+                refetchOnFocus: true,
+            }
         );
 
     const registrationMetaBySessionId = useMemo(() => {

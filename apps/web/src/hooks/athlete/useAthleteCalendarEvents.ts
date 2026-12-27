@@ -33,7 +33,10 @@ export function useAthleteCalendarEvents(clientId: number | null | undefined) {
         isLoading: eventsLoading,
         isError: eventsError,
         refetch: refetchEvents,
-    } = useGetCalendarEventsQuery(calendarQueryArg);
+    } = useGetCalendarEventsQuery(calendarQueryArg, {
+        refetchOnMountOrArgChange: true,
+        refetchOnFocus: true,
+    });
 
     const {
         data: sessions = [],
@@ -49,7 +52,11 @@ export function useAthleteCalendarEvents(clientId: number | null | undefined) {
                   dateTo: window.to,
               }
             : 0,
-        { skip: !clientId }
+        {
+            skip: !clientId,
+            refetchOnMountOrArgChange: true,
+            refetchOnFocus: true,
+        }
     );
 
     const events = useMemo(() => data?.items ?? [], [data?.items]);

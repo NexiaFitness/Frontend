@@ -61,6 +61,8 @@ export function useAthletePlan(): AthletePlanData {
     const { data: sessions = [], isLoading: sessionsLoading } =
         useGetTrainingSessionsByClientQuery(clientId ?? 0, {
             skip: !clientId || !hasActivePlan,
+            refetchOnMountOrArgChange: true,
+            refetchOnFocus: true,
         });
 
     const weekStrip = useMemo(() => buildWeekStrip(sessions, reference), [sessions, reference]);

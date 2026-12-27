@@ -1,6 +1,7 @@
 /**
  * useAthleteDashboard.ts — Datos del inicio atleta (V01 / F3b-FE-04).
  * Contexto: portal atleta F0/F2, orquestación RTK Query.
+ * Notas: las sesiones las crea el entrenador en otra sesión; hay que releer al montar y al volver el foco.
  */
 
 import { skipToken } from "@reduxjs/toolkit/query";
@@ -109,7 +110,11 @@ export function useAthleteDashboard(): AthleteDashboardData {
                   to: calendarWindow.to,
                   limit: 200,
               }
-            : skipToken
+            : skipToken,
+        {
+            refetchOnMountOrArgChange: true,
+            refetchOnFocus: true,
+        }
     );
 
     const {
@@ -128,6 +133,8 @@ export function useAthleteDashboard(): AthleteDashboardData {
             : 0,
         {
             skip: !clientId,
+            refetchOnMountOrArgChange: true,
+            refetchOnFocus: true,
         }
     );
 
