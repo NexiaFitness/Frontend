@@ -18,6 +18,8 @@ import { cn } from "@/lib/utils";
 import {
     useCreateSessionFromTemplate,
     clampSessionDateToPlan,
+    formatCalendarDate,
+    labelSessionType,
     pickDefaultTrainingPlanId,
     resolveSessionDateBoundsForPlan,
     suggestDefaultSessionDateForPlan,
@@ -243,7 +245,7 @@ export const CreateSessionFromTemplate: React.FC = () => {
     if (!template) {
         return (
             <div className="px-4 lg:px-8 py-6 lg:py-8">
-                <Alert variant="error">Template no encontrado</Alert>
+                <Alert variant="error">No encontramos esta plantilla</Alert>
             </div>
         );
     }
@@ -269,7 +271,7 @@ export const CreateSessionFromTemplate: React.FC = () => {
             <article className={cn(SESSION_PROG_FORM_CARD, "mb-6")}>
                 <NexiaGlassAccentRim />
                 <div className={SESSION_PROG_FORM_BODY}>
-                    <h2 className={SESSION_PROG_FORM_SECTION_TITLE}>Información del template</h2>
+                    <h2 className={SESSION_PROG_FORM_SECTION_TITLE}>Plantilla</h2>
                     <dl className="grid grid-cols-1 gap-3 text-sm md:grid-cols-2">
                         <div>
                             <dt className="text-muted-foreground">Nombre</dt>
@@ -283,7 +285,7 @@ export const CreateSessionFromTemplate: React.FC = () => {
                         ) : null}
                         <div>
                             <dt className="text-muted-foreground">Tipo de sesión</dt>
-                            <dd className="text-foreground">{template.session_type}</dd>
+                            <dd className="text-foreground">{labelSessionType(template.session_type)}</dd>
                         </div>
                         {template.estimated_duration ? (
                             <div>
@@ -378,12 +380,12 @@ export const CreateSessionFromTemplate: React.FC = () => {
                                 />
                                 {!selectedPlan ? (
                                     <p className="text-xs text-muted-foreground mt-1">
-                                        Seleccione un plan para elegir una fecha dentro de su vigencia.
+                                        Elige un plan para poner una fecha dentro de su vigencia.
                                     </p>
                                 ) : sessionDateBounds.min && sessionDateBounds.max ? (
                                     <p className="text-xs text-muted-foreground mt-1">
-                                        Vigencia del plan: {sessionDateBounds.min} —{" "}
-                                        {sessionDateBounds.max}
+                                        El plan va del {formatCalendarDate(sessionDateBounds.min)} al{" "}
+                                        {formatCalendarDate(sessionDateBounds.max)}
                                     </p>
                                 ) : null}
                                 {formErrors.sessionDate ? (

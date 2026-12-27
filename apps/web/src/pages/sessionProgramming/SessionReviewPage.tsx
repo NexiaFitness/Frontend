@@ -15,7 +15,6 @@ import { useDispatch } from "react-redux";
 import type { AppDispatch } from "@nexia/shared/store";
 import { trainingSessionsApi } from "@nexia/shared/api/trainingSessionsApi";
 import {
-    CalendarPlus,
     AlertTriangle,
     Copy,
     Eye,
@@ -25,6 +24,7 @@ import {
 import {
     useGetTrainingSessionQuery,
     useGetSessionCoherenceQuery,
+    useGetSessionExecutionSummaryQuery,
     useDeleteTrainingSessionMutation,
     useGetTrainingSessionsQuery,
 } from "@nexia/shared/api/trainingSessionsApi";
@@ -32,16 +32,12 @@ import { useGetPhysicalQualitiesQuery } from "@nexia/shared/api/catalogsApi";
 import { useGetPeriodBlocksQuery } from "@nexia/shared/api/periodBlocksApi";
 import { useGetWeeklyStructureQuery } from "@nexia/shared/api/weeklyStructureApi";
 import {
-    displaySessionTitle,
     formatCalendarDate,
-    formatClientIdentityLine,
     hasConfiguredTrainingDays,
     labelSessionType,
     resolveNextSessionScheduleDate,
 } from "@nexia/shared";
 import { useValidateSessionMutation } from "@nexia/shared/api/sessionValidationApi";
-import { useGetClientQuery } from "@nexia/shared/api/clientsApi";
-import { TrainingSessionStatusBadge } from "@/components/sessions/TrainingSessionStatusBadge";
 
 import { Button } from "@/components/ui/buttons";
 import { LoadingSpinner, Alert, useToast } from "@/components/ui/feedback";
@@ -50,7 +46,6 @@ import { CoherenceConclusionsPanel } from "@/components/sessionProgramming/Coher
 import { SessionPhaseIntentMixPanel } from "@/components/sessionProgramming/SessionPhaseIntentMixPanel";
 import { stripLegacyCoherenceFromNotes } from "@/components/sessionProgramming/coherenceConclusionsPresentation";
 import { SessionReviewValidationSection } from "@/components/sessionProgramming/SessionReviewValidationSection";
-import { ClientAvatar } from "@/components/ui/avatar";
 import { DashboardFixedFooter } from "@/components/dashboard/shared";
 import { ReplicateSessionModal } from "@/components/sessions/ReplicateSessionModal";
 import { ReplicateSessionConflictModal } from "@/components/sessions/ReplicateSessionConflictModal";
@@ -62,15 +57,7 @@ import {
     readReviewCoherenceFromState,
     returnToStateFromView,
 } from "@/lib/sessionDetailNavigation";
-import { cn } from "@/lib/utils";
-import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
 import {
-    SESSION_DETAIL_BADGE_ROW,
-    SESSION_DETAIL_BODY,
-    SESSION_DETAIL_CLIENT,
-    SESSION_DETAIL_IDENTITY,
-    SESSION_DETAIL_TITLE,
-    SESSION_DETAIL_TITLE_GROUP,
 } from "@/components/sessionProgramming/detail/sessionDetailPresentation";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { SessionPrescriptionEditAction } from "@/components/sessionProgramming/SessionPrescriptionEditAction";
@@ -79,19 +66,11 @@ import {
     SESSION_REVIEW_ALERT_HEADER,
     SESSION_REVIEW_ALERT_ITEM,
     SESSION_REVIEW_ALERT_PANEL,
-    SESSION_REVIEW_BLOCK_SCHEDULE_COMPLETE_CHIP,
-    SESSION_REVIEW_BLOCK_SCHEDULE_COMPLETE_COPY,
-    SESSION_REVIEW_NO_WEEKLY_STRUCTURE_COPY,
-    SESSION_REVIEW_CLIENT_META,
     SESSION_REVIEW_FOOTER_MGMT,
     SESSION_REVIEW_FOOTER_ROW,
     SESSION_REVIEW_FOOTER_SHELL,
     SESSION_REVIEW_FOOTER_VIEW_ACTION,
     SESSION_REVIEW_GLOW,
-    SESSION_REVIEW_HEADER_ACTIONS,
-    SESSION_REVIEW_SCHEDULE_NEXT_LABEL,
-    SESSION_REVIEW_HERO,
-    SESSION_REVIEW_HERO_ROW,
     SESSION_REVIEW_META_CHIP,
     SESSION_REVIEW_METRIC_GRID,
     SESSION_REVIEW_METRIC_LABEL,
@@ -103,89 +82,10 @@ import {
     SESSION_REVIEW_SUMMARY_HEADER,
     SESSION_REVIEW_SUMMARY_SUBTITLE,
     SESSION_REVIEW_SUMMARY_TITLE,
-    SESSION_REVIEW_TITLE,
     SESSION_REVIEW_TYPE_CHIP,
 } from "@/components/sessionProgramming/sessionReviewPresentation";
+import { SessionReviewHeader } from "@/components/sessionProgramming/SessionReviewHeader";
 import { DurationMetric, LoadMetric } from "@/components/sessionProgramming/SessionReviewMetrics";
-
-const SessionReviewHeader: React.FC<{
-    session: {
-        session_name: string;
-        session_date: string | null;
-        status: string;
-        session_type: string;
-        client_id: number;
-    };
-    canScheduleNext: boolean;
-    blockScheduleComplete: boolean;
-    lacksWeeklyStructure: boolean;
-    onBack: () => void;
-    onSchedule: () => void;
-}> = ({ session, canScheduleNext, blockScheduleComplete, lacksWeeklyStructure, onBack, onSchedule }) => {
-    const { data: client, isLoading: isLoadingClient } = useGetClientQuery(session.client_id, {
-        skip: !session.client_id,
-    });
-
-    const sessionTitle = displaySessionTitle(session.session_name, session.session_date);
-
-    return (
-        <header className={SESSION_REVIEW_HERO}>
-            <NexiaGlassAccentRim />
-            <div className={cn(SESSION_REVIEW_HERO_ROW, "relative z-[1]")}>
-                <div className={cn(SESSION_DETAIL_IDENTITY, "min-w-0 flex-1")}>
-                    {isLoadingClient ? (
-                        <div className="size-12 shrink-0 rounded-full bg-surface-2 animate-pulse md:size-16" />
-                    ) : client ? (
-                        <ClientAvatar
-                            clientId={client.id}
-                            nombre={client.nombre}
-                            apellidos={client.apellidos}
-                            size="lg"
-                            className="shrink-0"
-                        />
-                    ) : null}
-
-                    <div className={SESSION_DETAIL_BODY}>
-                        <div className={SESSION_DETAIL_TITLE_GROUP}>
-                            <h1 className={cn(SESSION_REVIEW_TITLE, SESSION_DETAIL_TITLE)}>
-                                {sessionTitle}
-                            </h1>
-                            <div className={SESSION_DETAIL_BADGE_ROW}>
-                                <TrainingSessionStatusBadge session={session} />
-                            </div>
-                        </div>
-                        {client ? (
-                            <p className={cn(SESSION_REVIEW_CLIENT_META, SESSION_DETAIL_CLIENT)}>
-                                {formatClientIdentityLine(client)}
-                            </p>
-                        ) : null}
-                    </div>
-                </div>
-
-                <div className={SESSION_REVIEW_HEADER_ACTIONS}>
-                    <PlatformHeaderBackButton onClick={onBack} />
-                    {canScheduleNext ? (
-                        <Button variant="primary" size="sm" onClick={onSchedule}>
-                            <CalendarPlus className="size-3.5 shrink-0" aria-hidden />
-                            {SESSION_REVIEW_SCHEDULE_NEXT_LABEL}
-                        </Button>
-                    ) : null}
-                    {blockScheduleComplete ? (
-                        <p
-                            className={SESSION_REVIEW_BLOCK_SCHEDULE_COMPLETE_CHIP}
-                            data-testid="session-review-block-schedule-complete"
-                            role="status"
-                        >
-                            {lacksWeeklyStructure
-                                ? SESSION_REVIEW_NO_WEEKLY_STRUCTURE_COPY
-                                : SESSION_REVIEW_BLOCK_SCHEDULE_COMPLETE_COPY}
-                        </p>
-                    ) : null}
-                </div>
-            </div>
-        </header>
-    );
-};
 
 const CoherenceAlertsPanel: React.FC<{
     warnings: Array<{ message: string }>;
@@ -378,6 +278,8 @@ export const SessionReviewPage: React.FC = () => {
     const blockScheduleComplete =
         !!session?.session_date && !!activeBlock && weeklyStructure != null && nextScheduleDate == null;
 
+    const { data: executionSummary } = useGetSessionExecutionSummaryQuery(sessionId, { skip: !sessionId });
+
     const [validateSession, { isLoading: isValidating, data: validationData, error: validationError }] =
         useValidateSessionMutation();
 
@@ -495,6 +397,7 @@ export const SessionReviewPage: React.FC = () => {
                     canScheduleNext={canScheduleNext}
                     blockScheduleComplete={blockScheduleComplete}
                     lacksWeeklyStructure={lacksWeeklyStructure}
+                    hasAthleteRecords={executionSummary?.has_athlete_records}
                     onBack={handleBack}
                     onSchedule={handleSchedule}
                 />

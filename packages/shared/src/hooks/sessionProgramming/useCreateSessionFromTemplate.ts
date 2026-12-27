@@ -61,7 +61,7 @@ export const useCreateSessionFromTemplate = ({
     const createSession = useCallback(
         async (data: CreateSessionFromTemplateInput) => {
             if (!template) {
-                throw new Error("Template no encontrado");
+                throw new Error("No encontramos esta plantilla");
             }
 
             const dateError = validateSessionDateWithinPlan(
@@ -86,9 +86,8 @@ export const useCreateSessionFromTemplate = ({
                 planned_intensity: undefined,
                 planned_volume: undefined,
                 status: "planned",
-                notes: template.description?.trim()
-                    ? template.description.trim()
-                    : `Creada desde template: ${template.name}`,
+                // La descripción de la plantilla es para encontrarla; no es una nota de esta sesión.
+                notes: null,
             };
 
             const created = await createMutation(sessionData).unwrap();

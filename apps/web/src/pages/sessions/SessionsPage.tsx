@@ -5,23 +5,21 @@
  */
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { Plus, CalendarDays, Search } from "lucide-react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Plus, CalendarDays } from "lucide-react";
 import { SessionsPageToolbar } from "@/components/sessions/SessionsPageToolbar";
 import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
 import { useGetSessionsQuery } from "@nexia/shared/api/sessionsApi";
-import { useGetSessionTemplatesQuery } from "@nexia/shared/api/sessionProgrammingApi";
 import { useSelector } from "react-redux";
 import type { RootState } from "@nexia/shared/store";
 import type { SessionOut } from "@nexia/shared/types/sessions";
-import type { SessionTemplate } from "@nexia/shared/types/sessionProgramming";
 import { formatCalendarDate, isSessionPrescriptionLocked } from "@nexia/shared";
 import { LoadingSpinner, EmptyState } from "@/components/ui/feedback";
-import { Input } from "@/components/ui/forms";
 import { Button } from "@/components/ui/buttons";
 import { PaginationBar } from "@/components/ui/pagination";
 import { TabsBar } from "@/components/ui/tabs/TabsBar";
 import { PageTitle } from "@/components/dashboard/shared";
+import { SessionTemplatesTab } from "@/components/sessions/SessionTemplatesTab";
 import { TrainerSessionsListRow } from "@/components/sessions/TrainerSessionsListRow";
 import {
     SESSIONS_PAGE,
@@ -34,15 +32,8 @@ import {
     SESSIONS_PAGE_LIST,
     SESSIONS_PAGE_LOADING,
     SESSIONS_PAGE_PRIMARY_CTA,
-    SESSIONS_PAGE_SEARCH_ICON,
-    SESSIONS_PAGE_SEARCH_INPUT,
-    SESSIONS_PAGE_SEARCH_WRAP,
     SESSIONS_PAGE_STACK,
-    SESSIONS_PAGE_TEMPLATE_CARD,
-    SESSIONS_PAGE_TEMPLATE_META,
-    SESSIONS_PAGE_TEMPLATE_TITLE,
     SESSIONS_PAGE_TITLE_WRAP,
-    SESSIONS_PAGE_TOOLBAR,
     STATUS_FILTER_OPTIONS,
 } from "@/components/sessions/sessionsPagePresentation";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
@@ -126,7 +117,9 @@ export const SessionsPage: React.FC = () => {
     const trainerId = trainerProfile?.id;
 
     const [statusFilter, setStatusFilter] = useState<string>("all");
-    const [activeTab, setActiveTab] = useState<"sessions" | "templates">("sessions");
+    // En la URL: recargar o volver desde una plantilla deja la misma pestaña abierta.
+    const [searchParams, setSearchParams] = useSearchParams();
+    const activeTab = searchParams.get("tab") === "templates" ? "templates" : "sessions";
     const [typeFilter, setTypeFilter] = useState<string>("all");
     const [dateFrom, setDateFrom] = useState<string>("");
     const [dateTo, setDateTo] = useState<string>("");
@@ -134,19 +127,10 @@ export const SessionsPage: React.FC = () => {
     const [searchDebounced, setSearchDebounced] = useState("");
     const [page, setPage] = useState(1);
 
-    const [templatesSearch, setTemplatesSearch] = useState("");
-    const [templatesSearchDebounced, setTemplatesSearchDebounced] = useState("");
-    const [templatesPage, setTemplatesPage] = useState(1);
-
     useEffect(() => {
         const t = setTimeout(() => setSearchDebounced(search), 300);
         return () => clearTimeout(t);
     }, [search]);
-
-    useEffect(() => {
-        const t = setTimeout(() => setTemplatesSearchDebounced(templatesSearch), 300);
-        return () => clearTimeout(t);
-    }, [templatesSearch]);
 
     const handleStatusChange = (val: string) => {
         setStatusFilter(val);
@@ -162,13 +146,7 @@ export const SessionsPage: React.FC = () => {
         scrollDashboardMainToTop("smooth");
     }, []);
 
-    const handleTemplatesPageChange = useCallback((newPage: number) => {
-        setTemplatesPage(newPage);
-        scrollDashboardMainToTop("smooth");
-    }, []);
-
     const skip = (page - 1) * PAGE_SIZE;
-    const templatesSkip = (templatesPage - 1) * PAGE_SIZE;
 
     const listQueryArgs = useMemo(
         () => ({
@@ -230,15 +208,6 @@ export const SessionsPage: React.FC = () => {
         cancelled: countCancelledData?.total ?? 0,
     };
 
-    const { data: templatesData, isLoading: isLoadingTemplates } = useGetSessionTemplatesQuery(
-        {
-            skip: templatesSkip,
-            limit: PAGE_SIZE,
-            search: templatesSearchDebounced.trim() || undefined,
-        },
-        { skip: !isAuthenticated }
-    );
-
     const items = data?.items ?? [];
     const total = data?.total ?? 0;
 
@@ -249,13 +218,11 @@ export const SessionsPage: React.FC = () => {
         () => resolveSessionsEmptyState(statusFilter, hasSecondaryFilters, statusCounts.all),
         [statusFilter, hasSecondaryFilters, statusCounts.all]
     );
-    const templatesList = templatesData?.items ?? [];
-    const templatesTotal = templatesData?.total ?? 0;
 
     const pageSubtitle =
         activeTab === "sessions"
             ? SESSIONS_PAGE_COPY.sessionsSubtitle(total)
-            : SESSIONS_PAGE_COPY.templatesSubtitle(templatesTotal);
+            : SESSIONS_PAGE_COPY.templatesSubtitle;
 
     if (!trainerId && !isLoading) {
         return (
@@ -321,7 +288,7 @@ export const SessionsPage: React.FC = () => {
                     value={activeTab}
                     onChange={(id) => {
                         if (id === "sessions" || id === "templates") {
-                            setActiveTab(id);
+                            setSearchParams(id === "templates" ? { tab: id } : {}, { replace: true });
                             scrollDashboardMainToTop();
                         }
                     }}
@@ -403,9 +370,7 @@ export const SessionsPage: React.FC = () => {
                                                 })
                                             }
                                             onEdit={
-                                                isSessionPrescriptionLocked({
-                                                    status: s.status,
-                                                })
+                                                isSessionPrescriptionLocked(s)
                                                     ? undefined
                                                     : () => navigate(getEditUrl(s))
                                             }
@@ -424,110 +389,7 @@ export const SessionsPage: React.FC = () => {
                     </>
                 )}
 
-                {activeTab === "templates" && (
-                    <>
-                        <div className={SESSIONS_PAGE_TOOLBAR}>
-                            <NexiaGlassAccentRim />
-                            <div className={cn(SESSIONS_PAGE_SEARCH_WRAP, "sm:ml-0 sm:w-full")}>
-                                <Search className={SESSIONS_PAGE_SEARCH_ICON} aria-hidden />
-                                <Input
-                                    type="text"
-                                    size="sm"
-                                    placeholder={SESSIONS_PAGE_COPY.searchTemplates}
-                                    value={templatesSearch}
-                                    onChange={(e) => {
-                                        setTemplatesSearch(e.target.value);
-                                        setTemplatesPage(1);
-                                    }}
-                                    className={SESSIONS_PAGE_SEARCH_INPUT}
-                                    aria-label="Buscar plantillas"
-                                />
-                            </div>
-                        </div>
-
-                        {isLoadingTemplates ? (
-                            <div className={SESSIONS_PAGE_LOADING}>
-                                <LoadingSpinner size="md" />
-                            </div>
-                        ) : templatesTotal === 0 && !templatesSearchDebounced.trim() ? (
-                            <div className={SESSIONS_PAGE_EMPTY_SHELL}>
-                                <NexiaGlassAccentRim />
-                                <div className={SESSIONS_PAGE_EMPTY_GLOW} aria-hidden />
-                                <EmptyState
-                                    title="Sin plantillas"
-                                    description="Crea la primera plantilla para reutilizar estructuras de sesión."
-                                    className="relative z-[1] py-8"
-                                    action={
-                                        <Button
-                                            variant="primary"
-                                            size="sm"
-                                            className={SESSIONS_PAGE_EMPTY_ACTION}
-                                            onClick={() =>
-                                                navigate("/dashboard/session-programming/create-template")
-                                            }
-                                        >
-                                            <Plus className="size-4 shrink-0" aria-hidden />
-                                            Crear primera plantilla
-                                        </Button>
-                                    }
-                                />
-                            </div>
-                        ) : templatesList.length === 0 ? (
-                            <div className={SESSIONS_PAGE_EMPTY_SHELL}>
-                                <NexiaGlassAccentRim />
-                                <EmptyState
-                                    title="Ninguna plantilla coincide"
-                                    description="Prueba con otro término de búsqueda."
-                                    className="relative z-[1] py-8"
-                                />
-                            </div>
-                        ) : (
-                            <>
-                                <div className={SESSIONS_PAGE_LIST}>
-                                    {templatesList.map((template: SessionTemplate) => (
-                                        <article
-                                            key={template.id}
-                                            className={SESSIONS_PAGE_TEMPLATE_CARD}
-                                        >
-                                            <NexiaGlassAccentRim />
-                                            <div className="relative z-[1] min-w-0 flex-1">
-                                                <p className={SESSIONS_PAGE_TEMPLATE_TITLE}>{template.name}</p>
-                                                <p className={SESSIONS_PAGE_TEMPLATE_META}>
-                                                    {template.session_type}
-                                                    {template.estimated_duration != null
-                                                        ? ` · ${template.estimated_duration} min`
-                                                        : ""}
-                                                    {template.usage_count > 0
-                                                        ? ` · ${template.usage_count} usos`
-                                                        : ""}
-                                                </p>
-                                            </div>
-                                            <Button
-                                                variant="outline-primary"
-                                                size="sm"
-                                                className="relative z-[1] w-full shrink-0 sm:w-auto"
-                                                onClick={() =>
-                                                    navigate(
-                                                        `/dashboard/session-programming/create-from-template/${template.id}`
-                                                    )
-                                                }
-                                            >
-                                                Usar plantilla
-                                            </Button>
-                                        </article>
-                                    ))}
-                                </div>
-                                <PaginationBar
-                                    currentPage={templatesPage}
-                                    totalPages={Math.max(1, Math.ceil(templatesTotal / PAGE_SIZE))}
-                                    totalItems={templatesTotal}
-                                    pageSize={PAGE_SIZE}
-                                    onPageChange={handleTemplatesPageChange}
-                                />
-                            </>
-                        )}
-                    </>
-                )}
+                {activeTab === "templates" && <SessionTemplatesTab trainerId={trainerId} />}
             </div>
         </div>
     );

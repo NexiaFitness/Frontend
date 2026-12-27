@@ -7,7 +7,6 @@
 export * from "./ScheduledSessionCalendar";
 export * from "./ScheduledSessionCard";
 export * from "./UpcomingScheduledSessionCard";
-export * from "./SessionTemplatesList";
 export * from "./TrainerAvailabilitySection";
 export * from "./TrainerAgendaMonthPicker";
 export * from "./TrainerAgendaDayPanel";

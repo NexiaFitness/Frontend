@@ -150,7 +150,37 @@ export const STATUS_FILTER_OPTIONS = [
 
 export const SESSIONS_PAGE_COPY = {
     sessionsSubtitle: (total: number) => `${total} sesiones programadas`,
-    templatesSubtitle: (total: number) => `${total} plantillas disponibles`,
+    templatesSubtitle: "Sesiones guardadas para volver a usarlas",
     searchSessions: "Buscar sesión o cliente...",
-    searchTemplates: "Buscar plantilla por nombre o descripción...",
 } as const;
+
+export const SESSIONS_PAGE_TEMPLATE_ACTIONS = "relative z-[1] flex w-full shrink-0 gap-2 sm:w-auto";
+
+export const SESSION_TEMPLATES_COPY = {
+    search: "Buscar plantilla por nombre o descripción...",
+    use: "Usar plantilla",
+    delete: "Eliminar",
+    deleting: "Eliminando…",
+    deleteTitle: "Eliminar plantilla",
+    deleteBody: "Las sesiones que ya creaste con ella no cambian.",
+    deleted: "Plantilla eliminada.",
+    loadError: "No se pudieron cargar las plantillas.",
+    retry: "Reintentar",
+    noMatchTitle: "Ninguna plantilla coincide",
+    noMatchBody: "Prueba con otro término de búsqueda.",
+    emptyTitle: "Sin plantillas",
+    emptyBody: "Monta una sesión y pulsa «Guardar como plantilla» para volver a usarla con otros clientes.",
+    emptyAction: "Montar una sesión",
+} as const;
+
+export function sessionTemplateMeta(
+    typeLabel: string,
+    template: { estimated_duration: number | null; usage_count: number },
+): string {
+    const parts = [typeLabel];
+    if (template.estimated_duration != null) parts.push(`${template.estimated_duration} min`);
+    if (template.usage_count > 0) {
+        parts.push(template.usage_count === 1 ? "usada 1 vez" : `usada ${template.usage_count} veces`);
+    }
+    return parts.join(" · ");
+}

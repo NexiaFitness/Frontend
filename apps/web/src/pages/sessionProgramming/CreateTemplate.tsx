@@ -77,7 +77,7 @@ export const CreateTemplate: React.FC = () => {
 
         const errors: Record<string, string> = {};
         if (!formData.name.trim()) {
-            errors.name = "El nombre del template es obligatorio";
+            errors.name = "El nombre de la plantilla es obligatorio";
         }
         if (!formData.sessionType) {
             errors.sessionType = "El tipo de sesión es obligatorio";
@@ -106,7 +106,7 @@ export const CreateTemplate: React.FC = () => {
                 navigate("/dashboard");
             }, 2000);
         } catch (err) {
-            console.error("Error creando template:", err);
+            console.error("Error creando plantilla:", err);
         }
     };
 
@@ -133,7 +133,7 @@ export const CreateTemplate: React.FC = () => {
                         <section className={SESSION_PROG_FORM_SECTION} aria-label={CREATE_TEMPLATE_SECTION}>
                             <h2 className={SESSION_PROG_FORM_SECTION_TITLE}>{CREATE_TEMPLATE_SECTION}</h2>
 
-                            <FormField label="Nombre del template" required variant={FORM_VARIANT}>
+                            <FormField label="Nombre de la plantilla" required variant={FORM_VARIANT}>
                                 <Input
                                     variant={FORM_VARIANT}
                                     type="text"
@@ -141,7 +141,7 @@ export const CreateTemplate: React.FC = () => {
                                     onChange={(e) =>
                                         setFormData({ ...formData, name: e.target.value })
                                     }
-                                    placeholder="Ej: Upper Body Strength"
+                                    placeholder="Ej: Tren superior, fuerza"
                                 />
                                 {formErrors.name ? (
                                     <p className="text-sm text-destructive">{formErrors.name}</p>
@@ -156,7 +156,7 @@ export const CreateTemplate: React.FC = () => {
                                         setFormData({ ...formData, description: e.target.value })
                                     }
                                     rows={3}
-                                    placeholder="Descripción del template..."
+                                    placeholder="Para qué sirve o cuándo usarla"
                                 />
                             </FormField>
 
@@ -243,7 +243,7 @@ export const CreateTemplate: React.FC = () => {
                                 onChange={(e) =>
                                     setFormData({ ...formData, isPublic: e.target.checked })
                                 }
-                                label="Template público (visible para otros entrenadores)"
+                                label="Plantilla pública (visible para otros entrenadores)"
                             />
 
                             <div className={SESSION_PROG_FORM_INFO_PANEL}>
@@ -254,7 +254,7 @@ export const CreateTemplate: React.FC = () => {
                                 <Alert variant="error">
                                     {error && typeof error === "object" && "data" in error
                                         ? String((error as { data: unknown }).data)
-                                        : "Error al crear el template"}
+                                        : "Error al crear la plantilla"}
                                 </Alert>
                             ) : null}
 

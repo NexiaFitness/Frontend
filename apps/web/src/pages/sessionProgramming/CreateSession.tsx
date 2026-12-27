@@ -537,7 +537,7 @@ export const CreateSession: React.FC<CreateSessionProps> = ({ clientIdProp, back
                         onClick={() => setShowTemplateModal(true)}
                         disabled={isSavingTemplate}
                     >
-                        Guardar como Plantilla
+                        Guardar como plantilla
                     </Button>
                     <div className={SESSION_PROGRAMMING_FOOTER_ACTIONS}>
                         <Button

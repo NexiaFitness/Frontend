@@ -60,16 +60,16 @@ export const SESSION_PROG_FORM_INFO_PANEL = cn(
     "rounded-lg border border-primary/25 bg-primary/5 p-4 text-sm text-muted-foreground",
 );
 
-export const CREATE_TEMPLATE_PAGE_TITLE = "Nuevo template";
+export const CREATE_TEMPLATE_PAGE_TITLE = "Nueva plantilla";
 export const CREATE_TEMPLATE_PAGE_SUBTITLE =
-    "Crear un nuevo template de sesión de entrenamiento";
-export const CREATE_TEMPLATE_SECTION = "Detalles del template";
-export const CREATE_TEMPLATE_SUBMIT = "Crear template";
+    "Una sesión guardada para usarla con cualquier cliente";
+export const CREATE_TEMPLATE_SECTION = "Datos de la plantilla";
+export const CREATE_TEMPLATE_SUBMIT = "Crear plantilla";
 export const CREATE_TEMPLATE_INFO =
-    "Después de crear el template, podrás agregar bloques y ejercicios desde la vista de edición.";
+    "se crea sin ejercicios. Si quieres guardarla con sus bloques, monta la sesión y pulsa «Guardar como plantilla».";
 
 export const CREATE_SESSION_FROM_TEMPLATE_PAGE_TITLE = "Sesión desde plantilla";
 export const CREATE_SESSION_FROM_TEMPLATE_PAGE_SUBTITLE =
-    "Programa una sesión a partir de una plantilla existente.";
+    "Crea la sesión con los bloques de la plantilla";
 export const CREATE_SESSION_FROM_TEMPLATE_SECTION = "Programación";
 export const CREATE_SESSION_FROM_TEMPLATE_SUBMIT = "Crear sesión";
