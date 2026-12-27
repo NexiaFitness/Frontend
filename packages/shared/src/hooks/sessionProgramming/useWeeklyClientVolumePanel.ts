@@ -97,6 +97,10 @@ export interface UseWeeklyClientVolumePanelResult {
     /** 1=lunes … 7=domingo. Null si el borrador aún no respondió. */
     sessionWeekday: number | null;
     missingDayPatterns: import("../../types/sessionLoad").MissingDayPatternOut[];
+    /** El servidor ya respondió para este cliente, día y tipo de sesión. */
+    isReady: boolean;
+    /** Repite el cálculo del borrador tras un fallo. */
+    retry: () => void;
     /** «mar 17». Vacío si la fecha no parsea. */
     dayLabel: string;
 }
@@ -183,7 +187,14 @@ export function useWeeklyClientVolumePanel(
 
     const [validateDraft, { isLoading: isValidatingDraft }] =
         useValidateSessionLoadDraftMutation();
-    const [draftProjection, setDraftProjection] = useState<SessionLoadDraftValidateOut | null>(null);
+    const [projection, setProjection] = useState<{
+        contextKey: string;
+        data: SessionLoadDraftValidateOut;
+    } | null>(null);
+    /** Otro cliente, otro día u otro tipo de sesión: lo calculado antes no vale. */
+    const contextKey = `${clientId}:${params.sessionDateYmd}:${followsPlan}`;
+    const draftProjection = projection?.contextKey === contextKey ? projection.data : null;
+    const [attempt, setAttempt] = useState(0);
     const [draftError, setDraftError] = useState(false);
     const reqId = useRef(0);
     const daySurface = Boolean(params.sessionDateYmd) && Boolean(clientId) && Boolean(weekStart);
@@ -191,13 +202,13 @@ export function useWeeklyClientVolumePanel(
     useEffect(() => {
         if (!clientId || !weekStart) {
             reqId.current += 1;
-            setDraftProjection(null);
+            setProjection(null);
             setDraftError(false);
             return;
         }
         if (!hasDebouncedDraft && !params.sessionDateYmd) {
             reqId.current += 1;
-            setDraftProjection(null);
+            setProjection(null);
             setDraftError(false);
             return;
         }
@@ -217,12 +228,12 @@ export function useWeeklyClientVolumePanel(
             .unwrap()
             .then((res) => {
                 if (reqId.current === id) {
-                    setDraftProjection(res);
+                    setProjection({ contextKey, data: res });
                 }
             })
             .catch(() => {
                 if (reqId.current === id) {
-                    setDraftProjection(null);
+                    setProjection(null);
                     setDraftError(true);
                 }
             });
@@ -238,15 +249,16 @@ export function useWeeklyClientVolumePanel(
         params.includeStandalone,
         params.sessionDateYmd,
         followsPlan,
+        contextKey,
+        attempt,
     ]);
 
     const usesDraftProjection = daySurface;
 
     const apiRowsForPanel = useMemo((): WeeklyVolumePanelApiRowInput[] => {
         if (daySurface) {
-            if (!draftProjection || (hasLiveDraft && debouncePending)) {
-                return [];
-            }
+            // Al editar se mantiene lo último calculado hasta que llega lo nuevo: el panel no salta.
+            if (!draftProjection) return [];
             return draftProjection.rows.map((r) => mapSessionLoadDraftRowToPanelInput(r));
         }
 
@@ -258,8 +270,6 @@ export function useWeeklyClientVolumePanel(
     }, [
         daySurface,
         intent,
-        hasLiveDraft,
-        debouncePending,
         draftProjection,
         q.data?.rows,
     ]);
@@ -293,10 +303,9 @@ export function useWeeklyClientVolumePanel(
 
     const isLoading =
         (intent === "edit_session" && !daySurface && !hasLiveDraft && q.isLoading) ||
-        (daySurface &&
-            (debouncePending || (!draftProjection && !draftError && isValidatingDraft)));
+        (daySurface && !draftProjection && !draftError);
 
-    const showDraftSafety = daySurface && draftProjection != null && !debouncePending;
+    const showDraftSafety = daySurface && draftProjection != null;
 
     const showWeeklyConsultExtras =
         intent === "edit_session" && !daySurface && !hasLiveDraft && !debouncePending;
@@ -313,7 +322,8 @@ export function useWeeklyClientVolumePanel(
         weekLabel,
         rows,
         isLoading,
-        isFetching: q.isFetching || priorQ.isFetching || (daySurface && isValidatingDraft),
+        isFetching:
+            q.isFetching || priorQ.isFetching || (daySurface && (debouncePending || isValidatingDraft)),
         isError: daySurface ? draftError : q.isError,
         hasClient: !!clientId && clientId > 0,
         intent,
@@ -337,6 +347,8 @@ export function useWeeklyClientVolumePanel(
         showWeeklyConsultExtras,
         sessionWeekday: daySurface ? draftProjection?.session_weekday ?? null : null,
         missingDayPatterns: daySurface ? draftProjection?.missing_day_patterns ?? [] : [],
+        isReady: draftProjection != null,
+        retry: () => setAttempt((n) => n + 1),
         dayLabel: formatConstructorDayLabel(params.sessionDateYmd),
     };
 }

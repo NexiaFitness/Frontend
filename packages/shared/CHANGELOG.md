@@ -1,5 +1,16 @@
 # Changelog — @nexia/shared
 
+## 10.4.0 — 2026-12-27
+
+### Added
+
+- `buildSessionDayGoals`: patrones del día con su estado, músculos con objetivo (también a cero) y músculos trabajados sin objetivo. La leen Crear y Editar sesión.
+- `useWeeklyClientVolumePanel` devuelve `isReady` y `retry`.
+
+### Fixed
+
+- `useWeeklyClientVolumePanel` descarta la proyección anterior al cambiar de cliente, de fecha o de plan. Antes se veían unos instantes las series de otro día.
+
 ## 10.3.0 — 2026-12-27
 
 ### Added
