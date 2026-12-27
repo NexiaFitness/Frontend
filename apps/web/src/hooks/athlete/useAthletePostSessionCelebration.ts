@@ -45,6 +45,7 @@ export interface AthletePostSessionCelebrationState {
     isAiLoading: boolean;
     isLoading: boolean;
     isError: boolean;
+    refetch: () => void;
 }
 
 export function useAthletePostSessionCelebration(
@@ -54,6 +55,7 @@ export function useAthletePostSessionCelebration(
         data: report,
         isLoading: reportLoading,
         isError: reportError,
+        refetch: refetchReport,
     } = useGetPostSessionReportQuery(sessionId, {
         skip: !sessionId,
     });
@@ -156,5 +158,6 @@ export function useAthletePostSessionCelebration(
         isAiLoading,
         isLoading: reportLoading || (Boolean(report) && weeklyLoading),
         isError: reportError,
+        refetch: refetchReport,
     };
 }

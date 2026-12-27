@@ -46,7 +46,7 @@ export const AthleteDaySessionsSheet: React.FC<AthleteDaySessionsSheetProps> = (
             footer={
                 sessions.length > 0 ? (
                     <Button
-                        variant="secondary"
+                        variant="ghost-primary"
                         className="min-h-touch-athlete w-full"
                         onClick={onClose}
                     >

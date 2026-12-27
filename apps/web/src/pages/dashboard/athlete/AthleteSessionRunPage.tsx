@@ -540,15 +540,15 @@ export const AthleteSessionRunPage: React.FC = () => {
             >
                 <div className="flex flex-col gap-2 px-1 pb-2">
                     <Button
-                        variant="secondary"
+                        variant="ghost-primary"
                         className="min-h-touch-athlete w-full justify-start"
                         onClick={runMenu.switchToManualLog}
                     >
                         Pasar a registro manual
                     </Button>
                     <Button
-                        variant="secondary"
-                        className="min-h-touch-athlete w-full justify-start text-destructive"
+                        variant="outline-destructive"
+                        className="min-h-touch-athlete w-full justify-start"
                         onClick={runMenu.requestTerminateSession}
                     >
                         Terminar sesión
@@ -578,7 +578,7 @@ export const AthleteSessionRunPage: React.FC = () => {
                             {runMenu.isFinishing ? "Finalizando…" : "Terminar e ir al feedback"}
                         </Button>
                         <Button
-                            variant="secondary"
+                            variant="ghost-primary"
                             className="min-h-touch-athlete w-full"
                             onClick={() => runMenu.setTerminateConfirmOpen(false)}
                         >

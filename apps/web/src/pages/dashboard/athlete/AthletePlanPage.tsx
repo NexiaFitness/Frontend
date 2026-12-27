@@ -6,10 +6,10 @@ import React from "react";
 import { useReturnToOrigin } from "@/hooks/useReturnToOrigin";
 import { AthletePlanOverview } from "@/components/athlete/plan/AthletePlanOverview";
 import { AthleteEmptyState } from "@/components/athlete/empty/AthleteEmptyState";
-import { Alert } from "@/components/ui/feedback";
 import { AthletePageLoading } from "@/components/athlete/AthletePageLoading";
-import { Button } from "@/components/ui/buttons";
-import { ATHLETE_PRIMARY_CTA } from "@/components/athlete/account/athleteSettingsPresentation";
+import { AthleteBackButton } from "@/components/athlete/feedback/AthleteBackButton";
+import { AthleteQueryErrorState } from "@/components/athlete/feedback/AthleteQueryErrorState";
+import { ATHLETE_QUERY_ERROR_COPY } from "@/components/athlete/feedback/athleteQueryErrorPresentation";
 import { useAthletePlan } from "@/hooks/athlete/useAthletePlan";
 import { ATHLETE_PAGE } from "@/components/athlete/layout/athleteLayoutClasses";
 
@@ -23,13 +23,14 @@ export const AthletePlanPage: React.FC = () => {
 
     if (plan.isError) {
         return (
-            <div className={ATHLETE_PAGE}>
-                <Alert
-                    variant="error"
-                    title="No pudimos cargar tu plan"
-                    description="Inténtalo de nuevo más tarde."
-                />
-            </div>
+            <AthleteQueryErrorState
+                title={ATHLETE_QUERY_ERROR_COPY.plan.title}
+                body={ATHLETE_QUERY_ERROR_COPY.plan.body}
+                onRetry={() => {
+                    void plan.refetch();
+                }}
+                onBack={() => goBack()}
+            />
         );
     }
 
@@ -38,15 +39,7 @@ export const AthletePlanPage: React.FC = () => {
             <div className={ATHLETE_PAGE}>
                 <AthleteEmptyState
                     variant="plan"
-                    action={
-                        <Button
-                            variant="primary"
-                            className={ATHLETE_PRIMARY_CTA}
-                            onClick={() => goBack()}
-                        >
-                            Volver
-                        </Button>
-                    }
+                    action={<AthleteBackButton onClick={() => goBack()} />}
                 />
             </div>
         );

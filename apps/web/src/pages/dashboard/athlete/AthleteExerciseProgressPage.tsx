@@ -5,9 +5,9 @@
 import React, { useEffect, useRef } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Dumbbell, Trophy } from "lucide-react";
-import { Button } from "@/components/ui/buttons";
-import { Alert } from "@/components/ui/feedback";
 import { AthletePageLoading } from "@/components/athlete/AthletePageLoading";
+import { AthleteQueryErrorState } from "@/components/athlete/feedback/AthleteQueryErrorState";
+import { ATHLETE_QUERY_ERROR_COPY } from "@/components/athlete/feedback/athleteQueryErrorPresentation";
 import {
     ATHLETE_BACK_LINK,
     ATHLETE_PAGE_HEADER_ICON,
@@ -53,6 +53,7 @@ export const AthleteExerciseProgressPage: React.FC = () => {
         resolveSessionForDate,
         isLoading,
         isError,
+        refetch,
     } = useAthleteExerciseProgress(
         exerciseId,
         navState,
@@ -75,12 +76,13 @@ export const AthleteExerciseProgressPage: React.FC = () => {
 
     if (isError || !exerciseId) {
         return (
-            <div className={`${ATHLETE_PAGE} space-y-4`}>
-                <Alert variant="error" title="No pudimos cargar este ejercicio" />
-                <Button variant="secondary" onClick={() => navigate("/dashboard/progress")}>
-                    Volver a progreso
-                </Button>
-            </div>
+            <AthleteQueryErrorState
+                title={ATHLETE_QUERY_ERROR_COPY.exercise.title}
+                body={ATHLETE_QUERY_ERROR_COPY.exercise.body}
+                onRetry={exerciseId ? () => void refetch() : undefined}
+                onBack={() => navigate("/dashboard/progress")}
+                backLabel={ATHLETE_QUERY_ERROR_COPY.progressBack}
+            />
         );
     }
 

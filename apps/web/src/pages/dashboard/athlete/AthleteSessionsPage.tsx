@@ -23,6 +23,8 @@ import {
 } from "@/components/athlete/sessions/AthleteSessionsHeader";
 import { AUTH_LINK } from "@/components/auth/authFormPresentation";
 import { Alert } from "@/components/ui/feedback";
+import { AthleteAlertRetryButton } from "@/components/athlete/feedback/AthleteAlertRetryButton";
+import { ATHLETE_QUERY_ERROR_COPY } from "@/components/athlete/feedback/athleteQueryErrorPresentation";
 import { PullToRefresh } from "@/components/ui/layout/PullToRefresh";
 import {
     useAthleteSessionSwipePeek,
@@ -106,8 +108,15 @@ export const AthleteSessionsPage: React.FC = () => {
                     {isError && (
                         <Alert
                             variant="error"
-                            title="Error al cargar sesiones"
-                            description="Inténtalo de nuevo más tarde."
+                            title={ATHLETE_QUERY_ERROR_COPY.sessions.title}
+                            description={ATHLETE_QUERY_ERROR_COPY.sessions.body}
+                            action={
+                                <AthleteAlertRetryButton
+                                    onRetry={() => {
+                                        void refreshSessions();
+                                    }}
+                                />
+                            }
                         />
                     )}
 

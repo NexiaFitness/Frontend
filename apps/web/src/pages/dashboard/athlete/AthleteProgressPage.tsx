@@ -20,6 +20,8 @@ import {
 import { Alert } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/buttons";
 import { AthletePageLoading } from "@/components/athlete/AthletePageLoading";
+import { AthleteQueryErrorState } from "@/components/athlete/feedback/AthleteQueryErrorState";
+import { ATHLETE_QUERY_ERROR_COPY } from "@/components/athlete/feedback/athleteQueryErrorPresentation";
 import { AthleteEmptyState } from "@/components/athlete/empty/AthleteEmptyState";
 import { ATHLETE_PAGE } from "@/components/athlete/layout/athleteLayoutClasses";
 import { ATHLETE_PRIMARY_CTA } from "@/components/athlete/account/athleteSettingsPresentation";
@@ -64,26 +66,16 @@ export const AthleteProgressPage: React.FC = () => {
 
     if (progress.isError) {
         return (
-            <div className={ATHLETE_PAGE}>
-                <Alert
-                    variant="error"
-                    title="No pudimos cargar tu progreso"
-                    description="Comprueba tu conexión e inténtalo de nuevo."
-                    action={
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            onClick={() => {
-                                void progress.refetchProfile();
-                                void progress.refetchSessions();
-                                void progress.refetchTracking();
-                            }}
-                        >
-                            Reintentar
-                        </Button>
-                    }
-                />
-            </div>
+            <AthleteQueryErrorState
+                title={ATHLETE_QUERY_ERROR_COPY.progress.title}
+                body={ATHLETE_QUERY_ERROR_COPY.progress.body}
+                onRetry={() => {
+                    void progress.refetchProfile();
+                    void progress.refetchSessions();
+                    void progress.refetchTracking();
+                }}
+                onBack={handleBack}
+            />
         );
     }
 

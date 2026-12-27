@@ -12,7 +12,12 @@ vi.mock("react-router-dom", async () => {
 });
 
 vi.mock("@nexia/shared/hooks/athlete/useAthleteContext", () => ({
-    useAthleteContext: () => ({ clientId: 7, isLoading: false, isError: false }),
+    useAthleteContext: () => ({
+        clientId: 7,
+        isLoading: false,
+        isError: false,
+        refetch: vi.fn(),
+    }),
 }));
 
 vi.mock("@nexia/shared/utils/athlete/athleteCalendarUtils", async (importOriginal) => {

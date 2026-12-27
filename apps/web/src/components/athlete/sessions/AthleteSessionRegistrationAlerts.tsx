@@ -1,9 +1,10 @@
 /**
  * AthleteSessionRegistrationAlerts.tsx — Avisos plazo / error progress (D-REG-CLOSED-01).
+ * Contexto: Alert inline en preview; Reintentar es ghost-primary (DESIGN_PREMIUM §5.2).
  */
 
 import { Alert } from "@/components/ui/feedback";
-import { Button } from "@/components/ui/buttons";
+import { AthleteAlertRetryButton } from "@/components/athlete/feedback/AthleteAlertRetryButton";
 import {
     ATHLETE_REGISTRATION_CLOSED_BODY,
     ATHLETE_REGISTRATION_CLOSED_TITLE,
@@ -31,11 +32,7 @@ export function AthleteSessionRegistrationAlerts(props: {
                     variant="error"
                     title={ATHLETE_REGISTRATION_PROGRESS_ERROR_TITLE}
                     description={ATHLETE_REGISTRATION_PROGRESS_ERROR_BODY}
-                    action={
-                        <Button variant="secondary" size="sm" onClick={onRetryProgress}>
-                            Reintentar
-                        </Button>
-                    }
+                    action={<AthleteAlertRetryButton onRetry={onRetryProgress} />}
                 />
             ) : null}
         </>

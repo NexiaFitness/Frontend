@@ -140,7 +140,7 @@ export const AthleteAccountPage: React.FC = () => {
                         <AthleteProfileEditForm profile={profileForm} />
                         <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row">
                             <Button
-                                variant="ghost"
+                                variant="ghost-primary"
                                 className="w-full sm:flex-1"
                                 onClick={closeEditSheet}
                             >
@@ -167,7 +167,7 @@ export const AthleteAccountPage: React.FC = () => {
                         <AthleteChangePasswordSheetForm form={changePasswordForm} />
                         <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row">
                             <Button
-                                variant="ghost"
+                                variant="ghost-primary"
                                 className="w-full sm:flex-1"
                                 onClick={closePasswordSheet}
                             >

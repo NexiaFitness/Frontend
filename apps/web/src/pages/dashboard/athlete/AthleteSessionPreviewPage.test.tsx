@@ -64,6 +64,8 @@ vi.mock("@nexia/shared/api/trainingSessionsApi", () => ({
             planned_intensity: 3,
         },
         isLoading: false,
+        isError: false,
+        refetch: vi.fn(),
     }),
     useGetWellbeingCheckInQuery: () => ({
         data: undefined,

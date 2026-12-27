@@ -9,6 +9,7 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/buttons";
 import { Alert, useToast } from "@/components/ui/feedback";
 import { AthletePageLoading } from "@/components/athlete/AthletePageLoading";
+import { AthleteSessionPreviewUnavailable } from "@/components/athlete/sessions/AthleteSessionPreviewUnavailable";
 import { useGetClientFeedbackQuery } from "@nexia/shared/api/clientsApi";
 import {
     useGetTrainingSessionQuery,
@@ -92,9 +93,9 @@ export const AthleteSessionPreviewPage: React.FC = () => {
     const { activeInjuries, isLoading: loadingInjuries } = useAthleteInjuries();
     const isDesktop = useIsAthleteDesktopLayout();
 
-    const { data: session, isLoading: loadingSession } = useGetTrainingSessionQuery(sessionId, {
-        skip: !sessionId,
-    });
+    const {
+        data: session, isLoading: loadingSession, isError: sessionLoadError, refetch: refetchSession,
+    } = useGetTrainingSessionQuery(sessionId, { skip: !sessionId });
 
     const skipWellbeingLookup =
         !sessionId ||
@@ -279,18 +280,13 @@ export const AthleteSessionPreviewPage: React.FC = () => {
         return <AthletePageLoading variant="session-preview" />;
     }
 
-    if (!session) {
+    if (sessionLoadError || !session) {
         return (
-            <div className={cn(ATHLETE_PAGE, "space-y-4")}>
-                <Alert
-                    variant="error"
-                    title="Sesión no encontrada"
-                    description="Vuelve a la lista e inténtalo de nuevo."
-                />
-                <Button variant="secondary" onClick={() => navigate("/dashboard/sessions")}>
-                    Mis sesiones
-                </Button>
-            </div>
+            <AthleteSessionPreviewUnavailable
+                loadError={sessionLoadError}
+                onRetry={() => void refetchSession()}
+                onOpenSessions={() => navigate("/dashboard/sessions")}
+            />
         );
     }
 
@@ -407,7 +403,7 @@ export const AthleteSessionPreviewPage: React.FC = () => {
                         />
                         <Button
                             type="button"
-                            variant="secondary"
+                            variant="ghost-primary"
                             className="min-h-touch-athlete w-full"
                             onClick={() => navigate(`/dashboard/sessions/${sessionId}/summary`)}
                         >
@@ -474,7 +470,7 @@ export const AthleteSessionPreviewPage: React.FC = () => {
                         </Button>
                         {!sessionLog.logMode && session.status !== "completed" ? (
                             <Button
-                                variant="secondary"
+                                variant="ghost-primary"
                                 className="min-h-touch-athlete w-full"
                                 disabled={!canStart}
                                 onClick={handleStartClick}
@@ -484,8 +480,8 @@ export const AthleteSessionPreviewPage: React.FC = () => {
                         ) : null}
                         {sessionLog.logMode && sessionLog.pendingBlockCount > 0 ? (
                             <Button
-                                variant="ghost"
-                                className="min-h-touch-athlete w-full text-muted-foreground"
+                                variant="outline-destructive"
+                                className="min-h-touch-athlete w-full"
                                 onClick={() => setTerminateConfirmOpen(true)}
                             >
                                 Terminar sesión
@@ -504,7 +500,7 @@ export const AthleteSessionPreviewPage: React.FC = () => {
                         </Button>
                         {sessionLog.registrationEditable ? (
                             <Button
-                                variant="secondary"
+                                variant="ghost-primary"
                                 className="min-h-touch-athlete w-full"
                                 disabled={!canStart}
                                 onClick={requestEnterLogMode}
@@ -559,7 +555,7 @@ export const AthleteSessionPreviewPage: React.FC = () => {
                             Terminar e ir al feedback
                         </Button>
                         <Button
-                            variant="secondary"
+                            variant="ghost-primary"
                             className="min-h-touch-athlete w-full"
                             onClick={() => setTerminateConfirmOpen(false)}
                         >

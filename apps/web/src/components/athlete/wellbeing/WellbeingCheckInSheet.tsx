@@ -64,15 +64,15 @@ export const WellbeingCheckInSheet: React.FC<WellbeingCheckInSheetProps> = ({
                         Empezar entrenamiento
                     </Button>
                     <Button
-                        variant="ghost"
-                        className="min-h-touch-athlete w-full text-muted-foreground"
+                        variant="ghost-primary"
+                        className="min-h-touch-athlete w-full"
                         onClick={handleDismiss}
                         disabled={isSubmitting}
                     >
                         Cancelar
                     </Button>
                     <Button
-                        variant="secondary"
+                        variant="ghost-primary"
                         className="min-h-touch-athlete w-full"
                         onClick={() => {
                             if (isSubmitting) return;

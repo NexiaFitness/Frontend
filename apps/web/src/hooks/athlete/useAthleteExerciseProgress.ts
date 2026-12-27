@@ -27,6 +27,7 @@ export function useAthleteExerciseProgress(
         data: tracking = [],
         isLoading: trackingLoading,
         isError: trackingError,
+        refetch: refetchTracking,
     } = useGetClientExerciseProgressTrackingQuery(
         { clientId: clientId ?? 0, exerciseId, limit: 100 },
         { skip: !clientId || !exerciseId }
@@ -105,5 +106,6 @@ export function useAthleteExerciseProgress(
         resolveSessionForDate,
         isLoading: profileLoading || trackingLoading || sessionsLoading,
         isError: trackingError,
+        refetch: refetchTracking,
     };
 }

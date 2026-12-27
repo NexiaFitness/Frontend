@@ -19,7 +19,8 @@ import { AthleteWeekInsight } from "@/components/athlete/AthleteWeekInsight";
 import { AthleteTodayAppointmentsCard } from "@/components/athlete/AthleteTodayAppointmentsCard";
 import { SessionTodayCard } from "@/components/athlete/SessionTodayCard";
 import { WeekStrip } from "@/components/athlete/WeekStrip";
-import { Alert } from "@/components/ui/feedback";
+import { AthleteQueryErrorState } from "@/components/athlete/feedback/AthleteQueryErrorState";
+import { ATHLETE_QUERY_ERROR_COPY } from "@/components/athlete/feedback/athleteQueryErrorPresentation";
 import { AthleteEmptyState } from "@/components/athlete/empty/AthleteEmptyState";
 import { ATHLETE_PRIMARY_CTA } from "@/components/athlete/account/athleteSettingsPresentation";
 import { Button } from "@/components/ui/buttons";
@@ -195,13 +196,13 @@ export const AthleteDashboard: React.FC = () => {
 
     if (isError) {
         return (
-            <div className="space-y-4 px-4 pb-24 pt-4 lg:pb-8 lg:px-8">
-                <Alert
-                    variant="error"
-                    title="No pudimos cargar tu entrenamiento"
-                    description="Comprueba tu conexión e inténtalo de nuevo."
-                />
-            </div>
+            <AthleteQueryErrorState
+                title={ATHLETE_QUERY_ERROR_COPY.dashboard.title}
+                body={ATHLETE_QUERY_ERROR_COPY.dashboard.body}
+                onRetry={() => {
+                    void refreshDashboard();
+                }}
+            />
         );
     }
 
@@ -294,7 +295,7 @@ export const AthleteDashboard: React.FC = () => {
                             description="Tu entrenador te irá añadiendo sesiones. Cuando haya una en el calendario, la verás aquí."
                             action={
                                 <Button
-                                    variant="secondary"
+                                    variant="primary"
                                     className={ATHLETE_PRIMARY_CTA}
                                     onClick={() => navigate("/dashboard/sessions")}
                                 >

@@ -6,8 +6,9 @@
 import React from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/buttons";
-import { Alert } from "@/components/ui/feedback";
 import { AthletePageLoading } from "@/components/athlete/AthletePageLoading";
+import { AthleteQueryErrorState } from "@/components/athlete/feedback/AthleteQueryErrorState";
+import { ATHLETE_QUERY_ERROR_COPY } from "@/components/athlete/feedback/athleteQueryErrorPresentation";
 import { PostSessionAiInsightCard } from "@/components/athlete/postSession/PostSessionAiInsightCard";
 import { PostSessionCelebrationHero } from "@/components/athlete/postSession/PostSessionCelebrationHero";
 import { PostSessionExercisesPanel } from "@/components/athlete/postSession/PostSessionExercisesPanel";
@@ -36,6 +37,7 @@ export const AthleteSessionSummaryPage: React.FC = () => {
         isAiLoading,
         isLoading,
         isError,
+        refetch,
     } = useAthletePostSessionCelebration(sessionId);
 
     const { canShare, isSharing, share } = useAthleteSessionShare(report);
@@ -46,12 +48,15 @@ export const AthleteSessionSummaryPage: React.FC = () => {
 
     if (isError || !report || !celebration) {
         return (
-            <div className={`space-y-4 ${ATHLETE_PAGE_X} pb-24 pt-4`}>
-                <Alert variant="error" title="No pudimos cargar el resumen" />
-                <Button variant="secondary" onClick={() => navigate("/dashboard/sessions")}>
-                    Mis sesiones
-                </Button>
-            </div>
+            <AthleteQueryErrorState
+                title={ATHLETE_QUERY_ERROR_COPY.summary.title}
+                body={ATHLETE_QUERY_ERROR_COPY.summary.body}
+                onRetry={() => {
+                    void refetch();
+                }}
+                onBack={() => navigate("/dashboard/sessions")}
+                backLabel={ATHLETE_QUERY_ERROR_COPY.sessionsCta}
+            />
         );
     }
 
@@ -93,7 +98,7 @@ export const AthleteSessionSummaryPage: React.FC = () => {
                 </Button>
                 {report.has_feedback && (
                     <Button
-                        variant="secondary"
+                        variant="ghost-primary"
                         className="min-h-touch-athlete w-full"
                         onClick={() => navigate("/dashboard/feedback")}
                     >

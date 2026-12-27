@@ -11,9 +11,15 @@
 import React from "react";
 import { Button } from "@/components/ui/buttons";
 import { AthletePageLoading } from "@/components/athlete/AthletePageLoading";
-import { AthleteSessionRegistrationAlerts } from "@/components/athlete/sessions/AthleteSessionRegistrationAlerts";
+import { AthleteBackButton } from "@/components/athlete/feedback/AthleteBackButton";
+import { AthleteQueryErrorState } from "@/components/athlete/feedback/AthleteQueryErrorState";
+import { ATHLETE_QUERY_ERROR_COPY } from "@/components/athlete/feedback/athleteQueryErrorPresentation";
 import { OfflineSessionBadge } from "@/components/athlete/OfflineSessionBadge";
 import { ATHLETE_PRIMARY_CTA } from "@/components/athlete/account/athleteSettingsPresentation";
+import {
+    ATHLETE_REGISTRATION_PROGRESS_ERROR_BODY,
+    ATHLETE_REGISTRATION_PROGRESS_ERROR_TITLE,
+} from "@/components/athlete/sessions/athleteSessionRegistrationPresentation";
 import { ATHLETE_PAGE_X } from "@/components/athlete/layout/athleteLayoutClasses";
 import { cn } from "@/lib/utils";
 
@@ -84,9 +90,7 @@ export function resolveAthleteSessionRunGate({
                 <Button variant="primary" className={ATHLETE_PRIMARY_CTA} onClick={onOpenManualLog}>
                     Ir a registro manual
                 </Button>
-                <Button variant="secondary" onClick={goBack}>
-                    Volver
-                </Button>
+                <AthleteBackButton onClick={goBack} />
             </div>
         );
     }
@@ -97,19 +101,16 @@ export function resolveAthleteSessionRunGate({
 
     if (runProgressFetchError || loadError) {
         return (
-            <div className={cn("mx-auto max-w-lg space-y-4 pb-24 pt-4", ATHLETE_PAGE_X)}>
-                <AthleteSessionRegistrationAlerts
-                    showClosed={false}
-                    showProgressError
-                    onRetryProgress={() => {
-                        if (runProgressFetchError) refetchRunProgress();
-                        if (loadError) retryLoad();
-                    }}
-                />
-                <Button variant="secondary" onClick={onOpenPreview}>
-                    Volver a la sesión
-                </Button>
-            </div>
+            <AthleteQueryErrorState
+                title={ATHLETE_REGISTRATION_PROGRESS_ERROR_TITLE}
+                body={ATHLETE_REGISTRATION_PROGRESS_ERROR_BODY}
+                onRetry={() => {
+                    if (runProgressFetchError) refetchRunProgress();
+                    if (loadError) retryLoad();
+                }}
+                onBack={onOpenPreview}
+                backLabel={ATHLETE_QUERY_ERROR_COPY.runBack}
+            />
         );
     }
 
@@ -126,9 +127,7 @@ export function resolveAthleteSessionRunGate({
                         ? "Esta sesión no tiene ejercicios configurados todavía."
                         : "Sin conexión y sin datos guardados de esta sesión. Conéctate para cargarla."}
                 </p>
-                <Button variant="secondary" onClick={goBack}>
-                    Volver
-                </Button>
+                <AthleteBackButton onClick={goBack} />
             </div>
         );
     }

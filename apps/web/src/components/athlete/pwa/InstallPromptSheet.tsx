@@ -184,7 +184,7 @@ export const InstallPromptSheet: React.FC<InstallPromptSheetProps> = ({
                                 </Button>
                                 <Button
                                     type="button"
-                                    variant="secondary"
+                                    variant="ghost-primary"
                                     className="min-h-touch-athlete w-full"
                                     onClick={onClose}
                                 >

@@ -1,12 +1,13 @@
 /**
  * AthleteProgressSectionError.tsx — Aviso de sección secundaria con reintento.
+ * Contexto: Alert inline; Reintentar ghost-primary (DESIGN_PREMIUM §5.2).
  * @author Frontend Team
  * @since v1.0.3
  */
 
 import React from "react";
 import { Alert } from "@/components/ui/feedback";
-import { Button } from "@/components/ui/buttons";
+import { AthleteAlertRetryButton } from "@/components/athlete/feedback/AthleteAlertRetryButton";
 
 export interface AthleteProgressSectionErrorProps {
     title: string;
@@ -25,11 +26,7 @@ export const AthleteProgressSectionError: React.FC<AthleteProgressSectionErrorPr
             compact
             title={title}
             description={description}
-            action={
-                <Button type="button" variant="ghost" onClick={onRetry}>
-                    Reintentar
-                </Button>
-            }
+            action={<AthleteAlertRetryButton onRetry={onRetry} />}
         />
     );
 };

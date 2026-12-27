@@ -8,7 +8,8 @@ import { useAthleteContext } from "@nexia/shared/hooks/athlete/useAthleteContext
 import { useGetAthleteSessionsRegistrationMetaQuery } from "@nexia/shared/api/athleteApi";
 import { AthletePageLoading } from "@/components/athlete/AthletePageLoading";
 import { AthleteEmptyState } from "@/components/athlete/empty/AthleteEmptyState";
-import { Alert } from "@/components/ui/feedback";
+import { AthleteQueryErrorState } from "@/components/athlete/feedback/AthleteQueryErrorState";
+import { ATHLETE_QUERY_ERROR_COPY } from "@/components/athlete/feedback/athleteQueryErrorPresentation";
 import { PullToRefresh } from "@/components/ui/layout/PullToRefresh";
 import { ATHLETE_PAGE } from "@/components/athlete/layout/athleteLayoutClasses";
 import { ATHLETE_AGENDA_PAGE, ATHLETE_AGENDA_WEEK_HEADING } from "@/components/athlete/athleteAgendaPresentation";
@@ -31,7 +32,12 @@ const AGENDA_SCROLL_KEY = "nexia_athlete_agenda_scroll_y";
 
 export const AthleteAgendaPage: React.FC = () => {
     const navigate = useNavigate();
-    const { clientId, isLoading: profileLoading, isError: profileError } = useAthleteContext();
+    const {
+        clientId,
+        isLoading: profileLoading,
+        isError: profileError,
+        refetch: refetchProfile,
+    } = useAthleteContext();
     const [filter, setFilter] = useState<AthleteAgendaFilter>("all");
     const [appointmentSheet, setAppointmentSheet] = useState<CalendarEvent | null>(null);
 
@@ -109,25 +115,28 @@ export const AthleteAgendaPage: React.FC = () => {
 
     if (profileError || !clientId) {
         return (
-            <div className={cn(ATHLETE_PAGE, "px-4 pt-4")}>
-                <Alert
-                    variant="error"
-                    title="No pudimos cargar tu perfil"
-                    description="Comprueba tu conexión e inténtalo de nuevo."
-                />
-            </div>
+            <AthleteQueryErrorState
+                title={ATHLETE_QUERY_ERROR_COPY.agendaProfile.title}
+                body={ATHLETE_QUERY_ERROR_COPY.agendaProfile.body}
+                onRetry={() => {
+                    void refetchProfile();
+                }}
+                onBack={() => navigate("/dashboard")}
+            />
         );
     }
 
     if (isError) {
         return (
-            <div className={cn(ATHLETE_PAGE, "px-4 pt-4")}>
-                <Alert
-                    variant="error"
-                    title="No pudimos cargar tu agenda"
-                    description="Comprueba tu conexión e inténtalo de nuevo."
-                />
-            </div>
+            <AthleteQueryErrorState
+                title={ATHLETE_QUERY_ERROR_COPY.agenda.title}
+                body={ATHLETE_QUERY_ERROR_COPY.agenda.body}
+                onRetry={() => {
+                    void refetchEvents();
+                    void refetchSessions();
+                }}
+                onBack={() => navigate("/dashboard")}
+            />
         );
     }
 

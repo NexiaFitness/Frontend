@@ -129,8 +129,8 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                 </p>
                 {onRetryProgress ? (
                     <Button
-                        variant="secondary"
-                        className="mt-4 min-h-touch-athlete w-full"
+                        variant="primary"
+                        className={cn("mt-4", ATHLETE_PRIMARY_CTA)}
                         onClick={() => onRetryProgress()}
                     >
                         Reintentar
@@ -184,7 +184,7 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                     </Button>
                     {block.hasRegisterableSteps ? (
                         <Button
-                            variant="secondary"
+                            variant="ghost-primary"
                             className="min-h-touch-athlete w-full"
                             onClick={() => void onMarkNotPerformed()}
                             disabled={isSaving}

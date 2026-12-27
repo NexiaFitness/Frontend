@@ -38,6 +38,7 @@ export interface AthletePlanViewModel {
 export interface AthletePlanData extends AthletePlanViewModel {
     isLoading: boolean;
     isError: boolean;
+    refetch: () => void;
 }
 
 export function useAthletePlan(): AthletePlanData {
@@ -50,6 +51,7 @@ export function useAthletePlan(): AthletePlanData {
         data: summary,
         isLoading: summaryLoading,
         isError,
+        refetch,
     } = useGetClientTrainingPlanSummaryQuery(
         { clientId: clientId ?? 0, year },
         { skip: !clientId }
@@ -99,5 +101,6 @@ export function useAthletePlan(): AthletePlanData {
         monthQualities,
         isLoading: profileLoading || summaryLoading || monthlyLoading || sessionsLoading,
         isError,
+        refetch,
     };
 }

@@ -59,6 +59,10 @@ describe("resolveAthleteSessionRunGate", () => {
             runProgressFetchError: true,
         });
         expect(screen.getByText(/No pudimos cargar tu registro/i)).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /Reintentar/i })).toBeInTheDocument();
+        expect(
+            screen.getByRole("button", { name: /Volver a la sesión/i })
+        ).toBeInTheDocument();
         expect(
             screen.queryByText(/Sin conexión para reanudar el guiado/i)
         ).not.toBeInTheDocument();
@@ -76,6 +80,7 @@ describe("resolveAthleteSessionRunGate", () => {
             screen.getByText(/Sin conexión para reanudar el guiado/i)
         ).toBeInTheDocument();
         expect(screen.getByRole("button", { name: /Ir a registro manual/i })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /^Volver$/i })).toBeInTheDocument();
         expect(screen.queryByText(/No pudimos cargar tu registro/i)).not.toBeInTheDocument();
     });
 
