@@ -316,10 +316,7 @@ export const CreateSession: React.FC<CreateSessionProps> = ({ clientIdProp, back
     const canSubmit = (): boolean => {
         setFormErrors({});
         if (clientPlanMismatch) {
-            showError(
-                "El cliente de la URL no corresponde al plan indicado. Corrige la entrada o vuelve a la planificación del cliente correcto.",
-                6000,
-            );
+            showError(SESSION_EDITOR_COPY.clientPlanMismatch, 6000);
             return false;
         }
         if (!trainerId || !effectiveClientId) {
@@ -463,10 +460,7 @@ export const CreateSession: React.FC<CreateSessionProps> = ({ clientIdProp, back
 
                     {clientPlanMismatch ? (
                         <Alert variant="error">
-                            El enlace mezcla clientes distintos (cliente {clientPlanContext.queryClientId}, plan
-                            del cliente {clientPlanContext.planClientId}). No se puede crear la sesión hasta
-                            corregir el contexto. Vuelve a Planificación y usa «Crear sesión» desde la fase, o
-                            abre create-session solo con el planId correcto.
+                            {SESSION_EDITOR_COPY.clientPlanMismatch}
                         </Alert>
                     ) : null}
 

@@ -12,7 +12,7 @@ import {
     SESSION_PROGRAMMING_FIELD_CONTROL,
     SESSION_PROGRAMMING_FIELD_ERROR,
 } from "@/components/sessionProgramming/sessionProgrammingPresentation";
-import { SESSION_EDITOR_LABEL } from "@/components/sessionProgramming/editor/sessionEditorPresentation";
+import { SESSION_EDITOR_COPY, SESSION_EDITOR_LABEL } from "@/components/sessionProgramming/editor/sessionEditorPresentation";
 
 export interface SessionMadridTimeFieldProps {
     dateKey: string;
@@ -31,7 +31,7 @@ export const SessionMadridTimeField: React.FC<SessionMadridTimeFieldProps> = ({
             <span className={SESSION_EDITOR_LABEL}>Hora (opcional)</span>
             <div className={SESSION_PROGRAMMING_FIELD_CONTROL}>
                 <TimePickerButton
-                    label="Sin hora fijada"
+                    label={SESSION_EDITOR_COPY.noTime}
                     value={value}
                     onChange={onChange}
                     aria-label="Hora de la sesión"

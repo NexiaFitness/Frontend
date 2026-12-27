@@ -46,6 +46,9 @@ export const BLOCK_LEVEL_METER_INLINE_NAME_CLASS = "text-[13px] font-medium text
 /** La zona que se puede arrastrar mide 44 px en táctil; la pista sigue fina. */
 export const BLOCK_LEVEL_METER_RANGE_WRAP_INLINE = "relative h-11 w-full lg:h-8";
 
+export const BLOCK_LEVEL_METER_RANGE_INLINE =
+    "h-full rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+
 /** Raya de referencia: sobresale de la pista para verse también bajo el relleno. */
 export const BLOCK_LEVEL_METER_MARK_CLASS = cn(
     "pointer-events-none absolute top-1/2 z-0 h-4 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full",

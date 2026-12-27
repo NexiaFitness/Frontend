@@ -148,8 +148,11 @@ export const EditSession: React.FC = () => {
         periodBlockId: session?.period_block_id,
     });
 
-    // D-BLQ-3: foto fija; solo se rellena de nuevo si cambia la fecha y no se tocó la carga.
-    const shouldApplyDayLoad = shouldReapplyPlannedLoadPrefill(isLoadTouched, originalSessionDate, form.sessionDate);
+    // D-BLQ-3: foto fija; solo se rellena si no hay carga guardada o si cambia la fecha sin haberla tocado.
+    const hasSavedLoad = session?.planned_volume != null || session?.planned_intensity != null;
+    const shouldApplyDayLoad =
+        (originalSessionDate != null && !hasSavedLoad && !isLoadTouched) ||
+        shouldReapplyPlannedLoadPrefill(isLoadTouched, originalSessionDate, form.sessionDate);
     const { volume: dayVolume, intensity: dayIntensity, isLoading: isLoadingLoad } = dayPlan.load;
     useEffect(() => {
         if (!shouldApplyDayLoad || isLoadingLoad) return;
@@ -157,7 +160,7 @@ export const EditSession: React.FC = () => {
     }, [shouldApplyDayLoad, isLoadingLoad, dayVolume, dayIntensity, fillForm]);
 
     /** Fuera del plan y sin carga guardada: sigue sin carga salvo que el entrenador la fije. */
-    const savesPlannedLoad = !isStandaloneSession || isLoadTouched || session?.planned_volume != null;
+    const savesPlannedLoad = !isStandaloneSession || isLoadTouched || hasSavedLoad;
 
     const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 

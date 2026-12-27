@@ -20,6 +20,7 @@ import {
     NEXIA_GOAL_TILE_FILL,
     NEXIA_GOAL_TILE_LABEL,
     NEXIA_GOAL_TILE_NOTE,
+    NEXIA_GOAL_TILE_ROW,
     NEXIA_GOAL_TILE_VALUE,
     nexiaGoalTileClass,
     nexiaGoalTileToneClass,
@@ -58,16 +59,16 @@ export const NexiaGoalTile: React.FC<NexiaGoalTileProps> = ({
             </span>
         ) : null}
         <span className={NEXIA_GOAL_TILE_BODY}>
-            <span className={NEXIA_GOAL_TILE_LABEL}>
-                {label}
-                {note ? <span className={NEXIA_GOAL_TILE_NOTE}>{note}</span> : null}
+            <span className={NEXIA_GOAL_TILE_ROW}>
+                <span className={NEXIA_GOAL_TILE_LABEL}>{label}</span>
+                {value ? (
+                    <span className={cn(NEXIA_GOAL_TILE_VALUE, nexiaGoalTileToneClass(isDone))} aria-hidden>
+                        {value}
+                    </span>
+                ) : null}
+                <span className="sr-only">{`: ${statusText}`}</span>
             </span>
-            {value ? (
-                <span className={cn(NEXIA_GOAL_TILE_VALUE, nexiaGoalTileToneClass(isDone))} aria-hidden>
-                    {value}
-                </span>
-            ) : null}
-            <span className="sr-only">{`: ${statusText}`}</span>
+            {note ? <span className={NEXIA_GOAL_TILE_NOTE}>{note}</span> : null}
         </span>
     </li>
 );

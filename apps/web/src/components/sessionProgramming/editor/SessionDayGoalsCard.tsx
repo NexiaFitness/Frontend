@@ -14,7 +14,6 @@ import React from "react";
 import { TriangleAlert } from "lucide-react";
 import type { SessionDayGoals } from "@nexia/shared/training/sessionDayGoals";
 import type { VolumeNotesOut } from "@nexia/shared/types/sessionLoad";
-import { VOLUME_DAY_METHOD_NOTE } from "@nexia/shared/training/weeklyVolumePanelPresentation";
 import { Button } from "@/components/ui/buttons";
 import { Alert, LoadingSpinner } from "@/components/ui/feedback";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
@@ -87,7 +86,7 @@ const Muscles: React.FC<Pick<SessionDayGoalsCardProps, "goals" | "volumeNotes">>
             ) : null}
             {support ? (
                 <p className={SESSION_EDITOR_MUTED}>
-                    {`${SESSION_EDITOR_COPY.support}: ${support}. ${VOLUME_DAY_METHOD_NOTE}`}
+                    {`${SESSION_EDITOR_COPY.support}: ${support}. ${SESSION_EDITOR_COPY.supportNote}`}
                 </p>
             ) : null}
             <VolumeNotesBlock notes={volumeNotes} />

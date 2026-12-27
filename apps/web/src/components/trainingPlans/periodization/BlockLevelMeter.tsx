@@ -19,6 +19,7 @@ import {
     BLOCK_LEVEL_METER_PREFIX_CLASS,
     BLOCK_LEVEL_METER_QUALITATIVE_CLASS,
     BLOCK_LEVEL_METER_RANGE_WRAP,
+    BLOCK_LEVEL_METER_RANGE_INLINE,
     BLOCK_LEVEL_METER_RANGE_WRAP_INLINE,
     BLOCK_LEVEL_METER_VALUE_CLASS,
     blockLevelMeterMarkStyle,
@@ -115,7 +116,7 @@ export const BlockLevelMeter: React.FC<BlockLevelMeterProps> = ({
                 className={cn(
                     blockLevelMeterRangeClass(resolvedTone),
                     "relative z-[1]",
-                    isInline && "h-full",
+                    isInline && BLOCK_LEVEL_METER_RANGE_INLINE,
                 )}
                 style={{ background: "transparent" }}
                 aria-label={meterAriaLabel}

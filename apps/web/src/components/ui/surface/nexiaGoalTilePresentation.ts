@@ -36,11 +36,12 @@ export const NEXIA_GOAL_TILE_CHECK = cn(
     "relative flex w-9 shrink-0 items-center justify-center border-r border-inherit",
 );
 
-export const NEXIA_GOAL_TILE_BODY =
-    "relative flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-1.5";
+export const NEXIA_GOAL_TILE_BODY = "relative flex min-w-0 flex-1 flex-col justify-center px-3 py-1.5";
+
+export const NEXIA_GOAL_TILE_ROW = "flex min-w-0 items-center justify-between gap-2";
 
 export const NEXIA_GOAL_TILE_LABEL =
-    "min-w-0 break-words text-[13px] font-medium leading-tight text-foreground";
+    "min-w-0 break-words text-[13px] font-medium leading-tight text-foreground first-letter:uppercase";
 
 export const NEXIA_GOAL_TILE_VALUE = "shrink-0 text-[13px] font-semibold tabular-nums";
 

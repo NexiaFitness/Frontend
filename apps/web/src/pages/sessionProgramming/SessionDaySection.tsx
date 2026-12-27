@@ -63,7 +63,7 @@ export const SessionDaySection: React.FC<SessionDaySectionProps> = ({
         <SessionDayGoalsCard
             sessionDate={form.sessionDate}
             followsPlan={followsPlan}
-            hasPhase={dayPlan.day != null}
+            hasPhase={dayPlan.day != null && !dayPlan.structureGap?.show}
             goals={dayPlan.goals}
             volumeNotes={dayPlan.volume.volumeNotes}
             qualities={dayPlan.qualities}

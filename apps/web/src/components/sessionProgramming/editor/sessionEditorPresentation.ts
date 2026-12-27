@@ -53,6 +53,7 @@ export const SESSION_EDITOR_COPY = {
     goalsErrorHint: "Lo que has montado sigue aquí.",
     retry: "Reintentar",
     support: "Apoyo",
+    supportNote: "Cada serie de apoyo vale media: suma en la semana, no en las casillas.",
     extraWork: "También trabaja",
     over: "Por encima del objetivo",
     load: "Carga de la sesión",
@@ -70,6 +71,8 @@ export const SESSION_EDITOR_COPY = {
     noPlanBody: "Puedes montar la sesión igualmente. No habrá patrones ni objetivos.",
     createPlan: "Crear plan",
     planError: "No se ha podido leer el plan de este enlace. Vuelve e inténtalo de nuevo.",
+    clientPlanMismatch:
+        "El plan de este enlace es de otro cliente. Vuelve a Planificación y crea la sesión desde su fase.",
     clientTitle: "Elige a quién es la sesión",
     clientHint: "Al elegirlo se carga lo que le toca ese día.",
     chooseClient: "Elegir cliente",
@@ -96,7 +99,7 @@ export const SESSION_EDITOR_TITLE = cn(
 );
 export const SESSION_EDITOR_TITLE_NAME = "text-primary";
 export const SESSION_EDITOR_CONTEXT = "mt-1 text-[13px] leading-snug text-muted-foreground";
-export const SESSION_EDITOR_CHANGE_CLIENT = "-ml-3 min-h-touch lg:min-h-0";
+export const SESSION_EDITOR_CHANGE_CLIENT = "-ml-3 mt-1 min-h-touch lg:min-h-0";
 
 /* Tarjetas. */
 export const SESSION_EDITOR_CARD = cn(NEXIA_GLASS_CARD, NEXIA_GLASS_CARD_DESKTOP, "relative p-4 sm:p-5");
@@ -113,6 +116,8 @@ export const SESSION_EDITOR_DATA_TOGGLE_LABEL = "shrink-0 text-sm font-medium te
 export const SESSION_EDITOR_DATA_GRID = cn(
     "grid grid-cols-2 gap-x-3 gap-y-3",
     "sm:grid-cols-4 lg:grid-cols-[minmax(0,2.2fr)_repeat(4,minmax(0,1fr))]",
+    // En móvil todos los campos miden lo mismo que el selector de hora: 44 px.
+    "max-sm:[&_input]:min-h-touch max-sm:[&_button[aria-haspopup]]:min-h-touch",
 );
 export const SESSION_EDITOR_DATA_GRID_OPEN = "mt-3 border-t border-border/60 pt-3 sm:mt-0 sm:border-0 sm:pt-0";
 export const SESSION_EDITOR_DATA_GRID_CLOSED = "hidden sm:grid";
