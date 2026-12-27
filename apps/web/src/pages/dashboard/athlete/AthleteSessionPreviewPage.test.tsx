@@ -250,12 +250,13 @@ describe("AthleteSessionPreviewPage planned load (AGENDA spec)", () => {
 });
 
 describe("AthleteSessionPreviewPage registro FE-9", () => {
-    it("registro cerrado deshabilita Empezar entrenamiento", () => {
+    it("registro cerrado: lo dice y no ofrece empezar", () => {
         sessionLogMock.registrationEditable = false;
         renderPage();
+        expect(screen.getByText("Registro cerrado")).toBeInTheDocument();
         expect(
-            screen.getByRole("button", { name: /Empezar entrenamiento/i })
-        ).toBeDisabled();
+            screen.queryByRole("button", { name: /Empezar entrenamiento/i })
+        ).not.toBeInTheDocument();
     });
 
     it("sesión completada con bloques pendientes muestra Completar registro, no solo feedback", () => {

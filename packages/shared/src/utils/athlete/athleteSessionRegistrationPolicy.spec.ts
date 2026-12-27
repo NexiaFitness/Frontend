@@ -1,12 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-    ATHLETE_REGISTRATION_EDIT_DAYS,
-    daysAfterSessionDate,
     isAthleteSessionRegistrationEditable,
     resolveAthleteSessionListRegistrationCue,
     resolveAthleteSessionRegistrationEditable,
     shouldFetchAthleteSessionLogProgress,
 } from "./athleteSessionRegistrationPolicy";
+import { ATHLETE_REGISTRATION_EDIT_DAYS, daysAfterSessionDate } from "./athleteSessionUtils";
 import type { TrainingSession } from "../../types/trainingSessions";
 import type { AthleteRunSessionRegistrationMetaRow } from "../../types/athleteRunProgress";
 

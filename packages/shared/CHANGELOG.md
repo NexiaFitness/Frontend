@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 10.7.1 — 2026-12-27
+
+### Fixed
+
+- `getSessionStatusLabel`: pasado el plazo de 7 días dice «Sin registrar» y no «Pendiente de registro», que ya no se puede hacer. `ATHLETE_REGISTRATION_EDIT_DAYS` y `daysAfterSessionDate` viven en `athleteSessionUtils`.
+
 ## 10.7.0 — 2026-12-27
 
 ### Added

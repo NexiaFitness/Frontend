@@ -142,6 +142,9 @@ describe("partial session completion (F3c-FE-02)", () => {
         expect(getSessionStatusLabel(skippedOther, today)).toBe("Omitida");
         expect(getSessionStatusLabel(plannedOther, today)).toBe("Programada");
         expect(getSessionStatusLabel(plannedPast, today)).toBe("Pendiente de registro");
+        expect(
+            getSessionStatusLabel({ ...plannedPast, session_date: "2025-01-01" }, today)
+        ).toBe("Sin registrar");
         expect(getSessionStatusLabel(modifiedToday, today)).toBe("Hoy");
         expect(getSessionStatusLabel(archivedOther, today)).toBe("Archivada");
     });

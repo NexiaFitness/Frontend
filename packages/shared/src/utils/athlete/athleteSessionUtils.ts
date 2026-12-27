@@ -1,6 +1,7 @@
 /**
  * athleteSessionUtils.ts — Utilidades de fechas y sesiones para portal atleta.
  * Contexto: portal atleta F0, sin DOM.
+ * Notas: >400 líneas por cohesión: fechas, estado y etiquetas de la misma sesión.
  * Contratos: agent.md, 09_UX_VISTAS
  * @author Frontend Team
  * @since v6.1.0
@@ -53,6 +54,17 @@ export function toLocalDateKey(date: Date): string {
 export function parseSessionDateLocal(sessionDate: string): Date {
     const [y, m, d] = sessionDate.split("-").map(Number);
     return new Date(y, m - 1, d);
+}
+
+/** Días que el atleta puede registrar o corregir después de la fecha (paridad backend). */
+export const ATHLETE_REGISTRATION_EDIT_DAYS = 7;
+
+export function daysAfterSessionDate(sessionDate: string, today = new Date()): number {
+    const sessionDay = parseSessionDateLocal(sessionDate);
+    const todayStart = new Date(today);
+    todayStart.setHours(0, 0, 0, 0);
+    sessionDay.setHours(0, 0, 0, 0);
+    return Math.round((todayStart.getTime() - sessionDay.getTime()) / (24 * 60 * 60 * 1000));
 }
 
 export function isSameLocalDay(a: Date, b: Date): boolean {
@@ -306,10 +318,9 @@ export function getSessionStatusLabel(session: TrainingSession, today = new Date
     if (session.status === "archived") return "Archivada";
     if (isSessionToday(session, today)) return "Hoy";
     if (session.session_date && session.status === "planned") {
-        const sessionDay = parseSessionDateLocal(session.session_date);
-        const todayStart = new Date(today);
-        todayStart.setHours(0, 0, 0, 0);
-        if (sessionDay < todayStart) return "Pendiente de registro";
+        const daysAfter = daysAfterSessionDate(session.session_date, today);
+        if (daysAfter > ATHLETE_REGISTRATION_EDIT_DAYS) return "Sin registrar";
+        if (daysAfter > 0) return "Pendiente de registro";
     }
     return "Programada";
 }

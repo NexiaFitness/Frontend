@@ -4,17 +4,7 @@
 
 import type { TrainingSession } from "../../types/trainingSessions";
 import type { AthleteRunSessionRegistrationMetaRow } from "../../types/athleteRunProgress";
-import { parseSessionDateLocal, toLocalDateKey } from "./athleteSessionUtils";
-
-export const ATHLETE_REGISTRATION_EDIT_DAYS = 7;
-
-export function daysAfterSessionDate(sessionDate: string, today = new Date()): number {
-    const sessionDay = parseSessionDateLocal(sessionDate);
-    const todayStart = new Date(today);
-    todayStart.setHours(0, 0, 0, 0);
-    sessionDay.setHours(0, 0, 0, 0);
-    return Math.round((todayStart.getTime() - sessionDay.getTime()) / (24 * 60 * 60 * 1000));
-}
+import { ATHLETE_REGISTRATION_EDIT_DAYS, daysAfterSessionDate } from "./athleteSessionUtils";
 
 export function isAthleteSessionRegistrationEditable(
     sessionDate: string | null | undefined,

@@ -417,7 +417,8 @@ export const AthleteSessionPreviewPage: React.FC = () => {
                 )}
             </div>
 
-            <AthleteFixedFooter size="single">
+            {/* Plazo cerrado: ningún botón volvería a activarse. */}
+            {showRegistrationClosed && session.status !== "completed" ? null : <AthleteFixedFooter size="single">
                 {showCompletedFeedbackFooter ? (
                     <Button
                         variant="primary"
@@ -513,7 +514,7 @@ export const AthleteSessionPreviewPage: React.FC = () => {
                         ) : null}
                     </div>
                 )}
-            </AthleteFixedFooter>
+            </AthleteFixedFooter>}
 
             <AthleteSessionLogBlockSheet
                 isOpen={sessionLog.activeBlock != null}
