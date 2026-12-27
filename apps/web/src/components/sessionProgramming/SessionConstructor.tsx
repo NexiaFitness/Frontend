@@ -113,7 +113,7 @@ export const SessionConstructor: React.FC<SessionConstructorProps> = ({
                             setType: head.setType,
                         })
                     }
-                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-primary/80 transition-colors hover:bg-primary/10 hover:text-primary"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-primary/80 lg:min-h-0 transition-colors hover:bg-primary/10 hover:text-primary"
                 >
                     <Plus className="h-3 w-3" aria-hidden />
                     Añadir ejercicio
@@ -121,7 +121,7 @@ export const SessionConstructor: React.FC<SessionConstructorProps> = ({
                 <button
                     type="button"
                     onClick={() => requestRemove(blockRows)}
-                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-destructive/75 transition-colors hover:bg-destructive/10 hover:text-destructive"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-destructive/75 lg:min-h-0 transition-colors hover:bg-destructive/10 hover:text-destructive"
                 >
                     <Trash2 className="h-3 w-3" aria-hidden />
                     Eliminar ejercicio

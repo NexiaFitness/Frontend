@@ -78,6 +78,7 @@ import {
     SESSION_PROGRAMMING_PAGE,
     SESSION_PROGRAMMING_STACK,
 } from "@/components/sessionProgramming/sessionProgrammingPresentation";
+import { ResourceQueryState } from "@/components/ui/feedback/ResourceQueryState";
 import { Button } from "@/components/ui/buttons";
 import { Alert, LoadingSpinner, useToast } from "@/components/ui/feedback";
 import { DiscardUnsavedChangesModal } from "@/components/ui/modals";
@@ -148,9 +149,12 @@ export const CreateSession: React.FC<CreateSessionProps> = ({ clientIdProp, back
     const effectiveClientId =
         clientPlanContext.status === "ready" ? clientPlanContext.effectiveClientId || null : null;
 
-    const { currentData: client, isLoading: isLoadingClient } = useGetClientQuery(effectiveClientId ?? 0, {
-        skip: !effectiveClientId,
-    });
+    const {
+        currentData: client,
+        isLoading: isLoadingClient,
+        error: clientError,
+        refetch: refetchClient,
+    } = useGetClientQuery(effectiveClientId ?? 0, { skip: !effectiveClientId });
     const { activeInjuries } = useClientInjuries({ clientId: effectiveClientId ?? 0 });
 
     const { form, fillForm, editForm, editLoad, applyBlockLoad, isLoadTouched, setIsLoadTouched, markEdited, leaveGuard } =
@@ -424,6 +428,18 @@ export const CreateSession: React.FC<CreateSessionProps> = ({ clientIdProp, back
                 <SessionEditorHeader title={SESSION_EDITOR_COPY.create} client={null} contextLine="" onBack={handleGoBack} />
                 <Alert variant="error" title={SESSION_EDITOR_COPY.planError} />
             </div>
+        );
+    }
+
+    // Sin permiso o sin cliente: no se deja montar una sesión que no se podrá guardar.
+    if (effectiveClientId && clientError && !client) {
+        return (
+            <ResourceQueryState
+                error={clientError}
+                resource="client"
+                onRetry={() => void refetchClient()}
+                fallbackPath="/dashboard/sessions"
+            />
         );
     }
 

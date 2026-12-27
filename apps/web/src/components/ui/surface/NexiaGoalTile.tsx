@@ -2,7 +2,7 @@
  * NexiaGoalTile.tsx — Celda de objetivo: se rellena al avanzar, verde al cumplirse, ámbar si se pasa.
  *
  * Contexto: única receta de «hecho» de la plataforma (fondo verde semitransparente, borde vivo,
- * sin brillo). Con `check` enseña un tick siempre visible: apagado si falta, verde si está.
+ * sin brillo). Con `check` enseña un círculo vacío si falta y un tick verde si está.
  * Notas de mantenimiento: es informativa. Sin clic, sin hover y sin cursor de mano; si algún día
  * hace falta pulsarla, que sea otro componente. El estado va también en texto oculto, no solo en
  * color. Se pinta como `li`: va dentro de una lista.
@@ -12,7 +12,7 @@
  */
 
 import React from "react";
-import { Check } from "lucide-react";
+import { Check, Circle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
     NEXIA_GOAL_TILE_BODY,
@@ -56,7 +56,7 @@ export const NexiaGoalTile: React.FC<NexiaGoalTileProps> = ({
         ) : null}
         {check ? (
             <span className={cn(NEXIA_GOAL_TILE_CHECK, nexiaGoalTileToneClass(state))} aria-hidden>
-                <Check className="size-4" />
+                {state === "pending" ? <Circle className="size-3.5" /> : <Check className="size-4" />}
             </span>
         ) : null}
         <span className={NEXIA_GOAL_TILE_BODY}>

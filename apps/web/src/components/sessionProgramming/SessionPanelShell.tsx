@@ -37,7 +37,7 @@ export const SessionPanelShell: React.FC<SessionPanelShellProps> = ({
             <div className={SESSION_PROGRAMMING_PANEL_HEADER}>
                 <div className="flex min-w-0 items-start justify-between gap-3">
                     <div className="min-w-0 space-y-1">
-                        <h3 className={cn(SESSION_PROGRAMMING_PANEL_TITLE, "truncate")}>{title}</h3>
+                        <h3 className={SESSION_PROGRAMMING_PANEL_TITLE}>{title}</h3>
                         {subtitle ? (
                             <p className={SESSION_PROGRAMMING_PANEL_SUBTITLE}>{subtitle}</p>
                         ) : null}
