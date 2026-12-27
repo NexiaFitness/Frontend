@@ -22,6 +22,7 @@ import {
     mergeClientPlansWithCommittedInstances,
     getMutationErrorMessage,
     resolveClientPlanningView,
+    trainingPlanUpcomingStart,
 } from "@nexia/shared";
 import { usePlanBlockAnalytics } from "@nexia/shared/hooks/training/usePlanBlockAnalytics";
 import {
@@ -370,6 +371,8 @@ export const ClientPlanningTab: React.FC<ClientPlanningTabProps> = ({
     const showNonActiveBanner =
         source === "focused" && (activePlan == null || activePlan.id !== plan.id);
 
+    const upcomingStart = activePlan == null ? trainingPlanUpcomingStart(plan) : null;
+
     const hasExecutionData =
         (plan.sessions_total ?? 0) > 0 || sessions.length > 0;
 
@@ -384,9 +387,13 @@ export const ClientPlanningTab: React.FC<ClientPlanningTabProps> = ({
         >
             {showNonActiveBanner && (
                 <Alert
-                    variant="warning"
+                    variant={upcomingStart ? "info" : "warning"}
                     className="text-sm"
-                    title="Este no es el plan activo"
+                    title={
+                        upcomingStart
+                            ? `Este plan empieza el ${upcomingStart}`
+                            : "Este no es el plan activo"
+                    }
                     description={
                         activePlan
                             ? "El cliente tiene otro plan en marcha."
@@ -399,7 +406,7 @@ export const ClientPlanningTab: React.FC<ClientPlanningTabProps> = ({
                             size="sm"
                             onClick={clearPlanQuery}
                         >
-                            Volver al plan activo
+                            {activePlan ? "Volver al plan activo" : "Ver sus planes"}
                         </Button>
                     }
                 />

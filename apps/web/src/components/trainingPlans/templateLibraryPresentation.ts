@@ -325,6 +325,8 @@ export const TEMPLATE_LEVEL_FILTER_OPTIONS = [
 
 export const PLANNING_LIBRARY_STATUS_BADGE: Record<string, string> = {
     active: "text-success",
+    operational: "text-success",
+    future: "text-primary",
     completed: "text-primary",
     paused: "text-warning",
     cancelled: "text-destructive",

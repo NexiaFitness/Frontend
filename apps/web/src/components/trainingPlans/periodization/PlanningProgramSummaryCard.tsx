@@ -7,13 +7,13 @@
 
 import React, { useMemo } from "react";
 import { Target } from "lucide-react";
+import { resolveTrainingPlanDisplayBadge, TRAINING_PLAN_STATUS_BADGE_CLASS } from "@nexia/shared";
 import type { ActivePlanByClientOut } from "@nexia/shared/types/training";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { cn } from "@/lib/utils";
 import { GOAL_LABEL_ES, toneFromGoal } from "@/components/trainingPlans/goalLabels";
 import { formatProgramDurationLabel } from "./planningShellUtils";
 import {
-    PLANNING_PLAN_STATUS_BADGE,
     PLANNING_PLAN_STATUS_BADGE_BASE,
     PLANNING_PROGRAM_GOAL_BADGE,
     PLANNING_PROGRAM_GOAL_BADGE_ICON,
@@ -28,13 +28,6 @@ import {
     PLANNING_PROGRAM_SUMMARY_TITLE,
     PLANNING_PROGRAM_SUMMARY_TITLE_ROW,
 } from "./planningShellPresentation";
-
-const STATUS_LABELS: Record<string, string> = {
-    active: "Activo",
-    completed: "Completado",
-    paused: "Pausado",
-    cancelled: "Cancelado",
-};
 
 function formatDateShort(dateStr: string): string {
     const [y, m, d] = dateStr.split("-").map(Number);
@@ -80,6 +73,7 @@ export const PlanningProgramSummaryCard: React.FC<PlanningProgramSummaryCardProp
     const goalLabel = GOAL_LABEL_ES[goalKey] ?? goalKey;
     const goalTone = toneFromGoal(goalKey);
     const planName = plan.display_name || plan.name;
+    const statusBadge = resolveTrainingPlanDisplayBadge(plan);
 
     const metaSegments = useMemo(() => {
         const parts: string[] = [];
@@ -121,11 +115,11 @@ export const PlanningProgramSummaryCard: React.FC<PlanningProgramSummaryCardProp
                     <span
                         className={cn(
                             PLANNING_PLAN_STATUS_BADGE_BASE,
-                            PLANNING_PLAN_STATUS_BADGE[plan.status] ??
+                            TRAINING_PLAN_STATUS_BADGE_CLASS[statusBadge.key] ??
                                 "border-border bg-muted/50 text-muted-foreground",
                         )}
                     >
-                        {STATUS_LABELS[plan.status] ?? plan.status}
+                        {statusBadge.label}
                     </span>
                 </div>
             </div>

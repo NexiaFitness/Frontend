@@ -22,6 +22,7 @@ import { ArrowLeft, Pencil } from "lucide-react";
 import type { TrainingPlan } from "@nexia/shared/types/training";
 import type { Client } from "@nexia/shared/types/client";
 import { getClientInitials } from "@nexia/shared";
+import { resolveTrainingPlanDisplayBadge, trainingPlanLifecycleBadgeClass } from "@nexia/shared";
 import { Button } from "@/components/ui/buttons";
 import { Textarea } from "@/components/ui/forms";
 import { ClientAvatar } from "@/components/ui/avatar";
@@ -44,20 +45,6 @@ interface TrainingPlanHeaderProps {
     onSaveDescriptionNote?: (text: string) => Promise<boolean>;
     isSavingDescription?: boolean;
 }
-
-const STATUS_LABELS: Record<string, string> = {
-    active: "Activo",
-    completed: "Completado",
-    paused: "Pausado",
-    cancelled: "Cancelado",
-};
-
-const STATUS_COLORS: Record<string, string> = {
-    active: "bg-success/10 text-success border border-success/30",
-    completed: "bg-primary/10 text-primary border border-primary/30",
-    paused: "bg-warning/10 text-warning border border-warning/30",
-    cancelled: "bg-destructive/10 text-destructive border border-destructive/30",
-};
 
 export const TrainingPlanHeader: React.FC<TrainingPlanHeaderProps> = ({
     plan,
@@ -93,10 +80,6 @@ export const TrainingPlanHeader: React.FC<TrainingPlanHeaderProps> = ({
         const months = Math.floor(weeks / 4);
         return `${months} ${months === 1 ? "mes" : "meses"}`;
     };
-
-    const statusColor =
-        STATUS_COLORS[plan.status] ?? "bg-muted text-muted-foreground border border-border";
-    const statusLabel = STATUS_LABELS[plan.status] ?? plan.status;
 
     const descTrimmed = (plan.description ?? "").trim();
     const hasDescription = Boolean(descTrimmed);
@@ -155,9 +138,9 @@ export const TrainingPlanHeader: React.FC<TrainingPlanHeaderProps> = ({
                     <div className="flex flex-wrap items-center gap-3 gap-y-2">
                         <h1 className={TRAINING_PLAN_HEADER_TITLE}>{plan.name}</h1>
                         <span
-                            className={`inline-flex shrink-0 px-2 py-1 rounded-full text-xs font-medium ${statusColor}`}
+                            className={trainingPlanLifecycleBadgeClass(plan)}
                         >
-                            {statusLabel}
+                            {resolveTrainingPlanDisplayBadge(plan).label}
                         </span>
 
                         <div className="ml-auto flex shrink-0 flex-row flex-wrap items-center gap-2">
@@ -218,7 +201,7 @@ export const TrainingPlanHeader: React.FC<TrainingPlanHeaderProps> = ({
                     <span className="block text-xs uppercase tracking-wide text-muted-foreground whitespace-nowrap">
                         Estado
                     </span>
-                    <p className="mt-0.5 font-medium text-foreground break-words">{statusLabel}</p>
+                    <p className="mt-0.5 font-medium text-foreground break-words">{resolveTrainingPlanDisplayBadge(plan).label}</p>
                 </div>
                 <div className="min-w-0 py-0.5 text-center">
                     <span className="block text-xs uppercase tracking-wide text-muted-foreground whitespace-nowrap">

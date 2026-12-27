@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/buttons";
 import { NexiaProgressBar } from "@/components/ui/progress";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { cn } from "@/lib/utils";
+import { resolveTrainingPlanDisplayBadge } from "@nexia/shared";
 import type { TrainingPlan } from "@nexia/shared/types/training";
 import type { Client } from "@nexia/shared/types/client";
 import { categoryChipsFromTrainingPlan } from "./goalLabels";
@@ -45,13 +46,6 @@ function formatPlanDateRange(startIso: string, endIso: string): string {
         d.toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
     return `${fmt(start)} – ${fmt(end)}`;
 }
-
-const PLAN_STATUS_LABEL: Record<string, string> = {
-    active: "Activo",
-    completed: "Completado",
-    paused: "Pausado",
-    cancelled: "Cancelado",
-};
 
 export interface TrainingPlanCardProps {
     plan: TrainingPlan;
@@ -111,15 +105,15 @@ export const TrainingPlanCard: React.FC<TrainingPlanCardProps> = ({
                 </span>
             );
         }
+        const badge = resolveTrainingPlanDisplayBadge(plan);
         const statusClass =
-            PLANNING_LIBRARY_STATUS_BADGE[plan.status] ?? PLANNING_LIBRARY_STATUS_BADGE.no_sessions;
-        const statusLabel = PLAN_STATUS_LABEL[plan.status] ?? plan.status;
+            PLANNING_LIBRARY_STATUS_BADGE[badge.key] ?? PLANNING_LIBRARY_STATUS_BADGE.no_sessions;
         return (
             <span className={cn("inline-flex shrink-0 items-center text-xs font-medium", statusClass)}>
-                {statusLabel}
+                {badge.label}
             </span>
         );
-    }, [plan.end_date, plan.status, sessionsCompleted, sessionsTotal]);
+    }, [plan, sessionsCompleted, sessionsTotal]);
 
     const displayName =
         clientDisplayName.trim() ||

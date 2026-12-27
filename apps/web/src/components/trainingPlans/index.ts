@@ -20,7 +20,6 @@ export { SelectClientModal, PlanOverlapModal } from "./modals";
 
 // Componentes existentes (Fase 1-2)
 export { TrainingPlanHeader } from "./TrainingPlanHeader";
-export { OverviewTab } from "./OverviewTab";
 export { MilestonesTab } from "./MilestonesTab";
 export { ChartsTab } from "./ChartsTab";
 export { SessionsTab } from "./SessionsTab";

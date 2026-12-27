@@ -3,13 +3,15 @@
  *
  * Contexto:
  * - lifecycle_status viene del backend en listados por client_id.
- * - operational = CURRENT (instancia comprometida que cubre hoy).
+ * - operational = instancia comprometida del cliente; puede no haber empezado todavía.
+ * - Un plan comprometido con inicio futuro no es «Activo»: dice cuándo empieza.
  *
  * @author Frontend Team
  * @since v6.4.0
  */
 
 import type { TrainingPlan } from "../types/training";
+import { businessTodayYmd } from "../utils/businessCalendar";
 
 export const TRAINING_PLAN_LIFECYCLE = {
     OPERATIONAL: "operational",
@@ -46,7 +48,7 @@ export const TRAINING_PLAN_STATUS_BADGE_CLASS: Record<string, string> = {
 };
 
 const LIFECYCLE_BADGES: Record<string, TrainingPlanDisplayBadge> = {
-    operational: { key: "operational", label: "Vigente" },
+    operational: { key: "operational", label: "Activo" },
     future: { key: "future", label: "Futuro" },
     past: { key: "past", label: "Completado" },
     completed: { key: "completed", label: "Completado" },
@@ -61,9 +63,32 @@ const STATUS_FALLBACK_BADGES: Record<string, TrainingPlanDisplayBadge> = {
     cancelled: { key: "cancelled", label: "Cancelado" },
 };
 
+export type TrainingPlanBadgeSource = Pick<TrainingPlan, "status" | "lifecycle_status"> & {
+    start_date?: string | null;
+};
+
+const NOT_STARTED_KEYS = new Set(["operational", "active", "future"]);
+
+/** Día y mes del inicio si el plan está comprometido y aún no ha empezado; si no, null. */
+export function trainingPlanUpcomingStart(
+    plan: TrainingPlanBadgeSource,
+    todayYmd: string = businessTodayYmd(),
+): string | null {
+    const key = (plan.lifecycle_status || plan.status || "").toLowerCase();
+    const start = plan.start_date?.slice(0, 10);
+    if (!start || start <= todayYmd || !NOT_STARTED_KEYS.has(key)) return null;
+    return new Date(`${start}T12:00:00`).toLocaleDateString("es-ES", {
+        day: "numeric",
+        month: "short",
+    });
+}
+
 export function resolveTrainingPlanDisplayBadge(
-    plan: Pick<TrainingPlan, "status" | "lifecycle_status">,
+    plan: TrainingPlanBadgeSource,
+    todayYmd?: string,
 ): TrainingPlanDisplayBadge {
+    const upcomingStart = trainingPlanUpcomingStart(plan, todayYmd);
+    if (upcomingStart) return { key: "future", label: `Empieza el ${upcomingStart}` };
     const lifecycle = plan.lifecycle_status?.toLowerCase();
     if (lifecycle && LIFECYCLE_BADGES[lifecycle]) {
         return LIFECYCLE_BADGES[lifecycle];
@@ -78,9 +103,7 @@ export function resolveTrainingPlanDisplayBadge(
 }
 
 /** Clase completa del badge (base + variante DESIGN.md) para un plan. */
-export function trainingPlanLifecycleBadgeClass(
-    plan: Pick<TrainingPlan, "status" | "lifecycle_status">,
-): string {
+export function trainingPlanLifecycleBadgeClass(plan: TrainingPlanBadgeSource): string {
     const badge = resolveTrainingPlanDisplayBadge(plan);
     const variant =
         TRAINING_PLAN_STATUS_BADGE_CLASS[badge.key] ??

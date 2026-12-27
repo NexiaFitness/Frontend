@@ -106,13 +106,6 @@ export const PLANNING_PLANS_HISTORY_TRIGGER = cn(
     "[&_svg]:text-primary",
 );
 
-export const PLANNING_PLAN_STATUS_BADGE: Record<string, string> = {
-    active: "border-success/30 bg-success/10 text-success",
-    completed: "border-primary/30 bg-primary/10 text-primary",
-    paused: "border-warning/30 bg-warning/10 text-warning",
-    cancelled: "border-destructive/30 bg-destructive/10 text-destructive",
-};
-
 export const PLANNING_PLAN_STATUS_BADGE_BASE = cn(
     "inline-flex shrink-0 items-center rounded-full border px-2.5 py-1",
     "text-xs font-semibold uppercase tracking-wide",

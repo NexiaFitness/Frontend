@@ -1,5 +1,15 @@
 # Changelog — @nexia/shared
 
+## 10.6.0 — 2026-12-27
+
+### Added
+
+- `trainingPlanUpcomingStart`: día de inicio de un plan comprometido que aún no ha empezado.
+
+### Changed
+
+- `resolveTrainingPlanDisplayBadge` acepta `start_date`: un plan con inicio futuro dice «Empieza el 28 dic» y no «Activo». `operational` se llama «Activo», como en el resto de la app.
+
 ## 10.5.0 — 2026-12-27
 
 ### Added
