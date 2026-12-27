@@ -11,28 +11,6 @@
 
 import type { StructureCoverage } from "./trainingAnalytics";
 
-/** Contexto capacidad → bloque → objetivo (GET /training-sessions/recommendations) */
-export interface VolumeIntensityContextDto {
-    client_capacity: {
-        volume_level_es: string;
-        max_sets: number;
-        min_sets: number | null;
-        based_on: Record<string, unknown>;
-    } | null;
-    block_modulation: {
-        volume_level: number;
-        volume_level_es: string;
-        intensity_level: number;
-        intensity_level_es: string;
-    };
-    result: {
-        weekly_target_sets: number | null;
-        daily_target_sets: number | null;
-        weekly_target_label: string | null;
-        daily_target_label: string | null;
-    };
-}
-
 /** Patrón de movimiento esperado para el día */
 export interface SessionDayMovementPattern {
     id: number;
@@ -70,10 +48,6 @@ export interface SessionDayRecommendations {
     planned_volume_scale: number;
     planned_intensity_scale: number;
     training_frequency: number;
-    weekly_volume_units: number;
-    weekly_volume_unit_type: string;
-    recommended_daily_volume_units: number;
-    recommended_daily_volume_scale: number;
     recommended_daily_intensity_scale: number;
     day_inherited: boolean;
     /** Origen de volumen/intensidad: block | week | month */
@@ -144,7 +118,6 @@ export interface SessionRecommendationsWithValues {
     axial_threshold?: number;
     client_has_injuries?: boolean;
     injury_regions?: string[];
-    volume_intensity_context?: VolumeIntensityContextDto;
 }
 
 export type SessionRecommendationsResponse =

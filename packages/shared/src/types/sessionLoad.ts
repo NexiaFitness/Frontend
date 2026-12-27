@@ -92,7 +92,7 @@ export interface SessionLoadDraftValidateIn {
     exclude_standalone_session_id?: number | null;
     include_standalone?: boolean;
     draft_exercises: SessionLoadDraftExerciseIn[];
-    /** Fase C: session volume slider 1-10. When set, backend returns hints. */
+    /** Nivel 1-10 de la sesión. Sin él, el del bloque. */
     volume_level?: number | null;
     session_date?: string | null;
 }
@@ -100,7 +100,7 @@ export interface SessionLoadDraftValidateIn {
 /** La semana ya tiene sus series, o lo de hoy está en otra sesión del mismo día. */
 export type TodayCovered = "week_complete" | "other_session_today";
 
-/** Respuesta: solo sumas; deficit/on_target/excess lo calcula el frontend (shared). */
+/** Sumas y objetivo de hoy. No trae juicio: cuántas series poner lo decide el entrenador. */
 export interface SessionLoadDraftRowOut {
     muscle_group_id: number;
     name_es: string;
@@ -131,21 +131,12 @@ export interface MissingDayPatternOut {
     ui_bucket: string;
 }
 
-/** Fase C: hint textual dinámico por grupo muscular. */
-export interface SessionLoadHintOut {
-    muscle_group_id: number;
-    name_es: string;
-    message: string;
-    severity: "info" | "warning" | "excess";
-}
-
 export interface SessionLoadDraftValidateOut {
     client_id: number;
     week_start: string;
     week_end: string;
     weekly_target: number;
     rows: SessionLoadDraftRowOut[];
-    hints: SessionLoadHintOut[];
     /** 1=lunes … 7=domingo. Ausente si el backend no lo manda. */
     session_weekday?: number | null;
     /** Patrones del día sin ejercicio en el borrador. Ausente = no pintar badges. */
