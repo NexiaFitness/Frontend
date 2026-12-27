@@ -254,7 +254,7 @@ export const CreateSession: React.FC<CreateSessionProps> = ({ clientIdProp, back
         if (!nameTouchedRef.current) fillForm({ sessionName: defaultSessionName });
     }, [effectiveClientId, defaultSessionName, fillForm]);
 
-    const { data: clientSessions } = useGetClientTrainingSessionsQuery(
+    const { currentData: clientSessions } = useGetClientTrainingSessionsQuery(
         { clientId: effectiveClientId ?? 0, skip: 0, limit: 1000 },
         { skip: !effectiveClientId },
     );
