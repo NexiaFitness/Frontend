@@ -5,7 +5,6 @@
 import React, { useMemo } from "react";
 import { useGetPhysicalQualitiesQuery } from "@nexia/shared/api/catalogsApi";
 import type { TrainingPlanDistributionItem } from "@nexia/shared/types/trainingAnalytics";
-import { athletePlanQualityDisplayName } from "@nexia/shared/utils/athlete/athletePlanViewUtils";
 import {
     getPhysicalQualityColor,
     resolvePhysicalQualitySlug,
@@ -30,11 +29,10 @@ export const AthletePlanQualitiesSection: React.FC<AthletePlanQualitiesSectionPr
             .map((q) => {
                 const slug = resolvePhysicalQualitySlug(q.name, catalog);
                 const color = getPhysicalQualityColor(slug);
-                const label = athletePlanQualityDisplayName(q.name);
                 return {
                     key: slug,
-                    label,
-                    shortLabel: label,
+                    label: q.name,
+                    shortLabel: q.name,
                     percentage: Math.round(q.percentage),
                     colorHex: color,
                 };

@@ -72,7 +72,7 @@ export const AthletePlanQualityFocusChart: React.FC<AthletePlanQualityFocusChart
         <AthleteProgressChartPanel
             label="Enfoque del mes"
             title="Distribución por cualidad"
-            subtitle="Porcentaje de días del mes con cada cualidad como foco principal."
+            subtitle="De los días del mes que tienen fase, en cuántos manda cada cualidad."
         >
             <ResponsiveContainer width="100%" height={ATHLETE_PROGRESS_CHART_HEIGHT}>
                 <BarChart data={chartData} margin={ATHLETE_CHART_MARGIN}>
@@ -123,7 +123,7 @@ export const AthletePlanQualityFocusChart: React.FC<AthletePlanQualityFocusChart
                                     active={active}
                                     label={row.label}
                                     value={`${row.percentage}%`}
-                                    valueLabel="Días del mes con este foco"
+                                    valueLabel="De los días con fase"
                                 />
                             );
                         }}

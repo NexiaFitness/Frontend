@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 12.0.0 — 2026-12-27
+
+### Removed
+
+- `athletePlanQualityDisplayName`: «Variedad» era el nombre de los días sin fase. El servidor ya no los cuenta (D-RS-13).
+
 ## 11.1.1 — 2026-12-27
 
 ### Fixed
