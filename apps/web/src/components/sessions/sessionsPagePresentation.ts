@@ -154,7 +154,9 @@ export const SESSIONS_PAGE_COPY = {
     searchSessions: "Buscar sesión o cliente...",
 } as const;
 
-export const SESSIONS_PAGE_TEMPLATE_ACTIONS = "relative z-[1] flex w-full shrink-0 gap-2 sm:w-auto";
+export const SESSIONS_PAGE_TEMPLATE_ACTIONS = "relative z-[1] flex w-full items-center shrink-0 gap-2 sm:w-auto";
+
+export const SESSIONS_PAGE_TEMPLATE_DELETE = "h-11 w-11 lg:h-9 lg:w-9";
 
 export const SESSION_TEMPLATES_COPY = {
     search: "Buscar plantilla por nombre o descripción...",

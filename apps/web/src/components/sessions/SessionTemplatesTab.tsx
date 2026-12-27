@@ -18,6 +18,7 @@ import {
     useGetSessionTemplatesQuery,
 } from "@nexia/shared/api/sessionProgrammingApi";
 import type { SessionTemplate } from "@nexia/shared/types/sessionProgramming";
+import { PeriodBlockIconButton } from "@/components/trainingPlans/periodization/PeriodBlockIconButton";
 import { Button } from "@/components/ui/buttons";
 import { EmptyState, LoadingSpinner, useToast } from "@/components/ui/feedback";
 import { Input } from "@/components/ui/forms";
@@ -38,6 +39,7 @@ import {
     SESSIONS_PAGE_SEARCH_WRAP,
     SESSIONS_PAGE_TEMPLATE_ACTIONS,
     SESSIONS_PAGE_TEMPLATE_CARD,
+    SESSIONS_PAGE_TEMPLATE_DELETE,
     SESSIONS_PAGE_TEMPLATE_META,
     SESSIONS_PAGE_TEMPLATE_TITLE,
     SESSIONS_PAGE_TOOLBAR,
@@ -167,15 +169,15 @@ export const SessionTemplatesTab: React.FC<SessionTemplatesTabProps> = ({ traine
                                     {SESSION_TEMPLATES_COPY.use}
                                 </Button>
                                 {trainerId != null && template.trainer_id === trainerId ? (
-                                    <Button
-                                        variant="outline-destructive"
-                                        size="sm"
+                                    <PeriodBlockIconButton
+                                        variant="delete"
+                                        className={SESSIONS_PAGE_TEMPLATE_DELETE}
                                         aria-label={`Eliminar plantilla ${template.name}`}
+                                        title={SESSION_TEMPLATES_COPY.deleteTitle}
                                         onClick={() => setToDelete(template)}
                                     >
-                                        <Trash2 className="size-3.5 shrink-0" aria-hidden />
-                                        {SESSION_TEMPLATES_COPY.delete}
-                                    </Button>
+                                        <Trash2 className="size-4 shrink-0" aria-hidden />
+                                    </PeriodBlockIconButton>
                                 ) : null}
                             </div>
                         </article>
