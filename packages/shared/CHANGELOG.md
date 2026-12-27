@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 13.1.0 — 2026-12-27
+
+### Added
+
+- `resolveSessionOutcome`: «Completado: 8 de 12 series» y el esfuerzo que dijo el atleta, o «Sin dato» (D-RS-8). `SessionExecutionSummary` trae `completed_units`, `planned_units`, `completion_units_label` y `reported_effort`.
+
 ## 13.0.0 — 2026-12-27
 
 ### Added

@@ -36,6 +36,8 @@ import {
     hasConfiguredTrainingDays,
     labelSessionType,
     resolveNextSessionScheduleDate,
+    resolveSessionOutcome,
+    type SessionOutcomeCopy,
 } from "@nexia/shared";
 import { useValidateSessionMutation } from "@nexia/shared/api/sessionValidationApi";
 
@@ -121,12 +123,11 @@ const SessionPlanSummaryCard: React.FC<{
         planned_duration: number | null;
         actual_duration: number | null;
         planned_intensity: number | null;
-        actual_intensity: number | null;
         planned_volume: number | null;
-        actual_volume: number | null;
         notes: string | null;
     };
-}> = ({ session }) => {
+    outcome: SessionOutcomeCopy | null;
+}> = ({ session, outcome }) => {
     const typeLabel = labelSessionType(session.session_type);
     const trainerNotes = stripLegacyCoherenceFromNotes(session.notes);
 
@@ -137,7 +138,7 @@ const SessionPlanSummaryCard: React.FC<{
                 <div className="min-w-0 space-y-1">
                     <p className={SESSION_REVIEW_SUMMARY_TITLE}>Resumen de sesión</p>
                     <p className={SESSION_REVIEW_SUMMARY_SUBTITLE}>
-                        Planificado vs. registrado en esta sesión
+                        {outcome ? "Lo programado y lo que se hizo" : "Lo programado para esta sesión"}
                     </p>
                 </div>
             </div>
@@ -158,13 +159,13 @@ const SessionPlanSummaryCard: React.FC<{
                         tone="intensity"
                         label="Intensidad"
                         planned={session.planned_intensity}
-                        actual={session.actual_intensity}
+                        outcome={outcome?.effort ?? null}
                     />
                     <LoadMetric
                         tone="volume"
                         label="Volumen"
                         planned={session.planned_volume}
-                        actual={session.actual_volume}
+                        outcome={outcome?.completed ?? null}
                     />
                 </div>
 
@@ -404,7 +405,7 @@ export const SessionReviewPage: React.FC = () => {
 
                 <CoherenceAlertsPanel warnings={coherenceWarnings} />
 
-                <SessionPlanSummaryCard session={session} />
+                <SessionPlanSummaryCard session={session} outcome={resolveSessionOutcome(executionSummary)} />
 
                 <SessionPhaseIntentMixPanel
                     report={effectiveCoherence?.coherence_report}

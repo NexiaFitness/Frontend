@@ -6,6 +6,7 @@ import type {
     ExercisePerformanceRecord,
     PerformanceSource,
 } from "./exercisePerformance";
+import type { PostSessionCompletionUnitsLabel } from "./trainingSessions";
 
 export type { ExercisePerformanceRecord, PerformanceSource } from "./exercisePerformance";
 export type {
@@ -103,6 +104,12 @@ export interface SessionExecutionSummary {
     has_executions: boolean;
     /** Same athlete-record rule the server uses for the B-33 409. */
     has_athlete_records: boolean;
+    /** Hecho de previsto, en la unidad de `completion_units_label`. */
+    completed_units?: number;
+    planned_units?: number;
+    completion_units_label?: PostSessionCompletionUnitsLabel;
+    /** Esfuerzo 1–10 que dijo el atleta; null si no dijo ninguno. */
+    reported_effort?: number | null;
     exercises: SessionExecutionExercise[];
     exercise_notes?: SessionExecutionExerciseNote[];
 }
