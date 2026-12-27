@@ -37,7 +37,6 @@ function gateProps(
         refetchRunProgress: vi.fn(),
         goBack: vi.fn(),
         onOpenPreview: vi.fn(),
-        onOpenManualLog: vi.fn(),
         ...overrides,
     };
 }
@@ -79,7 +78,10 @@ describe("resolveAthleteSessionRunGate", () => {
         expect(
             screen.getByText(/Sin conexión para reanudar el guiado/i)
         ).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: /Ir a registro manual/i })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /Reintentar/i })).toBeInTheDocument();
+        expect(
+            screen.queryByRole("button", { name: /Ir a registro manual/i })
+        ).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: /^Volver$/i })).toBeInTheDocument();
         expect(screen.queryByText(/No pudimos cargar tu registro/i)).not.toBeInTheDocument();
     });

@@ -1,8 +1,9 @@
 /**
  * AthleteSessionRunGate.tsx — Pantallas de espera, error y vacío del guiado.
  * Contexto: AthleteSessionRunPage. Extraído para que la página no supere 600 líneas.
- * Notas: sin red y sin progreso cacheado, el aviso I5 gana al error genérico de fetch;
- * el padre sigue orquestando el paso actual.
+ * Notas: sin red y sin progreso cacheado, el aviso I5 gana al error genérico de fetch.
+ * El registro manual también necesita ese progreso: I5 ofrece Reintentar y Volver.
+ * El padre sigue orquestando el paso actual.
  *
  * @author Frontend Team
  * @since v10.4.1
@@ -19,6 +20,9 @@ import { ATHLETE_PRIMARY_CTA } from "@/components/athlete/account/athleteSetting
 import {
     ATHLETE_REGISTRATION_PROGRESS_ERROR_BODY,
     ATHLETE_REGISTRATION_PROGRESS_ERROR_TITLE,
+    ATHLETE_RUN_OFFLINE_RESUME_BODY,
+    ATHLETE_RUN_OFFLINE_RESUME_RETRY,
+    ATHLETE_RUN_OFFLINE_RESUME_TITLE,
 } from "@/components/athlete/sessions/athleteSessionRegistrationPresentation";
 import { ATHLETE_PAGE_X } from "@/components/athlete/layout/athleteLayoutClasses";
 import { cn } from "@/lib/utils";
@@ -39,7 +43,6 @@ export interface AthleteSessionRunGateProps {
     refetchRunProgress: () => void;
     goBack: () => void;
     onOpenPreview: () => void;
-    onOpenManualLog: () => void;
 }
 
 export function resolveAthleteSessionRunGate({
@@ -58,7 +61,6 @@ export function resolveAthleteSessionRunGate({
     refetchRunProgress,
     goBack,
     onOpenPreview,
-    onOpenManualLog,
 }: AthleteSessionRunGateProps): React.ReactNode | "ready" {
     const offlineGuidedBlocked =
         !isOnline &&
@@ -80,15 +82,18 @@ export function resolveAthleteSessionRunGate({
                 <OfflineSessionBadge isOnline={isOnline} pendingCount={pendingCount} />
                 <div className="rounded-xl border border-border/60 bg-card/80 p-4" role="alert">
                     <p className="text-sm font-medium text-foreground">
-                        Sin conexión para reanudar el guiado
+                        {ATHLETE_RUN_OFFLINE_RESUME_TITLE}
                     </p>
                     <p className="mt-2 text-sm text-muted-foreground">
-                        Conéctate una vez para sincronizar el progreso de esta sesión, o registra
-                        manualmente lo que ya hiciste.
+                        {ATHLETE_RUN_OFFLINE_RESUME_BODY}
                     </p>
                 </div>
-                <Button variant="primary" className={ATHLETE_PRIMARY_CTA} onClick={onOpenManualLog}>
-                    Ir a registro manual
+                <Button
+                    variant="primary"
+                    className={ATHLETE_PRIMARY_CTA}
+                    onClick={refetchRunProgress}
+                >
+                    {ATHLETE_RUN_OFFLINE_RESUME_RETRY}
                 </Button>
                 <AthleteBackButton onClick={goBack} />
             </div>
