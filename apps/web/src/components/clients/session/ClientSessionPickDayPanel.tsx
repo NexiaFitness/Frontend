@@ -34,8 +34,8 @@ function formatDateShort(dateStr: string): string {
 }
 
 const PICK_DAY_HINTS = [
-    "Sin plan activo puedes crear sesiones libres o vinculadas más adelante.",
-    "Si el día ya tiene sesión, al hacer clic abriremos su detalle.",
+    "Si ese día cae dentro de un plan, la sesión entra en él. Si no, queda suelta.",
+    "Si el día ya tiene una sesión, se abre su detalle.",
 ] as const;
 
 interface Props {
@@ -66,7 +66,7 @@ export const ClientSessionPickDayPanel: React.FC<Props> = ({
                     </div>
                     <h4 className={PLANNING_CREATE_BLOCK_TITLE}>Selecciona un día</h4>
                     <p className={PLANNING_CREATE_BLOCK_DESCRIPTION}>
-                        Haz clic en un día del calendario para fijar la fecha y crear una sesión
+                        Elige un día del calendario para fijar la fecha y crear una sesión
                         de entrenamiento para este cliente.
                     </p>
 
