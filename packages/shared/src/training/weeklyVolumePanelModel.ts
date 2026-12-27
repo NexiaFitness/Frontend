@@ -8,10 +8,8 @@
 import type { TodayCovered } from "../types/sessionLoad";
 import { formatSetVolume } from "./volumeDisplay";
 
-export type WeeklyVolumeRowStatus = "deficit" | "on_target" | "excess" | "no_target";
-
-/** Banda ±10 % sobre el objetivo diario (constructor y validación de sesión). */
-export const DAILY_VOLUME_TARGET_BAND = 0.1;
+/** Pasarse o quedarse corto no es un estado: la cifra lo dice y decide el entrenador. */
+export type WeeklyVolumeRowStatus = "pending" | "reached" | "no_target";
 
 /** Constructor create vs edit — controla fuente de datos del panel. */
 export type WeeklyClientVolumePanelIntent = "create_session" | "edit_session";
@@ -32,6 +30,8 @@ export interface WeeklyVolumePanelApiRowInput {
     daily_target?: number | null;
     week_shortfall?: number;
     today_covered?: TodayCovered | null;
+    projected_total?: number;
+    above_usual_max?: number | null;
     data_scope: WeeklyVolumePanelDataScope;
 }
 
@@ -41,63 +41,9 @@ export const TODAY_COVERED_LABEL: Record<TodayCovered, string> = {
     other_session_today: "Ya está en la otra sesión de hoy",
 };
 
-export function resolveDailyVolumeBand(targetToday: number): {
-    rangeMin: number;
-    rangeMax: number;
-} {
-    const rangeMin = Math.max(1, Math.floor(targetToday * (1 - DAILY_VOLUME_TARGET_BAND)));
-    const rangeMax = Math.max(rangeMin, Math.ceil(targetToday * (1 + DAILY_VOLUME_TARGET_BAND)));
-    return { rangeMin, rangeMax };
-}
-
-export function resolveDailyVolumeStatus(
-    actualSets: number,
-    targetToday: number | null
-): WeeklyVolumeRowStatus {
-    if (targetToday == null || targetToday <= 0) return "no_target";
-    const { rangeMin, rangeMax } = resolveDailyVolumeBand(targetToday);
-    if (actualSets < rangeMin) return "deficit";
-    if (actualSets > rangeMax) return "excess";
-    return "on_target";
-}
-
-export function volumeStatusLabel(status: WeeklyVolumeRowStatus): string {
-    switch (status) {
-        case "deficit":
-            return "Déficit";
-        case "on_target":
-            return "En rango";
-        case "excess":
-            return "Exceso";
-        default:
-            return "Sin objetivo";
-    }
-}
-
-export function volumeStatusDotClass(status: WeeklyVolumeRowStatus): string {
-    switch (status) {
-        case "deficit":
-            return "text-amber-500";
-        case "on_target":
-            return "text-emerald-500";
-        case "excess":
-            return "text-rose-500";
-        default:
-            return "text-muted-foreground";
-    }
-}
-
-export function volumeStatusBarColorClass(status: WeeklyVolumeRowStatus): string {
-    switch (status) {
-        case "deficit":
-            return "bg-amber-500/90";
-        case "on_target":
-            return "bg-emerald-500/90";
-        case "excess":
-            return "bg-rose-500/90";
-        default:
-            return "bg-muted-foreground/40";
-    }
+export function resolveVolumeStatus(sets: number, target: number | null): WeeklyVolumeRowStatus {
+    if (target == null || target <= 0) return "no_target";
+    return sets >= target ? "reached" : "pending";
 }
 
 export function volumeBarWidthPct(row: WeeklyVolumePanelRowModel): number {
@@ -109,8 +55,8 @@ export function volumeBarWidthPct(row: WeeklyVolumePanelRowModel): number {
     if (row.targetToday != null && row.targetToday > 0) {
         return Math.min(100, (row.draftSets / row.targetToday) * 100);
     }
-    if (row.rangeMax != null && row.rangeMax > 0) {
-        return Math.min(100, (row.accumulated / row.rangeMax) * 100);
+    if (row.targetCenter != null && row.targetCenter > 0) {
+        return Math.min(100, (row.accumulated / row.targetCenter) * 100);
     }
     return 0;
 }
@@ -144,6 +90,8 @@ export function mapSessionLoadDraftRowToPanelInput(row: {
     daily_target: number;
     week_shortfall?: number;
     today_covered?: TodayCovered | null;
+    projected_total?: number;
+    above_usual_max?: number | null;
 }): WeeklyVolumePanelApiRowInput {
     const draftSets = row.draft_sets ?? 0;
     return {
@@ -156,6 +104,8 @@ export function mapSessionLoadDraftRowToPanelInput(row: {
         daily_target: row.daily_target,
         week_shortfall: row.week_shortfall,
         today_covered: row.today_covered,
+        projected_total: row.projected_total,
+        above_usual_max: row.above_usual_max,
         data_scope: "session_draft",
     };
 }
@@ -191,9 +141,6 @@ export function volumeMuscleValidationToPanelRow(mg: {
 }): WeeklyVolumePanelRowModel {
     const targetToday = mg.daily_expected > 0 ? mg.daily_expected : null;
     const draftSets = mg.actual_sets;
-    const status = resolveDailyVolumeStatus(draftSets, targetToday);
-    const band =
-        targetToday != null && targetToday > 0 ? resolveDailyVolumeBand(targetToday) : null;
 
     return {
         muscleGroupId: mg.muscle_group_id,
@@ -204,11 +151,11 @@ export function volumeMuscleValidationToPanelRow(mg: {
         draftSets,
         targetToday,
         todayCovered: null,
-        rangeMin: band?.rangeMin ?? null,
-        rangeMax: band?.rangeMax ?? null,
         targetCenter: mg.weekly_target > 0 ? mg.weekly_target : null,
-        status,
+        status: resolveVolumeStatus(draftSets, targetToday),
         weekShortfall: 0,
+        weekTotal: draftSets,
+        aboveUsualMax: null,
         dataScope: "session_draft",
     };
 }
@@ -225,12 +172,14 @@ export interface WeeklyVolumePanelRowModel {
     targetToday: number | null;
     /** Hoy toca, pero ya está hecho. Con valor, `targetToday` es null. */
     todayCovered: TodayCovered | null;
-    rangeMin: number | null;
-    rangeMax: number | null;
     targetCenter: number | null;
     status: WeeklyVolumeRowStatus;
     /** Series que a la semana le faltarán sin remedio: hoy es el último día. 0 = nada que avisar. */
     weekShortfall: number;
+    /** Series de la semana contando esta sesión. */
+    weekTotal: number;
+    /** Tope semanal habitual del cliente, solo si esta sesión hace que se pase. */
+    aboveUsualMax: number | null;
     dataScope: WeeklyVolumePanelDataScope;
 }
 
@@ -246,50 +195,24 @@ export function buildWeeklyVolumePanelRows(
         const todayCovered = r.today_covered ?? null;
         const isAskedToday = targetToday != null || todayCovered != null;
         const weekTarget = isSession && !isAskedToday ? null : targetCenter;
-        const band = targetToday != null ? resolveDailyVolumeBand(targetToday) : null;
-        const base = {
+        const accumulated = isSession ? draftSets : r.planned_sets_sum;
+        return {
             muscleGroupId: r.muscle_group_id,
             nameEs: r.name_es ?? "",
-            accumulated: isSession ? draftSets : r.planned_sets_sum,
+            accumulated,
             directSets: r.direct_sets,
             indirectSets: r.indirect_sets,
             draftSets,
             targetToday,
             todayCovered,
             targetCenter: weekTarget,
+            status: todayCovered ? "reached" : resolveVolumeStatus(accumulated, isSession ? targetToday : weekTarget),
             weekShortfall: r.week_shortfall ?? 0,
+            weekTotal: r.projected_total ?? accumulated,
+            aboveUsualMax: r.above_usual_max ?? null,
             dataScope: r.data_scope,
         };
-        if (isSession || band) {
-            return {
-                ...base,
-                rangeMin: band?.rangeMin ?? null,
-                rangeMax: band?.rangeMax ?? null,
-                status: todayCovered ? "on_target" : resolveDailyVolumeStatus(draftSets, targetToday),
-            };
-        }
-        if (weekTarget == null) {
-            return { ...base, rangeMin: null, rangeMax: null, status: "no_target" };
-        }
-        const { rangeMin, rangeMax } = resolveDailyVolumeBand(weekTarget);
-        return { ...base, rangeMin, rangeMax, status: resolveDailyVolumeStatus(base.accumulated, weekTarget) };
     });
-}
-
-export interface WeeklyVolumeSummaryCounts {
-    deficit: number;
-    on_target: number;
-    excess: number;
-    no_target: number;
-}
-
-export function summarizeVolumeRowStatuses(rows: WeeklyVolumePanelRowModel[]): WeeklyVolumeSummaryCounts {
-    return {
-        deficit: rows.filter((r) => r.status === "deficit").length,
-        on_target: rows.filter((r) => r.status === "on_target").length,
-        excess: rows.filter((r) => r.status === "excess").length,
-        no_target: rows.filter((r) => r.status === "no_target").length,
-    };
 }
 
 /** Delta vs semana anterior (solo volumen planificado acumulado). */

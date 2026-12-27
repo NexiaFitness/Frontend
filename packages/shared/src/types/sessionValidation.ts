@@ -14,7 +14,7 @@
  * @since v6.3.0 — Fase 7 SPEC_ESTRUCTURA_SEMANAL_VALIDACION.md
  */
 
-export type ValidationStatus = "aligned" | "slight_deviation" | "misaligned";
+export type ValidationStatus = "aligned" | "misaligned";
 
 // ---------------------------------------------------------------------------
 // Patterns
@@ -41,11 +41,10 @@ export interface VolumeMuscleValidation {
     actual_sets: number;
     direct_sets?: number;
     indirect_sets?: number;
-    deviation_percent: number;
 }
 
+/** Series que pide hoy y series puestas. Sin veredicto: lo decide el entrenador. */
 export interface VolumeValidation {
-    status: ValidationStatus;
     muscle_groups: VolumeMuscleValidation[];
 }
 

@@ -29,7 +29,6 @@ const basePayload: SessionValidationOut = {
         extra: [],
     },
     volume: {
-        status: "aligned",
         muscle_groups: [
             {
                 muscle_group_id: 1,
@@ -37,7 +36,6 @@ const basePayload: SessionValidationOut = {
                 weekly_target: 12,
                 daily_expected: 4,
                 actual_sets: 4,
-                deviation_percent: 0,
             },
         ],
     },

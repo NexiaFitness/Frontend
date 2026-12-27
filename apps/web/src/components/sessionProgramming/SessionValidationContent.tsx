@@ -5,7 +5,7 @@
  * - Extraído de SessionValidationPanel para reutilizar en drawer y en página de review.
  * - No contiene lógica de fetching ni contenedor SidePanel.
  * - Renderiza las 4 secciones de validación: Patrones, Volumen, Carga axial, Seguridad.
- * - Sigue por encima de 600 líneas por patrones y volumen; la tarjeta y el aviso sin plan viven en SessionValidationCards.
+ * - Solo los patrones se juzgan. El volumen es un dato: cuántas series poner lo decide el entrenador.
  *
  * Responsabilidades:
  * - Mostrar estados de carga, error y datos de validación.
@@ -15,16 +15,12 @@
  * @since v6.5.0 — Fase A review page
  */
 
-import React, { useMemo, useState } from "react";
+import React from "react";
 import { Info } from "lucide-react";
 import { NexiaSemanticIcon } from "@/components/ui/feedback";
-import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 import type { NexiaSemanticTone } from "@/components/ui/feedback/nexiaSemanticIconPresentation";
 
-import {
-    buildPatternReviewSummary,
-    VOLUME_UNCOVERED_REVIEW_COPY,
-} from "./sessionValidationPresentation";
+import { buildPatternReviewSummary } from "./sessionValidationPresentation";
 
 import type {
     SessionValidationOut,
@@ -32,18 +28,9 @@ import type {
     ValidationStatus,
 } from "@nexia/shared/types/sessionValidation";
 import type { AxialScoreResponse } from "@nexia/shared/types/engineSafety";
-import {
-    summarizeVolumeRowStatuses,
-    volumeMuscleValidationToPanelRow,
-    type WeeklyVolumePanelRowModel,
-} from "@nexia/shared";
-import {
-    VOLUME_CONSTRUCTOR_DRAFT_TITLE,
-    VOLUME_MUSCLE_PROGRAMMED_NOTE,
-    VOLUME_REVIEW_GROUPS_HEADING,
-    VOLUME_REVIEW_SECTION_TITLE,
-} from "@nexia/shared/training/weeklyVolumePanelPresentation";
-import { ConstructorDayBody, MuscleVolumeRow } from "./MuscleVolumeRow";
+import { volumeMuscleValidationToPanelRow, type WeeklyVolumePanelRowModel } from "@nexia/shared";
+import { VOLUME_CONSTRUCTOR_DRAFT_TITLE } from "@nexia/shared/training/weeklyVolumePanelPresentation";
+import { ConstructorDayBody } from "./ConstructorDayBody";
 import {
     SessionValidationNotApplicable,
     SessionValidationSafetyBlock,
@@ -56,22 +43,16 @@ import {
 } from "./sessionSafetySummaryPresentation";
 import { VolumeNotesBlock } from "./VolumeNotesBlock";
 import { SessionPanelShell } from "./SessionPanelShell";
-import { VolumeReviewKpiStrip } from "./VolumeReviewKpiStrip";
-
 
 import { LoadingSpinner, Alert } from "@/components/ui/feedback";
 import { CollapsibleFormGroup } from "@/components/ui/forms/CollapsibleFormGroup";
 import { PatternBadge } from "@/components/trainingPlans/periodization/PatternBadge";
 import { cn } from "@/lib/utils";
 import { NexiaProgressBar } from "@/components/ui/progress";
-import { nexiaProgressToneFromDeviationPercent } from "@/components/ui/progress/nexiaProgressPresentation";
 import {
-    SESSION_VALIDATION_EMPTY_HINT,
     SESSION_VALIDATION_PATTERN_TILE,
     SESSION_VALIDATION_PATTERN_TILE_LABEL,
     SESSION_VALIDATION_REVIEW_GRID,
-    SESSION_VALIDATION_SECTION_EYEBROW,
-    SESSION_VALIDATION_UNCOVERED_SHELL,
     SESSION_VALIDATION_VOLUME_FULL,
 } from "./sessionValidationReviewPresentation";
 
@@ -92,12 +73,6 @@ const STATUS_CONFIG: Record<
         tone: "success",
         container: "bg-success/10 border-success/30",
         text: "text-success",
-    },
-    slight_deviation: {
-        label: "Desviación leve",
-        tone: "warning",
-        container: WARNING_NOTICE_SURFACE_CLASS,
-        text: "text-warning",
     },
     misaligned: {
         label: "Desalineado",
@@ -155,38 +130,6 @@ export function StatusBadge({
             {statusBadgeIcon(config.tone)}
             {config.label}
         </span>
-    );
-}
-
-function deviationTextClass(percent: number): string {
-    const abs = Math.abs(percent);
-    if (abs <= 15) return "text-success";
-    if (abs <= 30) return "text-warning";
-    return "text-destructive";
-}
-
-export function DeviationBar({ percent, compact = false }: { percent: number; compact?: boolean }) {
-    const abs = Math.abs(percent);
-    const widthPct = Math.min(abs, 100);
-    return (
-        <div className={cn("flex items-center gap-2", compact && "gap-1.5")}>
-            <NexiaProgressBar
-                value={widthPct}
-                tone={nexiaProgressToneFromDeviationPercent(percent)}
-                className="min-w-0 flex-1"
-                aria-label={`Desviación ${percent.toFixed(0)} por ciento`}
-            />
-            <span
-                className={cn(
-                    "shrink-0 tabular-nums text-right font-medium",
-                    compact ? "w-10 text-[10px]" : "w-12 text-xs",
-                    deviationTextClass(percent),
-                )}
-            >
-                {percent > 0 ? "+" : ""}
-                {percent.toFixed(0)}%
-            </span>
-        </div>
     );
 }
 
@@ -292,188 +235,19 @@ const PatternsSection: React.FC<{
     );
 };
 
-/** Dos columnas con separador; evita el grid 2-col donde las filas quedan pegadas lateralmente. */
-function UncoveredMuscleVolumeColumns({
-    rows,
-}: {
-    rows: WeeklyVolumePanelRowModel[];
-}) {
-    const mid = Math.ceil(rows.length / 2);
-    const left = rows.slice(0, mid);
-    const right = rows.slice(mid);
-
-    const column = (items: typeof rows) => (
-        <ul className="flex flex-col gap-2.5 list-none m-0 p-0">
-            {items.map((row) => (
-                <li key={row.muscleGroupId}>
-                    <MuscleVolumeRow row={row} variant="uncovered" />
-                </li>
-            ))}
-        </ul>
-    );
-
-    return (
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch sm:gap-0">
-            <div className="min-w-0 flex-1 sm:pr-6">{column(left)}</div>
-            <div
-                className="hidden sm:block w-px shrink-0 bg-border/60 self-stretch"
-                aria-hidden
-            />
-            <div className="min-w-0 flex-1 sm:pl-6 border-t border-border/50 pt-4 sm:border-t-0 sm:pt-0">
-                {column(right)}
-            </div>
-        </div>
-    );
-}
-
-const MAX_UNCOVERED_PREVIEW = 4;
-
-const VolumeSectionReview: React.FC<{
-    data: NonNullable<SessionValidationOut["volume"]>;
+/** Las filas del constructor. Si su cálculo falla, las de la validación: mismas cifras. */
+const VolumeSection: React.FC<{
+    data: SessionValidationOut["volume"];
     muscleVolumeRows?: WeeklyVolumePanelRowModel[] | null;
     missingDayPatterns?: import("@nexia/shared").MissingDayPatternOut[];
 }> = ({ data, muscleVolumeRows, missingDayPatterns = [] }) => {
-    const [uncoveredExpanded, setUncoveredExpanded] = useState(false);
-    const { coveredRows, uncoveredRows, statusSummary } = useMemo(() => {
-        const coveredList = data.muscle_groups
-            .filter((g) => g.actual_sets > 0)
-            .sort((a, b) => b.actual_sets - a.actual_sets);
-        const uncoveredList = data.muscle_groups
-            .filter((g) => g.actual_sets === 0 && g.daily_expected > 0)
-            .sort((a, b) => b.daily_expected - a.daily_expected);
-        const coveredRows =
-            muscleVolumeRows && muscleVolumeRows.length > 0
-                ? muscleVolumeRows.filter((row) => row.draftSets > 0)
-                : coveredList.map(volumeMuscleValidationToPanelRow);
-        const uncoveredRows = uncoveredList.map(volumeMuscleValidationToPanelRow);
-        return {
-            coveredRows,
-            uncoveredRows,
-            statusSummary: summarizeVolumeRowStatuses(coveredRows),
-        };
-    }, [data.muscle_groups, muscleVolumeRows]);
-
-    if (muscleVolumeRows) {
-        return (
-            <ConstructorDayBody rows={muscleVolumeRows} missingPatterns={missingDayPatterns} />
-        );
+    const rows = muscleVolumeRows?.length
+        ? muscleVolumeRows
+        : (data?.muscle_groups ?? []).map(volumeMuscleValidationToPanelRow);
+    if (rows.length === 0 && missingDayPatterns.length === 0) {
+        return <p className="text-sm text-muted-foreground">Sin datos de volumen.</p>;
     }
-
-    const totalProgrammed = coveredRows.reduce((s, r) => s + r.draftSets, 0);
-    const totalExpectedCovered = coveredRows.reduce((s, r) => s + (r.targetToday ?? 0), 0);
-    const showUncoveredExpand = uncoveredRows.length > MAX_UNCOVERED_PREVIEW;
-    const visibleUncoveredRows =
-        showUncoveredExpand && !uncoveredExpanded
-            ? uncoveredRows.slice(0, MAX_UNCOVERED_PREVIEW)
-            : uncoveredRows;
-
-    return (
-        <div className="space-y-5">
-            <p className="text-[11px] leading-snug text-muted-foreground">
-                {VOLUME_MUSCLE_PROGRAMMED_NOTE}
-            </p>
-            <VolumeReviewKpiStrip
-                coveredCount={coveredRows.length}
-                totalProgrammed={totalProgrammed}
-                totalExpectedCovered={totalExpectedCovered}
-                statusSummary={statusSummary}
-            />
-
-            {coveredRows.length > 0 ? (
-                <div className="space-y-2.5">
-                    <h5 className={SESSION_VALIDATION_SECTION_EYEBROW}>
-                        {VOLUME_REVIEW_GROUPS_HEADING}
-                    </h5>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        {coveredRows.map((row) => (
-                            <MuscleVolumeRow
-                                key={row.muscleGroupId}
-                                row={row}
-                            />
-                        ))}
-                    </div>
-                </div>
-            ) : (
-                <p className={SESSION_VALIDATION_EMPTY_HINT}>
-                    Ningún grupo muscular del plan tiene series en esta sesión.
-                </p>
-            )}
-
-            {uncoveredRows.length > 0 ? (
-                <div className={SESSION_VALIDATION_UNCOVERED_SHELL}>
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h5 className={SESSION_VALIDATION_SECTION_EYEBROW}>
-                            {VOLUME_UNCOVERED_REVIEW_COPY.heading}
-                        </h5>
-                        <span className="text-[10px] tabular-nums text-muted-foreground">
-                            {uncoveredRows.length} grupos
-                        </span>
-                    </div>
-                    <p className="text-[11px] leading-snug text-muted-foreground/90">
-                        {VOLUME_UNCOVERED_REVIEW_COPY.body}
-                    </p>
-                    <UncoveredMuscleVolumeColumns rows={visibleUncoveredRows} />
-                    {showUncoveredExpand ? (
-                        <button
-                            type="button"
-                            onClick={() => setUncoveredExpanded((v) => !v)}
-                            className="mt-3 text-xs font-medium text-primary hover:underline"
-                        >
-                            {uncoveredExpanded
-                                ? "Ver menos"
-                                : `Ver ${uncoveredRows.length - MAX_UNCOVERED_PREVIEW} más`}
-                        </button>
-                    ) : null}
-                </div>
-            ) : null}
-        </div>
-    );
-};
-
-const VolumeSection: React.FC<{
-    data: SessionValidationOut["volume"];
-    variant?: "stack" | "review";
-    muscleVolumeRows?: WeeklyVolumePanelRowModel[] | null;
-    missingDayPatterns?: import("@nexia/shared").MissingDayPatternOut[];
-}> = ({ data, variant = "stack", muscleVolumeRows, missingDayPatterns }) => {
-    if (!data) return <p className="text-sm text-muted-foreground">Sin datos de volumen.</p>;
-    if (variant === "review") {
-        return (
-            <VolumeSectionReview
-                data={data}
-                muscleVolumeRows={muscleVolumeRows}
-                missingDayPatterns={missingDayPatterns}
-            />
-        );
-    }
-
-    return (
-        <div className="space-y-3">
-            <div className="flex items-center justify-between">
-                <StatusBadge status={data.status} />
-            </div>
-            <div className="space-y-2">
-                {data.muscle_groups.map((mg) => (
-                    <div
-                        key={mg.muscle_group_id}
-                        className="rounded-md border border-border/60 p-2.5 space-y-1.5"
-                    >
-                        <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium text-foreground">{mg.name_es}</span>
-                            <span className="text-xs text-muted-foreground">
-                                {mg.actual_sets} / {mg.daily_expected} programadas
-                            </span>
-                        </div>
-                        <DeviationBar percent={mg.deviation_percent} />
-                        <div className="flex justify-between text-[11px] text-muted-foreground">
-                            <span>Objetivo semanal: {mg.weekly_target}</span>
-                            <span>Esperado diario: {mg.daily_expected}</span>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
+    return <ConstructorDayBody rows={rows} missingPatterns={missingDayPatterns} />;
 };
 
 const AxialLoadSection: React.FC<{ data: AxialScoreResponse | undefined }> = ({ data }) => {
@@ -530,7 +304,7 @@ export interface SessionValidationContentProps {
     error: unknown | null;
     /** `stack`: collapsibles (drawer). `review`: grid de tarjetas en página de revisión. */
     layout?: "stack" | "review";
-    /** Filas validate-draft (B6 #7). Si vienen, sustituyen el numerador V1 de grupos cubiertos. */
+    /** Filas validate-draft: las mismas que enseña el constructor. */
     muscleVolumeRows?: WeeklyVolumePanelRowModel[] | null;
     missingDayPatterns?: import("@nexia/shared").MissingDayPatternOut[];
     /** Etiqueta corta del día («mar 17») cuando la tarjeta muestra la superficie de hoy. */
@@ -605,21 +379,13 @@ export const SessionValidationContent: React.FC<SessionValidationContentProps> =
                         <ValidationInsightCard
                             className={SESSION_VALIDATION_VOLUME_FULL}
                             title={
-                                muscleVolumeRows
-                                    ? dayLabel
-                                        ? `${VOLUME_CONSTRUCTOR_DRAFT_TITLE} · ${dayLabel}`
-                                        : VOLUME_CONSTRUCTOR_DRAFT_TITLE
-                                    : VOLUME_REVIEW_SECTION_TITLE
-                            }
-                            badge={
-                                muscleVolumeRows ? undefined : (
-                                    <StatusBadge status={data.volume?.status ?? null} />
-                                )
+                                dayLabel
+                                    ? `${VOLUME_CONSTRUCTOR_DRAFT_TITLE} · ${dayLabel}`
+                                    : VOLUME_CONSTRUCTOR_DRAFT_TITLE
                             }
                         >
                             <VolumeSection
                                 data={data.volume}
-                                variant="review"
                                 muscleVolumeRows={muscleVolumeRows}
                                 missingDayPatterns={missingDayPatterns}
                             />
@@ -682,11 +448,7 @@ export const SessionValidationContent: React.FC<SessionValidationContentProps> =
                         <PatternsSection data={data.patterns} />
                     </CollapsibleFormGroup>
 
-                    <CollapsibleFormGroup
-                        title="Volumen"
-                        badge={getValidationStatusLabel(data.volume?.status ?? null)}
-                        defaultOpen
-                    >
+                    <CollapsibleFormGroup title="Volumen" defaultOpen>
                         <VolumeSection data={data.volume} muscleVolumeRows={muscleVolumeRows} />
                         <VolumeNotesBlock notes={data.volume_notes} />
                     </CollapsibleFormGroup>

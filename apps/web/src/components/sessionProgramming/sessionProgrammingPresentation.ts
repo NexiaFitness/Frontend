@@ -2,7 +2,6 @@
  * sessionProgrammingPresentation.ts — Constructor / crear-editar sesión (premium compartido).
  *
  * Doc: DESIGN_PREMIUM.md (raíz) · design/platform/01_PREMIUM_MIGRATION.md
- * Barras volumen muscular: muscleVolumeRowPresentation.ts (track = BlockLevelMeter).
  * Patrón: templateLibraryPresentation.ts · CreateTrainingPlanTemplate.tsx
  */
 

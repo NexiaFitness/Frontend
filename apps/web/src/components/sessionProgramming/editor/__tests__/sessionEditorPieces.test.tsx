@@ -6,7 +6,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { SessionDayGoals } from "@nexia/shared/training/sessionDayGoals";
 import { NexiaGoalTile } from "@/components/ui/surface/NexiaGoalTile";
-import { NEXIA_DONE_SURFACE, NEXIA_OVER_SURFACE } from "@/components/ui/surface/nexiaGoalTilePresentation";
+import { NEXIA_DONE_SURFACE } from "@/components/ui/surface/nexiaGoalTilePresentation";
 import { SessionDataCard } from "../SessionDataCard";
 import { SessionDayGoalsCard, type SessionDayGoalsCardProps } from "../SessionDayGoalsCard";
 import { SessionDayNotice, type SessionDayNoticeProps } from "../SessionDayNotice";
@@ -40,13 +40,14 @@ const GOALS: SessionDayGoals = {
     ],
     coveredPatterns: 1,
     muscles: [
-        { id: 1, name: "Pectorales", doneSets: 2, targetSets: 3, fillPct: 66, isDone: false, covered: null, isOver: false },
-        { id: 2, name: "Dorsales", doneSets: 0, targetSets: 3, fillPct: 0, isDone: false, covered: null, isOver: false },
-        { id: 3, name: "Cuádriceps", doneSets: 4, targetSets: 3, fillPct: 100, isDone: true, covered: null, isOver: true },
+        { id: 1, name: "Pectorales", doneSets: 2, targetSets: 3, fillPct: 66, isDone: false, covered: null },
+        { id: 2, name: "Dorsales", doneSets: 0, targetSets: 3, fillPct: 0, isDone: false, covered: null },
+        { id: 3, name: "Cuádriceps", doneSets: 4, targetSets: 3, fillPct: 100, isDone: true, covered: null },
     ],
     extras: [{ id: 9, name: "Tríceps", sets: 1.5, kind: "support" }],
     hasTargets: true,
     weekShortfall: null,
+    weekAboveUsual: null,
 };
 
 function renderGoals(patch: Partial<SessionDayGoalsCardProps> = {}) {
@@ -82,15 +83,6 @@ describe("NexiaGoalTile", () => {
         expect(tile()).toHaveClass(...NEXIA_DONE_SURFACE.split(" "));
     });
 
-    it("pasado del objetivo es ámbar entera, sin nada en verde", () => {
-        const { container } = render(
-            <NexiaGoalTile label="Pectorales" state="over" value="9/3" note="Por encima del objetivo" statusText="" />,
-        );
-        expect(container.querySelector("li")).toHaveClass(...NEXIA_OVER_SURFACE.split(" "));
-        expect(screen.getByText("9/3")).toHaveClass("text-warning");
-        expect(container.innerHTML).not.toContain("success");
-    });
-
     it("es informativa: el tick está siempre y no hay nada que pulsar", () => {
         const { container } = render(<NexiaGoalTile label="Sentadilla" state="pending" check statusText="falta" />);
         expect(container.querySelector("svg")).toBeInTheDocument();
@@ -105,8 +97,10 @@ describe("SessionDayGoalsCard", () => {
         expect(screen.getByRole("heading", { name: "Qué toca el martes 29" })).toBeInTheDocument();
         expect(screen.getByText("1 de 2")).toBeInTheDocument();
         expect(screen.getByText("0/3")).toBeInTheDocument();
-        expect(screen.getByText("4/3")).toBeInTheDocument();
-        expect(screen.getByText(SESSION_EDITOR_COPY.over)).toBeInTheDocument();
+        // Pasarse no es un aviso: la casilla está hecha, sin nota ni ámbar.
+        const over = screen.getByText("4/3").closest("li")!;
+        expect(over).toHaveClass(...NEXIA_DONE_SURFACE.split(" "));
+        expect(over).toHaveTextContent("Cuádriceps4/3: 4 de 3 series");
         expect(screen.getByText(/Apoyo: Tríceps 1,5/)).toBeInTheDocument();
     });
 
@@ -122,8 +116,11 @@ describe("SessionDayGoalsCard", () => {
 
     it("lo que falta en la semana es una sola frase, no un aviso por casilla", () => {
         const sentence = "Pectorales no vuelve a entrenarse esta semana y se queda en 2 de 9 series.";
-        renderGoals({ goals: { ...GOALS, weekShortfall: sentence } });
-        expect(screen.getByText(sentence)).toBeInTheDocument();
+        const above = "Con esta sesión, Pectorales llega a 24 series esta semana. Para su nivel, lo habitual es hasta 18.";
+        renderGoals({ goals: { ...GOALS, weekShortfall: sentence, weekAboveUsual: above } });
+        for (const text of [sentence, above]) {
+            expect(screen.getByText(text)).toHaveClass("text-muted-foreground");
+        }
         expect(screen.queryByText(/Último día|Semana completa|quedan/)).toBeNull();
     });
 

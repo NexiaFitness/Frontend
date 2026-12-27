@@ -25,7 +25,6 @@ const basePayload: SessionValidationOut = {
         extra: [],
     },
     volume: {
-        status: "aligned",
         muscle_groups: [
             {
                 muscle_group_id: 1,
@@ -33,7 +32,6 @@ const basePayload: SessionValidationOut = {
                 weekly_target: 12,
                 daily_expected: 4,
                 actual_sets: 4,
-                deviation_percent: 0,
             },
         ],
     },
@@ -70,6 +68,23 @@ describe("SessionValidationContent", () => {
         expect(screen.getByText("Volumen")).toBeInTheDocument();
         expect(screen.getByText("Carga axial")).toBeInTheDocument();
         expect(screen.getByText("Seguridad")).toBeInTheDocument();
+    });
+
+    it("quedarse corto es un dato: ni desalineado ni porcentaje, aunque falle el borrador", () => {
+        const [pecho] = basePayload.volume!.muscle_groups;
+        const { container } = render(
+            <SessionValidationContent
+                data={{ ...basePayload, volume: { muscle_groups: [{ ...pecho, actual_sets: 2, direct_sets: 2 }] } }}
+                isLoading={false}
+                error={null}
+                layout="review"
+                muscleVolumeRows={[]}
+                dayLabel="lun 28"
+            />,
+        );
+        expect(screen.getByText("Hoy · lun 28")).toBeInTheDocument();
+        expect(screen.getByText("2/4")).toBeInTheDocument();
+        expect(container.textContent).not.toMatch(/desalineado|desviación|déficit|exceso|%/i);
     });
 
     it("not_applicable muestra panel neutro, no alerta de error", () => {

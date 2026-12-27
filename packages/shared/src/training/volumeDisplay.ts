@@ -5,7 +5,7 @@
  * - D-F44-04b: sinergista ×0,5 sin truncar. H4 (motor v2): descuento pliométrico ×0,5, así
  *   que el paso mínimo es 0,25 y el directo también puede ser fraccional. La API serializa
  *   esos valores como number JSON (exactos en binario).
- * - Consumido por SessionDayGoalsCard, MuscleVolumeRow y weeklyVolumePanelModel.
+ * - Consumido por SessionDayGoalsCard, ConstructorDayBody y weeklyVolumePanelModel.
  *
  * Notas de mantenimiento:
  * - normalizeSetVolume corrige drift float antes de renderizar (7.249… → 7,25).

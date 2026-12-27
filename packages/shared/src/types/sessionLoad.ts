@@ -121,6 +121,8 @@ export interface SessionLoadDraftRowOut {
     week_shortfall?: number;
     /** Por qué un músculo de hoy ya no pide nada. Null si pide o si hoy no toca. */
     today_covered?: TodayCovered | null;
+    /** Tope semanal habitual del cliente. Solo llega si esta sesión hace que el músculo lo pase. */
+    above_usual_max?: number | null;
 }
 
 export interface MissingDayPatternOut {

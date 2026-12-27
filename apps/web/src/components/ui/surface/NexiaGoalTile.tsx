@@ -1,5 +1,5 @@
 /**
- * NexiaGoalTile.tsx — Celda de objetivo: se rellena al avanzar, verde al cumplirse, ámbar si se pasa.
+ * NexiaGoalTile.tsx — Celda de objetivo: se rellena al avanzar y es verde al cumplirse, también si se pasa.
  *
  * Contexto: única receta de «hecho» de la plataforma (fondo verde semitransparente, borde vivo,
  * sin brillo). Con `check` enseña un círculo vacío si falta y un tick verde si está.
@@ -19,10 +19,10 @@ import {
     NEXIA_GOAL_TILE_CHECK,
     NEXIA_GOAL_TILE_FILL,
     NEXIA_GOAL_TILE_LABEL,
+    NEXIA_GOAL_TILE_NOTE,
     NEXIA_GOAL_TILE_ROW,
     NEXIA_GOAL_TILE_VALUE,
     nexiaGoalTileClass,
-    nexiaGoalTileNoteClass,
     nexiaGoalTileToneClass,
     type NexiaGoalTileState,
 } from "./nexiaGoalTilePresentation";
@@ -37,7 +37,7 @@ export interface NexiaGoalTileProps {
     value?: string;
     /** 0–100. Solo se ve mientras está pendiente. */
     fillPct?: number;
-    /** Aviso corto bajo el nombre. */
+    /** Dato corto bajo el nombre. */
     note?: string | null;
 }
 
@@ -69,7 +69,7 @@ export const NexiaGoalTile: React.FC<NexiaGoalTileProps> = ({
                 ) : null}
                 <span className="sr-only">{`: ${statusText}`}</span>
             </span>
-            {note ? <span className={nexiaGoalTileNoteClass(state)}>{note}</span> : null}
+            {note ? <span className={NEXIA_GOAL_TILE_NOTE}>{note}</span> : null}
         </span>
     </li>
 );

@@ -52,7 +52,6 @@ export const SESSION_EDITOR_COPY = {
     support: "Apoyo",
     supportNote: "Cada serie de apoyo vale media.",
     extraWork: "También trabaja",
-    over: "Por encima del objetivo",
     load: "Carga de la sesión",
     volume: "Volumen",
     intensity: "Intensidad",
@@ -140,7 +139,6 @@ export const SESSION_EDITOR_ROW_HEADER = "mb-2 flex items-baseline justify-betwe
 export const SESSION_EDITOR_ROW_ACTION = "-my-3 -mr-3 min-h-touch text-xs lg:-my-2 lg:min-h-0";
 export const SESSION_EDITOR_ROW_COUNT = "font-semibold text-foreground";
 export const SESSION_EDITOR_MUTED = "text-xs leading-relaxed text-muted-foreground";
-export const SESSION_EDITOR_SHORTFALL = "text-xs leading-relaxed text-warning";
 export const SESSION_EDITOR_PATTERNS = "flex flex-wrap gap-2";
 export const SESSION_EDITOR_MUSCLES = "grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4";
 export const SESSION_EDITOR_LOADING = "flex items-center gap-2 py-2 text-xs text-muted-foreground";
@@ -213,10 +211,9 @@ export function muscleTileTexts(muscle: SessionDayMuscleGoal): {
         const note = TODAY_COVERED_LABEL[muscle.covered];
         return muscle.doneSets > 0 ? { value: done, statusText: `${done} series`, note } : { statusText: "hecho", note };
     }
-    const note = muscle.isOver ? SESSION_EDITOR_COPY.over : null;
-    if (muscle.targetSets == null) return { value: done, statusText: `${done} series`, note };
+    if (muscle.targetSets == null) return { value: done, statusText: `${done} series`, note: null };
     const target = formatSetVolume(muscle.targetSets);
-    return { value: `${done}/${target}`, statusText: `${done} de ${target} series`, note };
+    return { value: `${done}/${target}`, statusText: `${done} de ${target} series`, note: null };
 }
 
 /** «Core 2 · Bíceps 1,5» */

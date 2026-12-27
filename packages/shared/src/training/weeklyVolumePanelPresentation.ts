@@ -63,22 +63,6 @@ export function volumeNotesCopy(notes: VolumeNotesOut | null | undefined): Volum
     return out;
 }
 
-/** Volumen muscular en constructor y validación de sesión (review). */
-export const VOLUME_MUSCLE_PROGRAMMED_NOTE =
-    "Series equivalentes programadas en el constructor. No refleja lo ejecutado por el atleta.";
-
-export const VOLUME_REVIEW_SECTION_TITLE = "Volumen programado por grupo muscular";
-
-export const VOLUME_REVIEW_GROUPS_HEADING = "Volumen programado en esta sesión";
-
-export const VOLUME_REVIEW_KPI_ARIA = "Resumen de volumen programado de la sesión";
-
-export const VOLUME_REVIEW_KPI_GROUPS_LABEL = "Grupos con series programadas";
-
-export const VOLUME_REVIEW_KPI_SERIES_LABEL = "Series programadas hoy";
-
-export const VOLUME_REVIEW_KPI_SERIES_HINT = "Programadas frente al objetivo del día";
-
 export const VOLUME_CONSTRUCTOR_DRAFT_TITLE = "Hoy";
 
 export const VOLUME_DAY_MISSING_LABEL = "Falta";

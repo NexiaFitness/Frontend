@@ -5,15 +5,20 @@
 ### Added
 
 - `today_covered` / `todayCovered`: un músculo de hoy que ya no pide nada sigue en la tarjeta y dice «Semana completa» o «Ya está en la otra sesión de hoy» (`TODAY_COVERED_LABEL`).
+- `above_usual_max` / `aboveUsualMax` y `formatWeekAboveUsual`: una frase cuando la semana pasa de lo habitual para el cliente.
 
 ### Changed
 
 - Las series de la semana solo las calcula el servidor: `VolumeRecommendation.weekly_sets_by_level` trae los 10 niveles y `buildVolumeIntensityContext` lee el suyo. 6,5 se redondea a 7 en todas las pantallas.
 - `useWeeklyClientVolumePanel`: `plannedVolume1to10` admite `null` (el servidor usa el nivel del bloque).
+- `WeeklyVolumeRowStatus` es `pending`, `reached` o `no_target`: pasarse o quedarse corto ya no es un estado.
+- `weekShortfall.ts` pasa a `weekPhrases.ts`; la frase de varios músculos ya no dice «se quedan cortos».
+- `ValidationStatus` pierde `slight_deviation`: la validación de volumen informa y no juzga.
 
 ### Removed
 
 - `computeTargetWeeklySets` y los parámetros `recommendationsComplete` y `volumeMaxSets` de `useWeeklyClientVolumePanel`: la segunda fórmula de la semana.
+- `status` y `deviation_percent` del volumen, `isOver`, la banda del ±10 % (`resolveDailyVolumeBand`, `rangeMin`, `rangeMax`), `volumeStatusLabel`, `volumeStatusDotClass`, `volumeStatusBarColorClass`, `summarizeVolumeRowStatuses` y los textos `VOLUME_REVIEW_*`.
 
 ## 13.1.1 — 2026-12-27
 

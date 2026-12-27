@@ -13,7 +13,7 @@
 
 import type { MissingDayPatternOut, TodayCovered } from "../types/sessionLoad";
 import type { SessionDayMovementPattern } from "../types/sessionRecommendations";
-import { formatWeekShortfall } from "./weekShortfall";
+import { formatWeekAboveUsual, formatWeekShortfall } from "./weekPhrases";
 import type { WeeklyVolumePanelRowModel } from "./weeklyVolumePanelModel";
 
 export interface SessionDayPatternGoal {
@@ -34,8 +34,6 @@ export interface SessionDayMuscleGoal {
     isDone: boolean;
     /** Hoy toca, pero la semana o la otra sesión del día ya lo cubren. */
     covered: TodayCovered | null;
-    /** Pasa de la banda del objetivo del día. */
-    isOver: boolean;
 }
 
 export interface SessionDayExtraMuscle {
@@ -56,6 +54,8 @@ export interface SessionDayGoals {
     hasTargets: boolean;
     /** Frase única con los músculos que esta semana ya no llegan. Null si no falta nada. */
     weekShortfall: string | null;
+    /** Frase única con los que esta semana pasan de lo habitual para el cliente. Null si ninguno. */
+    weekAboveUsual: string | null;
 }
 
 export interface BuildSessionDayGoalsInput {
@@ -80,7 +80,6 @@ function toMuscleGoal(row: WeeklyVolumePanelRowModel, hasTarget: boolean): Sessi
         fillPct: targetSets ? Math.min(100, (doneSets / targetSets) * 100) : 0,
         isDone: row.todayCovered != null || (targetSets != null && doneSets >= targetSets),
         covered: row.todayCovered,
-        isOver: targetSets != null && row.status === "excess",
     };
 }
 
@@ -121,5 +120,6 @@ export function buildSessionDayGoals({
         extras,
         hasTargets,
         weekShortfall: formatWeekShortfall(rows),
+        weekAboveUsual: formatWeekAboveUsual(rows),
     };
 }

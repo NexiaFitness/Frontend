@@ -13,23 +13,18 @@ import { cn } from "@/lib/utils";
 /** Fondo semitransparente y borde vivo, sin brillo. */
 export const NEXIA_DONE_SURFACE = "border-success/60 bg-success/10";
 
-/** Pasado del objetivo: ámbar suave. Es una métrica, no un aviso. */
-export const NEXIA_OVER_SURFACE = "border-warning/50 bg-warning/10";
-
 const NEXIA_PENDING_SURFACE = "border-border/70 bg-background/40";
 
-export type NexiaGoalTileState = "pending" | "done" | "over";
+export type NexiaGoalTileState = "pending" | "done";
 
 const SURFACE: Record<NexiaGoalTileState, string> = {
     pending: NEXIA_PENDING_SURFACE,
     done: NEXIA_DONE_SURFACE,
-    over: NEXIA_OVER_SURFACE,
 };
 
 const TONE: Record<NexiaGoalTileState, string> = {
     pending: "text-muted-foreground",
     done: "text-success",
-    over: "text-warning",
 };
 
 export function nexiaGoalTileClass(state: NexiaGoalTileState): string {
@@ -44,13 +39,8 @@ export function nexiaGoalTileToneClass(state: NexiaGoalTileState): string {
     return TONE[state];
 }
 
-/** La nota no contradice a la celda: en una verde se lee neutra. */
-export function nexiaGoalTileNoteClass(state: NexiaGoalTileState): string {
-    return cn(
-        "mt-0.5 block text-[11px] font-normal leading-tight",
-        state === "done" ? "text-muted-foreground" : "text-warning",
-    );
-}
+/** Neutra: la nota informa, no avisa. */
+export const NEXIA_GOAL_TILE_NOTE = "mt-0.5 block text-[11px] font-normal leading-tight text-muted-foreground";
 
 export const NEXIA_GOAL_TILE_FILL = cn(
     "absolute inset-y-0 left-0 bg-success/10",

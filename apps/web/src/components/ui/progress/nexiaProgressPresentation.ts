@@ -20,27 +20,3 @@ export {
 export function nexiaProgressToneFromBlockLevel(tone: "volume" | "intensity"): AthleteProgressTone {
     return tone === "volume" ? "primary" : "warning";
 }
-
-/** Volumen muscular semanal (constructor / revisión sesión). */
-export function nexiaProgressToneFromMuscleVolumeStatus(
-    status: "deficit" | "on_target" | "excess" | "no_target",
-): AthleteProgressTone {
-    switch (status) {
-        case "on_target":
-            return "success";
-        case "deficit":
-            return "warning";
-        case "excess":
-            return "destructive";
-        default:
-            return "primary";
-    }
-}
-
-/** Desviación % vs planificado (validación sesión). */
-export function nexiaProgressToneFromDeviationPercent(percent: number): AthleteProgressTone {
-    const abs = Math.abs(percent);
-    if (abs <= 15) return "success";
-    if (abs <= 30) return "warning";
-    return "destructive";
-}

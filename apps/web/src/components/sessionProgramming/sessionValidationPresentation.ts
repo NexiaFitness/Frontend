@@ -63,11 +63,3 @@ export function buildPatternReviewSummary(input: {
     }
     return parts.join(" ") || null;
 }
-
-export const VOLUME_UNCOVERED_REVIEW_COPY = {
-    heading: "Grupos del plan de hoy sin series en esta sesión",
-    body:
-        "Según los patrones de movimiento programados para este día en la estructura semanal, " +
-        "estos grupos musculares no reciben series en la sesión actual. " +
-        "Puede ser normal si repartes el volumen en otra sesión de la semana.",
-} as const;

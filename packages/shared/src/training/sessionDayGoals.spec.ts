@@ -16,11 +16,11 @@ function row(patch: Partial<WeeklyVolumePanelRowModel>): WeeklyVolumePanelRowMod
         draftSets: 0,
         targetToday: 3,
         todayCovered: null,
-        rangeMin: 2,
-        rangeMax: 4,
         targetCenter: 12,
-        status: "deficit",
+        status: "pending",
         weekShortfall: 0,
+        weekTotal: 0,
+        aboveUsualMax: null,
         dataScope: "session_draft",
         ...patch,
     };
@@ -38,17 +38,17 @@ describe("buildSessionDayGoals", () => {
         const goals = buildSessionDayGoals({
             ...base,
             rows: [
-                row({ draftSets: 3, status: "on_target" }),
+                row({ draftSets: 3, status: "reached" }),
                 row({ muscleGroupId: 2, nameEs: "Dorsales" }),
-                row({ muscleGroupId: 3, nameEs: "Glúteo", draftSets: 6, status: "excess" }),
+                row({ muscleGroupId: 3, nameEs: "Glúteo", draftSets: 6, status: "reached" }),
                 row({ muscleGroupId: 4, nameEs: "Tríceps", directSets: 1, indirectSets: 0.5, draftSets: 1.5 }),
             ],
         });
-        expect(goals.muscles.map(({ name, fillPct, isDone, isOver }) => [name, fillPct, isDone, isOver])).toEqual([
-            ["Cuádriceps", 100, true, false],
-            ["Dorsales", 0, false, false],
-            ["Glúteo", 100, true, true],
-            ["Tríceps", 50, false, false],
+        expect(goals.muscles.map(({ name, fillPct, isDone }) => [name, fillPct, isDone])).toEqual([
+            ["Cuádriceps", 100, true],
+            ["Dorsales", 0, false],
+            ["Glúteo", 100, true],
+            ["Tríceps", 50, false],
         ]);
     });
 
