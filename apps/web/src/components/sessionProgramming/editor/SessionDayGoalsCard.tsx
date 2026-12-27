@@ -40,6 +40,7 @@ import {
     SESSION_EDITOR_PATTERNS,
     SESSION_EDITOR_ROW_COUNT,
     SESSION_EDITOR_ROW_HEADER,
+    SESSION_EDITOR_SHORTFALL,
 } from "./sessionEditorPresentation";
 
 export interface SessionDayGoalsCardProps {
@@ -81,6 +82,9 @@ const Muscles: React.FC<Pick<SessionDayGoalsCardProps, "goals" | "volumeNotes">>
             ) : (
                 <p className={SESSION_EDITOR_MUTED}>{SESSION_EDITOR_COPY.musclesEmpty}</p>
             )}
+            {goals.weekShortfall ? (
+                <p className={SESSION_EDITOR_SHORTFALL}>{goals.weekShortfall}</p>
+            ) : null}
             {extraWork ? (
                 <p className={SESSION_EDITOR_MUTED}>{`${SESSION_EDITOR_COPY.extraWork}: ${extraWork}`}</p>
             ) : null}

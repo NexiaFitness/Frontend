@@ -130,11 +130,10 @@ export function useSessionDayPlan({
         () =>
             buildSessionDayGoals({
                 rows: volume.rows,
-                sessionWeekday: volume.sessionWeekday,
                 dayPatterns: day?.movement_patterns ?? [],
                 missingDayPatterns: volume.isReady ? volume.missingDayPatterns : null,
             }),
-        [volume.rows, volume.sessionWeekday, volume.isReady, volume.missingDayPatterns, day],
+        [volume.rows, volume.isReady, volume.missingDayPatterns, day],
     );
 
     const blockQualitySlugs = useMemo(

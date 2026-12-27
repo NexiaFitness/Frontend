@@ -15,11 +15,6 @@ import type {
     SessionVolumeIntensityBlockReference,
     SessionVolumeIntensityPrefillSource,
 } from "@nexia/shared/training/sessionVolumeIntensityPrefill";
-import type { VolumeWeekAlert } from "@nexia/shared/training/weeklyVolumePanelModel";
-import {
-    formatWeekAlertLastDay,
-    VOLUME_WEEK_ALERT_COMPLETE,
-} from "@nexia/shared/training/weeklyVolumePanelPresentation";
 import type { InjuryWithDetails } from "@nexia/shared/types/injuries";
 import type { SessionDayRecommendations } from "@nexia/shared/types/sessionRecommendations";
 import {
@@ -54,7 +49,7 @@ export const SESSION_EDITOR_COPY = {
     goalsErrorHint: "Lo que has montado sigue aquí.",
     retry: "Reintentar",
     support: "Apoyo",
-    supportNote: "Cada serie de apoyo vale media: suma en la semana, no en las casillas.",
+    supportNote: "Cada serie de apoyo vale media.",
     extraWork: "También trabaja",
     over: "Por encima del objetivo",
     load: "Carga de la sesión",
@@ -144,6 +139,7 @@ export const SESSION_EDITOR_ROW_HEADER = "mb-2 flex items-baseline justify-betwe
 export const SESSION_EDITOR_ROW_ACTION = "-my-3 -mr-3 min-h-touch text-xs lg:-my-2 lg:min-h-0";
 export const SESSION_EDITOR_ROW_COUNT = "font-semibold text-foreground";
 export const SESSION_EDITOR_MUTED = "text-xs leading-relaxed text-muted-foreground";
+export const SESSION_EDITOR_SHORTFALL = "text-xs leading-relaxed text-warning";
 export const SESSION_EDITOR_PATTERNS = "flex flex-wrap gap-2";
 export const SESSION_EDITOR_MUSCLES = "grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4";
 export const SESSION_EDITOR_LOADING = "flex items-center gap-2 py-2 text-xs text-muted-foreground";
@@ -206,38 +202,26 @@ export function buildDataSummary(date: string, time: string, type: string, durat
     return parts.filter(Boolean).join(" · ");
 }
 
-function weekAlertText(alert: VolumeWeekAlert | null): string | null {
-    if (!alert) return null;
-    if (alert.kind === "complete") return VOLUME_WEEK_ALERT_COMPLETE;
-    return formatWeekAlertLastDay(formatSetVolume(alert.remaining ?? 0));
-}
-
 export function muscleTileTexts(muscle: SessionDayMuscleGoal): {
     value: string;
     statusText: string;
     note: string | null;
 } {
     const done = formatSetVolume(muscle.doneSets);
-    const note = [muscle.isOver ? SESSION_EDITOR_COPY.over : null, weekAlertText(muscle.weekAlert)]
-        .filter(Boolean)
-        .join(" · ");
-    if (muscle.targetSets == null) return { value: done, statusText: `${done} series`, note: note || null };
+    const note = muscle.isOver ? SESSION_EDITOR_COPY.over : null;
+    if (muscle.targetSets == null) return { value: done, statusText: `${done} series`, note };
     const target = formatSetVolume(muscle.targetSets);
-    return { value: `${done}/${target}`, statusText: `${done} de ${target} series`, note: note || null };
+    return { value: `${done}/${target}`, statusText: `${done} de ${target} series`, note };
 }
 
-/** «Core 2 · Bíceps 1,5 · Semana completa» */
+/** «Core 2 · Bíceps 1,5» */
 export function extraMusclesLine(
     extras: readonly SessionDayExtraMuscle[],
     kind: SessionDayExtraMuscle["kind"],
 ): string {
     return extras
         .filter((muscle) => muscle.kind === kind)
-        .map((muscle) => {
-            const alert = weekAlertText(muscle.weekAlert);
-            const text = `${muscle.name} ${formatSetVolume(muscle.sets)}`;
-            return alert ? `${text} (${alert.toLowerCase()})` : text;
-        })
+        .map((muscle) => `${muscle.name} ${formatSetVolume(muscle.sets)}`)
         .join(" · ");
 }
 

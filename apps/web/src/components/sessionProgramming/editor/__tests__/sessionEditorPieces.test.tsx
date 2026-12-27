@@ -40,12 +40,13 @@ const GOALS: SessionDayGoals = {
     ],
     coveredPatterns: 1,
     muscles: [
-        { id: 1, name: "Pectorales", doneSets: 2, targetSets: 3, fillPct: 66, isDone: false, isOver: false, weekAlert: null },
-        { id: 2, name: "Dorsales", doneSets: 0, targetSets: 3, fillPct: 0, isDone: false, isOver: false, weekAlert: null },
-        { id: 3, name: "Cuádriceps", doneSets: 4, targetSets: 3, fillPct: 100, isDone: true, isOver: true, weekAlert: null },
+        { id: 1, name: "Pectorales", doneSets: 2, targetSets: 3, fillPct: 66, isDone: false, isOver: false },
+        { id: 2, name: "Dorsales", doneSets: 0, targetSets: 3, fillPct: 0, isDone: false, isOver: false },
+        { id: 3, name: "Cuádriceps", doneSets: 4, targetSets: 3, fillPct: 100, isDone: true, isOver: true },
     ],
-    extras: [{ id: 9, name: "Tríceps", sets: 1.5, kind: "support", weekAlert: null }],
+    extras: [{ id: 9, name: "Tríceps", sets: 1.5, kind: "support" }],
     hasTargets: true,
+    weekShortfall: null,
 };
 
 function renderGoals(patch: Partial<SessionDayGoalsCardProps> = {}) {
@@ -107,6 +108,13 @@ describe("SessionDayGoalsCard", () => {
         expect(screen.getByText("4/3")).toBeInTheDocument();
         expect(screen.getByText(SESSION_EDITOR_COPY.over)).toBeInTheDocument();
         expect(screen.getByText(/Apoyo: Tríceps 1,5/)).toBeInTheDocument();
+    });
+
+    it("lo que falta en la semana es una sola frase, no un aviso por casilla", () => {
+        const sentence = "Pectorales no vuelve a entrenarse esta semana y se queda en 2 de 9 series.";
+        renderGoals({ goals: { ...GOALS, weekShortfall: sentence } });
+        expect(screen.getByText(sentence)).toBeInTheDocument();
+        expect(screen.queryByText(/Último día|Semana completa|quedan/)).toBeNull();
     });
 
     it("fuera del plan no habla de lo que toca ni de patrones", () => {

@@ -110,11 +110,12 @@ export interface SessionLoadDraftRowOut {
     draft_direct?: number;
     draft_indirect?: number;
     projected_total: number;
+    /** Series que pide hoy: lo que falta de la semana entre los días que quedan. 0 = hoy no se pide. */
     daily_target: number;
-    /** Sesiones de la semana que tocan este músculo según patrón del bloque; 0 si no se resolvió. */
-    pattern_session_days?: number;
-    /** Días 1-7 de esta semana del bloque. Ausente en respuestas antiguas. */
+    /** Días 1-7 de esta semana que entrenan el músculo. Vacío si no tiene objetivo semanal. */
     structure_weekdays?: number[];
+    /** Series que a la semana le faltarán sin remedio: hoy es el último día. */
+    week_shortfall?: number;
 }
 
 export interface MissingDayPatternOut {

@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { formatConstructorDayLabel } from "./weeklyVolumePanelPresentation";
 import {
     buildWeeklyVolumePanelRows,
-    formatVolumeRatioHoy,
+    formatVolumeRatio,
     mapSessionLoadDraftRowToPanelInput,
-    resolveWeekAlert,
+    mapWeeklySavedRowToPanelInput,
 } from "./weeklyVolumePanelModel";
 
 function pecRow(overrides: Record<string, unknown> = {}) {
@@ -15,59 +15,33 @@ function pecRow(overrides: Record<string, unknown> = {}) {
         draft_direct: 5,
         draft_indirect: 0,
         daily_target: 5,
-        accumulated_saved_without_session: 0,
-        structure_weekdays: [1, 4],
         ...overrides,
     });
 }
 
-describe("volumen del constructor: solo el día", () => {
-    it("la cifra es el directo de hoy sobre el objetivo de hoy", () => {
-        const rows = buildWeeklyVolumePanelRows([pecRow()], 11, 1);
-        expect(formatVolumeRatioHoy(rows[0])).toBe("5/5");
-        expect(rows[0].status).toBe("on_target");
-        expect(rows[0].weekAlert).toBeNull();
+describe("volumen de una sesión: solo el día", () => {
+    it("la cifra es lo que suma hoy, con el apoyo a la mitad, sobre lo que hoy se pide", () => {
+        const [row] = buildWeeklyVolumePanelRows([pecRow({ draft_sets: 4.5, draft_direct: 3, draft_indirect: 1.5 })], 11);
+        expect(formatVolumeRatio(row)).toBe("4,5/5");
+        expect(row.status).toBe("on_target");
     });
 
-    it("el aviso de semana usa el efectivo y no cambia el estado de hoy", () => {
-        const rows = buildWeeklyVolumePanelRows(
-            [
-                pecRow({
-                    draft_sets: 5,
-                    draft_direct: 3,
-                    draft_indirect: 2,
-                    daily_target: 5,
-                    accumulated_saved_without_session: 0,
-                    structure_weekdays: [1],
-                }),
-            ],
-            11,
-            1,
-        );
-        expect(formatVolumeRatioHoy(rows[0])).toBe("3/5");
-        expect(rows[0].status).toBe("deficit");
-        expect(rows[0].weekAlert).toEqual({ kind: "last_day_short", remaining: 6 });
+    it("lo que falta en la semana llega del servidor y no cambia el estado de hoy", () => {
+        const [row] = buildWeeklyVolumePanelRows([pecRow({ week_shortfall: 6 })], 11);
+        expect(row).toMatchObject({ weekShortfall: 6, targetCenter: 11, status: "on_target" });
     });
 
-    it("5 de hoy en rango no dice semana completa si el efectivo no llega", () => {
-        const rows = buildWeeklyVolumePanelRows([pecRow()], 11, 1);
-        expect(rows[0].status).toBe("on_target");
-        expect(rows[0].weekAlert).toBeNull();
+    it("un músculo que hoy no se pide no se juzga ni enseña objetivo semanal", () => {
+        const [row] = buildWeeklyVolumePanelRows([pecRow({ daily_target: 0 })], 11);
+        expect(formatVolumeRatio(row)).toBe("5 series");
+        expect(row).toMatchObject({ targetToday: null, targetCenter: null, status: "no_target" });
     });
 
-    it("la semana completa avisa aunque hoy esté en rango", () => {
-        const rows = buildWeeklyVolumePanelRows(
-            [pecRow({ accumulated_saved_without_session: 6 })],
-            11,
-            1,
-        );
-        expect(rows[0].status).toBe("on_target");
-        expect(rows[0].weekAlert).toEqual({ kind: "complete", remaining: null });
-    });
-
-    it("sin días de estructura no inventa el último día", () => {
-        expect(resolveWeekAlert(5, 11, 1, [])).toBeNull();
-        expect(resolveWeekAlert(5, 11, null, [1])).toBeNull();
+    it("la consulta semanal sí se mide con la semana", () => {
+        const saved = mapWeeklySavedRowToPanelInput({ muscle_group_id: 1, name_es: "Pectorales", planned_sets_sum: 6 });
+        const [row] = buildWeeklyVolumePanelRows([saved], 11);
+        expect(formatVolumeRatio(row)).toBe("6/11 esta semana");
+        expect(row.status).toBe("deficit");
     });
 
     it("etiqueta el martes 17 nov 2026", () => {

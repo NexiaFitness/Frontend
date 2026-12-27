@@ -3,8 +3,8 @@
  *
  * Contexto: constructor de sesión (Crear y Editar). Une los patrones del día
  * (GET /training-sessions/recommendations) con lo que cubre el borrador (validate-draft).
- * Notas de mantenimiento: función pura. Las series puestas son las directas, la misma regla que
- * weeklyVolumePanelModel. Un músculo con objetivo sale siempre, también con cero series: lo que
+ * Notas de mantenimiento: función pura. Las series puestas son las que suman (el apoyo, la mitad),
+ * las mismas que cuenta la semana (D-RS-5). Un músculo con objetivo sale siempre, también con cero series: lo que
  * falta es justo lo que el entrenador tiene que ver.
  *
  * @author Frontend Team
@@ -13,7 +13,8 @@
 
 import type { MissingDayPatternOut } from "../types/sessionLoad";
 import type { SessionDayMovementPattern } from "../types/sessionRecommendations";
-import type { VolumeWeekAlert, WeeklyVolumePanelRowModel } from "./weeklyVolumePanelModel";
+import { formatWeekShortfall } from "./weekShortfall";
+import type { WeeklyVolumePanelRowModel } from "./weeklyVolumePanelModel";
 
 export interface SessionDayPatternGoal {
     id: number;
@@ -24,7 +25,7 @@ export interface SessionDayPatternGoal {
 export interface SessionDayMuscleGoal {
     id: number;
     name: string;
-    /** Series directas puestas en esta sesión. */
+    /** Series que suma esta sesión; el apoyo, la mitad. */
     doneSets: number;
     /** Null: hoy no tiene objetivo (sesión fuera del plan o día sin patrones). */
     targetSets: number | null;
@@ -33,7 +34,6 @@ export interface SessionDayMuscleGoal {
     isDone: boolean;
     /** Pasa de la banda del objetivo del día. */
     isOver: boolean;
-    weekAlert: VolumeWeekAlert | null;
 }
 
 export interface SessionDayExtraMuscle {
@@ -42,7 +42,6 @@ export interface SessionDayExtraMuscle {
     sets: number;
     /** direct: serie de trabajo de un músculo que hoy no toca. support: solo apoyo. */
     kind: "direct" | "support";
-    weekAlert: VolumeWeekAlert | null;
 }
 
 export interface SessionDayGoals {
@@ -53,23 +52,23 @@ export interface SessionDayGoals {
     extras: SessionDayExtraMuscle[];
     /** False: los músculos van sin objetivo. */
     hasTargets: boolean;
+    /** Frase única con los músculos que esta semana ya no llegan. Null si no falta nada. */
+    weekShortfall: string | null;
 }
 
 export interface BuildSessionDayGoalsInput {
     rows: readonly WeeklyVolumePanelRowModel[];
-    sessionWeekday: number | null;
     dayPatterns: readonly SessionDayMovementPattern[];
     /** Null mientras no hay respuesta del borrador: ningún patrón se da por cubierto. */
     missingDayPatterns: readonly MissingDayPatternOut[] | null;
 }
 
-function isDueToday(row: WeeklyVolumePanelRowModel, sessionWeekday: number | null): boolean {
-    if (row.targetToday == null || row.targetToday <= 0) return false;
-    return sessionWeekday == null || row.structureWeekdays.includes(sessionWeekday);
+function isDueToday(row: WeeklyVolumePanelRowModel): boolean {
+    return row.targetToday != null && row.targetToday > 0;
 }
 
 function toMuscleGoal(row: WeeklyVolumePanelRowModel, hasTarget: boolean): SessionDayMuscleGoal {
-    const doneSets = row.directSets ?? 0;
+    const doneSets = row.draftSets;
     const targetSets = hasTarget ? row.targetToday : null;
     return {
         id: row.muscleGroupId,
@@ -79,13 +78,11 @@ function toMuscleGoal(row: WeeklyVolumePanelRowModel, hasTarget: boolean): Sessi
         fillPct: targetSets ? Math.min(100, (doneSets / targetSets) * 100) : 0,
         isDone: targetSets != null && doneSets >= targetSets,
         isOver: targetSets != null && row.status === "excess",
-        weekAlert: row.weekAlert,
     };
 }
 
 export function buildSessionDayGoals({
     rows,
-    sessionWeekday,
     dayPatterns,
     missingDayPatterns,
 }: BuildSessionDayGoalsInput): SessionDayGoals {
@@ -96,27 +93,22 @@ export function buildSessionDayGoals({
         isCovered: missingDayPatterns != null && !missingIds.has(pattern.id),
     }));
 
-    const due = rows.filter((row) => isDueToday(row, sessionWeekday));
+    const due = rows.filter(isDueToday);
     const hasTargets = due.length > 0;
     const shown = hasTargets ? due : rows.filter((row) => (row.directSets ?? 0) > 0);
     const shownIds = new Set(shown.map((row) => row.muscleGroupId));
 
     const extras: SessionDayExtraMuscle[] = [];
     for (const row of rows) {
+        if (shownIds.has(row.muscleGroupId)) continue;
         const direct = row.directSets ?? 0;
         const support = row.indirectSets ?? 0;
         const base = {
             id: row.muscleGroupId,
             name: row.nameEs || `Grupo ${row.muscleGroupId}`,
-            weekAlert: row.weekAlert,
         };
-        if (direct > 0) {
-            if (!shownIds.has(row.muscleGroupId)) extras.push({ ...base, sets: direct, kind: "direct" });
-        } else if (support > 0) {
-            // En un músculo de hoy el aviso de semana ya sale en su celda.
-            const weekAlert = shownIds.has(row.muscleGroupId) ? null : row.weekAlert;
-            extras.push({ ...base, sets: support, kind: "support", weekAlert });
-        }
+        if (direct > 0) extras.push({ ...base, sets: row.draftSets, kind: "direct" });
+        else if (support > 0) extras.push({ ...base, sets: support, kind: "support" });
     }
 
     return {
@@ -125,5 +117,6 @@ export function buildSessionDayGoals({
         muscles: shown.map((row) => toMuscleGoal(row, hasTargets)),
         extras,
         hasTargets,
+        weekShortfall: formatWeekShortfall(rows),
     };
 }

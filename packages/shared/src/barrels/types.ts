@@ -43,6 +43,7 @@ export * from "../training/sessionVolumeIntensityPrefill";
 export * from "../training/volumeDisplay";
 export * from "../training/weeklyVolumePanelModel";
 export * from "../training/sessionDayGoals";
+export * from "../training/weekShortfall";
 export * from "../training/weeklyVolumePanelPresentation";
 export * from "../training/templateProgramPresentation";
 export * from "../clients/clientDisplayPresentation";

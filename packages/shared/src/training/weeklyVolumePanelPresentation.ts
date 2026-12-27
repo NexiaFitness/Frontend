@@ -85,8 +85,6 @@ export const VOLUME_DAY_MISSING_LABEL = "Falta";
 
 export const VOLUME_DAY_SUPPORT_LABEL = "Apoyo";
 
-export const VOLUME_WEEK_ALERT_COMPLETE = "Semana completa";
-
 export const VOLUME_DAY_METHOD_NOTE =
     "Cuentan las series de trabajo; el apoyo, la mitad. El calentamiento no cuenta.";
 
@@ -102,10 +100,6 @@ export function formatConstructorDayLabel(ymd: string | null | undefined): strin
     const sundayZero = utc.getUTCDay();
     const index = sundayZero === 0 ? 6 : sundayZero - 1;
     return `${DAY_LABELS[index]} ${day}`;
-}
-
-export function formatWeekAlertLastDay(remainingLabel: string): string {
-    return `Último día · quedan ${remainingLabel} de la semana`;
 }
 
 export const VOLUME_CONSTRUCTOR_DRAFT_SUBTITLE =

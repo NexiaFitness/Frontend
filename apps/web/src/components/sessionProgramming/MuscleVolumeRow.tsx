@@ -5,17 +5,16 @@
 
 import React from "react";
 import { cn } from "@/lib/utils";
-import type { MissingDayPatternOut, WeeklyVolumePanelRowModel, VolumeRatioHoyStyle, VolumeWeekAlert } from "@nexia/shared";
+import type { MissingDayPatternOut, WeeklyVolumePanelRowModel } from "@nexia/shared";
 import {
     formatSetVolume,
-    formatVolumeWeekPrimaryAndHoy,
-    formatWeekAlertLastDay,
+    formatVolumeRatio,
     volumeBarWidthPct,
     volumeStatusLabel,
     VOLUME_DAY_MISSING_LABEL,
     VOLUME_DAY_SUPPORT_LABEL,
-    VOLUME_WEEK_ALERT_COMPLETE,
 } from "@nexia/shared";
+import { formatWeekShortfall } from "@nexia/shared/training/weekShortfall";
 import { NexiaProgressBar } from "@/components/ui/progress";
 import { nexiaProgressToneFromMuscleVolumeStatus } from "@/components/ui/progress/nexiaProgressPresentation";
 import { PatternBadge } from "@/components/trainingPlans/periodization/PatternBadge";
@@ -26,13 +25,13 @@ import {
     MUSCLE_VOLUME_ROW_STATUS_BADGE,
     MUSCLE_VOLUME_ROW_TITLE_CLASS,
     MUSCLE_VOLUME_ROW_UNCOVERED_SHELL,
+    MUSCLE_VOLUME_SHORTFALL_CLASS,
     MUSCLE_VOLUME_STATUS_BADGE_CLASS,
 } from "./muscleVolumeRowPresentation";
 
 export interface MuscleVolumeRowProps {
     row: WeeklyVolumePanelRowModel;
-    ratioStyle?: VolumeRatioHoyStyle;
-    /** Línea bajo la barra (objetivo semanal / sesiones con patrón). */
+    /** Línea bajo la barra (objetivo semanal). */
     contextLine?: string | null;
     /** Sin barra; tarjeta discontinua para grupos previstos sin cobertura. */
     variant?: "default" | "uncovered";
@@ -40,18 +39,13 @@ export interface MuscleVolumeRowProps {
 
 function rowContextLine(row: WeeklyVolumePanelRowModel): string | null {
     if (row.targetToday != null && row.targetToday > 0 && row.targetCenter != null && row.targetCenter > 0) {
-        const n = row.patternSessionDays;
-        const sesText =
-            n != null ? (n === 1 ? "1 sesión con este patrón" : `${n} sesiones con este patrón`) : null;
-        const base = `Objetivo semanal: ${row.targetCenter}`;
-        return sesText ? `${base} · ${sesText}` : base;
+        return `Objetivo semanal: ${row.targetCenter}`;
     }
     return null;
 }
 
 export const MuscleVolumeRow: React.FC<MuscleVolumeRowProps> = ({
     row,
-    ratioStyle = "constructor",
     contextLine,
     variant = "default",
 }) => {
@@ -59,15 +53,7 @@ export const MuscleVolumeRow: React.FC<MuscleVolumeRowProps> = ({
     const context = contextLine !== undefined ? contextLine : rowContextLine(row);
     const displayName = row.nameEs || `Grupo ${row.muscleGroupId}`;
     const totalSets = row.accumulated;
-    const { primary, hoySupport } = formatVolumeWeekPrimaryAndHoy(row, ratioStyle);
-    const ratioLabel = (
-        <span className={MUSCLE_VOLUME_ROW_META_CLASS}>
-            {primary}
-            {hoySupport ? (
-                <span className="text-muted-foreground/70"> {hoySupport}</span>
-            ) : null}
-        </span>
-    );
+    const ratioLabel = <span className={MUSCLE_VOLUME_ROW_META_CLASS}>{formatVolumeRatio(row)}</span>;
 
     const statusBadge = (
         <span
@@ -139,15 +125,9 @@ export const MuscleVolumeRow: React.FC<MuscleVolumeRowProps> = ({
     );
 };
 
-function weekAlertLabel(alert: VolumeWeekAlert | null): string | null {
-    if (!alert) return null;
-    if (alert.kind === "complete") return VOLUME_WEEK_ALERT_COMPLETE;
-    return formatWeekAlertLastDay(formatSetVolume(alert.remaining ?? 0));
-}
-
 /**
- * Superficie del día en constructor y revisión. Una barra por músculo con
- * series directas. El apoyo y los patrones que faltan no son filas.
+ * Superficie del día en la revisión: una barra por músculo que hoy se pide o se trabaja, las
+ * mismas filas y cifras que las casillas del constructor (D-RS-5).
  */
 export function ConstructorDayBody({
     rows,
@@ -156,32 +136,25 @@ export function ConstructorDayBody({
     rows: WeeklyVolumePanelRowModel[];
     missingPatterns: MissingDayPatternOut[];
 }) {
-    const direct = rows.filter((row) => (row.directSets ?? 0) > 0);
-    const support = rows.filter(
-        (row) => (row.directSets ?? 0) <= 0 && (row.indirectSets ?? 0) > 0,
-    );
-    const supportLine = support
-        .map((row) => {
-            const sets = `${row.nameEs} ${formatSetVolume(row.indirectSets ?? 0)}`;
-            const alert = weekAlertLabel(row.weekAlert);
-            return alert ? `${sets} · ${alert}` : sets;
-        })
+    const main = rows.filter((row) => row.targetToday != null || (row.directSets ?? 0) > 0);
+    const supportLine = rows
+        .filter((row) => !main.includes(row) && row.draftSets > 0)
+        .map((row) => `${row.nameEs} ${formatSetVolume(row.draftSets)}`)
         .join(" · ");
+    const shortfall = formatWeekShortfall(rows);
 
     return (
         <div className="space-y-3">
-            {direct.length > 0 ? (
+            {main.length > 0 ? (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {direct.map((row) => {
+                    {main.map((row) => {
                         const name = row.nameEs || `Grupo ${row.muscleGroupId}`;
-                        const fraction = formatVolumeWeekPrimaryAndHoy(row).primary;
-                        const alert = weekAlertLabel(row.weekAlert);
                         return (
                             <div key={row.muscleGroupId} className="min-w-0 space-y-1.5">
                                 <div className="flex items-baseline justify-between gap-3">
                                     <span className={MUSCLE_VOLUME_ROW_TITLE_CLASS}>{name}</span>
                                     <span className={cn(MUSCLE_VOLUME_ROW_TITLE_CLASS, "shrink-0 tabular-nums")}>
-                                        {fraction}
+                                        {formatVolumeRatio(row)}
                                     </span>
                                 </div>
                                 <NexiaProgressBar
@@ -189,14 +162,12 @@ export function ConstructorDayBody({
                                     tone={nexiaProgressToneFromMuscleVolumeStatus(row.status)}
                                     aria-label={`${name}: ${volumeStatusLabel(row.status)}`}
                                 />
-                                {alert ? (
-                                    <p className="text-xs text-warning">{alert}</p>
-                                ) : null}
                             </div>
                         );
                     })}
                 </div>
             ) : null}
+            {shortfall ? <p className={MUSCLE_VOLUME_SHORTFALL_CLASS}>{shortfall}</p> : null}
             {supportLine ? (
                 <p className="text-xs text-muted-foreground">
                     {VOLUME_DAY_SUPPORT_LABEL} · {supportLine}

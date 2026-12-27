@@ -1,5 +1,20 @@
 # Changelog — @nexia/shared
 
+## 13.0.0 — 2026-12-27
+
+### Added
+
+- `formatWeekShortfall` y `week_shortfall`: una sola frase con los músculos que esta semana ya no llegan (D-RS-6). Lo decide el servidor.
+
+### Changed
+
+- Las series de hoy son las que suman (el apoyo, la mitad), las mismas que cuenta la semana (D-RS-5). Un músculo que hoy no se pide no lleva objetivo ni estado.
+- `formatVolumeRatio` sustituye a `formatVolumeWeekPrimaryAndHoy` y `formatVolumeRatioHoy`.
+
+### Removed
+
+- `resolveWeekAlert`, `VolumeWeekAlert`, `weekAlert`, `formatWeekAlertLastDay`, `VOLUME_WEEK_ALERT_COMPLETE`, `sessionWeekday`, `pattern_session_days`, `VolumeRatioHoyStyle`: el aviso antiguo y su cálculo en pantalla.
+
 ## 12.0.0 — 2026-12-27
 
 ### Removed

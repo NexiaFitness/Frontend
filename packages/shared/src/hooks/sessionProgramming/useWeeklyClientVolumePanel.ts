@@ -94,8 +94,6 @@ export interface UseWeeklyClientVolumePanelResult {
     priorWeekRows: import("../../types/sessionLoad").WeeklyMusclePlannedLoadRowOut[];
     priorWeekLabel: string;
     showWeeklyConsultExtras: boolean;
-    /** 1=lunes … 7=domingo. Null si el borrador aún no respondió. */
-    sessionWeekday: number | null;
     missingDayPatterns: import("../../types/sessionLoad").MissingDayPatternOut[];
     /** El servidor ya respondió para este cliente, día y tipo de sesión. */
     isReady: boolean;
@@ -283,12 +281,8 @@ export function useWeeklyClientVolumePanel(
     }, [followsPlan, hasLiveDraft, daySurface, draftProjection?.weekly_target, targetCenter]);
 
     const rows = useMemo(() => {
-        return buildWeeklyVolumePanelRows(
-            apiRowsForPanel,
-            effectiveTargetCenter,
-            daySurface ? draftProjection?.session_weekday ?? null : null,
-        );
-    }, [apiRowsForPanel, effectiveTargetCenter, daySurface, draftProjection?.session_weekday]);
+        return buildWeeklyVolumePanelRows(apiRowsForPanel, effectiveTargetCenter);
+    }, [apiRowsForPanel, effectiveTargetCenter]);
 
     const weekEnd =
         ((hasLiveDraft || daySurface) && draftProjection?.week_end) ||
@@ -345,7 +339,6 @@ export function useWeeklyClientVolumePanel(
         priorWeekRows: showWeeklyConsultExtras ? priorQ.data?.rows ?? [] : [],
         priorWeekLabel,
         showWeeklyConsultExtras,
-        sessionWeekday: daySurface ? draftProjection?.session_weekday ?? null : null,
         missingDayPatterns: daySurface ? draftProjection?.missing_day_patterns ?? [] : [],
         isReady: draftProjection != null,
         retry: () => setAttempt((n) => n + 1),

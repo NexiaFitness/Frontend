@@ -306,7 +306,7 @@ function UncoveredMuscleVolumeColumns({
         <ul className="flex flex-col gap-2.5 list-none m-0 p-0">
             {items.map((row) => (
                 <li key={row.muscleGroupId}>
-                    <MuscleVolumeRow row={row} ratioStyle="session_review" variant="uncovered" />
+                    <MuscleVolumeRow row={row} variant="uncovered" />
                 </li>
             ))}
         </ul>
@@ -389,7 +389,6 @@ const VolumeSectionReview: React.FC<{
                             <MuscleVolumeRow
                                 key={row.muscleGroupId}
                                 row={row}
-                                ratioStyle="session_review"
                             />
                         ))}
                     </div>

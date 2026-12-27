@@ -56,3 +56,5 @@ export const MUSCLE_VOLUME_ROW_UNCOVERED_SHELL = cn(
     "min-w-0 rounded-lg border border-dashed border-border/55",
     "bg-surface-2/40 px-3 py-2.5 backdrop-blur-sm",
 );
+
+export const MUSCLE_VOLUME_SHORTFALL_CLASS = "text-xs leading-relaxed text-warning";
