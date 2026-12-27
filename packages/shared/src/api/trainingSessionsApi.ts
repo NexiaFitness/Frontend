@@ -34,10 +34,11 @@ import type {
 } from '../types/sessionRecommendations';
 import type { SessionExecutionSummary } from '../types/trainerSetExecutions';
 import { getSubmitWellbeingInvalidationTags } from './wellbeingCheckInApi';
+import { getUpdateTrainingSessionInvalidationTags } from './athleteWeeklySummaryTags';
 import {
-    ATHLETE_WEEKLY_SUMMARY_TAG,
-    getUpdateTrainingSessionInvalidationTags,
-} from './athleteWeeklySummaryTags';
+    getCreateSessionFeedbackInvalidationTags,
+    getUpdateFeedbackTrainerResponseInvalidationTags,
+} from './sessionFeedbackInvalidationTags';
 
 /** Arg del listado por plan: número (primera página, limit 1000) o objeto con paginación. */
 export type GetTrainingSessionsQueryArg =
@@ -372,16 +373,8 @@ export const trainingSessionsApi = baseApi.injectEndpoints({
                 method: 'POST',
                 body,
             }),
-            invalidatesTags: (_result, _error, { sessionId, body }) => [
-                { type: 'TrainingSession', id: sessionId },
-                { type: 'TrainingSession', id: `REPORT_${sessionId}` },
-                { type: 'Client', id: body.client_id },
-                { type: 'Client', id: `SESSIONS-${body.client_id}` },
-                { type: 'Client', id: 'FEEDBACK' },
-                { type: 'InboxNotification', id: 'LIST' },
-                { type: 'InboxNotification', id: 'COUNT' },
-                ATHLETE_WEEKLY_SUMMARY_TAG,
-            ],
+            invalidatesTags: (_result, _error, { sessionId, body }) =>
+                getCreateSessionFeedbackInvalidationTags(sessionId, body.client_id),
         }),
 
         updateFeedbackTrainerResponse: builder.mutation<
@@ -393,13 +386,8 @@ export const trainingSessionsApi = baseApi.injectEndpoints({
                 method: 'PATCH',
                 body: { trainer_response },
             }),
-            invalidatesTags: (_result, _error, { clientId }) => [
-                { type: 'Client', id: clientId },
-                { type: 'Client', id: 'FEEDBACK' },
-                { type: 'Client', id: 'RECENT_ACTIVITY' },
-                { type: 'InboxNotification', id: 'LIST' },
-                { type: 'InboxNotification', id: 'COUNT' },
-            ],
+            invalidatesTags: (_result, _error, { clientId }) =>
+                getUpdateFeedbackTrainerResponseInvalidationTags(clientId),
         }),
 
         submitWellbeingCheckIn: builder.mutation<
