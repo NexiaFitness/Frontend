@@ -4,6 +4,7 @@
 
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useDashboardScreenBack } from "@/hooks/useDashboardScreenBack";
 import { Button } from "@/components/ui/buttons";
 import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
 import { PageTitle, DashboardFixedFooter } from "@/components/dashboard/shared";
@@ -110,6 +111,7 @@ export const CreateTemplate: React.FC = () => {
     };
 
     const goBack = () => navigate("/dashboard");
+    const cancel = useDashboardScreenBack("/dashboard");
 
     return (
         <div className={SESSION_PROG_FORM_PAGE}>
@@ -273,7 +275,7 @@ export const CreateTemplate: React.FC = () => {
                         variant="outline-primary"
                         size="sm"
                         className={SESSION_PROG_FORM_FOOTER_BTN}
-                        onClick={() => navigate(-1)}
+                        onClick={cancel}
                     >
                         {SESSION_PROG_FORM_CANCEL}
                     </Button>

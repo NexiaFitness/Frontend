@@ -2,7 +2,7 @@
  * SessionDayNotice.tsx — Un solo aviso dentro de «Qué toca», según el día y el plan.
  *
  * Contexto: fuera del plan (con o sin plan ese día), plan sin fases, fecha fuera de fase, plan que
- * ya no cubre la fecha y semana sin configurar.
+ * ya no cubre la fecha, semana sin configurar y día libre.
  * Notas de mantenimiento: en Editar no se puede pasar una sesión al plan (el contrato de
  * actualización no admite training_plan_id); sin `onMoveToPlan` el aviso solo informa.
  *
@@ -12,7 +12,6 @@
 
 import React from "react";
 import type { StructureGapViewModel } from "@/components/sessions/sessionDayContextPresentation";
-import { SESSION_DAY_CONTEXT_COPY } from "@/components/sessions/sessionDayContextPresentation";
 import { Button } from "@/components/ui/buttons";
 import { Alert } from "@/components/ui/feedback";
 import { SESSION_EDITOR_COPY, standalonePlanBody } from "./sessionEditorPresentation";
@@ -74,14 +73,13 @@ export const SessionDayNotice: React.FC<SessionDayNoticeProps> = ({
     if (structureGap?.show) {
         return (
             <Alert
-                variant="warning"
+                variant={structureGap.tone}
                 data-testid="session-day-structure-gap"
                 title={structureGap.message}
+                description={structureGap.detail}
                 action={
                     configurePath ? (
-                        <Action onClick={() => onConfigureWeek(configurePath)}>
-                            {SESSION_DAY_CONTEXT_COPY.configureWeekCta}
-                        </Action>
+                        <Action onClick={() => onConfigureWeek(configurePath)}>{structureGap.cta}</Action>
                     ) : undefined
                 }
             />

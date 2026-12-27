@@ -47,5 +47,14 @@ export function useSessionEditorForm(initial: SessionEditorForm) {
         [editForm],
     );
 
-    return { form, fillForm, editForm, editLoad, isLoadTouched, setIsLoadTouched, markEdited, leaveGuard };
+    /** Vuelve a la carga del bloque: al cambiar de fecha se aplicará la del nuevo día. */
+    const applyBlockLoad = useCallback(
+        (volume: number, intensity: number) => {
+            editForm({ plannedVolume: String(volume), plannedIntensity: String(intensity) });
+            setIsLoadTouched(false);
+        },
+        [editForm],
+    );
+
+    return { form, fillForm, editForm, editLoad, applyBlockLoad, isLoadTouched, setIsLoadTouched, markEdited, leaveGuard };
 }

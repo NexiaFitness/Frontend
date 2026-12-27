@@ -4,6 +4,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useDashboardScreenBack } from "@/hooks/useDashboardScreenBack";
 import { openClientFile } from "@/lib/clientFileNavigation";
 import { useSelector } from "react-redux";
 
@@ -51,6 +52,7 @@ const FORM_VARIANT = "premium" as const;
 export const CreateSessionFromTemplate: React.FC = () => {
     const navigate = useNavigate();
     const location = useLocation();
+    const cancel = useDashboardScreenBack("/dashboard");
     const { templateId } = useParams<{ templateId: string }>();
     const [searchParams] = useSearchParams();
     const { user } = useSelector((state: RootState) => state.auth);
@@ -414,7 +416,7 @@ export const CreateSessionFromTemplate: React.FC = () => {
                         variant="outline-primary"
                         size="sm"
                         className={SESSION_PROG_FORM_FOOTER_BTN}
-                        onClick={() => navigate(-1)}
+                        onClick={cancel}
                     >
                         {SESSION_PROG_FORM_CANCEL}
                     </Button>

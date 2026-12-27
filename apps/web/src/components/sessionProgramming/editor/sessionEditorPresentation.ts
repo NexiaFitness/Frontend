@@ -31,6 +31,7 @@ export const SESSION_EDITOR_COPY = {
     create: "Nueva sesión",
     edit: "Editar sesión",
     outsidePlan: "Fuera del plan",
+    standalone: "Sesión suelta",
     dataTitle: "Datos de la sesión",
     openData: "Editar",
     closeData: "Cerrar",
@@ -67,7 +68,7 @@ export const SESSION_EDITOR_COPY = {
         "Prioridad de cada cualidad en esta fase. No es un reparto automático de series ni de ejercicios.",
     standaloneTitle: "Esta sesión no cuenta en el plan",
     moveToPlan: "Pasar al plan",
-    noPlanTitle: "Sin plan ese día",
+    noPlanTitle: "Sin plan en esta fecha",
     noPlanBody: "Puedes montar la sesión igualmente. No habrá patrones ni objetivos.",
     createPlan: "Crear plan",
     planError: "No se ha podido leer el plan de este enlace. Vuelve e inténtalo de nuevo.",
@@ -90,6 +91,12 @@ export function standalonePlanBody(planName: string, canMove: boolean): string {
         : `Ese día está activo «${planName}», pero esta sesión se creó fuera.`;
 }
 
+/** Lo que dice la cabecera de una sesión sin plan. `undefined`: aún no se sabe si hay plan ese día. */
+export function standaloneContextLine(activePlanName: string | null | undefined): string {
+    if (activePlanName === undefined) return SESSION_EDITOR_COPY.standalone;
+    return activePlanName === null ? SESSION_EDITOR_COPY.noPlanTitle : SESSION_EDITOR_COPY.outsidePlan;
+}
+
 /* Cabecera. Bajo lg, Volver va arriba; desde lg, a la derecha. */
 export const SESSION_EDITOR_HEADER =
     "flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between lg:gap-6";
@@ -104,6 +111,8 @@ export const SESSION_EDITOR_CHANGE_CLIENT = "-ml-3 mt-1 min-h-touch lg:min-h-0";
 /* Tarjetas. */
 export const SESSION_EDITOR_CARD = cn(NEXIA_GLASS_CARD, NEXIA_GLASS_CARD_DESKTOP, "relative p-4 sm:p-5");
 export const SESSION_EDITOR_LABEL = "text-xs font-medium text-muted-foreground";
+/** Los campos de texto se ven como los de fecha, hora y tipo: todos se editan. */
+export const SESSION_EDITOR_FIELD = "border-border bg-surface-2";
 
 /* Datos: resumen plegado en móvil, dos filas en tableta y una en escritorio. */
 export const SESSION_EDITOR_DATA_TOGGLE = cn(
@@ -131,6 +140,8 @@ export const SESSION_EDITOR_DAY_HEADER = cn(
 export const SESSION_EDITOR_DAY_TITLE = "text-lg font-semibold leading-tight text-foreground";
 export const SESSION_EDITOR_INJURIES = "flex items-start gap-1.5 text-[13px] leading-snug text-warning";
 export const SESSION_EDITOR_ROW_HEADER = "mb-2 flex items-baseline justify-between gap-3";
+/** Los márgenes negativos dejan 44 px de toque sin agrandar la fila. */
+export const SESSION_EDITOR_ROW_ACTION = "-my-3 -mr-3 min-h-touch text-xs lg:-my-2 lg:min-h-0";
 export const SESSION_EDITOR_ROW_COUNT = "font-semibold text-foreground";
 export const SESSION_EDITOR_MUTED = "text-xs leading-relaxed text-muted-foreground";
 export const SESSION_EDITOR_PATTERNS = "flex flex-wrap gap-2";
@@ -240,7 +251,17 @@ export function injuriesText(injuries: readonly InjuryWithDetails[]): string | n
     return names.length > 0 ? `${names.join(", ")} y ${last}` : `${last}`;
 }
 
-/** De dónde sale la carga, o qué marca el bloque si el entrenador la ha cambiado. */
+/** «Usar la del bloque: 5 y 5» cuando la carga no es la que marca el bloque; si no, null. */
+export function blockLoadAction(
+    volume: number,
+    intensity: number,
+    reference: SessionVolumeIntensityBlockReference | null,
+): string | null {
+    if (!reference || (reference.volume === volume && reference.intensity === intensity)) return null;
+    return `Usar la del bloque: ${reference.volume} y ${reference.intensity}`;
+}
+
+/** De dónde sale la carga. Si no es la del bloque lo dice blockLoadAction. */
 export function sessionLoadNote(input: {
     volume: number;
     intensity: number;
@@ -249,12 +270,11 @@ export function sessionLoadNote(input: {
     reference: SessionVolumeIntensityBlockReference | null;
     source: SessionVolumeIntensityPrefillSource;
 }): string | null {
-    const { volume, intensity, reference } = input;
     if (!input.isSaved) return SESSION_EDITOR_COPY.loadNotSaved;
-    if (reference) {
-        return reference.volume === volume && reference.intensity === intensity
-            ? SESSION_EDITOR_COPY.loadFromBlock
-            : `El bloque marca ${reference.volume} y ${reference.intensity}`;
+    if (input.reference) {
+        return blockLoadAction(input.volume, input.intensity, input.reference)
+            ? null
+            : SESSION_EDITOR_COPY.loadFromBlock;
     }
     return !input.isTouched && input.source === "profile" ? SESSION_EDITOR_COPY.loadFromProfile : null;
 }

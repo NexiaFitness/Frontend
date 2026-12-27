@@ -10,7 +10,6 @@
 
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useGetActivePlanByClientQuery } from "@nexia/shared/api/trainingPlansApi";
 import type { InjuryWithDetails } from "@nexia/shared/types/injuries";
 import { SessionDayGoalsCard } from "@/components/sessionProgramming/editor/SessionDayGoalsCard";
 import { SessionDayNotice } from "@/components/sessionProgramming/editor/SessionDayNotice";
@@ -31,6 +30,7 @@ export interface SessionDaySectionProps {
     isLoadSaved: boolean;
     isLoadTouched: boolean;
     onLoadChange: (patch: Pick<Partial<SessionEditorForm>, "plannedVolume" | "plannedIntensity">) => void;
+    onUseBlockLoad: (volume: number, intensity: number) => void;
     /** Otro aviso de la página ya explica que no hay plan. */
     hidePhaseAlert?: boolean;
     onMoveToPlan?: () => void;
@@ -45,17 +45,14 @@ export const SessionDaySection: React.FC<SessionDaySectionProps> = ({
     isLoadSaved,
     isLoadTouched,
     onLoadChange,
+    onUseBlockLoad,
     hidePhaseAlert = false,
     onMoveToPlan,
 }) => {
     const navigate = useNavigate();
     const location = useLocation();
-    const planOfDay = useGetActivePlanByClientQuery(
-        { clientId, sessionDate: form.sessionDate },
-        { skip: followsPlan },
-    );
-    const activePlan = planOfDay.currentData;
-    const isPlanOfDayKnown = followsPlan || !planOfDay.isFetching || activePlan !== undefined;
+    const { activePlanName } = dayPlan;
+    const { blockReference } = dayPlan.load;
     const volume = toLoadLevel(form.plannedVolume);
     const intensity = toLoadLevel(form.plannedIntensity);
 
@@ -72,10 +69,10 @@ export const SessionDaySection: React.FC<SessionDaySectionProps> = ({
             isError={dayPlan.volume.isError}
             onRetry={dayPlan.volume.retry}
             notice={
-                isPlanOfDayKnown ? (
+                followsPlan || activePlanName !== undefined ? (
                     <SessionDayNotice
                         isStandalone={!followsPlan}
-                        activePlanName={activePlan ? activePlan.display_name || activePlan.name : null}
+                        activePlanName={activePlanName ?? null}
                         phaseAlert={hidePhaseAlert ? null : dayPlan.phaseAlert}
                         structureGap={dayPlan.structureGap}
                         onMoveToPlan={onMoveToPlan}
@@ -92,16 +89,19 @@ export const SessionDaySection: React.FC<SessionDaySectionProps> = ({
                 <SessionLoadMeters
                     volume={volume}
                     intensity={intensity}
-                    reference={dayPlan.load.blockReference}
+                    reference={blockReference}
                     note={sessionLoadNote({
                         volume,
                         intensity,
                         isSaved: isLoadSaved,
                         isTouched: isLoadTouched,
-                        reference: dayPlan.load.blockReference,
+                        reference: blockReference,
                         source: dayPlan.load.source,
                     })}
                     onChange={onLoadChange}
+                    onUseBlockLoad={() => {
+                        if (blockReference) onUseBlockLoad(blockReference.volume, blockReference.intensity);
+                    }}
                 />
             }
         />

@@ -1,5 +1,5 @@
 /**
- * NexiaGoalTile.tsx — Celda de objetivo: se rellena al avanzar y queda en verde al cumplirse.
+ * NexiaGoalTile.tsx — Celda de objetivo: se rellena al avanzar, verde al cumplirse, ámbar si se pasa.
  *
  * Contexto: única receta de «hecho» de la plataforma (fondo verde semitransparente, borde vivo,
  * sin brillo). Con `check` enseña un tick siempre visible: apagado si falta, verde si está.
@@ -19,22 +19,23 @@ import {
     NEXIA_GOAL_TILE_CHECK,
     NEXIA_GOAL_TILE_FILL,
     NEXIA_GOAL_TILE_LABEL,
-    NEXIA_GOAL_TILE_NOTE,
     NEXIA_GOAL_TILE_ROW,
     NEXIA_GOAL_TILE_VALUE,
     nexiaGoalTileClass,
+    nexiaGoalTileNoteClass,
     nexiaGoalTileToneClass,
+    type NexiaGoalTileState,
 } from "./nexiaGoalTilePresentation";
 
 export interface NexiaGoalTileProps {
     label: string;
-    isDone: boolean;
+    state: NexiaGoalTileState;
     /** Lo que oye un lector de pantalla: «hecho», «falta», «2 de 3 series». */
     statusText: string;
     check?: boolean;
     /** Cifra a la derecha, p. ej. «2/3». */
     value?: string;
-    /** 0–100. Solo se ve mientras no está hecho. */
+    /** 0–100. Solo se ve mientras está pendiente. */
     fillPct?: number;
     /** Aviso corto bajo el nombre. */
     note?: string | null;
@@ -42,19 +43,19 @@ export interface NexiaGoalTileProps {
 
 export const NexiaGoalTile: React.FC<NexiaGoalTileProps> = ({
     label,
-    isDone,
+    state,
     statusText,
     check = false,
     value,
     fillPct = 0,
     note,
 }) => (
-    <li className={nexiaGoalTileClass(isDone)}>
-        {!isDone && fillPct > 0 ? (
+    <li className={nexiaGoalTileClass(state)}>
+        {state === "pending" && fillPct > 0 ? (
             <span className={NEXIA_GOAL_TILE_FILL} style={{ width: `${fillPct}%` }} aria-hidden />
         ) : null}
         {check ? (
-            <span className={cn(NEXIA_GOAL_TILE_CHECK, nexiaGoalTileToneClass(isDone))} aria-hidden>
+            <span className={cn(NEXIA_GOAL_TILE_CHECK, nexiaGoalTileToneClass(state))} aria-hidden>
                 <Check className="size-4" />
             </span>
         ) : null}
@@ -62,13 +63,13 @@ export const NexiaGoalTile: React.FC<NexiaGoalTileProps> = ({
             <span className={NEXIA_GOAL_TILE_ROW}>
                 <span className={NEXIA_GOAL_TILE_LABEL}>{label}</span>
                 {value ? (
-                    <span className={cn(NEXIA_GOAL_TILE_VALUE, nexiaGoalTileToneClass(isDone))} aria-hidden>
+                    <span className={cn(NEXIA_GOAL_TILE_VALUE, nexiaGoalTileToneClass(state))} aria-hidden>
                         {value}
                     </span>
                 ) : null}
                 <span className="sr-only">{`: ${statusText}`}</span>
             </span>
-            {note ? <span className={NEXIA_GOAL_TILE_NOTE}>{note}</span> : null}
+            {note ? <span className={nexiaGoalTileNoteClass(state)}>{note}</span> : null}
         </span>
     </li>
 );

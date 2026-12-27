@@ -72,7 +72,7 @@ const Muscles: React.FC<Pick<SessionDayGoalsCardProps, "goals" | "volumeNotes">>
                         <NexiaGoalTile
                             key={muscle.id}
                             label={muscle.name}
-                            isDone={muscle.isDone}
+                            state={muscle.isOver ? "over" : muscle.isDone ? "done" : "pending"}
                             fillPct={muscle.fillPct}
                             {...muscleTileTexts(muscle)}
                         />
@@ -142,7 +142,7 @@ export const SessionDayGoalsCard: React.FC<SessionDayGoalsCardProps> = ({
                                     key={pattern.id}
                                     check
                                     label={pattern.name}
-                                    isDone={pattern.isCovered}
+                                    state={pattern.isCovered ? "done" : "pending"}
                                     statusText={pattern.isCovered ? "puesto" : "falta"}
                                 />
                             ))}

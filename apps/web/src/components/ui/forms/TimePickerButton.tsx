@@ -107,14 +107,14 @@ export const TimePickerButton: React.FC<TimePickerButtonProps> = ({
                 className={cn(
                     "inline-flex items-center gap-1.5 w-full justify-start",
                     "min-h-touch px-3 text-xs font-medium rounded-md sm:h-9 sm:min-h-0",
-                    "border border-border bg-surface hover:bg-surface-2",
+                    "border border-border bg-surface-2",
                     "transition-all duration-200 ease-out",
                     "focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.15)]",
                     "disabled:opacity-50 disabled:pointer-events-none",
                     value ? "text-foreground" : "text-muted-foreground"
                 )}
             >
-                <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden />
+                <Clock className="h-3.5 w-3.5 shrink-0 text-primary/80" aria-hidden />
                 <span className="text-sm">{value || label}</span>
             </button>
 

@@ -6,16 +6,19 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { SessionDayGoals } from "@nexia/shared/training/sessionDayGoals";
 import { NexiaGoalTile } from "@/components/ui/surface/NexiaGoalTile";
-import { NEXIA_DONE_SURFACE } from "@/components/ui/surface/nexiaGoalTilePresentation";
+import { NEXIA_DONE_SURFACE, NEXIA_OVER_SURFACE } from "@/components/ui/surface/nexiaGoalTilePresentation";
 import { SessionDataCard } from "../SessionDataCard";
 import { SessionDayGoalsCard, type SessionDayGoalsCardProps } from "../SessionDayGoalsCard";
 import { SessionDayNotice, type SessionDayNoticeProps } from "../SessionDayNotice";
+import { SessionLoadMeters } from "../SessionLoadMeters";
 import {
+    blockLoadAction,
     buildDataSummary,
     buildEditorContextLine,
     formatBlockSpan,
     SESSION_EDITOR_COPY,
     sessionLoadNote,
+    standaloneContextLine,
 } from "../sessionEditorPresentation";
 import type { SessionEditorForm } from "../sessionEditorTypes";
 
@@ -67,19 +70,28 @@ function renderGoals(patch: Partial<SessionDayGoalsCardProps> = {}) {
 describe("NexiaGoalTile", () => {
     it("se rellena al avanzar y solo es verde entera al cumplirse", () => {
         const { container, rerender } = render(
-            <NexiaGoalTile label="Pectorales" isDone={false} value="2/3" fillPct={66} statusText="2 de 3 series" />,
+            <NexiaGoalTile label="Pectorales" state="pending" value="2/3" fillPct={66} statusText="2 de 3 series" />,
         );
         const tile = () => container.querySelector("li")!;
         expect(tile().querySelector<HTMLElement>("[style]")?.style.width).toBe("66%");
         expect(tile()).not.toHaveClass(...NEXIA_DONE_SURFACE.split(" "));
 
-        rerender(<NexiaGoalTile label="Pectorales" isDone value="3/3" fillPct={100} statusText="3 de 3 series" />);
+        rerender(<NexiaGoalTile label="Pectorales" state="done" value="3/3" fillPct={100} statusText="3 de 3 series" />);
         expect(tile().querySelector("[style]")).toBeNull();
         expect(tile()).toHaveClass(...NEXIA_DONE_SURFACE.split(" "));
     });
 
+    it("pasado del objetivo es ámbar entera, sin nada en verde", () => {
+        const { container } = render(
+            <NexiaGoalTile label="Pectorales" state="over" value="9/3" note="Por encima del objetivo" statusText="" />,
+        );
+        expect(container.querySelector("li")).toHaveClass(...NEXIA_OVER_SURFACE.split(" "));
+        expect(screen.getByText("9/3")).toHaveClass("text-warning");
+        expect(container.innerHTML).not.toContain("success");
+    });
+
     it("es informativa: el tick está siempre y no hay nada que pulsar", () => {
-        const { container } = render(<NexiaGoalTile label="Sentadilla" isDone={false} check statusText="falta" />);
+        const { container } = render(<NexiaGoalTile label="Sentadilla" state="pending" check statusText="falta" />);
         expect(container.querySelector("svg")).toBeInTheDocument();
         expect(screen.queryByRole("button")).toBeNull();
         expect(container.querySelector("li")?.className).not.toMatch(/hover:|cursor-pointer/);
@@ -153,6 +165,28 @@ describe("SessionDayNotice", () => {
         expect(onCreatePlan).toHaveBeenCalledOnce();
     });
 
+    it("día libre: informa y deja ver la semana", () => {
+        const onConfigureWeek = vi.fn();
+        render(
+            <SessionDayNotice
+                {...base}
+                isStandalone={false}
+                structureGap={{
+                    show: true,
+                    tone: "info",
+                    message: "Este día no toca entrenar",
+                    detail: "Puedes montarla igualmente.",
+                    cta: "Ver la semana",
+                    configurePath: "/semana",
+                }}
+                onConfigureWeek={onConfigureWeek}
+            />,
+        );
+        expect(screen.getByTestId("session-day-structure-gap")).toHaveAttribute("role", "status");
+        fireEvent.click(screen.getByRole("button", { name: "Ver la semana" }));
+        expect(onConfigureWeek).toHaveBeenCalledWith("/semana");
+    });
+
     it("dentro del plan y sin nada que avisar no pinta nada", () => {
         const { container } = render(<SessionDayNotice {...base} isStandalone={false} />);
         expect(container).toBeEmptyDOMElement();
@@ -186,7 +220,29 @@ describe("SessionDataCard", () => {
     });
 });
 
+describe("SessionLoadMeters", () => {
+    const base = { note: null, reference: { volume: 5, intensity: 5 }, onChange: vi.fn() };
+
+    it("si la carga no es la del bloque deja volver a ella", () => {
+        const onUseBlockLoad = vi.fn();
+        render(<SessionLoadMeters {...base} volume={8} intensity={5} onUseBlockLoad={onUseBlockLoad} />);
+        fireEvent.click(screen.getByRole("button", { name: "Usar la del bloque: 5 y 5" }));
+        expect(onUseBlockLoad).toHaveBeenCalledOnce();
+    });
+
+    it("si coincide o no hay bloque no ofrece nada", () => {
+        expect(blockLoadAction(5, 5, base.reference)).toBeNull();
+        expect(blockLoadAction(8, 5, null)).toBeNull();
+    });
+});
+
 describe("textos", () => {
+    it("la cabecera de una sesión sin plan distingue si ese día hay plan", () => {
+        expect(standaloneContextLine("Plan Diana")).toBe("Fuera del plan");
+        expect(standaloneContextLine(null)).toBe("Sin plan en esta fecha");
+        expect(standaloneContextLine(undefined)).toBe("Sesión suelta");
+    });
+
     it("bloque del mismo mes y de dos meses", () => {
         expect(formatBlockSpan("2026-12-21", "2026-12-31")).toBe("del 21 al 31 dic");
         expect(formatBlockSpan("2026-11-28", "2026-12-11")).toBe("del 28 nov al 11 dic");
@@ -198,7 +254,7 @@ describe("textos", () => {
             period_block_start_date: "2026-12-02",
             period_block_end_date: "2026-12-08",
         } as never;
-        // Un bloque de 7 días a mitad de semana solo tiene un miércoles: 1 de 1.
+        // Un bloque de 7 días es una semana, aunque empiece en miércoles.
         expect(buildEditorContextLine("Plan Diana", rec, "2026-12-02")).toBe(
             "Plan Diana · Fase 1 del 2 al 8 dic · Semana 1 de 1",
         );
@@ -213,7 +269,7 @@ describe("textos", () => {
         const base = { volume: 5, intensity: 5, isSaved: true, isTouched: false, source: "profile" as const };
         const reference = { volume: 5, intensity: 5 } as never;
         expect(sessionLoadNote({ ...base, reference })).toBe(SESSION_EDITOR_COPY.loadFromBlock);
-        expect(sessionLoadNote({ ...base, volume: 7, isTouched: true, reference })).toBe("El bloque marca 5 y 5");
+        expect(sessionLoadNote({ ...base, volume: 7, isTouched: true, reference })).toBeNull();
         expect(sessionLoadNote({ ...base, reference: null })).toBe(SESSION_EDITOR_COPY.loadFromProfile);
         expect(sessionLoadNote({ ...base, isSaved: false, reference: null })).toBe(SESSION_EDITOR_COPY.loadNotSaved);
     });

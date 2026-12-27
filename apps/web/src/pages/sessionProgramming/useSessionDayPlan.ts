@@ -14,7 +14,10 @@ import { useMemo } from "react";
 import { resolveSessionBlockQualitySlugs } from "@nexia/shared";
 import { useGetPhysicalQualitiesQuery } from "@nexia/shared/api/catalogsApi";
 import { useGetPeriodBlocksQuery } from "@nexia/shared/api/periodBlocksApi";
-import { useGetTrainingPlanRecommendationsQuery } from "@nexia/shared/api/trainingPlansApi";
+import {
+    useGetActivePlanByClientQuery,
+    useGetTrainingPlanRecommendationsQuery,
+} from "@nexia/shared/api/trainingPlansApi";
 import { useGetSessionRecommendationsQuery } from "@nexia/shared/api/trainingSessionsApi";
 import { useSessionVolumeIntensityPrefill } from "@nexia/shared/hooks/sessionProgramming/useSessionVolumeIntensityPrefill";
 import { useWeeklyClientVolumePanel } from "@nexia/shared/hooks/sessionProgramming/useWeeklyClientVolumePanel";
@@ -70,6 +73,12 @@ export function useSessionDayPlan({
     const { data: clientRecommendations } = useGetTrainingPlanRecommendationsQuery(
         { clientId: clientId ?? 0 },
         { skip: !hasClient },
+    );
+
+    /* Solo le importa a una sesión suelta: si ese día hay plan o no. */
+    const { currentData: planOfDay } = useGetActivePlanByClientQuery(
+        { clientId: clientId ?? 0, sessionDate },
+        { skip: followsPlan || !hasClient },
     );
 
     const phase = useMemo((): SessionDayPhaseContext | null => {
@@ -159,7 +168,9 @@ export function useSessionDayPlan({
         day,
         phaseAlert: phase && phase.kind !== "in_phase" ? { title: phase.title, body: phase.body } : null,
         phaseKind: phase?.kind ?? null,
-        structureGap: useMemo(() => (day ? buildStructureGapViewModel(day) : null), [day]),
+        structureGap: useMemo(() => (day ? buildStructureGapViewModel(day, sessionDate) : null), [day, sessionDate]),
+        /** Plan activo ese día en una sesión suelta: null si no hay, undefined si no se sabe. */
+        activePlanName: planOfDay && (planOfDay.display_name || planOfDay.name),
         periodBlocks: periodBlocks ?? [],
         goals,
         volume,

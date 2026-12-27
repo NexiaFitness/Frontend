@@ -30,6 +30,7 @@ import {
     SESSION_EDITOR_DATA_SUMMARY_NAME,
     SESSION_EDITOR_DATA_TOGGLE,
     SESSION_EDITOR_DATA_TOGGLE_LABEL,
+    SESSION_EDITOR_FIELD,
     SESSION_EDITOR_LABEL,
     SESSION_EDITOR_NAME_CELL,
 } from "./sessionEditorPresentation";
@@ -103,7 +104,7 @@ export const SessionDataCard: React.FC<SessionDataCardProps> = ({
                         value={form.sessionName}
                         onChange={(event) => onNameChange(event.target.value)}
                         placeholder={SESSION_EDITOR_COPY.namePlaceholder}
-                        className={cn(SESSION_PROGRAMMING_FIELD_CONTROL, "bg-surface")}
+                        className={cn(SESSION_PROGRAMMING_FIELD_CONTROL, SESSION_EDITOR_FIELD)}
                     />
                     <FieldError text={errors.sessionName} />
                 </div>
@@ -154,7 +155,7 @@ export const SessionDataCard: React.FC<SessionDataCardProps> = ({
                         value={form.plannedDuration}
                         onChange={(event) => onChange({ plannedDuration: event.target.value })}
                         placeholder="60"
-                        className={cn(SESSION_PROGRAMMING_FIELD_CONTROL, "bg-surface")}
+                        className={cn(SESSION_PROGRAMMING_FIELD_CONTROL, SESSION_EDITOR_FIELD)}
                     />
                 </div>
             </div>

@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import type { SessionRecommendationsResponse } from "@nexia/shared/types/sessionRecommendations";
 import {
+    buildStructureGapViewModel,
     resolveDayPlanPrimaryLabel,
     resolveQualityLabel,
     resolveSessionDayPhaseContext,
@@ -64,6 +65,51 @@ describe("resolveSessionDayPhaseContext", () => {
         expect(ctx && "body" in ctx && ctx.body).toBe(
             SESSION_DAY_CONTEXT_COPY.outsidePhaseBody,
         );
+    });
+});
+
+describe("buildStructureGapViewModel", () => {
+    // Bloque del 21 al 31 dic con entreno martes, jueves y sábado; el domingo 27 es de la semana 1.
+    const day = (patch: object = {}) =>
+        ({
+            training_plan_id: 7,
+            period_block_id: 9,
+            block_week_ordinal: 1,
+            movement_patterns: [],
+            current_week_has_structure: true,
+            current_day_has_patterns: false,
+            structure_coverage: { complete: true, missing_week_ordinals: [], days_without_patterns: [] },
+            ...patch,
+        }) as never;
+    const gaps = (days_without_patterns: { week: number; dow: number }[]) => ({
+        structure_coverage: { complete: false, missing_week_ordinals: [], days_without_patterns },
+    });
+
+    it("día libre en una semana configurada: informa, no avisa", () => {
+        const gap = buildStructureGapViewModel(day(), "2026-12-27");
+        expect(gap).toMatchObject({ show: true, tone: "info", message: SESSION_DAY_CONTEXT_COPY.restDayTitle });
+        expect(gap.configurePath).toContain("?week=1");
+    });
+
+    it("día de entreno sin patrones: avisa de que faltan", () => {
+        const gap = buildStructureGapViewModel(day(gaps([{ week: 1, dow: 7 }])), "2026-12-27");
+        expect(gap).toMatchObject({
+            show: true,
+            tone: "warning",
+            message: SESSION_DAY_CONTEXT_COPY.dayWithoutPatternsHint,
+        });
+    });
+
+    it("el mismo día sin patrones en otra semana no cuenta para esta", () => {
+        const gap = buildStructureGapViewModel(day(gaps([{ week: 2, dow: 7 }])), "2026-12-27");
+        expect(gap.tone).toBe("info");
+    });
+
+    it("semana sin configurar: avisa; con patrones no dice nada", () => {
+        const empty = buildStructureGapViewModel(day({ current_week_has_structure: false }), "2026-12-27");
+        expect(empty).toMatchObject({ tone: "warning", message: SESSION_DAY_CONTEXT_COPY.configureWeekHint });
+        const full = buildStructureGapViewModel(day({ movement_patterns: [{ id: 1 }] }), "2026-12-29");
+        expect(full.show).toBe(false);
     });
 });
 

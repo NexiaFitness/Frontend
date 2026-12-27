@@ -2,7 +2,7 @@
  * sessionDayContextPresentation.ts — Fase del plan y huecos de estructura de un día (B1, G22).
  */
 
-import { labelPhysicalQualitySlug } from "@nexia/shared";
+import { isoDayOfWeekFromDateISO, labelPhysicalQualitySlug } from "@nexia/shared";
 import type { PlanPeriodBlock } from "@nexia/shared/types/planningCargas";
 import type {
     SessionDayRecommendations,
@@ -27,11 +27,14 @@ export const SESSION_DAY_CONTEXT_COPY = {
         "Esta fecha no cae dentro de ninguna fase del plan. Puedes crear la sesión; no se asignará un bloque de periodización automáticamente.",
     configureWeekCta: "Configurar estructura de esta semana",
     configureWeekHint:
-        "La semana {week} del bloque aún no tiene días de entreno definidos. Configúrala para ver qué toca entrenar.",
+        "Esta semana del bloque aún no tiene días de entreno definidos. Configúrala para ver qué toca entrenar.",
     incompleteBlockHint:
         "El bloque tiene {configured} de {total} semanas con estructura definida.",
     dayWithoutPatternsHint:
         "Este día está en la estructura semanal pero aún no tiene patrones de movimiento. Configúralos para ver qué toca entrenar.",
+    restDayTitle: "Este día no toca entrenar",
+    restDayHint: "La semana está configurada y este día queda libre. Puedes montar la sesión igualmente.",
+    restDayCta: "Ver la semana",
 } as const;
 
 export function resolveQualityLabel(
@@ -86,12 +89,25 @@ export function buildWeeklyStructurePath(
 
 export interface StructureGapViewModel {
     show: boolean;
+    /** `info` si el día es libre; `warning` si falta algo por configurar. */
+    tone: "info" | "warning";
     message: string;
+    detail: string | null;
+    cta: string;
     configurePath: string | null;
+}
+
+/** La semana está configurada y el día no figura en ella, ni siquiera como día sin patrones. */
+function isRestDay(rec: SessionDayRecommendations, sessionDate: string): boolean {
+    const gaps = rec.structure_coverage?.days_without_patterns;
+    const dayOfWeek = isoDayOfWeekFromDateISO(sessionDate);
+    if (!gaps || dayOfWeek == null) return false;
+    return !gaps.some((gap) => gap.week === rec.block_week_ordinal && gap.dow === dayOfWeek);
 }
 
 export function buildStructureGapViewModel(
     rec: SessionDayRecommendations,
+    sessionDate: string,
 ): StructureGapViewModel {
     const patterns = rec.movement_patterns ?? [];
     const weekOrdinal = rec.block_week_ordinal;
@@ -100,31 +116,35 @@ export function buildStructureGapViewModel(
         rec.period_block_id,
         weekOrdinal,
     );
+    const warn = (message: string): StructureGapViewModel => ({
+        show: true,
+        tone: "warning",
+        message,
+        detail: null,
+        cta: SESSION_DAY_CONTEXT_COPY.configureWeekCta,
+        configurePath,
+    });
+    const nothing: StructureGapViewModel = { ...warn(""), show: false };
 
-    if (patterns.length > 0) {
-        return { show: false, message: "", configurePath };
-    }
+    if (patterns.length > 0) return nothing;
 
     if (
         rec.current_week_has_structure === true &&
         rec.current_day_has_patterns === false
     ) {
+        if (!isRestDay(rec, sessionDate)) return warn(SESSION_DAY_CONTEXT_COPY.dayWithoutPatternsHint);
         return {
             show: true,
-            message: SESSION_DAY_CONTEXT_COPY.dayWithoutPatternsHint,
+            tone: "info",
+            message: SESSION_DAY_CONTEXT_COPY.restDayTitle,
+            detail: SESSION_DAY_CONTEXT_COPY.restDayHint,
+            cta: SESSION_DAY_CONTEXT_COPY.restDayCta,
             configurePath,
         };
     }
 
     if (rec.current_week_has_structure === false && weekOrdinal != null) {
-        return {
-            show: true,
-            message: SESSION_DAY_CONTEXT_COPY.configureWeekHint.replace(
-                "{week}",
-                String(weekOrdinal),
-            ),
-            configurePath,
-        };
+        return warn(SESSION_DAY_CONTEXT_COPY.configureWeekHint);
     }
 
     if (
@@ -132,16 +152,14 @@ export function buildStructureGapViewModel(
         rec.configured_week_count != null &&
         rec.calendar_week_count != null
     ) {
-        return {
-            show: true,
-            message: SESSION_DAY_CONTEXT_COPY.incompleteBlockHint
+        return warn(
+            SESSION_DAY_CONTEXT_COPY.incompleteBlockHint
                 .replace("{configured}", String(rec.configured_week_count))
                 .replace("{total}", String(rec.calendar_week_count)),
-            configurePath,
-        };
+        );
     }
 
-    return { show: false, message: "", configurePath };
+    return nothing;
 }
 
 export type SessionDayPhaseContext =

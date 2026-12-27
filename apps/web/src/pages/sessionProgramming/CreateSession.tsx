@@ -17,7 +17,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import type { LocationStateReturnTo } from "@nexia/shared";
 import {
     defaultSessionCreateKind,
     getClientSessionsOnDate,
@@ -58,6 +57,7 @@ import { SessionEditorHeader } from "@/components/sessionProgramming/editor/Sess
 import {
     buildEditorContextLine,
     SESSION_EDITOR_COPY,
+    standaloneContextLine,
 } from "@/components/sessionProgramming/editor/sessionEditorPresentation";
 import { SessionNotesSection } from "@/components/sessionProgramming/editor/SessionNotesSection";
 import { SaveAsTemplateModal } from "@/components/sessionProgramming/SaveAsTemplateModal";
@@ -82,7 +82,7 @@ import { Button } from "@/components/ui/buttons";
 import { Alert, LoadingSpinner, useToast } from "@/components/ui/feedback";
 import { DiscardUnsavedChangesModal } from "@/components/ui/modals";
 import { useScrollDashboardWhenReady } from "@/hooks/useScrollDashboardWhenReady";
-import { buildReviewNavigationState } from "@/lib/sessionDetailNavigation";
+import { buildReviewNavigationState, clientSessionsTabPath, navigateDashboardBack } from "@/lib/sessionDetailNavigation";
 import { buildTemplatePayloadFromConstructorRows } from "./buildTemplatePayload";
 import { persistTrainingSessionConstructorContent } from "./persistCreateSessionContent";
 import { SessionDaySection } from "./SessionDaySection";
@@ -153,7 +153,7 @@ export const CreateSession: React.FC<CreateSessionProps> = ({ clientIdProp, back
     });
     const { activeInjuries } = useClientInjuries({ clientId: effectiveClientId ?? 0 });
 
-    const { form, fillForm, editForm, editLoad, isLoadTouched, setIsLoadTouched, markEdited, leaveGuard } =
+    const { form, fillForm, editForm, editLoad, applyBlockLoad, isLoadTouched, setIsLoadTouched, markEdited, leaveGuard } =
         useSessionEditorForm({
             sessionName: "",
             sessionDate: searchParams.get("date") || toLocalISO(new Date()),
@@ -413,9 +413,9 @@ export const CreateSession: React.FC<CreateSessionProps> = ({ clientIdProp, back
     };
 
     const handleGoBack = () => {
-        const from = (location.state as LocationStateReturnTo | null)?.from;
-        if (backPath ?? from) navigate((backPath ?? from)!);
-        else navigate(-1);
+        const section = clientSessionsTabPath(effectiveClientId) ?? "/dashboard/sessions";
+        if (backPath) navigate(backPath);
+        else navigateDashboardBack(navigate, location.state, section);
     };
 
     if (isPlanError) {
@@ -436,7 +436,7 @@ export const CreateSession: React.FC<CreateSessionProps> = ({ clientIdProp, back
     }
 
     const planName = isStandalone
-        ? SESSION_EDITOR_COPY.outsidePlan
+        ? standaloneContextLine(dayPlan.activePlanName)
         : planId
           ? (plan?.name ?? null)
           : (planOfDay?.display_name || planOfDay?.name || null);
@@ -505,6 +505,7 @@ export const CreateSession: React.FC<CreateSessionProps> = ({ clientIdProp, back
                                     isLoadSaved={savesPlannedLoad}
                                     isLoadTouched={isLoadTouched}
                                     onLoadChange={editLoad}
+                                    onUseBlockLoad={applyBlockLoad}
                                     hidePhaseAlert={planBlockMessage != null}
                                     onMoveToPlan={() => setSessionKind("program")}
                                 />
