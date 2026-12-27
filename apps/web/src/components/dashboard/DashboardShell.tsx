@@ -2,9 +2,11 @@
  * DashboardShell.tsx — Layout raíz del área dashboard
  *
  * Contexto:
- * - Chrome centralizado: sidebar (desktop) + navbar (admin móvil) + Outlet.
+ * - Chrome centralizado: sidebar (desktop) + navbar (admin móvil) + contenido.
  * - Atleta, entrenador y empresa en móvil (< lg): shell con barra inferior.
  * - Admin en móvil sigue con hamburguesa hasta su fase.
+ * - Aquí solo se elige el menú de cada rol y tamaño; la página la monta DashboardFrame,
+ *   siempre en el mismo sitio, y así no se pierde nada al girar una tablet.
  * - Lee user.role del store. Si la org activa es una empresa y el puesto es
  *   dueño o gerente, el menú pasa a ser el del portal.
  *
@@ -14,26 +16,34 @@
  */
 
 import React, { useCallback, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
-import { DashboardRouteErrorBoundary } from "@/components/errors/DashboardRouteErrorBoundary";
+import { useLocation } from "react-router-dom";
 import { useDashboardScrollOnNavigation } from "@/hooks/useDashboardScrollOnNavigation";
-import {
-  DASHBOARD_MAIN_SCROLL_ID,
-  DASHBOARD_MAIN_SCROLL_PADDING_CLASS,
-} from "@/lib/dashboardScroll";
+import { DASHBOARD_MAIN_SCROLL_PADDING_CLASS } from "@/lib/dashboardScroll";
 import { useSelector } from "react-redux";
 import { DashboardSidebar } from "./DashboardSidebar";
 import { OrgPortalNavView } from "@/components/organization/OrgPortalNavView";
 import { showsCompanyPortalChrome } from "@/components/organization/orgPortalAccess";
 import { AppNavbar } from "@/components/ui/layout/navbar/AppNavbar";
-import { AthleteMobileShell } from "@/components/athlete/AthleteMobileShell";
-import { PlatformMobileShell } from "@/components/dashboard/PlatformMobileShell";
+import { AthleteBottomNav } from "@/components/athlete/AthleteBottomNav";
+import {
+    PlatformMobileBottomNav,
+    PlatformMobileHeader,
+} from "@/components/dashboard/PlatformMobileChrome";
+import { DashboardFrame, type DashboardFrameProps } from "@/components/layout/DashboardFrame";
+import {
+    APP_MOBILE_SHELL,
+    APP_MOBILE_SHELL_MAIN_PLATFORM,
+    athleteMobileMainClass,
+} from "@/components/layout/appMobileShellPresentation";
 import { resolveDashboardNavigation } from "@/config/navigationByRole";
 import { useIsLgViewport } from "@/hooks/athlete/useIsLgViewport";
 import { cn } from "@/lib/utils";
 import type { RootState } from "@nexia/shared/store";
 import { selectActiveOrgId, selectOrgRole, useGetMyOrganizationsQuery } from "@nexia/shared";
 import { USER_ROLES } from "@nexia/shared/utils/roles";
+
+/** El entrenamiento en curso ocupa toda la pantalla: sin barra inferior. */
+const ATHLETE_RUN_PATH = /\/dashboard\/sessions\/\d+\/run\/?$/;
 
 export const DashboardShell: React.FC = () => {
     useDashboardScrollOnNavigation();
@@ -94,75 +104,75 @@ export const DashboardShell: React.FC = () => {
         </>
     );
 
-    if (isAthleteMobile) {
-        return (
-            <>
-                {authOverlay}
-                <AthleteMobileShell />
-            </>
-        );
-    }
+    const resolveFrame = (): DashboardFrameProps => {
+        if (isAthleteMobile) {
+            const hasBottomNav = !ATHLETE_RUN_PATH.test(location.pathname);
+            return {
+                className: APP_MOBILE_SHELL,
+                mainClassName: athleteMobileMainClass(hasBottomNav),
+                bottom: hasBottomNav ? <AthleteBottomNav /> : null,
+            };
+        }
 
-    if (isPlatformMobile) {
-        return (
-            <>
-                {authOverlay}
-                <PlatformMobileShell companyChrome={activeOrgIsCompany} />
-            </>
-        );
-    }
+        if (isPlatformMobile) {
+            return {
+                className: APP_MOBILE_SHELL,
+                mainClassName: APP_MOBILE_SHELL_MAIN_PLATFORM,
+                top: <PlatformMobileHeader />,
+                bottom: <PlatformMobileBottomNav companyChrome={activeOrgIsCompany} />,
+            };
+        }
 
-    const sidebarContentCollapsed = !sidebarOverlayExpanded;
-    const orgPortalNav = activeOrgIsCompany ? (
-        <OrgPortalNavView surface="sidebar" isCollapsed={sidebarContentCollapsed} />
-    ) : undefined;
-
-    return (
-        <div
-            className={cn(
+        const isCollapsed = !sidebarOverlayExpanded;
+        return {
+            className: cn(
                 "min-h-screen w-full bg-background [--sidebar-width:0]",
                 "lg:[--sidebar-width:4rem]"
-            )}
-        >
+            ),
+            mainClassName: cn(
+                "min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overflow-anchor-none px-6 pb-[calc(2rem+var(--pwa-update-banner-height,0px))] pt-7",
+                DASHBOARD_MAIN_SCROLL_PADDING_CLASS,
+                "h-[calc(100vh-theme(space.navbar-dashboard-mobile))] lg:h-[calc(100vh-theme(space.navbar-dashboard-desktop))]",
+                "lg:ml-sidebar-collapsed",
+                user?.role === USER_ROLES.ATHLETE && "lg:px-8"
+            ),
+            top: (
+                <>
+                    <AppNavbar
+                        variant="dashboard"
+                        menuItems={activeOrgIsCompany ? [] : menuItems}
+                        footerSubtitle={nav.footerSubtitle}
+                        orgPortalNavigation={
+                            activeOrgIsCompany ? (
+                                <OrgPortalNavView surface="drawer" isCollapsed={false} />
+                            ) : undefined
+                        }
+                    />
+
+                    <DashboardSidebar
+                        menuItems={nav.menuItems}
+                        headerTitle={nav.headerTitle}
+                        footerSubtitle={nav.footerSubtitle}
+                        isCollapsed={isCollapsed}
+                        onHoverExpand={onHoverExpand}
+                        onHoverCollapse={onHoverCollapse}
+                        onToggleClick={onToggleClick}
+                        sidebarContext={activeOrgIsCompany ? "org" : undefined}
+                        orgPortalNavigation={
+                            activeOrgIsCompany ? (
+                                <OrgPortalNavView surface="sidebar" isCollapsed={isCollapsed} />
+                            ) : undefined
+                        }
+                    />
+                </>
+            ),
+        };
+    };
+
+    return (
+        <>
             {authOverlay}
-
-            <AppNavbar
-                variant="dashboard"
-                menuItems={activeOrgIsCompany ? [] : menuItems}
-                footerSubtitle={nav.footerSubtitle}
-                orgPortalNavigation={
-                    activeOrgIsCompany ? (
-                        <OrgPortalNavView surface="drawer" isCollapsed={false} />
-                    ) : undefined
-                }
-            />
-
-            <DashboardSidebar
-                menuItems={nav.menuItems}
-                headerTitle={nav.headerTitle}
-                footerSubtitle={nav.footerSubtitle}
-                isCollapsed={sidebarContentCollapsed}
-                onHoverExpand={onHoverExpand}
-                onHoverCollapse={onHoverCollapse}
-                onToggleClick={onToggleClick}
-                sidebarContext={activeOrgIsCompany ? "org" : undefined}
-                orgPortalNavigation={orgPortalNav}
-            />
-
-            <main
-                id={DASHBOARD_MAIN_SCROLL_ID}
-                className={cn(
-                    "min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overflow-anchor-none px-6 pb-[calc(2rem+var(--pwa-update-banner-height,0px))] pt-7",
-                    DASHBOARD_MAIN_SCROLL_PADDING_CLASS,
-                    "h-[calc(100vh-theme(space.navbar-dashboard-mobile))] lg:h-[calc(100vh-theme(space.navbar-dashboard-desktop))]",
-                    "lg:ml-sidebar-collapsed",
-                    user?.role === USER_ROLES.ATHLETE && "lg:px-8"
-                )}
-            >
-                <DashboardRouteErrorBoundary>
-                    <Outlet />
-                </DashboardRouteErrorBoundary>
-            </main>
-        </div>
+            <DashboardFrame {...resolveFrame()} />
+        </>
     );
 };

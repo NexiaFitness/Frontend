@@ -7,6 +7,7 @@
  */
 
 import { cn } from "@/lib/utils";
+import { NEXIA_SCROLLBAR } from "@/components/ui/layout/scrollPresentation";
 import {
     ATHLETE_CHROME_BAR,
     ATHLETE_CHROME_BAR_TOP_DIVIDER,
@@ -15,10 +16,24 @@ import {
 export const APP_MOBILE_SHELL =
     "flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden bg-background pt-[env(safe-area-inset-top)]";
 
-export const APP_MOBILE_SHELL_MAIN_BASE =
-    "min-h-0 flex-1 overflow-x-hidden overflow-y-auto overflow-anchor-none";
+const APP_MOBILE_SHELL_MAIN_BASE = cn(
+    "min-h-0 flex-1 overflow-x-hidden overflow-y-auto overflow-anchor-none",
+    NEXIA_SCROLLBAR,
+);
 
-export const APP_MOBILE_SHELL_MAIN_PLATFORM = "px-6 pt-7";
+/** Reserva la barra inferior medida y el aviso de versión nueva. */
+const APP_MOBILE_SHELL_MAIN_NAV_CLEARANCE =
+    "pb-[calc(var(--app-bottom-nav-height,4rem)+var(--pwa-update-banner-height,0px))]";
+
+export const APP_MOBILE_SHELL_MAIN_PLATFORM = cn(
+    APP_MOBILE_SHELL_MAIN_BASE,
+    APP_MOBILE_SHELL_MAIN_NAV_CLEARANCE,
+    "px-6 pt-7",
+);
+
+export function athleteMobileMainClass(hasBottomNav: boolean): string {
+    return cn(APP_MOBILE_SHELL_MAIN_BASE, hasBottomNav && APP_MOBILE_SHELL_MAIN_NAV_CLEARANCE);
+}
 
 export const APP_MOBILE_SHELL_HEADER = cn(
     ATHLETE_CHROME_BAR,

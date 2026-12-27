@@ -1,6 +1,6 @@
 /**
  * usePullToRefresh.ts — Gestos pull-to-refresh móvil (UX-FE-04).
- * Contexto: V01/V02; usa #dashboard-main-scroll (AthleteMobileShell).
+ * Contexto: V01/V02; usa #dashboard-main-scroll (DashboardFrame).
  * @author Frontend Team
  * @since v6.2.0
  */
