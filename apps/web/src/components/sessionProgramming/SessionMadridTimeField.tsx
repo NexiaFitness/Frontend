@@ -9,34 +9,27 @@ import React from "react";
 import { TimePickerButton } from "@/components/ui/forms";
 import { madridTrainerTimeError } from "@nexia/shared/utils/athlete/athleteCalendarUtils";
 import {
-    SESSION_PROGRAMMING_FIELD_COMPACT,
     SESSION_PROGRAMMING_FIELD_CONTROL,
     SESSION_PROGRAMMING_FIELD_ERROR,
-    SESSION_PROGRAMMING_FIELD_HINT,
-    SESSION_PROGRAMMING_FIELD_LABEL,
 } from "@/components/sessionProgramming/sessionProgrammingPresentation";
-import { cn } from "@/lib/utils";
+import { SESSION_EDITOR_LABEL } from "@/components/sessionProgramming/editor/sessionEditorPresentation";
 
 export interface SessionMadridTimeFieldProps {
     dateKey: string;
     value: string;
     onChange: (value: string) => void;
-    hint?: string;
 }
 
 export const SessionMadridTimeField: React.FC<SessionMadridTimeFieldProps> = ({
     dateKey,
     value,
     onChange,
-    hint,
 }) => {
     const error = value ? madridTrainerTimeError(dateKey, value) : null;
     return (
-        <div className={SESSION_PROGRAMMING_FIELD_COMPACT}>
-            <span className={SESSION_PROGRAMMING_FIELD_LABEL}>Hora (opcional)</span>
-            <div
-                className={cn(SESSION_PROGRAMMING_FIELD_CONTROL, "flex flex-wrap items-center gap-2")}
-            >
+        <div className="min-w-0">
+            <span className={SESSION_EDITOR_LABEL}>Hora (opcional)</span>
+            <div className={SESSION_PROGRAMMING_FIELD_CONTROL}>
                 <TimePickerButton
                     label="Sin hora fijada"
                     value={value}
@@ -46,7 +39,7 @@ export const SessionMadridTimeField: React.FC<SessionMadridTimeFieldProps> = ({
                 {value ? (
                     <button
                         type="button"
-                        className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+                        className="min-h-touch text-xs text-muted-foreground underline-offset-2 hover:underline sm:mt-1 sm:min-h-0"
                         onClick={() => onChange("")}
                     >
                         Quitar hora
@@ -57,8 +50,6 @@ export const SessionMadridTimeField: React.FC<SessionMadridTimeFieldProps> = ({
                 <p className={SESSION_PROGRAMMING_FIELD_ERROR} role="alert">
                     {error}
                 </p>
-            ) : hint ? (
-                <p className={SESSION_PROGRAMMING_FIELD_HINT}>{hint}</p>
             ) : null}
         </div>
     );

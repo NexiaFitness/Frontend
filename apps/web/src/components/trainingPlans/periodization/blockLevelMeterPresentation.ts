@@ -37,6 +37,27 @@ export const BLOCK_LEVEL_METER_QUALITATIVE_CLASS =
 export const BLOCK_LEVEL_METER_RANGE_WRAP =
     "flex h-3.5 w-full items-center";
 
+/** Una línea: nombre, barra y cifra. */
+export const BLOCK_LEVEL_METER_INLINE_CLASS =
+    "grid grid-cols-[4.75rem_minmax(0,1fr)_1.5rem] items-center gap-2 sm:gap-3";
+
+export const BLOCK_LEVEL_METER_INLINE_NAME_CLASS = "text-[13px] font-medium text-foreground";
+
+/** La zona que se puede arrastrar mide 44 px en táctil; la pista sigue fina. */
+export const BLOCK_LEVEL_METER_RANGE_WRAP_INLINE = "relative h-11 w-full lg:h-8";
+
+/** Raya de referencia: sobresale de la pista para verse también bajo el relleno. */
+export const BLOCK_LEVEL_METER_MARK_CLASS = cn(
+    "pointer-events-none absolute top-1/2 z-0 h-4 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full",
+    "bg-foreground/60",
+);
+
+/** El centro del tirador (h-3.5) no llega a los extremos: la raya sigue el mismo recorrido. */
+export function blockLevelMeterMarkStyle(ratio: number): { left: string } {
+    const clamped = Math.min(1, Math.max(0, ratio));
+    return { left: `calc(0.4375rem + (100% - 0.875rem) * ${clamped})` };
+}
+
 export const BLOCK_LEVEL_METER_RANGE_BASE_CLASS = cn(
     "absolute inset-0 z-[1] h-2 w-full cursor-pointer appearance-none bg-transparent",
     "[&::-webkit-slider-runnable-track]:bg-transparent",

@@ -1,10 +1,8 @@
 /**
- * sessionDayContextPresentation.ts — View-model puro para "Hoy toca" (B1).
+ * sessionDayContextPresentation.ts — Fase del plan y huecos de estructura de un día (B1, G22).
  */
 
-import { cn } from "@/lib/utils";
-import { formatSessionBlockWeekLabel, labelPhysicalQualitySlug } from "@nexia/shared";
-import { PLATFORM_SECTION_LABEL } from "@/components/ui/surface/platformPremiumPresentation";
+import { labelPhysicalQualitySlug } from "@nexia/shared";
 import type { PlanPeriodBlock } from "@nexia/shared/types/planningCargas";
 import type {
     SessionDayRecommendations,
@@ -12,16 +10,9 @@ import type {
 } from "@nexia/shared/types/sessionRecommendations";
 
 export const SESSION_DAY_CONTEXT_COPY = {
-    title: "Hoy toca",
-    subtitle: "Contexto de planificación para esta sesión",
-    patternsLabel: "Patrones de movimiento",
-    musclesLabel: "Músculos objetivo",
-    qualityLabel: "Prioridad de intención",
     mixTitle: "Prioridad relativa del bloque",
     mixHint:
         "Orientación de intención para esta fase. No indica un reparto automático de series, minutos ni ejercicios.",
-    volumeLabel: "Volumen",
-    intensityLabel: "Intensidad",
     noPlanTitle: "Sin plan activo",
     noPlanBody:
         "Este cliente no tiene un plan de entrenamiento activo para esta fecha. Puedes crear la sesión libremente.",
@@ -34,12 +25,6 @@ export const SESSION_DAY_CONTEXT_COPY = {
     outsidePhaseTitle: "Fuera de fase",
     outsidePhaseBody:
         "Esta fecha no cae dentro de ninguna fase del plan. Puedes crear la sesión; no se asignará un bloque de periodización automáticamente.",
-    patternsEmptyConfigured:
-        "No hay patrones definidos para este día en la estructura semanal.",
-    patternsEmptyFree:
-        "Puedes crear la sesión libremente y elegir los ejercicios que necesites.",
-    musclesEmpty:
-        "Los músculos objetivo aparecerán cuando haya patrones configurados para este día.",
     configureWeekCta: "Configurar estructura de esta semana",
     configureWeekHint:
         "La semana {week} del bloque aún no tiene días de entreno definidos. Configúrala para ver qué toca entrenar.",
@@ -48,57 +33,6 @@ export const SESSION_DAY_CONTEXT_COPY = {
     dayWithoutPatternsHint:
         "Este día está en la estructura semanal pero aún no tiene patrones de movimiento. Configúralos para ver qué toca entrenar.",
 } as const;
-
-const METRIC_LABEL_CLASS =
-    "text-[10px] font-medium uppercase tracking-wider text-muted-foreground/80";
-
-export { METRIC_LABEL_CLASS };
-
-/** Etiqueta de celda en panel compacto — paridad PLATFORM_SECTION_LABEL. */
-export const SESSION_DAY_CONTEXT_FIELD_LABEL = cn(PLATFORM_SECTION_LABEL, "text-[10px]");
-
-/** Icono de sección (primary / cyan premium). */
-export const SESSION_DAY_CONTEXT_FIELD_ICON_CLASS = "h-3 w-3 shrink-0 text-primary";
-
-/** Chip músculo objetivo (tinte glass, alineado con PatternBadge sm). */
-export const SESSION_DAY_CONTEXT_MUSCLE_CHIP = cn(
-    "inline-flex max-w-full items-center rounded-md border border-border/55 bg-surface/45 px-2 py-0.5",
-    "text-[11px] font-medium leading-tight text-foreground/90",
-);
-
-export const SESSION_DAY_CONTEXT_CHIP_WRAP = "flex flex-wrap gap-1";
-
-export const SESSION_DAY_CONTEXT_QUALITY_MIX_GRID = cn(
-    "grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2",
-);
-
-export const SESSION_DAY_CONTEXT_METRIC_VALUE = "text-base font-bold tabular-nums sm:text-lg";
-
-export function formatSessionDateLong(isoDate: string): string {
-    const d = new Date(isoDate + "T12:00:00");
-    return d.toLocaleDateString("es-ES", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-    });
-}
-
-export function formatBlockDateRange(
-    start?: string | null,
-    end?: string | null,
-): string | null {
-    if (!start || !end) return null;
-    const fmt = (iso: string) => {
-        const d = new Date(iso + "T12:00:00");
-        return d.toLocaleDateString("es-ES", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-        });
-    };
-    return `${fmt(start)} – ${fmt(end)}`;
-}
 
 export function resolveQualityLabel(
     slug: string,
@@ -135,42 +69,6 @@ export function resolveDayPlanPrimaryLabel(
     }
     if (hasActivePlan === false) return "Sin plan activo";
     return "Sin valores planificados";
-}
-
-export function isCoPrimaryRecommendation(rec: SessionDayRecommendations): boolean {
-    return (
-        rec.primary_qualities != null &&
-        rec.primary_qualities.length > 1 &&
-        rec.primary_quality == null
-    );
-}
-
-export function buildBlockContextLine(
-    rec: SessionDayRecommendations,
-    sessionDateISO?: string,
-): string | null {
-    const occupancyLabel =
-        sessionDateISO &&
-        rec.period_block_start_date &&
-        rec.period_block_end_date
-            ? formatSessionBlockWeekLabel({
-                  blockStartISO: rec.period_block_start_date,
-                  blockEndISO: rec.period_block_end_date,
-                  sessionDateISO,
-              })
-            : null;
-    const weekLine =
-        occupancyLabel ??
-        (rec.block_week_ordinal != null &&
-        rec.block_week_count != null &&
-        rec.block_week_count > 0
-            ? `Semana ${rec.block_week_ordinal} de ${rec.block_week_count}`
-            : null);
-    const dateRange = formatBlockDateRange(
-        rec.period_block_start_date,
-        rec.period_block_end_date,
-    );
-    return [rec.period_block_name, dateRange, weekLine].filter(Boolean).join(" · ") || null;
 }
 
 export function buildWeeklyStructurePath(
@@ -246,12 +144,6 @@ export function buildStructureGapViewModel(
     return { show: false, message: "", configurePath };
 }
 
-export type SessionDayPhaseEmptyKind =
-    | "no_active_plan"
-    | "plan_not_current"
-    | "plan_no_phases"
-    | "outside_phase";
-
 export type SessionDayPhaseContext =
     | { kind: "no_active_plan"; title: string; body: string }
     | { kind: "plan_not_current"; title: string; body: string }
@@ -315,21 +207,6 @@ export function resolveSessionDayPhaseContext(
     };
 }
 
-/** Alerta compacta en constructor (modo programa) — mismas ramas que el panel. */
-export function sessionDayPhaseContextToProgramAlert(
-    ctx: SessionDayPhaseContext | null,
-): { title: string; body: string } | null {
-    if (
-        !ctx ||
-        ctx.kind === "no_active_plan" ||
-        ctx.kind === "plan_not_current" ||
-        ctx.kind === "in_phase"
-    ) {
-        return null;
-    }
-    return { title: ctx.title, body: ctx.body };
-}
-
 export function isSessionRecommendationsWithValues(
     data: SessionRecommendationsResponse | undefined,
 ): data is Extract<
@@ -343,13 +220,4 @@ export function isSessionRecommendationsWithValues(
             data.has_planned_values &&
             data.recommendations,
     );
-}
-
-export function formatVolumeIntensityScale(
-    volumeLevel: number | null | undefined,
-    intensityLevel: number | null | undefined,
-): string {
-    const vol = volumeLevel ?? "—";
-    const int = intensityLevel ?? "—";
-    return `${vol} / ${int}`;
 }
