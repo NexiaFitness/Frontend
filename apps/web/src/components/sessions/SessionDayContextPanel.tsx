@@ -24,7 +24,7 @@ import { Alert } from "@/components/ui/feedback/Alert";
 import { Button } from "@/components/ui/buttons";
 import { PatternBadge } from "@/components/trainingPlans/periodization/PatternBadge";
 import { QualityShareBar } from "@/components/trainingPlans/periodization/QualityShareBar";
-import { getPhysicalQualityColor } from "@nexia/shared/utils/physicalQualityColors";
+import { getCatalogQualityColor } from "@nexia/shared/utils/physicalQualityColors";
 import { cn } from "@/lib/utils";
 import { NEXIA_GLASS_CARD } from "@/components/ui/surface/glassSurfacePresentation";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
@@ -249,7 +249,7 @@ export const SessionDayContextPanel: React.FC<SessionDayContextPanelProps> = ({
                                         key={item.slug}
                                         name={item.name}
                                         percentage={item.percentage}
-                                        colorHex={getPhysicalQualityColor(item.slug).hex}
+                                        colorHex={getCatalogQualityColor(item.slug, catalog).hex}
                                         layout="stacked"
                                         labelDensity="comfortable"
                                     />
@@ -421,7 +421,7 @@ export const SessionDayContextPanel: React.FC<SessionDayContextPanelProps> = ({
                                         key={item.slug}
                                         name={item.name}
                                         percentage={item.percentage}
-                                        colorHex={getPhysicalQualityColor(item.slug).hex}
+                                        colorHex={getCatalogQualityColor(item.slug, catalog).hex}
                                         layout="stacked"
                                         labelDensity="comfortable"
                                     />

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import {
+  getCatalogQualityColor,
   getPhysicalQualityColor,
   resetFallbackCache,
 } from "@nexia/shared/utils/physicalQualityColors";
@@ -80,5 +81,24 @@ describe("getPhysicalQualityColor", () => {
     getPhysicalQualityColor("cached_slug");
     resetFallbackCache();
     expect(getPhysicalQualityColor("cached_slug").hex).toBeTruthy();
+  });
+});
+
+describe("getCatalogQualityColor", () => {
+  const catalog = Array.from({ length: 13 }, (_, index) => ({
+    slug: ["fuerza_maxima", "hipertrofia"][index] ?? `cualidad_${index + 1}`,
+    display_order: index + 1,
+  }));
+
+  it("da un color distinto a cada cualidad del catálogo", () => {
+    const colors = catalog.map((item) => getCatalogQualityColor(item.slug, catalog).hex);
+    expect(new Set(colors).size).toBe(13);
+  });
+
+  it("no depende de mayúsculas y resuelve un slug que no está en el catálogo", () => {
+    expect(getCatalogQualityColor("Hipertrofia", catalog).hex).toBe(
+      getCatalogQualityColor("hipertrofia", catalog).hex,
+    );
+    expect(getCatalogQualityColor("desconocida", catalog).hex).toBeTruthy();
   });
 });

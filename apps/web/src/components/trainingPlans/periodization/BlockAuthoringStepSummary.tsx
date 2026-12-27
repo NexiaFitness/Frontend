@@ -15,7 +15,7 @@ import { Pencil } from "lucide-react";
 import type { PhysicalQuality, PeriodBlockQualityInput } from "@nexia/shared/types/planningCargas";
 import type { MovementPattern } from "@nexia/shared/types/exercise";
 import type { WeeklyStructureWeekCreate } from "@nexia/shared/types/weeklyStructure";
-import { getPhysicalQualityColor } from "@nexia/shared/utils/physicalQualityColors";
+import { getCatalogQualityColor } from "@nexia/shared/utils/physicalQualityColors";
 
 import { cn } from "@/lib/utils";
 import { Alert } from "@/components/ui/feedback";
@@ -219,7 +219,7 @@ export const BlockAuthoringStepSummary: React.FC<Props> = ({
                                 const name =
                                     catItem?.name ??
                                     `#${q.physical_quality_id}`;
-                                const color = getPhysicalQualityColor(slug);
+                                const color = getCatalogQualityColor(slug, catalog);
 
                                 return (
                                     <QualityShareBar

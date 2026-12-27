@@ -10,7 +10,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import type { PlanPeriodBlock, PhysicalQuality } from "@nexia/shared/types/planningCargas";
-import { getPhysicalQualityColor } from "@nexia/shared/utils/physicalQualityColors";
+import { getCatalogQualityColor } from "@nexia/shared/utils/physicalQualityColors";
 import { SegmentButton } from "@/components/ui/buttons";
 import { FormCombobox } from "@/components/ui/forms";
 import { PHYSICAL_QUALITY_MIX_COPY } from "./periodizationQualitiesPresentation";
@@ -295,7 +295,7 @@ export const PeriodizationCharts: React.FC<Props> = ({ blocks, catalog }) => {
                   dataKey={slug}
                   name={slugToLabel(slug, catalog)}
                   stackId="qualities"
-                  fill={getPhysicalQualityColor(slug).hex}
+                  fill={getCatalogQualityColor(slug, catalog).hex}
                   radius={[3, 3, 0, 0]}
                 />
               ))}

@@ -25,6 +25,8 @@ export interface UseSessionVolumeIntensityPrefillParams {
     sessionDate: string;
     trainerId: number;
     enabled?: boolean;
+    /** false en una sesión fuera del plan: el bloque del plan no la rellena; el perfil sí. */
+    followsPlan?: boolean;
 }
 
 export interface UseSessionVolumeIntensityPrefillResult {
@@ -70,12 +72,13 @@ export function useSessionVolumeIntensityPrefill({
     sessionDate,
     trainerId,
     enabled = true,
+    followsPlan = true,
 }: UseSessionVolumeIntensityPrefillParams): UseSessionVolumeIntensityPrefillResult {
     const hasClient = enabled && !!clientId && clientId > 0;
     const hasDate = !!sessionDate;
     const hasTrainer = trainerId > 0;
 
-    const skipSessionRec = !hasClient || !hasDate || !hasTrainer;
+    const skipSessionRec = !followsPlan || !hasClient || !hasDate || !hasTrainer;
 
     const {
         data: sessionRec,
@@ -98,7 +101,7 @@ export function useSessionVolumeIntensityPrefill({
     );
 
     const resolved = useMemo(() => {
-        const { volume, intensity } = extractBlockScales(sessionRec);
+        const { volume, intensity } = extractBlockScales(followsPlan ? sessionRec : undefined);
         const { volumeLevel, intensityLevel } = extractOnboardingLevels(planRec);
         return resolveSessionVolumeIntensityPrefill({
             blockVolume: volume,
@@ -106,10 +109,10 @@ export function useSessionVolumeIntensityPrefill({
             onboardingVolumeLevel: volumeLevel,
             onboardingIntensityLevel: intensityLevel,
         });
-    }, [sessionRec, planRec]);
+    }, [followsPlan, sessionRec, planRec]);
 
     const isLoading =
-        (hasClient && hasDate && hasTrainer && isLoadingSessionRec) ||
+        (!skipSessionRec && isLoadingSessionRec) ||
         (hasClient && isLoadingPlanRec);
 
     return {

@@ -63,6 +63,11 @@ export interface UseWeeklyClientVolumePanelParams {
      * Sin fecha de sesión se mantiene el GET semanal de consulta.
      */
     intent?: WeeklyClientVolumePanelIntent;
+    /**
+     * false en una sesión fuera del plan: ni objetivos ni patrones, aunque el cliente tenga un
+     * plan ese día. El servidor busca el plan por cliente y fecha, así que no se le mandan.
+     */
+    followsPlan?: boolean;
 }
 
 export interface UseWeeklyClientVolumePanelResult {
@@ -100,6 +105,7 @@ export function useWeeklyClientVolumePanel(
     params: UseWeeklyClientVolumePanelParams
 ): UseWeeklyClientVolumePanelResult {
     const intent = params.intent ?? "edit_session";
+    const followsPlan = params.followsPlan !== false;
 
     const weekStart = useMemo(
         () => mondayOfIsoWeekContaining(params.sessionDateYmd),
@@ -107,13 +113,14 @@ export function useWeeklyClientVolumePanel(
     );
 
     const targetCenter = useMemo(() => {
-        if (!params.recommendationsComplete || params.volumeMaxSets == null) {
+        if (!followsPlan || !params.recommendationsComplete || params.volumeMaxSets == null) {
             return null;
         }
         const maxSets = Number(params.volumeMaxSets);
         const level = Math.min(10, Math.max(1, Math.round(params.plannedVolume1to10)));
         return computeTargetWeeklySets(maxSets, level);
     }, [
+        followsPlan,
         params.recommendationsComplete,
         params.volumeMaxSets,
         params.plannedVolume1to10,
@@ -204,8 +211,8 @@ export function useWeeklyClientVolumePanel(
             exclude_standalone_session_id: params.excludeStandaloneSessionId ?? null,
             include_standalone: params.includeStandalone !== false,
             draft_exercises: debouncedDraft,
-            volume_level: volumeLevel,
-            session_date: params.sessionDateYmd,
+            volume_level: followsPlan ? volumeLevel : null,
+            session_date: followsPlan ? params.sessionDateYmd : null,
         })
             .unwrap()
             .then((res) => {
@@ -230,6 +237,7 @@ export function useWeeklyClientVolumePanel(
         params.excludeStandaloneSessionId,
         params.includeStandalone,
         params.sessionDateYmd,
+        followsPlan,
     ]);
 
     const usesDraftProjection = daySurface;
@@ -257,11 +265,12 @@ export function useWeeklyClientVolumePanel(
     ]);
 
     const effectiveTargetCenter = useMemo(() => {
+        if (!followsPlan) return null;
         if (draftProjection?.weekly_target && (hasLiveDraft || daySurface)) {
             return draftProjection.weekly_target;
         }
         return targetCenter;
-    }, [hasLiveDraft, daySurface, draftProjection?.weekly_target, targetCenter]);
+    }, [followsPlan, hasLiveDraft, daySurface, draftProjection?.weekly_target, targetCenter]);
 
     const rows = useMemo(() => {
         return buildWeeklyVolumePanelRows(

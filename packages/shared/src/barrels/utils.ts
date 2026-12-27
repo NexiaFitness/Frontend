@@ -141,6 +141,7 @@ export {
 } from "../utils/blockLifecycle";
 export { shouldReapplyPlannedLoadPrefill } from "../utils/sessionPlannedLoadPrefill";
 export {
+    getCatalogQualityColor,
     getPhysicalQualityColor,
     resetFallbackCache,
     resolvePhysicalQualitySlug,

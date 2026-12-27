@@ -1,5 +1,12 @@
 # Changelog — @nexia/shared
 
+## 10.3.0 — 2026-12-27
+
+### Added
+
+- `getCatalogQualityColor(slug, catalog)`: color de una cualidad por su orden de catálogo. `getPhysicalQualityColor` sin `displayOrder` reparte por hash y fuerza máxima e hipertrofia salían iguales. La paleta pasa de 4 a 13 colores, uno por cualidad.
+- `followsPlan` en `useWeeklyClientVolumePanel` y `useSessionVolumeIntensityPrefill` (por defecto `true`). Una sesión fuera del plan no pide objetivos, patrones ni carga del bloque.
+
 ## 10.2.6 — 2026-12-26
 
 ### Added

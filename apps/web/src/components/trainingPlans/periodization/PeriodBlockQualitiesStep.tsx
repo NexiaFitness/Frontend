@@ -12,7 +12,7 @@ import type {
     PhysicalQuality,
     PeriodBlockQualityInput,
 } from "@nexia/shared/types/planningCargas";
-import { getPhysicalQualityColor } from "@nexia/shared/utils/physicalQualityColors";
+import { getCatalogQualityColor } from "@nexia/shared/utils/physicalQualityColors";
 
 import { Button } from "@/components/ui/buttons";
 import { HintTooltip } from "@/components/ui/feedback";
@@ -159,7 +159,7 @@ export const PeriodBlockQualitiesStep: React.FC<PeriodBlockQualitiesStepProps> =
                         const name =
                             catItem?.name ??
                             `Cualidad #${q.physical_quality_id}`;
-                        const qColor = getPhysicalQualityColor(slug);
+                        const qColor = getCatalogQualityColor(slug, catalog);
 
                         const qualityTooltip = getQualityTooltip(slug);
 

@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import type { PhysicalQuality } from "@nexia/shared/types/planningCargas";
-import { getPhysicalQualityColor } from "@nexia/shared/utils/physicalQualityColors";
+import { getCatalogQualityColor } from "@nexia/shared/utils/physicalQualityColors";
 import { getTrainingDatesInRange } from "@nexia/shared";
 
 import { ContextStripShell, type ContextStripZone } from "@/components/ui/ContextStripShell";
@@ -139,7 +139,7 @@ export const PeriodBlockConstructorSummaryStrip: React.FC<
                             (c) => c.id === q.physical_quality_id,
                         );
                         const slug = item?.slug ?? "unknown";
-                        const color = getPhysicalQualityColor(slug);
+                        const color = getCatalogQualityColor(slug, catalog);
                         return (
                             <span
                                 key={q.physical_quality_id}

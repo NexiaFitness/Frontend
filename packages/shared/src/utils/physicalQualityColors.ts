@@ -27,12 +27,24 @@ const HEX_TO_BG_CLASS: Record<string, string> = {
   "#9333EA": "bg-purple-600",
 };
 
-/** Misma paleta estable que usa el fallback por slug (QualityShareBar / periodización). */
+/**
+ * Un color por cualidad del catálogo (13, `physical_qualities.display_order`). Con menos colores
+ * que cualidades, dos del mismo bloque salían iguales. Los cuatro primeros no cambian.
+ */
 export const PHYSICAL_QUALITY_PALETTE: PhysicalQualityColor[] = [
   { hex: "#0891B2", bgClass: "bg-cyan-600" },
   { hex: "#DB2777", bgClass: "bg-pink-600" },
   { hex: "#4F46E5", bgClass: "bg-indigo-600" },
   { hex: "#059669", bgClass: "bg-emerald-600" },
+  { hex: "#D97706", bgClass: "bg-amber-600" },
+  { hex: "#9333EA", bgClass: "bg-purple-600" },
+  { hex: "#DC2626", bgClass: "bg-red-600" },
+  { hex: "#2563EB", bgClass: "bg-blue-600" },
+  { hex: "#65A30D", bgClass: "bg-lime-600" },
+  { hex: "#EA580C", bgClass: "bg-orange-600" },
+  { hex: "#0D9488", bgClass: "bg-teal-600" },
+  { hex: "#C026D3", bgClass: "bg-fuchsia-600" },
+  { hex: "#64748B", bgClass: "bg-slate-500" },
 ];
 
 /**
@@ -126,6 +138,19 @@ export function getPhysicalQualityColor(
   }
 
   return stablePaletteColorForSlug(key);
+}
+
+/**
+ * Color de una cualidad del catálogo. Es la vía normal en pantalla: `getPhysicalQualityColor`
+ * sin `displayOrder` reparte por hash y dos cualidades pueden coincidir.
+ */
+export function getCatalogQualityColor(
+  slug: string,
+  catalog: ReadonlyArray<{ slug: string; display_order?: number }>
+): PhysicalQualityColor {
+  const key = slug.toLowerCase();
+  const entry = catalog.find((item) => item.slug.toLowerCase() === key);
+  return getPhysicalQualityColor(slug, { displayOrder: entry?.display_order });
 }
 
 export function resetFallbackCache(): void {
