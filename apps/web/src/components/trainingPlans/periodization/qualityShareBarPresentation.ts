@@ -31,13 +31,9 @@ export const QUALITY_SHARE_BAR_FILL_CLASS = cn(
     "after:rounded-full after:bg-gradient-to-b after:from-white/22 after:to-transparent",
 );
 
-/** Etiqueta fija estrecha (paneles con muchas columnas). */
+/** Ancho del nombre más largo del catálogo: se lee entero (D-RS-7) y las pistas quedan alineadas. */
 export const QUALITY_SHARE_BAR_LABEL_CLASS =
-    "w-[4.5rem] shrink-0 truncate text-[11px] text-muted-foreground leading-none";
-
-/** Etiqueta legible completa (constructor sesión, tablet). */
-export const QUALITY_SHARE_BAR_LABEL_COMFORT_CLASS =
-    "min-w-[5.5rem] shrink-0 whitespace-nowrap text-[11px] leading-none sm:min-w-0";
+    "inline-flex w-28 shrink-0 items-center gap-1 text-[11px] leading-tight";
 
 export const QUALITY_SHARE_BAR_PERCENT_CLASS =
     "w-8 shrink-0 text-right text-[11px] font-semibold tabular-nums text-foreground/90";

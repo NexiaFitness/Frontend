@@ -174,7 +174,6 @@ export const PeriodBlockQualitiesStep: React.FC<PeriodBlockQualitiesStepProps> =
                                     percentage={q.percentage}
                                     colorHex={qColor}
                                     layout="stacked"
-                                    labelDensity="comfortable"
                                     min={0}
                                     max={100}
                                     step={5}

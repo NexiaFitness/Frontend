@@ -11,7 +11,6 @@ import {
     QUALITY_SHARE_BAR_DOT_CLASS,
     QUALITY_SHARE_BAR_FILL_CLASS,
     QUALITY_SHARE_BAR_LABEL_CLASS,
-    QUALITY_SHARE_BAR_LABEL_COMFORT_CLASS,
     QUALITY_SHARE_BAR_PERCENT_CLASS,
     QUALITY_SHARE_BAR_RANGE_WRAP,
     QUALITY_SHARE_BAR_STACKED_HEADER_CLASS,
@@ -36,8 +35,6 @@ interface Props {
      * stacked: cabecera + pista ancho completo (p. ej. mix en «Hoy toca»).
      */
     layout?: "inline" | "stacked";
-    /** comfortable: sin truncar etiqueta (p. ej. «Fuerza máxima» en contexto día). */
-    labelDensity?: "default" | "comfortable";
     /** Ayuda junto al nombre (p. ej. tooltip en constructor). */
     labelAccessory?: React.ReactNode;
     min?: number;
@@ -54,7 +51,6 @@ export const QualityShareBar: React.FC<Props> = ({
     colorHex,
     className,
     layout = "inline",
-    labelDensity = "default",
     labelAccessory,
     min = 0,
     max = 100,
@@ -124,11 +120,6 @@ export const QualityShareBar: React.FC<Props> = ({
 
     const track = editable ? trackEditable : trackReadOnly;
 
-    const labelClass =
-        labelDensity === "comfortable"
-            ? QUALITY_SHARE_BAR_LABEL_COMFORT_CLASS
-            : QUALITY_SHARE_BAR_LABEL_CLASS;
-
     if (layout === "stacked") {
         return (
             <div className={cn(QUALITY_SHARE_BAR_STACKED_ROOT_CLASS, className)}>
@@ -136,14 +127,13 @@ export const QualityShareBar: React.FC<Props> = ({
                     <span
                         className={QUALITY_SHARE_BAR_STACKED_NAME_CLASS}
                         style={qualityShareBarLabelToneStyle(colorHex)}
-                        title={name}
                     >
                         <span
                             className={QUALITY_SHARE_BAR_DOT_CLASS}
                             style={qualityShareBarDotStyle(colorHex)}
                             aria-hidden
                         />
-                        <span className="truncate">{name}</span>
+                        <span>{name}</span>
                         {labelAccessory}
                     </span>
                     <span className={QUALITY_SHARE_BAR_PERCENT_CLASS}>{clamped}%</span>
@@ -161,11 +151,10 @@ export const QualityShareBar: React.FC<Props> = ({
                 aria-hidden
             />
             <span
-                className={cn(labelClass, "inline-flex min-w-0 items-center gap-1")}
+                className={QUALITY_SHARE_BAR_LABEL_CLASS}
                 style={qualityShareBarLabelToneStyle(colorHex)}
-                title={name}
             >
-                <span className="truncate">{name}</span>
+                <span>{name}</span>
                 {labelAccessory}
             </span>
             {track}
