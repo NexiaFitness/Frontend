@@ -69,7 +69,6 @@ import {
 } from "@/components/sessionProgramming/detail/sessionDetailPresentation";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { SessionPrescriptionEditAction } from "@/components/sessionProgramming/SessionPrescriptionEditAction";
-import { BlockLevelMeter } from "@/components/trainingPlans/periodization/BlockLevelMeter";
 import {
     SESSION_REVIEW_ALERT_BODY,
     SESSION_REVIEW_ALERT_HEADER,
@@ -88,8 +87,6 @@ import {
     SESSION_REVIEW_HERO,
     SESSION_REVIEW_HERO_ROW,
     SESSION_REVIEW_META_CHIP,
-    SESSION_REVIEW_METRIC_CELL,
-    SESSION_REVIEW_METRIC_DURATION,
     SESSION_REVIEW_METRIC_GRID,
     SESSION_REVIEW_METRIC_LABEL,
     SESSION_REVIEW_NOTES_SHELL,
@@ -105,42 +102,7 @@ import {
     SESSION_REVIEW_TYPE_CHIP,
     sessionReviewStatusBadgeClass,
 } from "@/components/sessionProgramming/sessionReviewPresentation";
-
-function formatDuration(min: number | null): string {
-    if (min == null) return "—";
-    return `${min} min`;
-}
-
-function formatMetric(v: number | null): string {
-    if (v == null) return "—";
-    return String(v);
-}
-
-function DurationMetric({
-    planned,
-    actual,
-}: {
-    planned: string;
-    actual: string;
-}) {
-    const hasActual = actual !== "—";
-    return (
-        <div className={SESSION_REVIEW_METRIC_CELL}>
-            <span className={SESSION_REVIEW_METRIC_LABEL}>Duración</span>
-            <div className={SESSION_REVIEW_METRIC_DURATION}>
-                <p>
-                    Programado: <span className="font-medium text-foreground">{planned}</span>
-                </p>
-                <p className={hasActual ? "text-foreground" : undefined}>
-                    Registrado:{" "}
-                    <span className={cn("font-semibold", hasActual ? "text-foreground" : "")}>
-                        {actual}
-                    </span>
-                </p>
-            </div>
-        </div>
-    );
-}
+import { DurationMetric, LoadMetric } from "@/components/sessionProgramming/SessionReviewMetrics";
 
 const SessionReviewHeader: React.FC<{
     session: {
@@ -273,9 +235,6 @@ const SessionPlanSummaryCard: React.FC<{
     const typeLabel = labelSessionType(session.session_type);
     const trainerNotes = stripLegacyCoherenceFromNotes(session.notes);
 
-    const plannedVol = Math.min(10, Math.max(1, session.planned_volume ?? 5));
-    const plannedInt = Math.min(10, Math.max(1, session.planned_intensity ?? 5));
-
     return (
         <section className={SESSION_REVIEW_SUMMARY_CARD} aria-label="Resumen de sesión">
             <NexiaGlassAccentRim />
@@ -299,38 +258,19 @@ const SessionPlanSummaryCard: React.FC<{
                 </div>
 
                 <div className={SESSION_REVIEW_METRIC_GRID}>
-                    <DurationMetric
-                        planned={formatDuration(session.planned_duration)}
-                        actual={formatDuration(session.actual_duration)}
+                    <DurationMetric planned={session.planned_duration} actual={session.actual_duration} />
+                    <LoadMetric
+                        tone="intensity"
+                        label="Intensidad"
+                        planned={session.planned_intensity}
+                        actual={session.actual_intensity}
                     />
-                    <div className={SESSION_REVIEW_METRIC_CELL}>
-                        <BlockLevelMeter
-                            id="review-planned-intensity"
-                            tone="intensity"
-                            prefix="Intensidad"
-                            level={plannedInt}
-                            hint={
-                                session.actual_intensity != null
-                                    ? `Registrado: ${formatMetric(session.actual_intensity)}`
-                                    : "Registrado: —"
-                            }
-                            qualitativeLabel
-                        />
-                    </div>
-                    <div className={SESSION_REVIEW_METRIC_CELL}>
-                        <BlockLevelMeter
-                            id="review-planned-volume"
-                            tone="volume"
-                            prefix="Volumen"
-                            level={plannedVol}
-                            hint={
-                                session.actual_volume != null
-                                    ? `Registrado: ${formatMetric(session.actual_volume)}`
-                                    : "Registrado: —"
-                            }
-                            qualitativeLabel
-                        />
-                    </div>
+                    <LoadMetric
+                        tone="volume"
+                        label="Volumen"
+                        planned={session.planned_volume}
+                        actual={session.actual_volume}
+                    />
                 </div>
 
                 {trainerNotes ? (
