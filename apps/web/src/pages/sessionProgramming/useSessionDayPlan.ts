@@ -13,10 +13,7 @@
 import { useMemo } from "react";
 import { resolveSessionBlockQualitySlugs } from "@nexia/shared";
 import { useGetPeriodBlocksQuery } from "@nexia/shared/api/periodBlocksApi";
-import {
-    useGetActivePlanByClientQuery,
-    useGetTrainingPlanRecommendationsQuery,
-} from "@nexia/shared/api/trainingPlansApi";
+import { useGetActivePlanByClientQuery } from "@nexia/shared/api/trainingPlansApi";
 import { useGetSessionRecommendationsQuery } from "@nexia/shared/api/trainingSessionsApi";
 import { useSessionVolumeIntensityPrefill } from "@nexia/shared/hooks/sessionProgramming/useSessionVolumeIntensityPrefill";
 import { useWeeklyClientVolumePanel } from "@nexia/shared/hooks/sessionProgramming/useWeeklyClientVolumePanel";
@@ -68,10 +65,6 @@ export function useSessionDayPlan({
     const dayResponse = canAsk ? recommendations.currentData : undefined;
     const blocksQuery = useGetPeriodBlocksQuery(planId ?? 0, { skip: !followsPlan || !planId });
     const periodBlocks = followsPlan && planId ? blocksQuery.currentData : undefined;
-    const { data: clientRecommendations } = useGetTrainingPlanRecommendationsQuery(
-        { clientId: clientId ?? 0 },
-        { skip: !hasClient },
-    );
 
     /* Solo le importa a una sesión suelta: si ese día hay plan o no. */
     const { currentData: planOfDay } = useGetActivePlanByClientQuery(
@@ -114,11 +107,6 @@ export function useSessionDayPlan({
         clientId,
         sessionDateYmd: sessionDate,
         plannedVolume1to10: plannedVolume,
-        recommendationsComplete: clientRecommendations?.status === "complete",
-        volumeMaxSets:
-            clientRecommendations?.status === "complete"
-                ? clientRecommendations.recommendations.volume.max_sets
-                : null,
         excludeTrainingSessionId: sessionId,
         includeStandalone: true,
         draftExercises,

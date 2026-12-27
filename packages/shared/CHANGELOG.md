@@ -1,5 +1,16 @@
 # Changelog — @nexia/shared
 
+## 14.0.0 — 2026-12-28
+
+### Changed
+
+- Las series de la semana solo las calcula el servidor: `VolumeRecommendation.weekly_sets_by_level` trae los 10 niveles y `buildVolumeIntensityContext` lee el suyo. 6,5 se redondea a 7 en todas las pantallas.
+- `useWeeklyClientVolumePanel`: `plannedVolume1to10` admite `null` (el servidor usa el nivel del bloque).
+
+### Removed
+
+- `computeTargetWeeklySets` y los parámetros `recommendationsComplete` y `volumeMaxSets` de `useWeeklyClientVolumePanel`: la segunda fórmula de la semana.
+
 ## 13.1.1 — 2026-12-27
 
 ### Fixed

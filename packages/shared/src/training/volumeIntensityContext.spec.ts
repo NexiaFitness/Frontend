@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { formatClientVolumeCapacitySetsLabel } from "./volumeIntensityContext";
+import type { TrainingPlanRecommendationsResponse } from "../types/trainingRecommendations";
+import { buildVolumeIntensityContext, formatClientVolumeCapacitySetsLabel } from "./volumeIntensityContext";
+
+describe("buildVolumeIntensityContext", () => {
+    it("lee la semana del servidor y no la recalcula", () => {
+        const recs = {
+            status: "complete",
+            recommendations: {
+                volume: { level: "Medium", max_sets: 13, weekly_sets_by_level: [1, 3, 4, 5, 7, 8, 9, 10, 12, 13] },
+            },
+        } as unknown as TrainingPlanRecommendationsResponse;
+        const weekAt = (level: number) => buildVolumeIntensityContext(recs, level, 5, 3).result.weekly_target_sets;
+        expect([weekAt(1), weekAt(5), weekAt(10)]).toEqual([1, 7, 13]);
+    });
+});
 
 describe("formatClientVolumeCapacitySetsLabel (A6)", () => {
     it("con rango global uniforme muestra solo el máximo", () => {

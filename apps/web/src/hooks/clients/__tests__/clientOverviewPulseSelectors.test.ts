@@ -206,6 +206,7 @@ describe("clientOverviewPulseSelectors", () => {
                         range: "10-15",
                         min_sets: 10,
                         max_sets: 15,
+                        weekly_sets_by_level: [2, 3, 5, 6, 8, 9, 11, 12, 14, 15],
                         explanation: "",
                     },
                     intensity: {

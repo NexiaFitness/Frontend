@@ -21,16 +21,10 @@ export function SessionReviewValidationSection({
     validationError: unknown;
 }) {
     const structure = useSessionStructureView(session.id);
-    const plannedVolume1to10 = Math.min(
-        10,
-        Math.max(1, Math.round(Number(session.planned_volume) || 5))
-    );
     const weekly = useWeeklyClientVolumePanel({
         clientId: session.client_id,
         sessionDateYmd: session.session_date ?? "",
-        plannedVolume1to10,
-        recommendationsComplete: false,
-        volumeMaxSets: null,
+        plannedVolume1to10: session.planned_volume ?? null,
         excludeTrainingSessionId: session.id,
         includeStandalone: true,
         draftExercises: structure.loadDraft,

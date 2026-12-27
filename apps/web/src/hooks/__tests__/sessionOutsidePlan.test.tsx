@@ -26,8 +26,6 @@ const VOLUME_PARAMS = {
     clientId: 7,
     sessionDateYmd: "2026-12-28",
     plannedVolume1to10: 6,
-    recommendationsComplete: true,
-    volumeMaxSets: 20,
     intent: "create_session" as const,
 };
 
@@ -68,6 +66,15 @@ describe("sesión fuera del plan", () => {
         expect(validateDraft.mock.calls[0][0]).toMatchObject({
             session_date: "2026-12-28",
             volume_level: 6,
+        });
+    });
+
+    it("sin nivel propio no inventa uno: el servidor usa el del bloque", async () => {
+        renderHook(() => useWeeklyClientVolumePanel({ ...VOLUME_PARAMS, plannedVolume1to10: null }));
+        await waitFor(() => expect(validateDraft).toHaveBeenCalled());
+        expect(validateDraft.mock.calls[0][0]).toMatchObject({
+            session_date: "2026-12-28",
+            volume_level: null,
         });
     });
 

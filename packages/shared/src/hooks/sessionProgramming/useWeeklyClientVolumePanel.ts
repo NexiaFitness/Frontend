@@ -1,12 +1,11 @@
 /**
- * Combina GET weekly-by-muscle, Fase B POST validate-draft (borrador), recomendaciones
- * y computeTargetWeeklySets. Toda la composición numérica vive aquí.
+ * Combina GET weekly-by-muscle y POST validate-draft (borrador). Los objetivos del día y de la
+ * semana los calcula el servidor; aquí no se recalculan.
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useGetWeeklySessionLoadByMuscleQuery } from "../../api/clientsApi";
 import { useValidateSessionLoadDraftMutation } from "../../api/sessionLoadApi";
-import { computeTargetWeeklySets } from "../../training/weeklyVolumeTarget";
 import {
     buildWeeklyVolumePanelRows,
     mapSessionLoadDraftRowToPanelInput,
@@ -47,10 +46,8 @@ function useDebouncedDraftKey(draft: SessionLoadDraftExerciseIn[] | undefined, d
 export interface UseWeeklyClientVolumePanelParams {
     clientId: number | null | undefined;
     sessionDateYmd: string;
-    /** Entero 1–10 (slider volumen sesión). */
-    plannedVolume1to10: number;
-    recommendationsComplete: boolean;
-    volumeMaxSets: number | null | undefined;
+    /** Nivel 1–10 de la sesión. Null: la sesión no tiene uno y el servidor usa el del bloque. */
+    plannedVolume1to10: number | null;
     excludeTrainingSessionId?: number | null;
     excludeStandaloneSessionId?: number | null;
     includeStandalone?: boolean;
@@ -113,20 +110,6 @@ export function useWeeklyClientVolumePanel(
         () => mondayOfIsoWeekContaining(params.sessionDateYmd),
         [params.sessionDateYmd]
     );
-
-    const targetCenter = useMemo(() => {
-        if (!followsPlan || !params.recommendationsComplete || params.volumeMaxSets == null) {
-            return null;
-        }
-        const maxSets = Number(params.volumeMaxSets);
-        const level = Math.min(10, Math.max(1, Math.round(params.plannedVolume1to10)));
-        return computeTargetWeeklySets(maxSets, level);
-    }, [
-        followsPlan,
-        params.recommendationsComplete,
-        params.volumeMaxSets,
-        params.plannedVolume1to10,
-    ]);
 
     const clientId = params.clientId ?? null;
     const liveDraft = params.draftExercises ?? [];
@@ -212,7 +195,10 @@ export function useWeeklyClientVolumePanel(
         }
         const id = ++reqId.current;
         setDraftError(false);
-        const volumeLevel = Math.min(10, Math.max(1, Math.round(params.plannedVolume1to10)));
+        const volumeLevel =
+            params.plannedVolume1to10 == null
+                ? null
+                : Math.min(10, Math.max(1, Math.round(params.plannedVolume1to10)));
         validateDraft({
             client_id: clientId,
             week_start: weekStart,
@@ -272,17 +258,11 @@ export function useWeeklyClientVolumePanel(
         q.data?.rows,
     ]);
 
-    const effectiveTargetCenter = useMemo(() => {
-        if (!followsPlan) return null;
-        if (draftProjection?.weekly_target && (hasLiveDraft || daySurface)) {
-            return draftProjection.weekly_target;
-        }
-        return targetCenter;
-    }, [followsPlan, hasLiveDraft, daySurface, draftProjection?.weekly_target, targetCenter]);
+    const weeklyTarget = (followsPlan && draftProjection?.weekly_target) || null;
 
     const rows = useMemo(() => {
-        return buildWeeklyVolumePanelRows(apiRowsForPanel, effectiveTargetCenter);
-    }, [apiRowsForPanel, effectiveTargetCenter]);
+        return buildWeeklyVolumePanelRows(apiRowsForPanel, weeklyTarget);
+    }, [apiRowsForPanel, weeklyTarget]);
 
     const weekEnd =
         ((hasLiveDraft || daySurface) && draftProjection?.week_end) ||
@@ -324,7 +304,7 @@ export function useWeeklyClientVolumePanel(
         usesDraftProjection,
         axialScore: showDraftSafety ? draftProjection?.axial_score ?? null : null,
         safetyFlags: showDraftSafety ? draftProjection?.safety_flags ?? [] : [],
-        weeklyTarget: effectiveTargetCenter,
+        weeklyTarget,
         volumeNotes: showDraftSafety
             ? draftProjection?.volume_notes ?? null
             : showWeeklyConsultExtras

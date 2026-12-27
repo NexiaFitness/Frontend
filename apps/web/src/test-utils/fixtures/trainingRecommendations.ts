@@ -40,6 +40,7 @@ export function createMockTrainingPlanRecommendationsComplete(
                 range: "12-16 sets / músculo / semana",
                 min_sets: 12,
                 max_sets: 16,
+                weekly_sets_by_level: [2, 3, 5, 6, 8, 10, 11, 13, 14, 16],
                 explanation: "Volumen acorde al objetivo de fuerza.",
             },
             intensity: {

@@ -23,6 +23,8 @@ export interface VolumeRecommendation {
     range: string;
     min_sets: number;
     max_sets: number;
+    /** Series por músculo y semana en los niveles 1 a 10. Las calcula solo el servidor. */
+    weekly_sets_by_level: number[];
     explanation: string;
 }
 

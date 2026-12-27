@@ -37,7 +37,6 @@ export * from "../training/sessionDayCoexistenceCopy";
 export * from "../training/weeklyStructureSessionDrift";
 export * from "../training/sessionPlanAlignmentAlert";
 export * from "../training/trainingPlanLifecycle";
-export * from "../training/weeklyVolumeTarget";
 export * from "../training/volumeIntensityContext";
 export * from "../training/sessionVolumeIntensityPrefill";
 export * from "../training/volumeDisplay";

@@ -1,10 +1,9 @@
 /**
  * Capacidad cliente → modulación bloque → objetivo en series (sin UI).
- * Alineado con backend/app/crud/planning/volume_context.py
+ * La semana no se calcula aquí: se lee de `weekly_sets_by_level`, que trae los diez niveles.
  */
 
 import type { TrainingPlanRecommendationsResponse } from "../types/trainingRecommendations";
-import { computeTargetWeeklySets } from "./weeklyVolumeTarget";
 
 export interface VolumeIntensityClientCapacity {
     volume_level_es: string;
@@ -109,7 +108,7 @@ export function buildVolumeIntensityContext(
         const based = planRecs.based_on;
         const maxSets = vol.max_sets;
         if (Number.isInteger(maxSets) && maxSets >= 1) {
-            weekly_target_sets = computeTargetWeeklySets(maxSets, volLevel);
+            weekly_target_sets = vol.weekly_sets_by_level?.[volLevel - 1] ?? null;
             if (weekly_target_sets != null) {
                 daily_target_sets = computeDailyTargetSets(weekly_target_sets, freq);
             }
