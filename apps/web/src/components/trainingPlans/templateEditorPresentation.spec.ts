@@ -50,12 +50,14 @@ describe("displayTemplateSessionTitle", () => {
         expect(displayTemplateSessionTitle(baseSession())).toBe("Empuje superior");
     });
 
-    it("hides internal QA names and falls back to day", () => {
-        expect(
-            displayTemplateSessionTitle(
-                baseSession({ session_name: "SOURCE EDIT POST-DUPLICATE" }),
-            ),
-        ).toBe("Lunes");
+    it("never hides a name the trainer wrote", () => {
+        expect(displayTemplateSessionTitle(baseSession({ session_name: "Test de fuerza" }))).toBe(
+            "Test de fuerza",
+        );
+    });
+
+    it("falls back to the day only when the name is empty", () => {
+        expect(displayTemplateSessionTitle(baseSession({ session_name: "  " }))).toBe("Lunes");
     });
 });
 

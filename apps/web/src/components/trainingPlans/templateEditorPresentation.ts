@@ -176,19 +176,9 @@ export function formatTemplateProgramWeeks(count: number | null | undefined): st
     return count === 1 ? "Programa de 1 semana" : `Programa de ${count} semanas`;
 }
 
-function isInternalSessionName(name: string): boolean {
-    const n = name.trim();
-    if (!n) return true;
-    if (/^(source|test|qa|e2e|untitled)/i.test(n)) return true;
-    if (n === n.toUpperCase() && n.length > 10 && /[_-]/.test(n)) return true;
-    return false;
-}
-
+/** El nombre que escribió el entrenador, tal cual; el día solo si está vacío. */
 export function displayTemplateSessionTitle(session: TemplateProgramSessionListItem): string {
-    if (!isInternalSessionName(session.session_name)) {
-        return session.session_name.trim();
-    }
-    return labelTemplateProgramDay(session.day_of_week);
+    return session.session_name.trim() || labelTemplateProgramDay(session.day_of_week);
 }
 
 export function displayTemplateSessionSubtitle(session: TemplateProgramSessionListItem): string {
@@ -199,7 +189,7 @@ export function displayTemplateSessionSubtitle(session: TemplateProgramSessionLi
             ? "1 ejercicio"
             : `${session.exercise_count} ejercicios`;
 
-    if (!isInternalSessionName(session.session_name)) {
+    if (session.session_name.trim()) {
         return `${day} · ${typeLabel} · ${ex}`;
     }
     return `${typeLabel} · ${ex}`;
