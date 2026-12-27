@@ -141,11 +141,8 @@ export {
 } from "../utils/blockLifecycle";
 export { shouldReapplyPlannedLoadPrefill } from "../utils/sessionPlannedLoadPrefill";
 export {
-    getCatalogQualityColor,
     getPhysicalQualityColor,
-    resetFallbackCache,
     resolvePhysicalQualitySlug,
-    type PhysicalQualityColor,
     type PhysicalQualityCatalogEntry,
 } from "../utils/physicalQualityColors";
 export { getTrainingBlockDisplayName } from "../utils/trainingBlockDisplay";

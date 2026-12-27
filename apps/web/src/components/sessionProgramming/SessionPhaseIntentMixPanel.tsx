@@ -5,14 +5,14 @@
 import React from "react";
 import type { CoherenceReport } from "@nexia/shared/types/coherenceReport";
 import { QualityShareBar } from "@/components/trainingPlans/periodization/QualityShareBar";
-import { getCatalogQualityColor } from "@nexia/shared/utils/physicalQualityColors";
+import { getPhysicalQualityColor } from "@nexia/shared/utils/physicalQualityColors";
 import { SESSION_PROGRAMMING_PANEL_BODY, SESSION_PROGRAMMING_PANEL_TITLE } from "@/components/sessionProgramming/sessionProgrammingPresentation";
 import { SESSION_DAY_CONTEXT_COPY } from "@/components/sessions/sessionDayContextPresentation";
 import { cn } from "@/lib/utils";
 
 export interface SessionPhaseIntentMixPanelProps {
     report: CoherenceReport | null | undefined;
-    qualityCatalog: ReadonlyArray<{ slug: string; name: string; display_order?: number }>;
+    qualityCatalog: ReadonlyArray<{ slug: string; name: string }>;
     className?: string;
 }
 
@@ -39,13 +39,13 @@ export const SessionPhaseIntentMixPanel: React.FC<SessionPhaseIntentMixPanelProp
                     const label =
                         qualityCatalog.find((q) => q.slug === slug)?.name ??
                         slug.replace(/_/g, " ");
-                    const color = getCatalogQualityColor(slug, qualityCatalog);
+                    const color = getPhysicalQualityColor(slug);
                     return (
                         <QualityShareBar
                             key={slug}
                             name={label}
                             percentage={percentage}
-                            colorHex={color.hex}
+                            colorHex={color}
                         />
                     );
                 })}

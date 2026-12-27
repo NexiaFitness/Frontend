@@ -1,5 +1,15 @@
 # Changelog — @nexia/shared
 
+## 11.0.0 — 2026-12-27
+
+### Changed
+
+- `getPhysicalQualityColor(slug)` devuelve el hex y no necesita el catálogo: cada cualidad tiene su color atado al slug (paleta de Nelson, D-RS-7).
+
+### Removed
+
+- `getCatalogQualityColor`, `resetFallbackCache`, `PhysicalQualityColor`, `PHYSICAL_QUALITY_PALETTE`, `AGGREGATE_VARIETY_QUALITY_COLOR` y `bgClass`: repartían el color por posición o por sorteo.
+
 ## 10.7.1 — 2026-12-27
 
 ### Fixed

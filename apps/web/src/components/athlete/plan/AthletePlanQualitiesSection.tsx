@@ -29,21 +29,14 @@ export const AthletePlanQualitiesSection: React.FC<AthletePlanQualitiesSectionPr
             .filter((q) => q.percentage > 0)
             .map((q) => {
                 const slug = resolvePhysicalQualitySlug(q.name, catalog);
-                const catalogEntry = catalog.find(
-                    (c) =>
-                        c.slug === slug ||
-                        c.name.trim().toLowerCase() === q.name.trim().toLowerCase()
-                );
-                const color = getPhysicalQualityColor(slug, {
-                    displayOrder: catalogEntry?.display_order,
-                });
+                const color = getPhysicalQualityColor(slug);
                 const label = athletePlanQualityDisplayName(q.name);
                 return {
                     key: slug,
                     label,
                     shortLabel: label,
                     percentage: Math.round(q.percentage),
-                    colorHex: color.hex,
+                    colorHex: color,
                 };
             })
             .sort((a, b) => b.percentage - a.percentage);

@@ -3,7 +3,7 @@
  *
  * Contexto: «Qué toca» del editor de sesión. Lectura rápida; para editar un porcentaje sigue
  * siendo QualityShareBar.
- * Notas de mantenimiento: el color sale del catálogo (getCatalogQualityColor), el mismo que en el
+ * Notas de mantenimiento: el color sale de getPhysicalQualityColor, el mismo que en el
  * resto de la planificación. El anillo es decorativo: los datos se leen en la leyenda.
  *
  * @author Frontend Team

@@ -26,8 +26,7 @@ import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 import { scheduledSessionTimeRange } from "@/components/scheduling/scheduledSessionPresentation";
 import { countPlanSessions } from "./clientPlanSessionCounters";
 import { ClientPlanSessionCounterGrid } from "./ClientPlanSessionCounterGrid";
-import { useGetPhysicalQualitiesQuery } from "@nexia/shared/api/catalogsApi";
-import { getCatalogQualityColor } from "@nexia/shared/utils/physicalQualityColors";
+import { getPhysicalQualityColor } from "@nexia/shared/utils/physicalQualityColors";
 import { GOAL_LABEL_ES, toneFromGoal } from "@/components/trainingPlans/goalLabels";
 import { QualityShareBar } from "@/components/trainingPlans/periodization/QualityShareBar";
 import { BLOCK_LEVEL_METER_VALUE_CLASS } from "@/components/trainingPlans/periodization/blockLevelMeterPresentation";
@@ -140,7 +139,6 @@ export const ClientActivePlanSummaryPanel: React.FC<
 }) => {
   const todayISO = useMemo(() => toLocalISO(new Date()), []);
   const location = useLocation();
-  const { data: qualityCatalog = [] } = useGetPhysicalQualitiesQuery();
 
   const planningTabLink = useMemo(
     () => `/dashboard/clients/${clientId}?tab=planning&plan=${activePlan.id}`,
@@ -268,13 +266,13 @@ export const ClientActivePlanSummaryPanel: React.FC<
                   const slug = q.physical_quality_slug ?? "unknown";
                   const name =
                     q.physical_quality_name ?? `#${q.physical_quality_id}`;
-                  const color = getCatalogQualityColor(slug, qualityCatalog);
+                  const color = getPhysicalQualityColor(slug);
                   return (
                     <QualityShareBar
                       key={q.id}
                       name={name}
                       percentage={q.percentage}
-                      colorHex={color.hex}
+                      colorHex={color}
                     />
                   );
                 })}

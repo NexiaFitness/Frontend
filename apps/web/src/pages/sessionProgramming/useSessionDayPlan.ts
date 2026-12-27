@@ -12,7 +12,6 @@
 
 import { useMemo } from "react";
 import { resolveSessionBlockQualitySlugs } from "@nexia/shared";
-import { useGetPhysicalQualitiesQuery } from "@nexia/shared/api/catalogsApi";
 import { useGetPeriodBlocksQuery } from "@nexia/shared/api/periodBlocksApi";
 import {
     useGetActivePlanByClientQuery,
@@ -24,7 +23,7 @@ import { useWeeklyClientVolumePanel } from "@nexia/shared/hooks/sessionProgrammi
 import { buildSessionDayGoals } from "@nexia/shared/training/sessionDayGoals";
 import type { WeeklyClientVolumePanelIntent } from "@nexia/shared/training/weeklyVolumePanelModel";
 import type { SessionLoadDraftExerciseIn } from "@nexia/shared/types/sessionLoad";
-import { getCatalogQualityColor } from "@nexia/shared/utils/physicalQualityColors";
+import { getPhysicalQualityColor } from "@nexia/shared/utils/physicalQualityColors";
 import {
     buildStructureGapViewModel,
     resolveSessionDayPhaseContext,
@@ -69,7 +68,6 @@ export function useSessionDayPlan({
     const dayResponse = canAsk ? recommendations.currentData : undefined;
     const blocksQuery = useGetPeriodBlocksQuery(planId ?? 0, { skip: !followsPlan || !planId });
     const periodBlocks = followsPlan && planId ? blocksQuery.currentData : undefined;
-    const { data: catalog } = useGetPhysicalQualitiesQuery();
     const { data: clientRecommendations } = useGetTrainingPlanRecommendationsQuery(
         { clientId: clientId ?? 0 },
         { skip: !hasClient },
@@ -158,9 +156,9 @@ export function useSessionDayPlan({
                 slug,
                 name,
                 percentage,
-                colorHex: getCatalogQualityColor(slug, catalog ?? []).hex,
+                colorHex: getPhysicalQualityColor(slug),
             })),
-        [day, catalog],
+        [day],
     );
 
     return {

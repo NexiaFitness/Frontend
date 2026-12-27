@@ -249,20 +249,18 @@ export const PeriodBlockCard: React.FC<Props> = ({
                                     catItem?.name ??
                                     q.physical_quality_name ??
                                     `#${q.physical_quality_id}`;
-                                const color = getPhysicalQualityColor(slug, {
-                                    displayOrder: catItem?.display_order,
-                                });
+                                const color = getPhysicalQualityColor(slug);
 
                                 return (
                                     <span
                                         key={q.id}
                                         className={PERIOD_BLOCK_CARD_QUALITY_CHIP_CLASS}
-                                        style={qualityChipStyle(color.hex)}
+                                        style={qualityChipStyle(color)}
                                     >
                                         <span
                                             className={QUALITY_SHARE_BAR_DOT_CLASS}
                                             style={qualityShareBarDotStyle(
-                                                color.hex,
+                                                color,
                                             )}
                                             aria-hidden
                                         />
