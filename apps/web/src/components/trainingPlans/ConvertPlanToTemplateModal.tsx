@@ -51,7 +51,7 @@ export const ConvertPlanToTemplateModal: React.FC<ConvertPlanToTemplateModalProp
                 plan_id: plan.id,
                 template_data: {
                     trainer_id: plan.trainer_id,
-                    name: `${plan.name} (Template)`,
+                    name: plan.name,
                     goal: plan.goal,
                     description: plan.description,
                 },
