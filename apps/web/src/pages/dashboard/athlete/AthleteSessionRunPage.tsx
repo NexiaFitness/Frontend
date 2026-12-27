@@ -1,5 +1,7 @@
 /**
  * AthleteSessionRunPage.tsx — Ejecución sesión atleta (F1 100%, DESIGN §7.4, §5a/B.2 rest).
+ * Contexto: portal atleta /run. Las puertas de carga, error y vacío viven en resolveAthleteSessionRunGate.
+ * Notas: no puede crecer; el gate se extrajo para quedar bajo 600 líneas.
  */
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -12,14 +14,13 @@ import { ExerciseStepView } from "@/components/athlete/execution/ExerciseStepVie
 import { GroupRoundStepView } from "@/components/athlete/execution/GroupRoundStepView";
 import { TimedBlockStepView } from "@/components/athlete/execution/TimedBlockStepView";
 import { AthleteRunStepShell } from "@/components/athlete/execution/AthleteRunStepShell";
+import { resolveAthleteSessionRunGate } from "@/components/athlete/execution/AthleteSessionRunGate";
 import { AthleteExerciseTechniqueSheet } from "@/components/athlete/execution/AthleteExerciseTechniqueSheet";
 import { useAthleteTechniqueSheet } from "@/hooks/athlete/useAthleteTechniqueSheet";
 import { RestTimerOverlay } from "@/components/athlete/execution/RestTimerOverlay";
 import { Button } from "@/components/ui/buttons";
 import { BottomSheet } from "@/components/ui/layout/BottomSheet";
 import { useToast } from "@/components/ui/feedback";
-import { AthleteSessionRegistrationAlerts } from "@/components/athlete/sessions/AthleteSessionRegistrationAlerts";
-import { AthletePageLoading } from "@/components/athlete/AthletePageLoading";
 import { AthleteRunChromeHeader } from "@/components/athlete/execution/AthleteRunChromeHeader";
 import { useAthleteInjuries } from "@/hooks/athlete/useAthleteInjuries";
 import { useAthleteSessionInjuryAlerts } from "@/hooks/athlete/useAthleteSessionInjuryAlerts";
@@ -37,7 +38,6 @@ import {
     ATHLETE_PAGE_X,
     ATHLETE_RUN_STICKY_FOOTER_CONTENT_PB,
 } from "@/components/athlete/layout/athleteLayoutClasses";
-import { cn } from "@/lib/utils";
 export const AthleteSessionRunPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const sessionId = Number(id);
@@ -311,91 +311,28 @@ export const AthleteSessionRunPage: React.FC = () => {
     const terminateBodyId = useId();
     const terminateDescribedBy = `${terminateSubtitleId} ${terminateBodyId}`;
 
-    const offlineGuidedBlocked =
-        !isOnline &&
-        !isLoading &&
-        runSteps.length > 0 &&
-        runProgress == null &&
-        !runProgressFetching &&
-        !runProgressFetchSucceeded;
-
-    const progressInitialLoad =
-        runProgressFetching && !runProgressFetchSucceeded && !runProgressFetchError;
-
-    if (isLoading || progressInitialLoad) {
-        return <AthletePageLoading variant="session-run" />;
-    }
-
-    if (runProgressFetchError || loadError) {
-        return (
-            <div className={cn("mx-auto max-w-lg space-y-4 pb-24 pt-4", ATHLETE_PAGE_X)}>
-                <AthleteSessionRegistrationAlerts
-                    showClosed={false}
-                    showProgressError
-                    onRetryProgress={() => {
-                        if (runProgressFetchError) void refetchRunProgress();
-                        if (loadError) retryLoad();
-                    }}
-                />
-                <Button variant="secondary" onClick={() => navigate(`/dashboard/sessions/${sessionId}`)}>
-                    Volver a la sesión
-                </Button>
-            </div>
-        );
-    }
-
-    if (runProgressForNotes?.registration_editable === false) {
-        return <AthletePageLoading variant="session-run" />;
-    }
-
-    if (offlineGuidedBlocked) {
-        return (
-            <div className={cn("mx-auto max-w-lg space-y-4 pb-24 pt-4", ATHLETE_PAGE_X)}>
-                <OfflineSessionBadge isOnline={isOnline} pendingCount={pendingCount} />
-                <div
-                    className="rounded-xl border border-border/60 bg-card/80 p-4"
-                    role="alert"
-                >
-                    <p className="text-sm font-medium text-foreground">
-                        Sin conexión para reanudar el guiado
-                    </p>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                        Conéctate una vez para sincronizar el progreso de esta sesión, o registra
-                        manualmente lo que ya hiciste.
-                    </p>
-                </div>
-                <Button
-                    variant="primary"
-                    className={ATHLETE_PRIMARY_CTA}
-                    onClick={() => navigate(`/dashboard/sessions/${sessionId}?mode=log`)}
-                >
-                    Ir a registro manual
-                </Button>
-                <Button variant="secondary" onClick={goBack}>
-                    Volver
-                </Button>
-            </div>
-        );
-    }
-
-    if (runSteps.length === 0) {
-        return (
-            <div className="space-y-4 px-4 pb-24 pt-4">
-                <OfflineSessionBadge isOnline={isOnline} pendingCount={pendingCount} />
-                <p className="text-sm text-muted-foreground">
-                    {isOnline
-                        ? "Esta sesión no tiene ejercicios configurados todavía."
-                        : "Sin conexión y sin datos guardados de esta sesión. Conéctate para cargarla."}
-                </p>
-                <Button variant="secondary" onClick={goBack}>
-                    Volver
-                </Button>
-            </div>
-        );
-    }
-
-    if (!currentRunStep) {
-        return null;
+    const gate = resolveAthleteSessionRunGate({
+        isOnline,
+        pendingCount,
+        isLoading,
+        loadError,
+        retryLoad,
+        runStepsLength: runSteps.length,
+        hasCurrentRunStep: currentRunStep != null,
+        runProgress,
+        runProgressFetching,
+        runProgressFetchSucceeded,
+        runProgressFetchError,
+        registrationEditable: runProgressForNotes?.registration_editable,
+        refetchRunProgress: () => {
+            void refetchRunProgress();
+        },
+        goBack,
+        onOpenPreview: () => navigate(`/dashboard/sessions/${sessionId}`),
+        onOpenManualLog: () => navigate(`/dashboard/sessions/${sessionId}?mode=log`),
+    });
+    if (gate !== "ready") {
+        return gate;
     }
 
     const showFinishSession = isLastStep && isCurrentStepSaved;
