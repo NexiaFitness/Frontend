@@ -11,7 +11,7 @@
  * @since 10.4.0
  */
 
-import type { MissingDayPatternOut } from "../types/sessionLoad";
+import type { MissingDayPatternOut, TodayCovered } from "../types/sessionLoad";
 import type { SessionDayMovementPattern } from "../types/sessionRecommendations";
 import { formatWeekShortfall } from "./weekShortfall";
 import type { WeeklyVolumePanelRowModel } from "./weeklyVolumePanelModel";
@@ -32,6 +32,8 @@ export interface SessionDayMuscleGoal {
     /** 0–100, relleno de la celda. 0 sin objetivo. */
     fillPct: number;
     isDone: boolean;
+    /** Hoy toca, pero la semana o la otra sesión del día ya lo cubren. */
+    covered: TodayCovered | null;
     /** Pasa de la banda del objetivo del día. */
     isOver: boolean;
 }
@@ -64,7 +66,7 @@ export interface BuildSessionDayGoalsInput {
 }
 
 function isDueToday(row: WeeklyVolumePanelRowModel): boolean {
-    return row.targetToday != null && row.targetToday > 0;
+    return row.todayCovered != null || (row.targetToday != null && row.targetToday > 0);
 }
 
 function toMuscleGoal(row: WeeklyVolumePanelRowModel, hasTarget: boolean): SessionDayMuscleGoal {
@@ -76,7 +78,8 @@ function toMuscleGoal(row: WeeklyVolumePanelRowModel, hasTarget: boolean): Sessi
         doneSets,
         targetSets,
         fillPct: targetSets ? Math.min(100, (doneSets / targetSets) * 100) : 0,
-        isDone: targetSets != null && doneSets >= targetSets,
+        isDone: row.todayCovered != null || (targetSets != null && doneSets >= targetSets),
+        covered: row.todayCovered,
         isOver: targetSets != null && row.status === "excess",
     };
 }

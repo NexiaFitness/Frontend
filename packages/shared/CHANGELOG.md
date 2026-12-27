@@ -2,6 +2,10 @@
 
 ## 14.0.0 — 2026-12-28
 
+### Added
+
+- `today_covered` / `todayCovered`: un músculo de hoy que ya no pide nada sigue en la tarjeta y dice «Semana completa» o «Ya está en la otra sesión de hoy» (`TODAY_COVERED_LABEL`).
+
 ### Changed
 
 - Las series de la semana solo las calcula el servidor: `VolumeRecommendation.weekly_sets_by_level` trae los 10 niveles y `buildVolumeIntensityContext` lee el suyo. 6,5 se redondea a 7 en todas las pantallas.

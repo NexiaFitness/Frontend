@@ -15,6 +15,7 @@ function row(patch: Partial<WeeklyVolumePanelRowModel>): WeeklyVolumePanelRowMod
         indirectSets: 0,
         draftSets: 0,
         targetToday: 3,
+        todayCovered: null,
         rangeMin: 2,
         rangeMax: 4,
         targetCenter: 12,
@@ -65,6 +66,16 @@ describe("buildSessionDayGoals", () => {
             { id: 2, name: "Bíceps", sets: 3, kind: "direct" },
             { id: 3, name: "Antebrazos", sets: 2, kind: "support" },
         ]);
+    });
+
+    it("un músculo ya cubierto sigue en la tarjeta, hecho y sin objetivo", () => {
+        const goals = buildSessionDayGoals({
+            ...base,
+            rows: [row({ targetToday: null, todayCovered: "week_complete" })],
+        });
+        expect(goals.hasTargets).toBe(true);
+        expect(goals.muscles).toHaveLength(1);
+        expect(goals.muscles[0]).toMatchObject({ isDone: true, targetSets: null, covered: "week_complete" });
     });
 
     it("sin objetivos enseña solo lo puesto, en neutro", () => {

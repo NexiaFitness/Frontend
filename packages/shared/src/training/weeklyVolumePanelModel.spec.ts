@@ -37,6 +37,14 @@ describe("volumen de una sesión: solo el día", () => {
         expect(row).toMatchObject({ targetToday: null, targetCenter: null, status: "no_target" });
     });
 
+    it("un músculo de hoy ya cubierto dice por qué y conserva la semana", () => {
+        const covered = { daily_target: 0, today_covered: "other_session_today", week_shortfall: 3 };
+        const [empty, extra] = buildWeeklyVolumePanelRows([pecRow({ ...covered, draft_sets: 0 }), pecRow(covered)], 9);
+        expect(formatVolumeRatio(empty)).toBe("Ya está en la otra sesión de hoy");
+        expect(formatVolumeRatio(extra)).toBe("5 series · Ya está en la otra sesión de hoy");
+        expect(empty).toMatchObject({ targetToday: null, targetCenter: 9, weekShortfall: 3, status: "on_target" });
+    });
+
     it("la consulta semanal sí se mide con la semana", () => {
         const saved = mapWeeklySavedRowToPanelInput({ muscle_group_id: 1, name_es: "Pectorales", planned_sets_sum: 6 });
         const [row] = buildWeeklyVolumePanelRows([saved], 11);

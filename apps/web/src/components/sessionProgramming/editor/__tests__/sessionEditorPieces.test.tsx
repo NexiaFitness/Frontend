@@ -40,9 +40,9 @@ const GOALS: SessionDayGoals = {
     ],
     coveredPatterns: 1,
     muscles: [
-        { id: 1, name: "Pectorales", doneSets: 2, targetSets: 3, fillPct: 66, isDone: false, isOver: false },
-        { id: 2, name: "Dorsales", doneSets: 0, targetSets: 3, fillPct: 0, isDone: false, isOver: false },
-        { id: 3, name: "Cuádriceps", doneSets: 4, targetSets: 3, fillPct: 100, isDone: true, isOver: true },
+        { id: 1, name: "Pectorales", doneSets: 2, targetSets: 3, fillPct: 66, isDone: false, covered: null, isOver: false },
+        { id: 2, name: "Dorsales", doneSets: 0, targetSets: 3, fillPct: 0, isDone: false, covered: null, isOver: false },
+        { id: 3, name: "Cuádriceps", doneSets: 4, targetSets: 3, fillPct: 100, isDone: true, covered: null, isOver: true },
     ],
     extras: [{ id: 9, name: "Tríceps", sets: 1.5, kind: "support" }],
     hasTargets: true,
@@ -108,6 +108,16 @@ describe("SessionDayGoalsCard", () => {
         expect(screen.getByText("4/3")).toBeInTheDocument();
         expect(screen.getByText(SESSION_EDITOR_COPY.over)).toBeInTheDocument();
         expect(screen.getByText(/Apoyo: Tríceps 1,5/)).toBeInTheDocument();
+    });
+
+    it("un músculo ya cubierto sigue en su casilla y dice por qué", () => {
+        const done = { ...GOALS.muscles[1], targetSets: null, isDone: true, covered: "week_complete" as const };
+        const other = { ...done, id: 4, name: "Glúteo mayor", doneSets: 2, covered: "other_session_today" as const };
+        renderGoals({ goals: { ...GOALS, muscles: [done, other] } });
+        const [first, second] = screen.getAllByRole("listitem").slice(-2);
+        expect(first).toHaveTextContent("Dorsales: hechoSemana completa");
+        expect(second).toHaveTextContent("Glúteo mayor2: 2 seriesYa está en la otra sesión de hoy");
+        expect(first).toHaveClass(...NEXIA_DONE_SURFACE.split(" "));
     });
 
     it("lo que falta en la semana es una sola frase, no un aviso por casilla", () => {

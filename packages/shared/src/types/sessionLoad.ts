@@ -97,6 +97,9 @@ export interface SessionLoadDraftValidateIn {
     session_date?: string | null;
 }
 
+/** La semana ya tiene sus series, o lo de hoy está en otra sesión del mismo día. */
+export type TodayCovered = "week_complete" | "other_session_today";
+
 /** Respuesta: solo sumas; deficit/on_target/excess lo calcula el frontend (shared). */
 export interface SessionLoadDraftRowOut {
     muscle_group_id: number;
@@ -110,12 +113,14 @@ export interface SessionLoadDraftRowOut {
     draft_direct?: number;
     draft_indirect?: number;
     projected_total: number;
-    /** Series que pide hoy: lo que falta de la semana entre los días que quedan. 0 = hoy no se pide. */
+    /** Series que pide hoy: la parte de este día, o menos si falta menos. 0 = no se pide o ya está (`today_covered`). */
     daily_target: number;
     /** Días 1-7 de esta semana que entrenan el músculo. Vacío si no tiene objetivo semanal. */
     structure_weekdays?: number[];
     /** Series que a la semana le faltarán sin remedio: hoy es el último día. */
     week_shortfall?: number;
+    /** Por qué un músculo de hoy ya no pide nada. Null si pide o si hoy no toca. */
+    today_covered?: TodayCovered | null;
 }
 
 export interface MissingDayPatternOut {

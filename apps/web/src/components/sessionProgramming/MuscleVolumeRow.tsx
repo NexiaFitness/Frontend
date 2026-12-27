@@ -136,7 +136,9 @@ export function ConstructorDayBody({
     rows: WeeklyVolumePanelRowModel[];
     missingPatterns: MissingDayPatternOut[];
 }) {
-    const main = rows.filter((row) => row.targetToday != null || (row.directSets ?? 0) > 0);
+    const main = rows.filter(
+        (row) => row.targetToday != null || row.todayCovered != null || (row.directSets ?? 0) > 0,
+    );
     const supportLine = rows
         .filter((row) => !main.includes(row) && row.draftSets > 0)
         .map((row) => `${row.nameEs} ${formatSetVolume(row.draftSets)}`)

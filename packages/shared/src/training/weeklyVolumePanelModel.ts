@@ -5,6 +5,7 @@
  * cuándo la semana se queda corta son del servidor (day_muscle_targets, D-RS-1 a D-RS-6).
  */
 
+import type { TodayCovered } from "../types/sessionLoad";
 import { formatSetVolume } from "./volumeDisplay";
 
 export type WeeklyVolumeRowStatus = "deficit" | "on_target" | "excess" | "no_target";
@@ -30,8 +31,15 @@ export interface WeeklyVolumePanelApiRowInput {
     draft_sets?: number;
     daily_target?: number | null;
     week_shortfall?: number;
+    today_covered?: TodayCovered | null;
     data_scope: WeeklyVolumePanelDataScope;
 }
+
+/** Lo que se lee en un músculo de hoy que ya no pide nada. */
+export const TODAY_COVERED_LABEL: Record<TodayCovered, string> = {
+    week_complete: "Semana completa",
+    other_session_today: "Ya está en la otra sesión de hoy",
+};
 
 export function resolveDailyVolumeBand(targetToday: number): {
     rangeMin: number;
@@ -93,6 +101,7 @@ export function volumeStatusBarColorClass(status: WeeklyVolumeRowStatus): string
 }
 
 export function volumeBarWidthPct(row: WeeklyVolumePanelRowModel): number {
+    if (row.todayCovered) return 100;
     if (row.status === "no_target") {
         const cap = Math.max(row.draftSets, 10);
         return Math.min(100, (row.draftSets / cap) * 100);
@@ -106,10 +115,17 @@ export function volumeBarWidthPct(row: WeeklyVolumePanelRowModel): number {
     return 0;
 }
 
-/** Hoy: «3,5/5», o «3,5 series» si hoy no se pide. Consulta semanal: el acumulado. */
+/** Hoy: «3,5/5»; «Semana completa» si ya está; «3,5 series» si hoy no se pide. Consulta semanal: el acumulado. */
 export function formatVolumeRatio(
-    row: Pick<WeeklyVolumePanelRowModel, "draftSets" | "targetToday" | "accumulated" | "targetCenter" | "dataScope">,
+    row: Pick<
+        WeeklyVolumePanelRowModel,
+        "draftSets" | "targetToday" | "todayCovered" | "accumulated" | "targetCenter" | "dataScope"
+    >,
 ): string {
+    if (row.todayCovered) {
+        const label = TODAY_COVERED_LABEL[row.todayCovered];
+        return row.draftSets > 0 ? `${formatSetVolume(row.draftSets)} series · ${label}` : label;
+    }
     if (row.targetToday != null && row.targetToday > 0) {
         return `${formatSetVolume(row.draftSets)}/${row.targetToday}`;
     }
@@ -127,6 +143,7 @@ export function mapSessionLoadDraftRowToPanelInput(row: {
     draft_indirect?: number;
     daily_target: number;
     week_shortfall?: number;
+    today_covered?: TodayCovered | null;
 }): WeeklyVolumePanelApiRowInput {
     const draftSets = row.draft_sets ?? 0;
     return {
@@ -138,6 +155,7 @@ export function mapSessionLoadDraftRowToPanelInput(row: {
         draft_sets: draftSets,
         daily_target: row.daily_target,
         week_shortfall: row.week_shortfall,
+        today_covered: row.today_covered,
         data_scope: "session_draft",
     };
 }
@@ -185,6 +203,7 @@ export function volumeMuscleValidationToPanelRow(mg: {
         indirectSets: mg.indirect_sets ?? 0,
         draftSets,
         targetToday,
+        todayCovered: null,
         rangeMin: band?.rangeMin ?? null,
         rangeMax: band?.rangeMax ?? null,
         targetCenter: mg.weekly_target > 0 ? mg.weekly_target : null,
@@ -204,6 +223,8 @@ export interface WeeklyVolumePanelRowModel {
     indirectSets?: number;
     draftSets: number;
     targetToday: number | null;
+    /** Hoy toca, pero ya está hecho. Con valor, `targetToday` es null. */
+    todayCovered: TodayCovered | null;
     rangeMin: number | null;
     rangeMax: number | null;
     targetCenter: number | null;
@@ -222,7 +243,9 @@ export function buildWeeklyVolumePanelRows(
         const isSession = r.data_scope === "session_draft";
         const draftSets = r.draft_sets ?? 0;
         const targetToday = r.daily_target != null && r.daily_target > 0 ? r.daily_target : null;
-        const weekTarget = isSession && targetToday == null ? null : targetCenter;
+        const todayCovered = r.today_covered ?? null;
+        const isAskedToday = targetToday != null || todayCovered != null;
+        const weekTarget = isSession && !isAskedToday ? null : targetCenter;
         const band = targetToday != null ? resolveDailyVolumeBand(targetToday) : null;
         const base = {
             muscleGroupId: r.muscle_group_id,
@@ -232,6 +255,7 @@ export function buildWeeklyVolumePanelRows(
             indirectSets: r.indirect_sets,
             draftSets,
             targetToday,
+            todayCovered,
             targetCenter: weekTarget,
             weekShortfall: r.week_shortfall ?? 0,
             dataScope: r.data_scope,
@@ -241,7 +265,7 @@ export function buildWeeklyVolumePanelRows(
                 ...base,
                 rangeMin: band?.rangeMin ?? null,
                 rangeMax: band?.rangeMax ?? null,
-                status: resolveDailyVolumeStatus(draftSets, targetToday),
+                status: todayCovered ? "on_target" : resolveDailyVolumeStatus(draftSets, targetToday),
             };
         }
         if (weekTarget == null) {

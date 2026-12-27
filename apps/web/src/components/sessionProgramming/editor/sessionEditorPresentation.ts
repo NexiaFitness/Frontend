@@ -10,6 +10,7 @@
 import { cn } from "@/lib/utils";
 import { formatSessionBlockWeekLabel } from "@nexia/shared";
 import { formatSetVolume } from "@nexia/shared/training/volumeDisplay";
+import { TODAY_COVERED_LABEL } from "@nexia/shared/training/weeklyVolumePanelModel";
 import type { SessionDayExtraMuscle, SessionDayMuscleGoal } from "@nexia/shared/training/sessionDayGoals";
 import type {
     SessionVolumeIntensityBlockReference,
@@ -203,11 +204,15 @@ export function buildDataSummary(date: string, time: string, type: string, durat
 }
 
 export function muscleTileTexts(muscle: SessionDayMuscleGoal): {
-    value: string;
+    value?: string;
     statusText: string;
     note: string | null;
 } {
     const done = formatSetVolume(muscle.doneSets);
+    if (muscle.covered) {
+        const note = TODAY_COVERED_LABEL[muscle.covered];
+        return muscle.doneSets > 0 ? { value: done, statusText: `${done} series`, note } : { statusText: "hecho", note };
+    }
     const note = muscle.isOver ? SESSION_EDITOR_COPY.over : null;
     if (muscle.targetSets == null) return { value: done, statusText: `${done} series`, note };
     const target = formatSetVolume(muscle.targetSets);
