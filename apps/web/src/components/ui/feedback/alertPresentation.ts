@@ -39,8 +39,12 @@ export const ALERT_DESCRIPTION_CLASS = "mt-1 text-sm leading-snug text-muted-for
 export const ALERT_CONTENT_COLUMN_CLASS =
     "flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4";
 
-export const ALERT_ACTION_SLOT_CLASS =
-    "flex shrink-0 flex-wrap items-center gap-2 sm:justify-end";
+/** En estrecho el botón parte su texto en vez de salirse: `Button` trae alto fijo y una sola línea. */
+export const ALERT_ACTION_SLOT_CLASS = cn(
+    "flex min-w-0 flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end",
+    "max-sm:[&_button]:h-auto max-sm:[&_button]:min-h-touch max-sm:[&_button]:max-w-full",
+    "max-sm:[&_button]:whitespace-normal max-sm:[&_button]:py-1.5 max-sm:[&_button]:text-left",
+);
 
 /** Icono Lucide 16px en la acción del Alert (← Volver, reinicio, →). */
 export const ALERT_ACTION_ICON_CLASS = "size-4 shrink-0";

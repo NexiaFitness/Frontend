@@ -248,6 +248,19 @@ describe("Alert matriz variantes × title/action/dismiss × líneas", () => {
         expect(screen.queryByRole("button", { name: "Acción única" })).toBeNull();
     });
 
+    it("en estrecho una acción larga parte su texto en vez de salirse del aviso", () => {
+        render(
+            <Alert
+                variant="warning"
+                title="Aviso"
+                action={<button type="button">Configurar estructura de esta semana</button>}
+            />,
+        );
+        const slot = screen.getByRole("button").parentElement!;
+        expect(slot).toHaveClass("min-w-0", "max-sm:[&_button]:whitespace-normal", "max-sm:[&_button]:h-auto");
+        expect(slot).not.toHaveClass("shrink-0");
+    });
+
     it.each(VARIANTS)("%s: sin título, con acción, sin dismiss", (variant) => {
         render(
             <Alert
