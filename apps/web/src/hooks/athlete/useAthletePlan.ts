@@ -9,8 +9,12 @@ import {
 } from "@nexia/shared/api/clientsApi";
 import { useGetTrainingSessionsByClientQuery } from "@nexia/shared/api/trainingSessionsApi";
 import { useAthleteContext } from "@nexia/shared/hooks/athlete/useAthleteContext";
-import type { ClientTrainingPlanSummary } from "@nexia/shared/types/trainingAnalytics";
+import type {
+    ClientTrainingPlanSummary,
+    TrainingPlanDistributionItem,
+} from "@nexia/shared/types/trainingAnalytics";
 import {
+    athletePlanMonthQualities,
     buildAthletePlanActiveBlockCopy,
     buildAthletePlanMonthTimeline,
     type AthletePlanActiveBlockCopy,
@@ -28,6 +32,7 @@ export interface AthletePlanViewModel {
     activeBlock: AthletePlanActiveBlockCopy | null;
     weekStrip: WeekDayStripItem[];
     monthTimeline: AthletePlanMonthTimelineItem[];
+    monthQualities: TrainingPlanDistributionItem[];
 }
 
 export interface AthletePlanData extends AthletePlanViewModel {
@@ -80,12 +85,18 @@ export function useAthletePlan(): AthletePlanData {
         [summary, reference]
     );
 
+    const monthQualities = useMemo(
+        () => athletePlanMonthQualities(summary?.yearly_progression ?? [], reference),
+        [summary, reference]
+    );
+
     return {
         summary,
         planGoalLabel: getTrainingGoalLabel(summary?.plan_goal),
         activeBlock,
         weekStrip,
         monthTimeline,
+        monthQualities,
         isLoading: profileLoading || summaryLoading || monthlyLoading || sessionsLoading,
         isError,
     };

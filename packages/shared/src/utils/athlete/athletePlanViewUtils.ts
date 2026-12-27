@@ -5,6 +5,7 @@
 import type {
     ClientTrainingPlanSummary,
     MonthlyTrainingProgress,
+    TrainingPlanDistributionItem,
     TrainingPlanMonthlySummary,
 } from "../../types/trainingAnalytics";
 
@@ -79,7 +80,8 @@ export function buildAthletePlanActiveBlockCopy(
 ): AthletePlanActiveBlockCopy {
     const month = reference.getMonth() + 1;
     const monthProgress = summary.yearly_progression.find((m) => m.month === month);
-    const loadSource = monthly?.training_load ?? summary.training_load;
+    // Sin plan ese mes la API devuelve ceros: no son un dato, y un 0 % parecería una nota.
+    const activeMonth = monthly?.has_active_plan ? monthly : undefined;
 
     return {
         planTitle: cleanAthletePlanDisplayName(summary.plan_name),
@@ -87,10 +89,20 @@ export function buildAthletePlanActiveBlockCopy(
         weekLabel: resolveAthletePlanWeekLabel(monthly, reference),
         adherencePercent: summary.summary.adherence_rate ?? 0,
         coherencePercent:
-            monthly?.plan_alignment != null ? Math.round(monthly.plan_alignment) : null,
-        volumeLevel: loadSource.volume_level ?? monthProgress?.volume_level ?? 0,
-        intensityLevel: loadSource.intensity_level ?? monthProgress?.intensity_level ?? 0,
+            activeMonth?.plan_alignment != null ? Math.round(activeMonth.plan_alignment) : null,
+        volumeLevel: activeMonth?.training_load.volume_level ?? monthProgress?.volume_level ?? 0,
+        intensityLevel:
+            activeMonth?.training_load.intensity_level ?? monthProgress?.intensity_level ?? 0,
     };
+}
+
+/** Reparto de cualidades del mes en curso (el del resumen anual es de todo el año). */
+export function athletePlanMonthQualities(
+    progression: MonthlyTrainingProgress[],
+    reference = new Date()
+): TrainingPlanDistributionItem[] {
+    const month = reference.getMonth() + 1;
+    return progression.find((item) => item.month === month)?.qualities ?? [];
 }
 
 export function buildAthletePlanMonthTimeline(

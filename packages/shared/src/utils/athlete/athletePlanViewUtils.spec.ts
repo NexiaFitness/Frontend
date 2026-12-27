@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
     athleteLoadBarPercent,
+    athletePlanMonthQualities,
     buildAthletePlanActiveBlockCopy,
     buildAthletePlanMonthTimeline,
     cleanAthletePlanDisplayName,
@@ -84,6 +85,34 @@ describe("athletePlanViewUtils", () => {
         expect(copy.coherencePercent).toBe(82);
         expect(copy.volumeLevel).toBe(7);
         expect(copy.weekLabel).toBe("Semana 1 de 1");
+    });
+
+    it("sin plan ese mes no inventa una coherencia de 0 % y usa la carga del mes", () => {
+        const copy = buildAthletePlanActiveBlockCopy(
+            baseSummary(),
+            {
+                has_active_plan: false,
+                plan_alignment: 0,
+                training_load: { volume_level: 0, intensity_level: 0 },
+                weeks: [],
+            } as unknown as TrainingPlanMonthlySummary,
+            new Date(2026, 5, 18)
+        );
+
+        expect(copy.coherencePercent).toBeNull();
+        expect(copy.volumeLevel).toBe(5);
+        expect(copy.intensityLevel).toBe(6);
+    });
+
+    it("el reparto del mes sale de ese mes y no del año", () => {
+        const june = [{ name: "Fuerza máxima", percentage: 100 }];
+        const progression = [
+            { month: 5, qualities: [], volume_level: 0, intensity_level: 0 },
+            { month: 6, qualities: june, volume_level: 5, intensity_level: 6 },
+        ];
+
+        expect(athletePlanMonthQualities(progression, new Date(2026, 5, 18))).toEqual(june);
+        expect(athletePlanMonthQualities(progression, new Date(2026, 7, 1))).toEqual([]);
     });
 
     it("marca mes actual en timeline anual", () => {

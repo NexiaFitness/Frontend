@@ -1,5 +1,15 @@
 # Changelog — @nexia/shared
 
+## 10.7.0 — 2026-12-27
+
+### Added
+
+- `athletePlanMonthQualities`: reparto de cualidades del mes en curso.
+
+### Fixed
+
+- `buildAthletePlanActiveBlockCopy`: sin plan ese mes, la coherencia queda vacía (antes 0 %) y la carga sale del mes y no de la media del año.
+
 ## 10.6.0 — 2026-12-27
 
 ### Added

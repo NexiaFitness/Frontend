@@ -18,7 +18,7 @@ export interface AthletePlanOverviewProps {
 
 export const AthletePlanOverview: React.FC<AthletePlanOverviewProps> = ({ viewModel }) => {
     const navigate = useNavigate();
-    const { summary, planGoalLabel, activeBlock, weekStrip, monthTimeline } = viewModel;
+    const { summary, planGoalLabel, activeBlock, weekStrip, monthTimeline, monthQualities } = viewModel;
 
     if (!summary || !activeBlock) return null;
 
@@ -37,7 +37,7 @@ export const AthletePlanOverview: React.FC<AthletePlanOverviewProps> = ({ viewMo
 
             <WeekStrip days={weekStrip} />
 
-            <AthletePlanQualitiesSection qualities={summary.physical_qualities} />
+            <AthletePlanQualitiesSection qualities={monthQualities} />
 
             <AthletePlanYearTimeline months={monthTimeline} />
 
