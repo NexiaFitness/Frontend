@@ -157,6 +157,7 @@ export const AthleteSessionPreviewPage: React.FC = () => {
     }, [canRegisterFromProgress, needsWellbeingBeforeLog, enterLogMode]);
 
     useAthleteSessionLogDeepLink({
+        sessionId,
         modeLog: searchParams.get("mode") === "log",
         registrationEditable: canRegisterFromProgress,
         registrationKnown: sessionLog.registrationKnown,
@@ -244,7 +245,7 @@ export const AthleteSessionPreviewPage: React.FC = () => {
 
     const goToRun = () => {
         if (!sessionLog.registrationEditable) return;
-        navigate(`/dashboard/sessions/${sessionId}/run`);
+        navigate(`/dashboard/sessions/${sessionId}/run`, { state: location.state });
     };
 
     const handleWellbeingSubmit = async (level: 1 | 2 | 3) => {

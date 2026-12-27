@@ -186,7 +186,9 @@ describe("AthleteSessionPreviewPage wellbeing (B7)", () => {
         fireEvent.click(screen.getByRole("button", { name: /^Omitir$/i }));
 
         expect(submit).not.toHaveBeenCalled();
-        expect(navigate).toHaveBeenCalledWith("/dashboard/sessions/42/run");
+        expect(navigate).toHaveBeenCalledWith("/dashboard/sessions/42/run", {
+            state: null,
+        });
     });
 
     it("si el check-in falla, muestra aviso y navega igual", async () => {
@@ -209,7 +211,9 @@ describe("AthleteSessionPreviewPage wellbeing (B7)", () => {
             "warning",
             expect.stringContaining("No se pudo guardar")
         );
-        expect(navigate).toHaveBeenCalledWith("/dashboard/sessions/42/run");
+        expect(navigate).toHaveBeenCalledWith("/dashboard/sessions/42/run", {
+            state: null,
+        });
     });
 
     it("si guarda, navega sin aviso", async () => {
@@ -229,7 +233,9 @@ describe("AthleteSessionPreviewPage wellbeing (B7)", () => {
             expect(submit).toHaveBeenCalledWith(2);
         });
         expect(showToast).not.toHaveBeenCalled();
-        expect(navigate).toHaveBeenCalledWith("/dashboard/sessions/42/run");
+        expect(navigate).toHaveBeenCalledWith("/dashboard/sessions/42/run", {
+            state: null,
+        });
     });
 });
 

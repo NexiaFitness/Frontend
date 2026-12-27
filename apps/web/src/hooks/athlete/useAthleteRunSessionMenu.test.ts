@@ -84,4 +84,43 @@ describe("useAthleteRunSessionMenu navigation", () => {
             { replace: true },
         );
     });
+
+    it("al pasar a registro manual con historial vuelve al preview", () => {
+        vi.spyOn(window.history, "state", "get").mockReturnValue({ idx: 2 });
+        const { result } = renderHook(() =>
+            useAthleteRunSessionMenu({
+                sessionId: 42,
+                isOnline: true,
+                syncPendingCount: 0,
+                progressPendingStepCount: 0,
+                finishSession: vi.fn(),
+            }),
+        );
+
+        act(() => {
+            result.current.switchToManualLog();
+        });
+
+        expect(navigate).toHaveBeenCalledWith(-1);
+    });
+
+    it("al terminar sin red sustituye el run por la lista", async () => {
+        const { result } = renderHook(() =>
+            useAthleteRunSessionMenu({
+                sessionId: 42,
+                isOnline: false,
+                syncPendingCount: 0,
+                progressPendingStepCount: 0,
+                finishSession: vi.fn(),
+            }),
+        );
+
+        await act(async () => {
+            await result.current.confirmTerminateSession();
+        });
+
+        expect(navigate).toHaveBeenCalledWith("/dashboard/sessions", {
+            replace: true,
+        });
+    });
 });

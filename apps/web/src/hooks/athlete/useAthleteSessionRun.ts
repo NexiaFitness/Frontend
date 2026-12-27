@@ -1247,7 +1247,7 @@ export function useAthleteSessionRun({
             if (result === "synced") {
                 navigate(`/dashboard/sessions/${sessionId}/feedback?from=finish`, { replace: true });
             } else {
-                navigate("/dashboard/sessions");
+                navigate("/dashboard/sessions", { replace: true });
             }
         } catch {
             onError?.("No se pudo completar la sesión");

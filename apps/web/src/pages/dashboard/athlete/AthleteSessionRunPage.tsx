@@ -5,7 +5,7 @@
  */
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { AthleteExerciseInjuryAlert } from "@/components/athlete/AthleteExerciseInjuryAlert";
 import { AthleteInjuryConsultSheet } from "@/components/athlete/AthleteInjuryConsultSheet";
 import { AthletePrBanner } from "@/components/athlete/AthletePrBanner";
@@ -31,6 +31,7 @@ import { useOnlineStatus } from "@nexia/shared/hooks/offline/useOnlineStatus";
 import { blockExerciseIdsForRunStep } from "@nexia/shared/utils/athlete/resolveRunStepBlockExerciseIds";
 import { useAthleteRunSessionMenu } from "@/hooks/athlete/useAthleteRunSessionMenu";
 import { useDashboardScreenBack } from "@/hooks/useDashboardScreenBack";
+import { leaveAthleteRunToPreview } from "@/lib/athleteRunPreviewNavigation";
 import { useAthleteContext } from "@nexia/shared/hooks/athlete/useAthleteContext";
 import { useIsAthleteDesktopLayout } from "@/hooks/useMediaQuery";
 import { ATHLETE_PRIMARY_CTA } from "@/components/athlete/account/athleteSettingsPresentation";
@@ -42,6 +43,7 @@ export const AthleteSessionRunPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const sessionId = Number(id);
     const navigate = useNavigate();
+    const location = useLocation();
     const goBack = useDashboardScreenBack(`/dashboard/sessions/${sessionId}`, true);
     const { showToast } = useToast();
     const isDesktop = useIsAthleteDesktopLayout();
@@ -328,8 +330,8 @@ export const AthleteSessionRunPage: React.FC = () => {
             void refetchRunProgress();
         },
         goBack,
-        onOpenPreview: () => navigate(`/dashboard/sessions/${sessionId}`),
-        onOpenManualLog: () => navigate(`/dashboard/sessions/${sessionId}?mode=log`),
+        onOpenPreview: () =>
+            leaveAthleteRunToPreview(navigate, sessionId, { state: location.state }),
     });
     if (gate !== "ready") {
         return gate;
@@ -339,17 +341,16 @@ export const AthleteSessionRunPage: React.FC = () => {
 
     return (
         <div className={`flex min-h-full flex-col ${ATHLETE_PAGE_X} pt-4 ${pageBottomPadding}`}>
+            <AthleteRunChromeHeader
+                sessionName={sessionName}
+                step={step}
+                totalSteps={runSteps.length}
+                onExit={runMenu.exitToSessionPreview}
+                onOpenMenu={() => runMenu.setMenuOpen(true)}
+            />
             {isDesktop ? (
                 <OfflineSessionBadge isOnline={isOnline} pendingCount={pendingCount} />
-            ) : (
-                <AthleteRunChromeHeader
-                    sessionName={sessionName}
-                    step={step}
-                    totalSteps={runSteps.length}
-                    onExit={runMenu.exitToSessionPreview}
-                    onOpenMenu={() => runMenu.setMenuOpen(true)}
-                />
-            )}
+            ) : null}
 
             {isDesktop && prCelebration && (
                 <AthletePrBanner
@@ -442,7 +443,7 @@ export const AthleteSessionRunPage: React.FC = () => {
                         getExerciseNote={getDraftForSlot}
                         onExerciseNoteChange={setDraftForSlot}
                         exerciseNoteDisabled={exerciseNoteDisabled}
-                        hideSessionProgressHeader={!isDesktop}
+                        hideSessionProgressHeader
                     />
                 ) : isGroupRound && groupContext ? (
                     <GroupRoundStepView
@@ -465,7 +466,7 @@ export const AthleteSessionRunPage: React.FC = () => {
                         getExerciseNote={getDraftForSlot}
                         onExerciseNoteChange={setDraftForSlot}
                         exerciseNoteDisabled={exerciseNoteDisabled}
-                        hideSessionProgressHeader={!isDesktop}
+                        hideSessionProgressHeader
                     />
                 ) : current ? (
                     <ExerciseStepView
@@ -507,7 +508,7 @@ export const AthleteSessionRunPage: React.FC = () => {
                                 : undefined
                         }
                         exerciseNoteDisabled={exerciseNoteDisabled}
-                        hideSessionProgressHeader={!isDesktop}
+                        hideSessionProgressHeader
                     />
                 ) : null}
             </AthleteRunStepShell>

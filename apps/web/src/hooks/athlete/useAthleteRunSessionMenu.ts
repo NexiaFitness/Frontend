@@ -12,6 +12,7 @@
 import { useCallback, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAthleteRunForceFinish } from "@/hooks/athlete/useAthleteRunForceFinish";
+import { leaveAthleteRunToPreview } from "@/lib/athleteRunPreviewNavigation";
 import { navigateDashboardBack } from "@/lib/sessionDetailNavigation";
 
 export interface UseAthleteRunSessionMenuOptions {
@@ -57,8 +58,11 @@ export function useAthleteRunSessionMenu({
 
     const switchToManualLog = useCallback(() => {
         setMenuOpen(false);
-        navigate(`/dashboard/sessions/${sessionId}?mode=log`);
-    }, [navigate, sessionId]);
+        leaveAthleteRunToPreview(navigate, sessionId, {
+            modeLog: true,
+            state: location.state,
+        });
+    }, [location.state, navigate, sessionId]);
 
     const completeAndLeave = useCallback(async () => {
         const ok = await forceFinishSession();
@@ -72,7 +76,7 @@ export function useAthleteRunSessionMenu({
                 replace: true,
             });
         } else {
-            navigate("/dashboard/sessions");
+            navigate("/dashboard/sessions", { replace: true });
         }
         return true;
     }, [forceFinishSession, isOnline, navigate, onFinishNavigate, sessionId]);

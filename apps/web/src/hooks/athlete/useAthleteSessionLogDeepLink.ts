@@ -1,11 +1,15 @@
 /**
  * useAthleteSessionLogDeepLink.ts — ?mode=log (D-REG-CLOSED-01 D2).
+ * Notas: al volver de /run, consumeAthletePreviewManualLog abre el mismo modo
+ * sin apilar otra preview.
  */
 
 import { useEffect, useRef } from "react";
 import type { SetURLSearchParams } from "react-router-dom";
+import { consumeAthletePreviewManualLog } from "@/lib/athleteRunPreviewNavigation";
 
 export function useAthleteSessionLogDeepLink(options: {
+    sessionId: number;
     modeLog: boolean;
     registrationEditable: boolean;
     registrationKnown: boolean;
@@ -14,6 +18,7 @@ export function useAthleteSessionLogDeepLink(options: {
     onOpenLogMode: () => void;
 }): void {
     const {
+        sessionId,
         modeLog,
         registrationEditable,
         registrationKnown,
@@ -22,6 +27,18 @@ export function useAthleteSessionLogDeepLink(options: {
         onOpenLogMode,
     } = options;
     const openedRef = useRef(false);
+
+    useEffect(() => {
+        if (!consumeAthletePreviewManualLog(sessionId)) return;
+        setSearchParams(
+            (prev) => {
+                const next = new URLSearchParams(prev);
+                next.set("mode", "log");
+                return next;
+            },
+            { replace: true },
+        );
+    }, [sessionId, setSearchParams]);
 
     useEffect(() => {
         if (!modeLog) {
@@ -53,5 +70,6 @@ export function useAthleteSessionLogDeepLink(options: {
         wellbeingReady,
         onOpenLogMode,
         setSearchParams,
+        sessionId,
     ]);
 }
