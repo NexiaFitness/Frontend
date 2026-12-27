@@ -41,9 +41,10 @@ interface UseClientInjuriesResult {
 export const useClientInjuries = ({
     clientId,
 }: UseClientInjuriesParams): UseClientInjuriesResult => {
+    // `currentData`: al cambiar de cliente no se enseñan las lesiones del anterior.
     const {
-        data: injuriesRaw,
-        isLoading,
+        currentData: injuriesRaw,
+        isFetching,
     } = useGetClientInjuriesQuery(
         { clientId, activeOnly: false },
         {
@@ -52,6 +53,8 @@ export const useClientInjuries = ({
             refetchOnReconnect: true,
         }
     );
+
+    const isLoading = isFetching && injuriesRaw === undefined;
 
     const { data: musclesData } = useGetMusclesQuery();
 

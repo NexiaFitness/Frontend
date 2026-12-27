@@ -15,6 +15,7 @@
 ### Fixed
 
 - `computeWeekOfBlock` contaba un día de menos si el cambio de hora de marzo caía dentro del bloque.
+- `useClientInjuries` ya no devuelve unos instantes las lesiones del cliente anterior al cambiar de cliente.
 
 ## 10.4.0 — 2026-12-27
 
