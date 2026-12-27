@@ -171,24 +171,26 @@ function PhaseAlignmentChip({
             )}
             aria-label={COHERENCE_STRIP_COPY.openReviewAria(chip.heroLabel, chip.warningCount)}
         >
-            <span className="shrink-0 text-[11px] font-medium text-muted-foreground">
-                {COHERENCE_STRIP_COPY.phaseAlignmentShort}
-            </span>
-            <span
-                className={cn(
-                    "inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 text-[10px] font-semibold",
-                    heroStatusBadgeClasses(chip.heroStatus),
-                )}
-            >
-                {chip.heroLabel}
-            </span>
-            {chip.warningCount > 0 ? (
-                <span className="truncate text-[10px] text-muted-foreground">
-                    {COHERENCE_STRIP_COPY.warningsCount(chip.warningCount)}
+            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="text-[11px] font-medium text-muted-foreground">
+                    {COHERENCE_STRIP_COPY.phaseAlignmentShort}
                 </span>
-            ) : null}
+                <span
+                    className={cn(
+                        "inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-semibold",
+                        heroStatusBadgeClasses(chip.heroStatus),
+                    )}
+                >
+                    {chip.heroLabel}
+                </span>
+                {chip.warningCount > 0 ? (
+                    <span className="text-[10px] text-muted-foreground">
+                        {COHERENCE_STRIP_COPY.warningsCount(chip.warningCount)}
+                    </span>
+                ) : null}
+            </span>
             <ChevronRight
-                className="ml-auto h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
                 aria-hidden
             />
         </button>
@@ -317,12 +319,12 @@ export const SessionContextStrip: React.FC<SessionContextStripProps> = ({
         >
             {/* Zona 1: Posición en plan */}
             <Zone icon={<Layers className="h-3.5 w-3.5" />} label="Posición">
-                <p className="text-sm font-semibold text-foreground truncate" title={blockTitle}>
+                <p className="text-sm font-semibold text-foreground">
                     {blockTitle}
                 </p>
-                <p className="text-xs text-muted-foreground truncate">{blockSub}</p>
+                <p className="text-xs text-muted-foreground">{blockSub}</p>
                 {adherenceText && (
-                    <p className="text-xs text-muted-foreground/80 truncate">{adherenceText}</p>
+                    <p className="text-xs text-muted-foreground/80">{adherenceText}</p>
                 )}
             </Zone>
 
@@ -330,8 +332,8 @@ export const SessionContextStrip: React.FC<SessionContextStripProps> = ({
 
             {/* Zona 2: Plan del día */}
             <Zone icon={<Target className="h-3.5 w-3.5" />} label="Plan del día">
-                <p className="text-sm font-semibold text-foreground truncate">{dayPrimary}</p>
-                <p className="text-xs text-muted-foreground truncate">{daySub}</p>
+                <p className="text-sm font-semibold text-foreground">{dayPrimary}</p>
+                <p className="text-xs text-muted-foreground">{daySub}</p>
                 {rec ? (
                     <div className="flex flex-col gap-2 min-w-0 max-w-[220px]">
                         <BlockLevelMeter
