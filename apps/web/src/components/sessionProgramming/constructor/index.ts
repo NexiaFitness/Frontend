@@ -29,6 +29,7 @@ export type { EmomBlockProps } from "./blocks/EmomBlock";
 export { AmrapBlock } from "./blocks/AmrapBlock";
 export type { AmrapBlockProps } from "./blocks/AmrapBlock";
 export {
+    createSingleSetConstructorRow,
     normalizeSingleSetRow,
     updateSingleSetData,
     getConstructorPersistLines,

@@ -482,4 +482,9 @@ describe("ExercisePickerPanel — safety batch y alternativas", () => {
         expect(onSelect).not.toHaveBeenCalled();
         expect(screen.queryByText("LESIÓN")).not.toBeInTheDocument();
     });
+
+    it("al abrir, el foco está en el buscador", () => {
+        render(<ExercisePickerPanel isOpen onClose={vi.fn()} onSelect={vi.fn()} mode="inline" />);
+        expect(screen.getByRole("textbox", { name: "Buscar ejercicio" })).toHaveFocus();
+    });
 });

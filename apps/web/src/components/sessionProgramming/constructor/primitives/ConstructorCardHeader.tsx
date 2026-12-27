@@ -15,6 +15,7 @@ import {
     CONSTRUCTOR_BLOCK_DOT_CLASS,
     CONSTRUCTOR_CARD_HEADER_CLASS,
     CONSTRUCTOR_CARD_HEADER_LEFT_CLASS,
+    CONSTRUCTOR_CARD_HEADER_TITLE_CLASS,
     CONSTRUCTOR_HEADER_ICON_BTN_CLASS,
     CONSTRUCTOR_SET_TYPE_SELECT_CLASS,
 } from "./constructorCardStyles";
@@ -56,9 +57,11 @@ export const ConstructorCardHeader: React.FC<ConstructorCardHeaderProps> = ({
     return (
         <div className={CONSTRUCTOR_CARD_HEADER_CLASS}>
             <div className={CONSTRUCTOR_CARD_HEADER_LEFT_CLASS}>
-                <span className={CONSTRUCTOR_BLOCK_DOT_CLASS} aria-hidden />
-                <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-foreground">
-                    {blockLabel}
+                <span className={CONSTRUCTOR_CARD_HEADER_TITLE_CLASS}>
+                    <span className={CONSTRUCTOR_BLOCK_DOT_CLASS} aria-hidden />
+                    <span className="truncate text-sm font-semibold text-foreground">
+                        {blockLabel}
+                    </span>
                 </span>
                 {setTypeSelectorVisible ? (
                     <FormCombobox
@@ -76,7 +79,7 @@ export const ConstructorCardHeader: React.FC<ConstructorCardHeaderProps> = ({
                     </span>
                 )}
             </div>
-            <div className="flex shrink-0 items-center gap-0.5">
+            <div className="flex shrink-0 items-center self-start lg:gap-0.5 lg:self-auto">
                 {onDuplicate ? (
                     <button
                         type="button"

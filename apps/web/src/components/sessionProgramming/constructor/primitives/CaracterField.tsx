@@ -16,7 +16,7 @@ import {
 import { EFFORT_CHARACTER } from "@nexia/shared/types/sessionProgramming";
 import type { ConstructorExercise } from "../../constructorTypes";
 import {
-    CONSTRUCTOR_FIELD_PAIR_CLASS,
+    CONSTRUCTOR_CARACTER_PAIR_CLASS,
     CONSTRUCTOR_MINI_COMBO_CLASS,
 } from "./constructorCardStyles";
 
@@ -51,11 +51,8 @@ export const CaracterField: React.FC<CaracterFieldProps> = ({
     const placeholder =
         caracterTipo === "rpe" ? "1-10" : caracterTipo === "rir" ? "0-5" : "0-100";
 
-    const inputWidthClass =
-        caracterTipo === "pct_rm" ? "w-16 shrink-0" : "w-[3.25rem] shrink-0";
-
     return (
-        <div className={CONSTRUCTOR_FIELD_PAIR_CLASS}>
+        <div className={CONSTRUCTOR_CARACTER_PAIR_CLASS}>
             <FormCombobox
                 size="xs"
                 value={caracterTipo}
@@ -93,7 +90,7 @@ export const CaracterField: React.FC<CaracterFieldProps> = ({
                 value={exercise.effortValue ?? ""}
                 onChange={(e) => handleValueChange(e.target.value, caracterTipo)}
                 placeholder={placeholder}
-                className={inputWidthClass}
+                className="w-16 shrink-0"
                 aria-label="Valor de carácter"
             />
         </div>

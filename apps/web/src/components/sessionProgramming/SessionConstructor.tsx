@@ -16,6 +16,7 @@ import {
     resolveBlockInstanceId,
 } from "@nexia/shared/sessionProgramming/constructorBlockInstance";
 import type { TrainingBlockType } from "@nexia/shared/types/sessionProgramming";
+import { RemoveConstructorRowModal } from "./RemoveConstructorRowModal";
 import { SessionPanelShell } from "./SessionPanelShell";
 import {
     ConstructorBlockShell,
@@ -39,6 +40,7 @@ import type { ConstructorRow } from "./constructorTypes";
 import {
     SESSION_CONSTRUCTOR_EMPTY,
     SESSION_CONSTRUCTOR_TITLE,
+    isEmptyConstructorRow,
 } from "./sessionConstructorPresentation";
 
 export interface SessionConstructorProps {
@@ -82,9 +84,23 @@ export const SessionConstructor: React.FC<SessionConstructorProps> = ({
     const amrapLabels = React.useMemo(() => amrapGroupLabels(rows), [rows]);
     const hasRows = rows.length > 0;
 
+    /** Filas del diálogo de borrado; null = cerrado. */
+    const [removeCandidates, setRemoveCandidates] = React.useState<ConstructorRow[] | null>(null);
+
+    const requestRemove = (candidates: ConstructorRow[]) => {
+        if (candidates.length === 1 && isEmptyConstructorRow(candidates[0])) {
+            handleRemoveRow(candidates[0].id);
+            return;
+        }
+        setRemoveCandidates(candidates);
+    };
+
+    const requestRemoveRow = (rowId: string) => {
+        requestRemove(rows.filter((row) => row.id === rowId));
+    };
+
     const renderBlockGroupActions = (blockRows: ConstructorRow[]) => {
         const head = blockRows[0];
-        const lastRow = blockRows[blockRows.length - 1];
         if (!head) return null;
         return (
             <div className="flex items-center justify-between px-1 pt-1">
@@ -104,10 +120,8 @@ export const SessionConstructor: React.FC<SessionConstructorProps> = ({
                 </button>
                 <button
                     type="button"
-                    onClick={() => lastRow && handleRemoveRow(lastRow.id)}
-                    disabled={!lastRow}
-                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-destructive/75 transition-colors hover:bg-destructive/10 hover:text-destructive disabled:pointer-events-none disabled:text-muted-foreground/40"
-                    aria-label="Eliminar último ejercicio del bloque"
+                    onClick={() => requestRemove(blockRows)}
+                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-destructive/75 transition-colors hover:bg-destructive/10 hover:text-destructive"
                 >
                     <Trash2 className="h-3 w-3" aria-hidden />
                     Eliminar ejercicio
@@ -134,7 +148,7 @@ export const SessionConstructor: React.FC<SessionConstructorProps> = ({
                     onAddExercise={onAddExerciseRequest}
                     onUpdateExercise={handleUpdateExercise}
                     onDuplicate={handleDuplicateRow}
-                    onRemove={handleRemoveRow}
+                    onRemove={requestRemoveRow}
                 />
             );
         }
@@ -149,7 +163,7 @@ export const SessionConstructor: React.FC<SessionConstructorProps> = ({
                     onAddExercise={onAddExerciseRequest}
                     onUpdateExercise={handleUpdateExercise}
                     onDuplicate={handleDuplicateRow}
-                    onRemove={handleRemoveRow}
+                    onRemove={requestRemoveRow}
                     setTypeSelectorVisible={setTypeSelectorVisible}
                 />
             );
@@ -166,7 +180,7 @@ export const SessionConstructor: React.FC<SessionConstructorProps> = ({
                     onAddExercise={onAddExerciseRequest}
                     onUpdateExercise={handleUpdateExercise}
                     onDuplicate={handleDuplicateRow}
-                    onRemove={handleRemoveRow}
+                    onRemove={requestRemoveRow}
                 />
             );
         }
@@ -182,7 +196,7 @@ export const SessionConstructor: React.FC<SessionConstructorProps> = ({
                     onAddExercise={onAddExerciseRequest}
                     onUpdateExercise={handleUpdateExercise}
                     onDuplicate={handleDuplicateRow}
-                    onRemove={handleRemoveRow}
+                    onRemove={requestRemoveRow}
                 />
             );
         }
@@ -198,7 +212,7 @@ export const SessionConstructor: React.FC<SessionConstructorProps> = ({
                     onAddExercise={onAddExerciseRequest}
                     onUpdateExercise={handleUpdateExercise}
                     onDuplicate={handleDuplicateRow}
-                    onRemove={handleRemoveRow}
+                    onRemove={requestRemoveRow}
                 />
             );
         }
@@ -213,7 +227,7 @@ export const SessionConstructor: React.FC<SessionConstructorProps> = ({
                     onUpdate={handleUpdateRow}
                     onAddExercise={onAddExerciseRequest}
                     onDuplicate={handleDuplicateRow}
-                    onRemove={handleRemoveRow}
+                    onRemove={requestRemoveRow}
                 />
             );
         }
@@ -229,7 +243,7 @@ export const SessionConstructor: React.FC<SessionConstructorProps> = ({
                     onAddExercise={onAddExerciseRequest}
                     onUpdateExercise={handleUpdateExercise}
                     onDuplicate={handleDuplicateRow}
-                    onRemove={handleRemoveRow}
+                    onRemove={requestRemoveRow}
                 />
             );
         }
@@ -246,13 +260,13 @@ export const SessionConstructor: React.FC<SessionConstructorProps> = ({
                 onSetTypeChange={(setType) => handleUpdateRow(row.id, { setType })}
                 setTypeSelectorVisible={setTypeSelectorVisible}
                 onDuplicate={() => handleDuplicateRow(row.id)}
-                onRemove={() => handleRemoveRow(row.id)}
+                onRemove={() => requestRemoveRow(row.id)}
             >
                 <BlockComponent
                     row={row}
                     blockTypes={blockTypes}
                     onUpdate={handleUpdateRow}
-                    onRemove={handleRemoveRow}
+                    onRemove={requestRemoveRow}
                     onAddExercise={onAddExerciseRequest}
                     onRemoveExercise={handleRemoveExercise}
                     onUpdateExercise={handleUpdateExercise}
@@ -322,6 +336,16 @@ export const SessionConstructor: React.FC<SessionConstructorProps> = ({
                     })}
                 </div>
             )}
+            {removeCandidates ? (
+                <RemoveConstructorRowModal
+                    rows={removeCandidates}
+                    onClose={() => setRemoveCandidates(null)}
+                    onConfirm={(rowId) => {
+                        handleRemoveRow(rowId);
+                        setRemoveCandidates(null);
+                    }}
+                />
+            ) : null}
         </SessionPanelShell>
     );
 };

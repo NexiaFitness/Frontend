@@ -42,6 +42,7 @@ export const SESSION_PROGRAMMING_COPY = {
     sectionSessionData: "Datos de la sesión",
     sectionConstructor: "Constructor",
     sectionNotes: "Notas",
+    templateSaved: "Plantilla guardada. Tu sesión sigue aquí, sin guardar.",
     clientBannerPrefix: "Creando sesión para",
     editClientBannerPrefix: "Editando sesión para",
     nameHint: "Se genera automáticamente; puedes cambiarlo",

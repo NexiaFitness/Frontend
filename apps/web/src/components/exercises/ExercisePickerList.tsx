@@ -95,6 +95,14 @@ export const ExercisePickerList: React.FC<ExercisePickerListProps> = ({
     onShowAlternatives,
 }) => {
     const scrollRef = useRef<HTMLDivElement>(null);
+    const searchRef = useRef<HTMLInputElement>(null);
+
+    // Al abrir se escribe sin tocar nada más. Sin mover la página: el constructor
+    // mantiene la tarjeta en su sitio (usePreserveDashboardScrollOnConstructorPicker).
+    useEffect(() => {
+        searchRef.current?.focus({ preventScroll: true });
+    }, []);
+
     const items = useMemo(() => flattenGroups(filteredAndGrouped), [filteredAndGrouped]);
     const virtualizer = useVirtualizer({
         count: items.length,
@@ -149,6 +157,7 @@ export const ExercisePickerList: React.FC<ExercisePickerListProps> = ({
             <div className="relative mx-3 mt-3 min-w-0">
                 <Search className="absolute left-2 top-1.5 h-3 w-3 text-primary pointer-events-none z-10" />
                 <Input
+                    ref={searchRef}
                     type="text"
                     size="compact"
                     value={search}

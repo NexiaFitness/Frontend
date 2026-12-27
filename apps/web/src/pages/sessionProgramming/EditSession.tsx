@@ -15,6 +15,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useScrollDashboardWhenReady } from "@/hooks/useScrollDashboardWhenReady";
+import { useUnsavedLeaveGuard } from "@/hooks/useUnsavedLeaveGuard";
 import { usePreserveDashboardScrollOnConstructorPicker } from "@/hooks/usePreserveDashboardScrollOnConstructorPicker";
 import { useDispatch, useSelector } from "react-redux";
 import { cn } from "@/lib/utils";
@@ -62,13 +63,13 @@ import {
     STRUCTURE_DRIFT_EDIT_BANNER_TITLE,
 } from "@/components/trainingPlans/periodization/structureDriftPresentation";
 import { useClientInjuries } from "@nexia/shared/hooks/injuries/useClientInjuries";
-import { createBlockInstanceId } from "@nexia/shared/sessionProgramming/constructorBlockInstance";
 import { validateConstructorBeforePersist } from "./validateConstructorBeforePersist";
 import { mapConstructorRowsToFullUpdateBlocks } from "./mapConstructorToSessionBlocks";
 import { hydrateSessionBlocksToConstructorRows } from "./hydrateSessionBlocksToConstructorRows";
 import type { AppDispatch, RootState } from "@nexia/shared/store";
 import { SessionDayContextPanel } from "@/components/sessions/SessionDayContextPanel";
 import { ClientAvatar } from "@/components/ui/avatar";
+import { DiscardUnsavedChangesModal } from "@/components/ui/modals";
 import { TrainingBlockSelector } from "@/components/sessionProgramming/TrainingBlockSelector";
 import { SessionConstructor } from "@/components/sessionProgramming/SessionConstructor";
 import { ExercisePickerPanel } from "@/components/exercises/ExercisePickerPanel";
@@ -76,13 +77,13 @@ import { ExercisePickerPanel } from "@/components/exercises/ExercisePickerPanel"
 import type { ConstructorRow } from "@/components/sessionProgramming/constructorTypes";
 import {
     applyExercisePickerSelection,
+    createSingleSetConstructorRow,
     ConstructorValidationProvider,
     formatConstructorValidationToast,
 } from "@/components/sessionProgramming/constructor";
 import { aggregateConstructorRowsForSessionLoadDraft } from "./aggregateConstructorForSessionLoadDraft";
 import type { ExercisePickerOut } from "@nexia/shared/hooks/exercises";
 import {
-    SET_TYPE,
     type SessionBlockExercise,
     type SessionBlockExerciseHydrationLine,
 } from "@nexia/shared/types/sessionProgramming";
@@ -219,6 +220,15 @@ export const EditSession: React.FC = () => {
         notes: "",
     });
 
+    /** Solo lo que cambia el entrenador; los rellenos automáticos usan setFormData y no avisan al salir. */
+    const [hasUserEdits, setHasUserEdits] = useState(false);
+    const leaveGuard = useUnsavedLeaveGuard(hasUserEdits);
+    const editForm = useCallback((patch: Partial<typeof formData>) => {
+        setHasUserEdits(true);
+        setFormData((prev) => ({ ...prev, ...patch }));
+    }, []);
+
+    const isStandaloneSession = !session?.training_plan_id;
     const [originalSessionDate, setOriginalSessionDate] = useState<string | null>(null);
     const [volumeIntensityTouched, setVolumeIntensityTouched] = useState(false);
 
@@ -227,6 +237,7 @@ export const EditSession: React.FC = () => {
         sessionDate: formData.sessionDate,
         trainerId,
         enabled: !!session?.client_id && trainerId > 0,
+        followsPlan: !isStandaloneSession,
     });
 
     // D-BLQ-3: foto fija; solo se rellena de nuevo si cambia la fecha y no se tocaron los sliders.
@@ -251,6 +262,10 @@ export const EditSession: React.FC = () => {
         ? getVolumeIntensityPrefillSourceLabel(volumeIntensityPrefill.source)
         : undefined;
 
+    /** Fuera del plan y sin carga guardada: sigue sin carga salvo que el entrenador la fije. */
+    const savesPlannedLoad =
+        !isStandaloneSession || volumeIntensityTouched || session?.planned_volume != null;
+
     const editVolumeRecComplete =
         editRecommendationsData?.status === "complete"
             ? (editRecommendationsData as TrainingPlanRecommendationsComplete)
@@ -262,8 +277,6 @@ export const EditSession: React.FC = () => {
 
     const nameTouchedRef = useRef(false);
     const sessionUsesAutoNameRef = useRef(false);
-
-    const isStandaloneSession = !session?.training_plan_id;
 
     const defaultSessionName = useDefaultSessionName({
         clientId: session?.client_id,
@@ -293,6 +306,10 @@ export const EditSession: React.FC = () => {
 
     /** Fase 8: Constructor por bloques */
     const [constructorRows, setConstructorRows] = useState<ConstructorRow[]>([]);
+    const editConstructorRows = useCallback((action: React.SetStateAction<ConstructorRow[]>) => {
+        setHasUserEdits(true);
+        setConstructorRows(action);
+    }, []);
     const constructorValidation = useConstructorValidation();
     const scrollToConstructorIssue = useScrollToConstructorValidationIssue();
     const [targetRowIdForPicker, setTargetRowIdForPicker] = useState<string | null>(null);
@@ -329,6 +346,7 @@ export const EditSession: React.FC = () => {
         includeStandalone: true,
         draftExercises: draftExercisesForVolumePanel,
         intent: "edit_session",
+        followsPlan: !isStandaloneSession,
     });
 
     const { data: periodBlocks = [] } = useGetPeriodBlocksQuery(
@@ -496,7 +514,7 @@ export const EditSession: React.FC = () => {
     const handleSelectFromPicker = useCallback(
         (exercise: ExercisePickerOut) => {
             if (!targetRowIdForPicker) return;
-            setConstructorRows((prev) =>
+            editConstructorRows((prev) =>
                 applyExercisePickerSelection(
                     prev,
                     targetRowIdForPicker,
@@ -508,7 +526,7 @@ export const EditSession: React.FC = () => {
             setTargetRowIdForPicker(null);
             setTargetExerciseSlotId(null);
         },
-        [targetRowIdForPicker, targetExerciseSlotId]
+        [targetRowIdForPicker, targetExerciseSlotId, editConstructorRows]
     );
 
     // Prellenar formulario cuando se carga la sesión
@@ -604,10 +622,10 @@ export const EditSession: React.FC = () => {
                 session_time: normalizeSessionTimeForApi(formData.sessionTime),
                 session_type: formData.sessionType,
                 planned_duration: formData.plannedDuration ? Number(formData.plannedDuration) : null,
-                planned_intensity: formData.plannedIntensity
+                planned_intensity: savesPlannedLoad
                     ? sliderDisplay1to10(formData.plannedIntensity, 5)
                     : null,
-                planned_volume: formData.plannedVolume
+                planned_volume: savesPlannedLoad
                     ? sliderDisplay1to10(formData.plannedVolume, 5)
                     : null,
                 notes: formData.notes.trim() || null,
@@ -625,12 +643,11 @@ export const EditSession: React.FC = () => {
 
             showSuccess("Sesión actualizada exitosamente. Redirigiendo...", 2000);
 
-            navigate(`/dashboard/session-programming/sessions/${sessionId}/review`, {
-                state: buildReviewNavigationState(
-                    location,
-                    updatedSession.coherence ?? null,
-                ),
-            });
+            leaveGuard.leaveWithoutAsking(() =>
+                navigate(`/dashboard/session-programming/sessions/${sessionId}/review`, {
+                    state: buildReviewNavigationState(location, updatedSession.coherence ?? null),
+                }),
+            );
         } catch (err) {
             console.error("Error actualizando sesión:", err);
             showError(getMutationErrorMessage(err));
@@ -660,8 +677,6 @@ export const EditSession: React.FC = () => {
     if (!session) {
         return null;
     }
-
-    const useStandaloneSession = !session.training_plan_id;
 
     return (
         <>
@@ -696,7 +711,7 @@ export const EditSession: React.FC = () => {
                     <form id="edit-session-form" onSubmit={handleSubmit} className={SESSION_PROGRAMMING_FORM_STACK}>
                         <div
                             className={
-                                session.client_id && useStandaloneSession
+                                session.client_id && isStandaloneSession
                                     ? SESSION_PROGRAMMING_MAIN_GRID_WITH_SIDEBAR
                                     : SESSION_PROGRAMMING_MAIN_GRID
                             }
@@ -723,7 +738,7 @@ export const EditSession: React.FC = () => {
                                             onChange={(e) => {
                                                 nameTouchedRef.current = true;
                                                 sessionUsesAutoNameRef.current = false;
-                                                setFormData({ ...formData, sessionName: e.target.value });
+                                                editForm({ sessionName: e.target.value });
                                             }}
                                             placeholder="Ej: Fuerza — Tren superior A"
                                             className={cn(SESSION_PROGRAMMING_FIELD_CONTROL, "bg-surface")}
@@ -776,7 +791,7 @@ export const EditSession: React.FC = () => {
                                             <DatePickerButton
                                                 label="Seleccionar fecha"
                                                 value={formData.sessionDate}
-                                                onChange={(v) => setFormData({ ...formData, sessionDate: v })}
+                                                onChange={(v) => editForm({ sessionDate: v })}
                                                 variant="form"
                                             />
                                         </div>
@@ -790,9 +805,7 @@ export const EditSession: React.FC = () => {
                                     <SessionMadridTimeField
                                         dateKey={formData.sessionDate}
                                         value={formData.sessionTime}
-                                        onChange={(v) =>
-                                            setFormData({ ...formData, sessionTime: v })
-                                        }
+                                        onChange={(v) => editForm({ sessionTime: v })}
                                     />
 
                                     <div className={SESSION_PROGRAMMING_FIELD_COMPACT}>
@@ -803,9 +816,7 @@ export const EditSession: React.FC = () => {
                                             <FormCombobox
                                                 id="edit-session-type"
                                                 value={formData.sessionType}
-                                                onChange={(v) =>
-                                                    setFormData({ ...formData, sessionType: v })
-                                                }
+                                                onChange={(v) => editForm({ sessionType: v })}
                                                 options={SESSION_TYPES}
                                                 placeholder="Selecciona tipo"
                                                 ariaLabel="Tipo de sesión"
@@ -825,9 +836,7 @@ export const EditSession: React.FC = () => {
                                         <Input
                                             type="number"
                                             value={formData.plannedDuration}
-                                            onChange={(e) =>
-                                                setFormData({ ...formData, plannedDuration: e.target.value })
-                                            }
+                                            onChange={(e) => editForm({ plannedDuration: e.target.value })}
                                             placeholder="60"
                                             className={cn(
                                                 SESSION_PROGRAMMING_FIELD_CONTROL,
@@ -854,10 +863,7 @@ export const EditSession: React.FC = () => {
                                             hint={editSliderValueNote}
                                             onChange={(v) => {
                                                 setVolumeIntensityTouched(true);
-                                                setFormData({
-                                                    ...formData,
-                                                    plannedVolume: String(v),
-                                                });
+                                                editForm({ plannedVolume: String(v) });
                                             }}
                                         />
                                         <BlockLevelMeter
@@ -872,17 +878,14 @@ export const EditSession: React.FC = () => {
                                             hint={editSliderValueNote}
                                             onChange={(v) => {
                                                 setVolumeIntensityTouched(true);
-                                                setFormData((prev) => ({
-                                                    ...prev,
-                                                    plannedIntensity: String(v),
-                                                }));
+                                                editForm({ plannedIntensity: String(v) });
                                             }}
                                         />
                                     </div>
                                 </div>
                             </section>
 
-                            {session.client_id && useStandaloneSession ? (
+                            {session.client_id && isStandaloneSession ? (
                                 <aside className={SESSION_PROGRAMMING_SIDEBAR}>
                                     <div className={SESSION_PROGRAMMING_EMPTY_SIDEBAR}>
                                         <div className={SESSION_PROGRAMMING_EMPTY_GLOW} aria-hidden />
@@ -921,7 +924,7 @@ export const EditSession: React.FC = () => {
                         </div>
 
                         <div className={SESSION_PROGRAMMING_LOWER_STACK}>
-                            {session.client_id && !useStandaloneSession ? (
+                            {session.client_id && !isStandaloneSession ? (
                                 <SessionDayContextPanel
                                     layout="hero"
                                     clientId={session.client_id}
@@ -987,20 +990,7 @@ export const EditSession: React.FC = () => {
                                     onSelect={(blockTypeId) => {
                                         if (!blockTypeId || !blockTypes.some((bt) => bt.id === blockTypeId))
                                             return;
-                                        const newRow: ConstructorRow = {
-                                            id: `row-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
-                                            blockInstanceId: createBlockInstanceId(),
-                                            blockTypeId: blockTypeId,
-                                            setType: SET_TYPE.SINGLE_SET,
-                                            sets: 3,
-                                            rounds: null,
-                                            timeCap: null,
-                                            intervalSeconds: null,
-                                            exercises: [],
-                                            rest: 60,
-                                            repsTipo: "reps",
-                                        };
-                                        setConstructorRows((prev) => [...prev, newRow]);
+                                        editConstructorRows((prev) => [...prev, createSingleSetConstructorRow(blockTypeId)]);
                                     }}
                                 />
                                 <ConstructorValidationProvider
@@ -1010,7 +1000,7 @@ export const EditSession: React.FC = () => {
                                     <SessionConstructor
                                         rows={constructorRows}
                                         blockTypes={blockTypes}
-                                        onRowsChange={setConstructorRows}
+                                        onRowsChange={editConstructorRows}
                                         onAddExerciseRequest={handleAddExerciseRequest}
                                         titleAccessory={
                                             constructorRows.length > 0 ? (
@@ -1047,9 +1037,7 @@ export const EditSession: React.FC = () => {
                                 </label>
                                 <Textarea
                                     value={formData.notes}
-                                    onChange={(e) =>
-                                        setFormData({ ...formData, notes: e.target.value })
-                                    }
+                                    onChange={(e) => editForm({ notes: e.target.value })}
                                     rows={3}
                                     className="mt-1.5"
                                     placeholder="Instrucciones generales para la sesión..."
@@ -1100,11 +1088,11 @@ export const EditSession: React.FC = () => {
                     </div>
                 </div>
             </DashboardFixedFooter>
+            <DiscardUnsavedChangesModal
+                isOpen={leaveGuard.isAsking}
+                onConfirm={leaveGuard.discard}
+                onCancel={leaveGuard.stay}
+            />
         </>
     );
 };
-
-
-
-
-

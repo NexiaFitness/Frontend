@@ -42,10 +42,10 @@ import {
 } from "../primitives/constructorCardStyles";
 
 const EXERCISE_GRID_CLASS =
-    "grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_102px_102px] gap-2 items-center sm:justify-items-stretch [&>*:nth-child(2)]:sm:justify-self-center [&>*:nth-child(3)]:sm:justify-self-center";
+    "grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_102px_126px] gap-2 items-center sm:justify-items-stretch [&>*:nth-child(2)]:sm:justify-self-center [&>*:nth-child(3)]:sm:justify-self-center";
 
 const COLUMN_HEADER_GRID_CLASS =
-    "sm:grid-cols-[44px_minmax(0,1fr)_102px_102px] [&>span:nth-child(3)]:justify-self-center [&>span:nth-child(4)]:justify-self-center";
+    "sm:grid-cols-[44px_minmax(0,1fr)_102px_126px] [&>span:nth-child(3)]:justify-self-center [&>span:nth-child(4)]:justify-self-center";
 
 export interface EmomBlockProps {
     row: ConstructorRow;

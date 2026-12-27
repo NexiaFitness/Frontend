@@ -11,15 +11,19 @@ export const CONSTRUCTOR_CARD_CLASS =
 
 /** Cabecera: bloque + selector tipo serie en la misma línea */
 export const CONSTRUCTOR_CARD_HEADER_CLASS =
-    "flex items-center justify-between gap-3 border-b border-border/50 bg-surface/40 px-4 py-2";
+    "flex items-center justify-between gap-3 border-b border-border/50 bg-surface/40 py-2 pl-4 pr-2 lg:pr-4";
 
-/** Grupo izquierdo de cabecera (bloque + tipo serie, sin wrap) */
+/** Grupo izquierdo: si no cabe, el tipo de serie baja de línea y las acciones siguen a la vista. */
 export const CONSTRUCTOR_CARD_HEADER_LEFT_CLASS =
-    "flex items-center gap-2";
+    "flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5";
 
-/** Botón icono de acciones en cabecera */
+/** Punto + nombre del bloque: van juntos y el nombre largo se corta. */
+export const CONSTRUCTOR_CARD_HEADER_TITLE_CLASS =
+    "flex min-w-0 max-w-full items-center gap-2";
+
+/** Botón icono de acciones en cabecera: 44 px con el dedo, compacto desde lg. */
 export const CONSTRUCTOR_HEADER_ICON_BTN_CLASS =
-    "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface hover:text-foreground";
+    "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:h-7 lg:w-7";
 
 /** Barra de parámetros de grupo (series, descanso…) */
 export const CONSTRUCTOR_GROUP_BAR_CLASS =
@@ -56,6 +60,10 @@ export const CONSTRUCTOR_MINI_COMBO_CLASS =
 /** Par combo + valor (ancho fijo para alinear filas) */
 export const CONSTRUCTOR_FIELD_PAIR_CLASS =
     "flex h-8 w-[102px] shrink-0 items-center gap-1";
+
+/** Par de «Carácter»: combo (58) + hueco (4) + valor (64). «1-10» y «0-100» caben sin cortarse. */
+export const CONSTRUCTOR_CARACTER_PAIR_CLASS =
+    "flex h-8 w-[126px] shrink-0 items-center gap-1";
 
 /** Input numérico compacto en filas de ejercicio */
 export const CONSTRUCTOR_MINI_INPUT_CLASS =

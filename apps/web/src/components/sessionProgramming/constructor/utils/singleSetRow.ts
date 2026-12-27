@@ -7,6 +7,7 @@
  */
 
 import { markDistinctStepsFromMaster } from "@nexia/shared";
+import { createBlockInstanceId } from "@nexia/shared/sessionProgramming/constructorBlockInstance";
 import {
     SET_TYPE,
     type SessionBlockExerciseHydrationLine,
@@ -48,6 +49,23 @@ export function createDefaultSetData(restFallback = 60): ConstructorSetData {
         effortValue: null,
         rest: restFallback,
         isManuallyEdited: false,
+    };
+}
+
+/** Fila vacía que abre un bloque nuevo en el constructor. */
+export function createSingleSetConstructorRow(blockTypeId: number): ConstructorRow {
+    return {
+        id: `row-${generateId()}`,
+        blockInstanceId: createBlockInstanceId(),
+        blockTypeId,
+        setType: SET_TYPE.SINGLE_SET,
+        sets: 3,
+        rounds: null,
+        timeCap: null,
+        intervalSeconds: null,
+        exercises: [],
+        rest: 60,
+        repsTipo: "reps",
     };
 }
 
