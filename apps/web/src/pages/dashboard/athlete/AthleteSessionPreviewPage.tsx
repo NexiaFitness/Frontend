@@ -104,9 +104,7 @@ export const AthleteSessionPreviewPage: React.FC = () => {
     const { data: wellbeingCheckIn, isFetching: loadingWellbeingCheckIn } =
         useGetWellbeingCheckInQuery(sessionId, { skip: skipWellbeingLookup });
 
-    const sessionLoads = useAthleteSessionLoads(
-        session?.status === "completed" ? session.session_date : null
-    );
+    const sessionLoads = useAthleteSessionLoads(session?.status === "completed" ? sessionId : null, session?.session_date);
     const { view, isLoading: loadingStructure } = useSessionStructureView(sessionId);
 
     const runSteps = useMemo(
