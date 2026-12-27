@@ -1,7 +1,8 @@
 /**
  * AthleteSessionRunGate.tsx — Pantallas de espera, error y vacío del guiado.
  * Contexto: AthleteSessionRunPage. Extraído para que la página no supere 600 líneas.
- * Notas: no cambia el orden de las puertas; el padre sigue orquestando el paso actual.
+ * Notas: sin red y sin progreso cacheado, el aviso I5 gana al error genérico de fetch;
+ * el padre sigue orquestando el paso actual.
  *
  * @author Frontend Team
  * @since v10.4.1
@@ -58,35 +59,12 @@ export function resolveAthleteSessionRunGate({
         !isLoading &&
         runStepsLength > 0 &&
         runProgress == null &&
-        !runProgressFetching &&
         !runProgressFetchSucceeded;
 
     const progressInitialLoad =
         runProgressFetching && !runProgressFetchSucceeded && !runProgressFetchError;
 
-    if (isLoading || progressInitialLoad) {
-        return <AthletePageLoading variant="session-run" />;
-    }
-
-    if (runProgressFetchError || loadError) {
-        return (
-            <div className={cn("mx-auto max-w-lg space-y-4 pb-24 pt-4", ATHLETE_PAGE_X)}>
-                <AthleteSessionRegistrationAlerts
-                    showClosed={false}
-                    showProgressError
-                    onRetryProgress={() => {
-                        if (runProgressFetchError) refetchRunProgress();
-                        if (loadError) retryLoad();
-                    }}
-                />
-                <Button variant="secondary" onClick={onOpenPreview}>
-                    Volver a la sesión
-                </Button>
-            </div>
-        );
-    }
-
-    if (registrationEditable === false) {
+    if (isLoading) {
         return <AthletePageLoading variant="session-run" />;
     }
 
@@ -111,6 +89,32 @@ export function resolveAthleteSessionRunGate({
                 </Button>
             </div>
         );
+    }
+
+    if (progressInitialLoad) {
+        return <AthletePageLoading variant="session-run" />;
+    }
+
+    if (runProgressFetchError || loadError) {
+        return (
+            <div className={cn("mx-auto max-w-lg space-y-4 pb-24 pt-4", ATHLETE_PAGE_X)}>
+                <AthleteSessionRegistrationAlerts
+                    showClosed={false}
+                    showProgressError
+                    onRetryProgress={() => {
+                        if (runProgressFetchError) refetchRunProgress();
+                        if (loadError) retryLoad();
+                    }}
+                />
+                <Button variant="secondary" onClick={onOpenPreview}>
+                    Volver a la sesión
+                </Button>
+            </div>
+        );
+    }
+
+    if (registrationEditable === false) {
+        return <AthletePageLoading variant="session-run" />;
     }
 
     if (runStepsLength === 0) {
