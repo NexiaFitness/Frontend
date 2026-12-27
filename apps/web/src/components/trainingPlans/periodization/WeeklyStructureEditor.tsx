@@ -29,7 +29,6 @@ import {
     useCreateWeeklyStructureWeekMutation,
     useUpdateWeeklyStructureWeekMutation,
     useDeleteWeeklyStructureWeekMutation,
-    useRepeatWeeklyStructureWeekMutation,
 } from "@nexia/shared/api/weeklyStructureApi";
 import {
     useGetTemplateProgramWeeklyStructureQuery,
@@ -46,18 +45,15 @@ import type {
 } from "@nexia/shared/types/weeklyStructure";
 import type { MovementPattern } from "@nexia/shared/types/exercise";
 import {
-    businessTodayYmd,
     formatCalendarDate,
     formatCalendarWeekRange,
-    formatSessionsSkippedPastMessage,
-    formatWeeksSkippedToast,
     getMutationErrorMessage,
-    isBlockWeekFinished,
     generateSyntheticWeeks,
     generateSyntheticProgramWeeks,
     mergeWeeklyStructureWeeks,
 } from "@nexia/shared";
 import { PatternBadge } from "./PatternBadge";
+import { RepeatWeekModal } from "./RepeatWeekModal";
 import { groupPatternsByUiBucket } from "./patternSelectorGrouping";
 
 import { Button } from "@/components/ui/buttons";
@@ -326,7 +322,6 @@ export const WeeklyStructureEditor = forwardRef<
         useUpdateWeeklyStructureWeekMutation();
     const [deletePlanWeek, { isLoading: isDeletingPlan }] =
         useDeleteWeeklyStructureWeekMutation();
-    const [repeatWeek, { isLoading: isRepeating }] = useRepeatWeeklyStructureWeekMutation();
 
     const [createTemplateWeek, { isLoading: isCreatingTemplate }] =
         useCreateTemplateProgramWeeklyStructureWeekMutation();
@@ -345,12 +340,7 @@ export const WeeklyStructureEditor = forwardRef<
     const [activeWeekOrdinal, setActiveWeekOrdinal] = useState<string>("");
     const [deleteTarget, setDeleteTarget] = useState<WeeklyStructureWeek | null>(null);
 
-    // Repeat week modal state
-    const [repeatModalOpen, setRepeatModalOpen] = useState(false);
-    const [repeatTargetWeek, setRepeatTargetWeek] = useState<WeeklyStructureWeek | null>(null);
-    const [selectedTargetOrdinals, setSelectedTargetOrdinals] = useState<number[]>([]);
-    const [forceRepeat, setForceRepeat] = useState(false);
-    const [repeatConflictMessage, setRepeatConflictMessage] = useState<string | null>(null);
+    const [weekToRepeat, setWeekToRepeat] = useState<WeeklyStructureWeek | null>(null);
 
     const realWeeks = useMemo(() => structure?.weeks ?? [], [structure]);
     const syntheticWeeks = useMemo(() => {
@@ -430,7 +420,7 @@ export const WeeklyStructureEditor = forwardRef<
     }, []);
 
     const isEditing = mode === "create" || mode === "edit";
-    const hasLocalOverlay = repeatModalOpen || !!deleteTarget;
+    const hasLocalOverlay = !!weekToRepeat || !!deleteTarget;
 
     React.useEffect(() => {
         onBusyChange?.(isEditing || hasLocalOverlay);
@@ -440,12 +430,8 @@ export const WeeklyStructureEditor = forwardRef<
         ref,
         () => ({
             stepBack: () => {
-                if (repeatModalOpen) {
-                    setRepeatModalOpen(false);
-                    setRepeatTargetWeek(null);
-                    setSelectedTargetOrdinals([]);
-                    setForceRepeat(false);
-                    setRepeatConflictMessage(null);
+                if (weekToRepeat) {
+                    setWeekToRepeat(null);
                     return true;
                 }
                 if (deleteTarget) {
@@ -460,7 +446,7 @@ export const WeeklyStructureEditor = forwardRef<
             },
         }),
         [
-            repeatModalOpen,
+            weekToRepeat,
             deleteTarget,
             isEditing,
             handleCancel,
@@ -553,65 +539,6 @@ export const WeeklyStructureEditor = forwardRef<
         showError,
     ]);
 
-    const handleOpenRepeatModal = useCallback((week: WeeklyStructureWeek) => {
-        setRepeatTargetWeek(week);
-        setSelectedTargetOrdinals([]);
-        setForceRepeat(false);
-        setRepeatConflictMessage(null);
-        setRepeatModalOpen(true);
-    }, []);
-
-    const handleConfirmRepeat = useCallback(async () => {
-        if (!repeatTargetWeek) return;
-        if (selectedTargetOrdinals.length === 0) {
-            showError("Selecciona al menos una semana destino.");
-            return;
-        }
-        try {
-            if (!planId) return;
-            const result = await repeatWeek({
-                planId,
-                blockId,
-                weekOrdinal: repeatTargetWeek.week_ordinal,
-                body: {
-                    target_week_ordinals: selectedTargetOrdinals,
-                    force: forceRepeat,
-                },
-            }).unwrap();
-            const skippedWeeksMsg = formatWeeksSkippedToast(result.weeks_skipped);
-            const skippedPastMsg = formatSessionsSkippedPastMessage(
-                result.sessions_skipped_past,
-            );
-            const parts = [
-                `Semana repetida en ${result.copied_week_ordinals.length} semana(s). ${result.sessions_copied} sesión(es) copiadas.`,
-                skippedWeeksMsg,
-                skippedPastMsg,
-            ].filter(Boolean);
-            showSuccess(parts.join(" "));
-            setRepeatModalOpen(false);
-            setRepeatTargetWeek(null);
-            setSelectedTargetOrdinals([]);
-            setForceRepeat(false);
-            setRepeatConflictMessage(null);
-        } catch (err: unknown) {
-            const errorObj = err as { status?: number; data?: { detail?: string } };
-            if (errorObj.status === 409 && !forceRepeat) {
-                setRepeatConflictMessage(
-                    errorObj.data?.detail || "Ya existen sesiones en las semanas seleccionadas."
-                );
-                setForceRepeat(true);
-                return;
-            }
-            showError(getMutationErrorMessage(err));
-        }
-    }, [repeatTargetWeek, selectedTargetOrdinals, forceRepeat, planId, blockId, repeatWeek, showSuccess, showError]);
-
-    const toggleTargetOrdinal = useCallback((ordinal: number) => {
-        setSelectedTargetOrdinals((prev) =>
-            prev.includes(ordinal) ? prev.filter((o) => o !== ordinal) : [...prev, ordinal]
-        );
-    }, []);
-
     const updateDraftDay = useCallback((dayOfWeek: number, updated: WeeklyStructureDayInput) => {
         setDraft((prev) => {
             if (!prev) return prev;
@@ -622,11 +549,7 @@ export const WeeklyStructureEditor = forwardRef<
         });
     }, []);
 
-    const isMutating =
-        isCreating ||
-        isUpdating ||
-        isDeleting ||
-        (!isTemplateScope && isRepeating);
+    const isMutating = isCreating || isUpdating || isDeleting;
 
     // -----------------------------------------------------------------------
     // Loading / Error states
@@ -907,7 +830,7 @@ export const WeeklyStructureEditor = forwardRef<
                             <Button
                                 variant="outline-primary"
                                 size="sm"
-                                onClick={() => handleOpenRepeatModal(viewWeek)}
+                                onClick={() => setWeekToRepeat(viewWeek)}
                                 disabled={isMutating || viewWeek.id == null}
                             >
                                 <Copy className="h-4 w-4" aria-hidden />
@@ -958,133 +881,15 @@ export const WeeklyStructureEditor = forwardRef<
                 </div>
             </NexiaPremiumModal>
 
-            {/* Repeat week modal — solo planes (no aplica a plantillas) */}
-            {!isTemplateScope ? (
-            <NexiaPremiumModal
-                isOpen={repeatModalOpen}
-                onClose={() => {
-                    setRepeatModalOpen(false);
-                    setRepeatTargetWeek(null);
-                    setSelectedTargetOrdinals([]);
-                    setForceRepeat(false);
-                    setRepeatConflictMessage(null);
-                }}
-                title={`Repetir ${repeatTargetWeek?.label || `Semana ${repeatTargetWeek?.week_ordinal}`}`}
-                description="Selecciona las semanas destino donde copiar la estructura y las sesiones."
-                maxWidth="md"
-            >
-                <div className="space-y-4">
-                    {/* Conflict warning */}
-                    {repeatConflictMessage && (
-                        <Alert
-                            variant="warning"
-                            className="text-sm"
-                            title="Conflicto detectado"
-                            description={
-                                <>
-                                    <p>{repeatConflictMessage}</p>
-                                    <p className="mt-1">
-                                        Activa &quot;Sobrescribir existentes&quot; para forzar la
-                                        copia.
-                                    </p>
-                                </>
-                            }
-                        />
-                    )}
-
-                    {/* Target week ordinals */}
-                    <div className="space-y-2">
-                        <p className="text-sm font-medium text-foreground">Semanas destino</p>
-                        <div className="flex flex-wrap gap-2">
-                            {(() => {
-                                if (!repeatTargetWeek) return null;
-                                const maxOrdinal = Math.max(
-                                    ...weeks.map((w) => w.week_ordinal),
-                                    repeatTargetWeek.week_ordinal
-                                );
-                                const blockStart = block?.start_date;
-                                const todayYmd = businessTodayYmd();
-                                const allOrdinals = Array.from(
-                                    { length: maxOrdinal + 4 },
-                                    (_, i) => i + 1,
-                                )
-                                    .filter((o) => o !== repeatTargetWeek.week_ordinal)
-                                    .filter((o) => {
-                                        if (!blockStart) return true;
-                                        return !isBlockWeekFinished(
-                                            blockStart,
-                                            o,
-                                            todayYmd,
-                                        );
-                                    });
-                                return allOrdinals.map((ordinal) => {
-                                    const exists = weeks.some((w) => w.week_ordinal === ordinal);
-                                    const selected = selectedTargetOrdinals.includes(ordinal);
-                                    return (
-                                        <label
-                                            key={ordinal}
-                                            className={`
-                                                inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors
-                                                ${selected
-                                                    ? "border-primary bg-primary/10 text-primary"
-                                                    : "border-border bg-surface text-muted-foreground hover:bg-accent"
-                                                }
-                                                ${exists && !selected ? "opacity-70" : ""}
-                                            `}
-                                        >
-                                            <input
-                                                type="checkbox"
-                                                className="sr-only"
-                                                checked={selected}
-                                                onChange={() => toggleTargetOrdinal(ordinal)}
-                                            />
-                                            Semana {ordinal}
-                                            {exists && <span className="text-[10px] opacity-60">(existe)</span>}
-                                        </label>
-                                    );
-                                });
-                            })()}
-                        </div>
-                    </div>
-
-                    {/* Force override */}
-                    <label className="flex items-center gap-2 text-sm text-foreground cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={forceRepeat}
-                            onChange={(e) => setForceRepeat(e.target.checked)}
-                            className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
-                        />
-                        Sobrescribir semanas existentes
-                    </label>
-
-                    {/* Actions */}
-                    <div className="flex items-center justify-end gap-2 pt-2">
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                                setRepeatModalOpen(false);
-                                setRepeatTargetWeek(null);
-                                setSelectedTargetOrdinals([]);
-                                setForceRepeat(false);
-                                setRepeatConflictMessage(null);
-                            }}
-                        >
-                            Cancelar
-                        </Button>
-                        <Button
-                            variant="primary"
-                            size="sm"
-                            onClick={handleConfirmRepeat}
-                            isLoading={isRepeating}
-                            disabled={isRepeating || selectedTargetOrdinals.length === 0}
-                        >
-                            Repetir semana
-                        </Button>
-                    </div>
-                </div>
-            </NexiaPremiumModal>
+            {weekToRepeat && planId ? (
+                <RepeatWeekModal
+                    planId={planId}
+                    blockId={blockId}
+                    blockStartDate={block?.start_date ?? null}
+                    week={weekToRepeat}
+                    weeks={weeks}
+                    onClose={() => setWeekToRepeat(null)}
+                />
             ) : null}
         </>
     );
