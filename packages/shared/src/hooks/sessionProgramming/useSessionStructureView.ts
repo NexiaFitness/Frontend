@@ -289,7 +289,7 @@ export function useSessionStructureView(
             isLoading,
             isError: isErrorLegacy,
             refetch,
-            loadDraft: sessionBlockLinesToLoadDraft([block], rows),
+            loadDraft: sessionBlockLinesToLoadDraft([{ id: block.id, block_type_id: null }], rows),
         };
     }, [
         sessionId,

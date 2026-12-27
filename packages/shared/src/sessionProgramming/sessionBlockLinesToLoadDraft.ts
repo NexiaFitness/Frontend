@@ -1,12 +1,13 @@
 /**
  * Líneas persistidas de una sesión → POST /session-load/validate-draft.
  * Misma agregación que el constructor (exercise_id + block_type_id). No recalcula D1/D1b.
+ * Una sesión antigua sin bloques no tiene tipo: va null, nunca un id inventado (el API da 422).
  */
 
 import type { SessionLoadDraftExerciseIn } from "../types/sessionLoad";
 
 export function sessionBlockLinesToLoadDraft(
-    blocks: Array<{ id: number; block_type_id: number }>,
+    blocks: Array<{ id: number; block_type_id: number | null }>,
     lines: Array<{
         session_block_id: number;
         exercise_id: number;
@@ -22,7 +23,7 @@ export function sessionBlockLinesToLoadDraft(
             continue;
         }
         const blockTypeId = typeByBlock.get(line.session_block_id);
-        if (blockTypeId == null) {
+        if (blockTypeId === undefined) {
             continue;
         }
         const exerciseId = line.exercise_id;

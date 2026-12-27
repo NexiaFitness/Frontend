@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 13.1.1 — 2026-12-27
+
+### Fixed
+
+- La revisión de una sesión antigua sin bloques calcula sus músculos: `loadDraft` manda el tipo de bloque vacío en vez de `0`, que el API rechazaba con 422.
+
 ## 13.1.0 — 2026-12-27
 
 ### Added
