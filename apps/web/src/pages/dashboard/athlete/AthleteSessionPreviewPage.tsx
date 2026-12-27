@@ -4,6 +4,7 @@
 
 import React, { useId, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useDashboardScreenBack } from "@/hooks/useDashboardScreenBack";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/buttons";
 import { Alert, useToast } from "@/components/ui/feedback";
@@ -65,7 +66,6 @@ import { useGetAthleteRunProgressQuery } from "@nexia/shared/api/athleteApi";
 import { buildAthleteRunSteps } from "@nexia/shared/utils/athlete/buildAthleteRunSteps";
 import { shouldOfferContinueAthleteRun } from "@nexia/shared/utils/athlete/athleteRunProgressSteps";
 import { cn } from "@/lib/utils";
-
 export const AthleteSessionPreviewPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const sessionId = Number(id);
@@ -76,6 +76,7 @@ export const AthleteSessionPreviewPage: React.FC = () => {
         (location.state as { from?: string } | null)?.from === ATHLETE_SESSION_NAV_FROM_AGENDA
             ? ATHLETE_SESSION_BACK_FROM_AGENDA_LABEL
             : "Volver";
+    const goBack = useDashboardScreenBack("/dashboard/sessions");
     const { showToast } = useToast();
     const [wellbeingOpen, setWellbeingOpen] = useState(false);
     const [wellbeingAfterAction, setWellbeingAfterAction] = useState<"run" | "log" | null>(
@@ -299,7 +300,7 @@ export const AthleteSessionPreviewPage: React.FC = () => {
         <div className={cn(ATHLETE_PAGE, "flex min-h-full flex-col")}>
             <button
                 type="button"
-                onClick={() => navigate(-1)}
+                onClick={goBack}
                 className={cn(ATHLETE_BACK_LINK, "mb-4 self-start")}
             >
                 <ArrowLeft className="size-4 shrink-0" aria-hidden />

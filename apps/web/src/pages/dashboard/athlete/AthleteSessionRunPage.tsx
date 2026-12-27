@@ -29,6 +29,7 @@ import { useGetAthleteRunProgressQuery } from "@nexia/shared/api/athleteApi";
 import { useOnlineStatus } from "@nexia/shared/hooks/offline/useOnlineStatus";
 import { blockExerciseIdsForRunStep } from "@nexia/shared/utils/athlete/resolveRunStepBlockExerciseIds";
 import { useAthleteRunSessionMenu } from "@/hooks/athlete/useAthleteRunSessionMenu";
+import { useDashboardScreenBack } from "@/hooks/useDashboardScreenBack";
 import { useAthleteContext } from "@nexia/shared/hooks/athlete/useAthleteContext";
 import { useIsAthleteDesktopLayout } from "@/hooks/useMediaQuery";
 import { ATHLETE_PRIMARY_CTA } from "@/components/athlete/account/athleteSettingsPresentation";
@@ -37,18 +38,17 @@ import {
     ATHLETE_RUN_STICKY_FOOTER_CONTENT_PB,
 } from "@/components/athlete/layout/athleteLayoutClasses";
 import { cn } from "@/lib/utils";
-
 export const AthleteSessionRunPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const sessionId = Number(id);
     const navigate = useNavigate();
+    const goBack = useDashboardScreenBack(`/dashboard/sessions/${sessionId}`);
     const { showToast } = useToast();
     const isDesktop = useIsAthleteDesktopLayout();
     const { clientId } = useAthleteContext();
     const { activeInjuries, hasActiveInjuries } = useAthleteInjuries();
     const [injurySheetOpen, setInjurySheetOpen] = useState(false);
     const technique = useAthleteTechniqueSheet(sessionId, clientId);
-
     // `data`/`isSuccess` siguen siendo los de la sesion anterior mientras carga la nueva (misma ruta).
     const {
         currentData: runProgressForNotes,
@@ -371,7 +371,7 @@ export const AthleteSessionRunPage: React.FC = () => {
                 >
                     Ir a registro manual
                 </Button>
-                <Button variant="secondary" onClick={() => navigate(-1)}>
+                <Button variant="secondary" onClick={goBack}>
                     Volver
                 </Button>
             </div>
@@ -387,7 +387,7 @@ export const AthleteSessionRunPage: React.FC = () => {
                         ? "Esta sesión no tiene ejercicios configurados todavía."
                         : "Sin conexión y sin datos guardados de esta sesión. Conéctate para cargarla."}
                 </p>
-                <Button variant="secondary" onClick={() => navigate(-1)}>
+                <Button variant="secondary" onClick={goBack}>
                     Volver
                 </Button>
             </div>

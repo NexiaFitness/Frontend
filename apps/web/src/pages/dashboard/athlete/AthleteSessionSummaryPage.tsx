@@ -19,15 +19,13 @@ import { NexiaPremiumDivider } from "@/components/ui/surface/NexiaPremiumDivider
 import { cn } from "@/lib/utils";
 import { useAthletePostSessionCelebration } from "@/hooks/athlete/useAthletePostSessionCelebration";
 import { useAthleteSessionShare } from "@/hooks/athlete/useAthleteSessionShare";
-import { useReturnToOrigin } from "@/hooks/useReturnToOrigin";
+import { useDashboardScreenBack } from "@/hooks/useDashboardScreenBack";
 
 export const AthleteSessionSummaryPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const sessionId = Number(id);
     const navigate = useNavigate();
-    const { goBack } = useReturnToOrigin({
-        fallbackPath: `/dashboard/sessions/${sessionId}`,
-    });
+    const goBack = useDashboardScreenBack(`/dashboard/sessions/${sessionId}`);
 
     const {
         report,

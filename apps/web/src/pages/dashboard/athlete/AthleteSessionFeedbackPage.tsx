@@ -10,6 +10,7 @@
 
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useDashboardScreenBack } from "@/hooks/useDashboardScreenBack";
 import { CollapsibleFormGroup } from "@/components/ui/forms/CollapsibleFormGroup";
 import { AthleteRatingScale } from "@/components/athlete/feedback/AthleteRatingScale";
 import { Button } from "@/components/ui/buttons";
@@ -71,7 +72,10 @@ export const AthleteSessionFeedbackPage: React.FC = () => {
     const expandDetails = feedbackFormExpandsDetails(searchParams);
     const focusPain = feedbackFormFocusesPain(searchParams);
     const fromFinish = searchParams.get("from") === "finish";
+    const previewPath = `/dashboard/sessions/${sessionId}`;
     const summaryPath = `/dashboard/sessions/${sessionId}/summary`;
+    const goBackToPreview = useDashboardScreenBack(previewPath);
+    const goToSummary = () => navigate(summaryPath, { replace: true });
     const painRef = useRef<HTMLTextAreaElement>(null);
 
     const { data: session, isLoading: isLoadingSession } = useGetTrainingSessionQuery(sessionId, {
@@ -144,7 +148,7 @@ export const AthleteSessionFeedbackPage: React.FC = () => {
             }
 
             showToast("success", "Feedback enviado a tu entrenador");
-            navigate(summaryPath);
+            goToSummary();
         } catch {
             showToast("error", "No se pudo enviar el feedback");
         }
@@ -239,7 +243,7 @@ export const AthleteSessionFeedbackPage: React.FC = () => {
     return (
         <div className={cn(ATHLETE_PAGE, "flex min-h-full flex-col")}>
             <AthleteSessionFeedbackHeader
-                onBack={() => (fromFinish ? navigate(summaryPath) : navigate(-1))}
+                onBack={() => (fromFinish ? goToSummary() : goBackToPreview())}
                 sessionName={session?.session_name}
             />
 
@@ -376,7 +380,7 @@ export const AthleteSessionFeedbackPage: React.FC = () => {
                 <button
                     type="button"
                     className={cn(AUTH_LINK, "w-full py-2 text-center")}
-                    onClick={() => navigate(summaryPath)}
+                    onClick={goToSummary}
                 >
                     Ver mi resumen
                 </button>

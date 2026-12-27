@@ -10,8 +10,9 @@
  */
 
 import { useCallback, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAthleteRunForceFinish } from "@/hooks/athlete/useAthleteRunForceFinish";
+import { navigateDashboardBack } from "@/lib/sessionDetailNavigation";
 
 export interface UseAthleteRunSessionMenuOptions {
     sessionId: number;
@@ -33,6 +34,7 @@ export function useAthleteRunSessionMenu({
     onError,
 }: UseAthleteRunSessionMenuOptions) {
     const navigate = useNavigate();
+    const location = useLocation();
     const [menuOpen, setMenuOpen] = useState(false);
     const [terminateConfirmOpen, setTerminateConfirmOpen] = useState(false);
 
@@ -45,8 +47,12 @@ export function useAthleteRunSessionMenu({
     });
 
     const exitToSessionPreview = useCallback(() => {
-        navigate(`/dashboard/sessions/${sessionId}`);
-    }, [navigate, sessionId]);
+        navigateDashboardBack(
+            navigate,
+            location.state,
+            `/dashboard/sessions/${sessionId}`,
+        );
+    }, [location.state, navigate, sessionId]);
 
     const switchToManualLog = useCallback(() => {
         setMenuOpen(false);
@@ -61,7 +67,9 @@ export function useAthleteRunSessionMenu({
         const result = isOnline ? "synced" : "offline";
         onFinishNavigate?.(result);
         if (result === "synced") {
-            navigate(`/dashboard/sessions/${sessionId}/feedback?from=finish`);
+            navigate(`/dashboard/sessions/${sessionId}/feedback?from=finish`, {
+                replace: true,
+            });
         } else {
             navigate("/dashboard/sessions");
         }

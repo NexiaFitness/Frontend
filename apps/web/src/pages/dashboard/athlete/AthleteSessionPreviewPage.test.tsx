@@ -168,6 +168,7 @@ beforeEach(() => {
     navigate.mockClear();
     submit.mockClear();
     showToast.mockClear();
+    vi.restoreAllMocks();
     previewSessionMock.status = "planned";
     sessionLogMock.logMode = false;
     sessionLogMock.pendingBlockCount = 0;
@@ -227,6 +228,15 @@ describe("AthleteSessionPreviewPage wellbeing (B7)", () => {
         });
         expect(showToast).not.toHaveBeenCalled();
         expect(navigate).toHaveBeenCalledWith("/dashboard/sessions/42/run");
+    });
+});
+
+describe("AthleteSessionPreviewPage Volver", () => {
+    it("sin historial lleva a la lista de sesiones", () => {
+        vi.spyOn(window.history, "state", "get").mockReturnValue({ idx: 0 });
+        renderPage();
+        fireEvent.click(screen.getByRole("button", { name: /^Volver$/i }));
+        expect(navigate).toHaveBeenCalledWith("/dashboard/sessions");
     });
 });
 

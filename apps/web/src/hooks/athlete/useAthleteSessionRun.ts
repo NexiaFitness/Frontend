@@ -1245,7 +1245,7 @@ export function useAthleteSessionRun({
             const result = await finishSession();
             onSessionFinished?.(result);
             if (result === "synced") {
-                navigate(`/dashboard/sessions/${sessionId}/feedback?from=finish`);
+                navigate(`/dashboard/sessions/${sessionId}/feedback?from=finish`, { replace: true });
             } else {
                 navigate("/dashboard/sessions");
             }
