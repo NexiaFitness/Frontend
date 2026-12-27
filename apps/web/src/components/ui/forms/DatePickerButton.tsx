@@ -62,8 +62,13 @@ function toYYYYMMDD(d: Date): string {
     return `${year}-${month}-${day}`;
 }
 
-const CALENDAR_MIN_WIDTH = 280;
-const CALENDAR_ESTIMATED_HEIGHT = 320;
+const VIEWPORT_PAD = 8;
+
+/** Bajo `sm` cada día mide 44 px: siete columnas y el marco no caben en los 280 de escritorio. */
+function calendarSize(): { minWidth: number; height: number } {
+    if (window.innerWidth >= 640) return { minWidth: 280, height: 320 };
+    return { minWidth: Math.min(334, window.innerWidth - VIEWPORT_PAD * 2), height: 440 };
+}
 
 export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
     label,
@@ -80,7 +85,7 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
 }) => {
     const [open, setOpen] = useState(false);
     const [month, setMonth] = useState<Date>(toDate(value) ?? new Date());
-    const [coords, setCoords] = useState<PopoverCoords>({ top: 0, left: 0, width: CALENDAR_MIN_WIDTH });
+    const [coords, setCoords] = useState<PopoverCoords>({ top: 0, left: 0, width: 280 });
     const containerRef = useRef<HTMLDivElement>(null);
     const popoverRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
@@ -96,16 +101,16 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
         if (!el) return;
         const r = el.getBoundingClientRect();
         const gap = 4;
-        const viewportPad = 8;
-        const popoverWidth = Math.max(CALENDAR_MIN_WIDTH, r.width);
+        const size = calendarSize();
+        const popoverWidth = Math.max(size.minWidth, r.width);
         const belowTop = r.bottom + gap;
-        const spaceBelow = window.innerHeight - belowTop - viewportPad;
-        const spaceAbove = r.top - viewportPad;
-        const preferBelow = spaceBelow >= Math.min(CALENDAR_ESTIMATED_HEIGHT, spaceAbove);
-        const top = preferBelow ? belowTop : Math.max(viewportPad, r.top - gap - CALENDAR_ESTIMATED_HEIGHT);
+        const spaceBelow = window.innerHeight - belowTop - VIEWPORT_PAD;
+        const spaceAbove = r.top - VIEWPORT_PAD;
+        const preferBelow = spaceBelow >= Math.min(size.height, spaceAbove);
+        const top = preferBelow ? belowTop : Math.max(VIEWPORT_PAD, r.top - gap - size.height);
         let left = r.left;
-        if (left + popoverWidth > window.innerWidth - viewportPad) {
-            left = Math.max(viewportPad, window.innerWidth - viewportPad - popoverWidth);
+        if (left + popoverWidth > window.innerWidth - VIEWPORT_PAD) {
+            left = Math.max(VIEWPORT_PAD, window.innerWidth - VIEWPORT_PAD - popoverWidth);
         }
         setCoords({ top, left, width: popoverWidth });
     }, []);
@@ -154,11 +159,9 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
         }
     }, [value]);
 
-    const handleSelect = (d: Date | undefined) => {
-        if (d) {
-            onChange(toYYYYMMDD(d));
-            setOpen(false);
-        }
+    const handleSelect = (d: Date) => {
+        onChange(toYYYYMMDD(d));
+        setOpen(false);
     };
 
     const isFormVariant = variant === "form";
@@ -279,6 +282,7 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
 
                         <DayPicker
                             mode="single"
+                            required
                             selected={selectedDate}
                             onSelect={handleSelect}
                             month={month}
@@ -299,11 +303,11 @@ export const DatePickerButton: React.FC<DatePickerButtonProps> = ({
                                 month_grid: "w-full border-collapse",
                                 weekdays: "flex w-full",
                                 weekday:
-                                    "flex min-h-touch min-w-touch flex-1 items-center justify-center text-[0.7rem] font-medium uppercase tracking-wide text-muted-foreground sm:h-9 sm:min-h-0 sm:w-9 sm:min-w-0",
+                                    "flex min-h-touch min-w-0 flex-1 items-center justify-center text-[0.7rem] font-medium uppercase tracking-wide text-muted-foreground sm:h-9 sm:min-h-0 sm:w-9",
                                 week: "mt-1 flex w-full",
-                                day: "relative flex min-h-touch min-w-touch flex-1 items-center justify-center p-0 text-sm sm:h-9 sm:min-h-0 sm:w-9 sm:min-w-0",
+                                day: "relative flex min-h-touch min-w-0 flex-1 items-center justify-center p-0 text-sm sm:h-9 sm:min-h-0 sm:w-9",
                                 day_button: cn(
-                                    "inline-flex min-h-touch min-w-touch items-center justify-center rounded-md p-0 font-normal sm:h-9 sm:min-h-0 sm:w-9 sm:min-w-0",
+                                    "inline-flex min-h-touch w-full min-w-0 items-center justify-center rounded-md p-0 font-normal sm:h-9 sm:min-h-0 sm:w-9",
                                     "transition-colors hover:bg-primary/10 hover:text-primary",
                                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                                 ),
