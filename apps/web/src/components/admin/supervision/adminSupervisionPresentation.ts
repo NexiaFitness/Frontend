@@ -7,10 +7,6 @@
  */
 
 import { resolveTrainingPlanDisplayBadge } from "@nexia/shared";
-import {
-    TRAINING_SESSION_STATUS_LABELS,
-    type TrainingSessionStatus,
-} from "@nexia/shared/types/trainingSessions";
 import { cn } from "@/lib/utils";
 import {
     PLATFORM_PAGE_HEADER,
@@ -230,11 +226,6 @@ export function formatSessionDate(iso: string | null | undefined): string {
 export function formatPlanName(name: string | null | undefined): string {
     const trimmed = name?.trim();
     return trimmed ? trimmed : ADMIN_SUP_COPY.planUnavailable;
-}
-
-export function formatSessionStatus(status: string | null | undefined): string {
-    if (!status) return "—";
-    return TRAINING_SESSION_STATUS_LABELS[status as TrainingSessionStatus] ?? status;
 }
 
 export function formatPlanStatus(

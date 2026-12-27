@@ -298,7 +298,7 @@ export const SessionContextStrip: React.FC<SessionContextStripProps> = ({
         recommendations?.has_active_plan,
         trainingPlanId != null,
     );
-    const daySub = rec ? dayPlanSourceLabel(rec) : "El motor no devuelve plan para este día";
+    const daySub = rec ? dayPlanSourceLabel(rec) : "El plan no marca nada para este día";
 
     // --- zona 3: estado --------------------------------------------------
     const lastPre = latestAnalysis?.pre_fatigue_level ?? null;

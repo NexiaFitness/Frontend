@@ -62,7 +62,7 @@ export const SESSION_EDITOR_COPY = {
     intensity: "Intensidad",
     loadFromBlock: "La que marca el bloque",
     loadFromProfile: "Según el perfil del cliente",
-    loadNotSaved: "Sin fijar. Se guarda si la mueves",
+    loadNotSaved: "Sugerencia: no se guarda hasta que la muevas",
     qualities: "Cualidades del bloque",
     qualitiesHint:
         "Prioridad de cada cualidad en esta fase. No es un reparto automático de series ni de ejercicios.",

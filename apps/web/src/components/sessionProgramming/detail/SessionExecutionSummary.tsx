@@ -14,6 +14,7 @@ import {
 } from "@nexia/shared/utils/trainer/formatSetExecutionDisplay";
 import { LoadingSpinner } from "@/components/ui/feedback";
 import { Badge } from "@/components/ui/Badge";
+import { formatLiftedKg } from "./detailFormatters";
 
 export interface SessionExecutionSummaryProps {
     sessionId: number;
@@ -61,11 +62,13 @@ export const SessionExecutionSummary: React.FC<SessionExecutionSummaryProps> = (
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-2">
                     <Activity className="size-5 text-primary" aria-hidden />
-                    <h2 className="text-lg font-semibold text-foreground">Ejecución real</h2>
+                    <h2 className="text-lg font-semibold text-foreground">Lo que hizo el atleta</h2>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="outline">{data.tonnage_kg} kg tonnage</Badge>
-                    <Badge variant="outline">{data.executions_count} series</Badge>
+                    <Badge variant="outline">{formatLiftedKg(data.tonnage_kg)}</Badge>
+                    <Badge variant="outline">
+                        {data.executions_count === 1 ? "1 serie" : `${data.executions_count} series`}
+                    </Badge>
                     {data.rpe_adherence_pct != null && (
                         <Badge variant="outline">
                             RPE en objetivo: {data.rpe_adherence_pct.toFixed(0)}%
@@ -112,9 +115,10 @@ export const SessionExecutionSummary: React.FC<SessionExecutionSummaryProps> = (
                             )}
                         </div>
                         <ul className="divide-y divide-border/50 rounded-md border border-border/40 bg-card">
-                            {exercise.executions.map((row) => (
+                            {exercise.executions.map((row, index) => (
+                                // Las pendientes llegan todas con id 0: su sitio en la lista las distingue.
                                 <li
-                                    key={row.id}
+                                    key={row.id > 0 ? row.id : `pending-${index}`}
                                     className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 min-h-12"
                                 >
                                     <span className="text-xs font-medium text-muted-foreground">
@@ -129,7 +133,7 @@ export const SessionExecutionSummary: React.FC<SessionExecutionSummaryProps> = (
                         <Link
                             to={`/dashboard/clients/${clientId}?tab=progress&subtab=performance&historyExercise=${exercise.exercise_id}`}
                             state={returnToStateFromView(location)}
-                            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                            className="mt-2 inline-flex min-h-11 items-center gap-1 text-xs font-medium text-primary hover:underline"
                         >
                             Ver historial de este ejercicio
                             <ChevronRight className="size-3.5" aria-hidden />

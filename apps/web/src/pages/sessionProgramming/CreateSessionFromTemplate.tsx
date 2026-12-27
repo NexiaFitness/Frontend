@@ -195,7 +195,7 @@ export const CreateSessionFromTemplate: React.FC = () => {
             const sessionDateStr = formData.sessionDate;
             setTimeout(() => {
                 if (clientId) {
-                    const monthParam = sessionDateStr ? `&month=${sessionDateStr.slice(0, 7)}` : "";
+                    const monthParam = sessionDateStr ? `&month=${sessionDateStr}` : "";
                     openClientFile(
                         navigate,
                         location,

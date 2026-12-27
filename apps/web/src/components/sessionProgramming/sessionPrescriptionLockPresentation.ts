@@ -11,7 +11,7 @@
 export const SESSION_PRESCRIPTION_LOCKED_TITLE = "No se puede editar";
 
 export const SESSION_PRESCRIPTION_LOCKED_BODY =
-    "El atleta ya ejecutó esta sesión o hay registros. Las correcciones van en las sesiones que aún no se han entrenado.";
+    "El atleta ya ha registrado trabajo en esta sesión. Haz los cambios en las próximas.";
 
 export const SESSION_PRESCRIPTION_LOCKED_FOOTER_CLASS =
     "max-w-[18rem] text-left text-xs leading-snug text-muted-foreground";

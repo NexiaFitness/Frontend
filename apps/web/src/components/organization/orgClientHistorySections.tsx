@@ -8,7 +8,7 @@
  */
 
 import React from "react";
-import type { OrgClientHistory } from "@nexia/shared";
+import { trainingSessionStatusLabel, type OrgClientHistory } from "@nexia/shared";
 import type { OrgClientAppointmentsState } from "@/hooks/organization/useOrgClientAppointments";
 import { CLIENT_APPOINTMENTS_EMPTY, CLIENT_APPOINTMENTS_TITLE, clientAppointmentsTitle } from "./appointmentHandoverCopy";
 import { OrgClientAppointments } from "./OrgClientAppointments";
@@ -34,7 +34,6 @@ import {
     ORG_CLIENT_HISTORY_WEEKS,
     ORG_CLIENT_HISTORY_WEEKS_HINT,
     orgClientHistoryCount,
-    orgClientHistorySessionStatus,
 } from "./orgClientHistoryPresentation";
 
 export interface OrgClientHistorySectionModel {
@@ -110,7 +109,7 @@ function upcomingSection({ upcoming_sessions: sessions }: OrgClientHistory): Org
                     {sessions.map((session, index) => (
                         <OrgClientHistoryRow
                             key={`${session.session_on}-${session.kind}-${index}`}
-                            note={orgClientHistorySessionStatus(session.status)}
+                            note={trainingSessionStatusLabel(session)}
                         >
                             {`${orgClientHistoryEventDate(session.session_on)} · ${session.kind === "training" ? "Entreno" : "Sesión"}`}
                         </OrgClientHistoryRow>

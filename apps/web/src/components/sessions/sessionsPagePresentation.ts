@@ -36,7 +36,6 @@ import {
     TRAINING_PLANS_TABS_SEARCH_WRAP,
 } from "@/components/trainingPlans/templateLibraryPresentation";
 import {
-    resolveSessionCardStatusTone,
     SESSION_CARD_ICON_BTN_EDIT,
 } from "@/components/trainingSessions/sessionCardPresentation";
 
@@ -113,26 +112,6 @@ export const SESSIONS_PAGE_TYPE_BADGE: Record<string, string> = {
     technique: cn(SESSIONS_PAGE_META_BADGE, "border-primary/25 bg-primary/8 text-primary/90"),
     assessment: cn(SESSIONS_PAGE_META_BADGE, "border-border/60 bg-muted/30 text-muted-foreground"),
 };
-
-export const SESSIONS_PAGE_STATUS_LABEL: Record<string, string> = {
-    planned: "Planificada",
-    completed: "Completada",
-    cancelled: "Cancelada",
-    modified: "Modificada",
-    in_progress: "En curso",
-    skipped: "Saltada",
-    archived: "Archivada",
-};
-
-export function sessionsPageStatusBadgeClass(status: string): string {
-    const tone = resolveSessionCardStatusTone(status);
-    return cn(SESSIONS_PAGE_META_BADGE, "normal-case tracking-normal", tone.badge);
-}
-
-export function sessionsPageStatusLabel(status: string): string {
-    const tone = resolveSessionCardStatusTone(status);
-    return SESSIONS_PAGE_STATUS_LABEL[status] ?? tone.label ?? status;
-}
 
 export const SESSIONS_PAGE_EDIT_BTN = SESSION_CARD_ICON_BTN_EDIT;
 

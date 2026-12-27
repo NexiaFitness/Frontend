@@ -10,7 +10,6 @@ import React, { useCallback, useMemo, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import {
     Calendar,
-    CheckCircle,
     ChevronRight,
     Clock,
     Copy,
@@ -24,6 +23,8 @@ import { Button } from "@/components/ui/buttons";
 import { LoadingSpinner, Alert } from "@/components/ui/feedback";
 import { ResourceQueryState } from "@/components/ui/feedback/ResourceQueryState";
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
+import { TrainingSessionStatusBadge } from "@/components/sessions/TrainingSessionStatusBadge";
+import { ClientAvatar } from "@/components/ui/avatar";
 import { TrainingSessionDeleteConfirmModal } from "@/components/sessions/TrainingSessionDeleteConfirmModal";
 import { DashboardFixedFooter } from "@/components/dashboard/shared";
 import { PLATFORM_DASHBOARD_FOOTER_ROW } from "@/components/ui/forms/platformFormPresentation";
@@ -33,12 +34,13 @@ import {
     useGetSessionExecutionSummaryQuery,
     useDeleteTrainingSessionMutation,
 } from "@nexia/shared/api/trainingSessionsApi";
-import { displaySessionTitle, formatCalendarDate, formatCalendarDateLong, labelSessionType, mergeSessionStructureWithExecutionSummary } from "@nexia/shared";
+import { displaySessionTitle, formatCalendarDateLong, labelSessionType, mergeSessionStructureWithExecutionSummary } from "@nexia/shared";
 import { useGetTrainingPlanQuery } from "@nexia/shared/api/trainingPlansApi";
 import { useGetClientQuery } from "@nexia/shared/api/clientsApi";
 import { useSessionStructureView } from "@nexia/shared/hooks/sessionProgramming";
 import { cn } from "@/lib/utils";
 import {
+    SessionAthleteFeedback,
     SessionBlockDetail,
     SessionContextStrip,
     SessionAlertsPanel,
@@ -46,8 +48,6 @@ import {
     SessionTimedAthleteResultsPanel,
 } from "@/components/sessionProgramming/detail";
 import {
-    SESSION_DETAIL_AVATAR,
-    SESSION_DETAIL_AVATAR_INNER,
     SESSION_DETAIL_BADGE_ROW,
     SESSION_DETAIL_BODY,
     SESSION_DETAIL_CLIENT,
@@ -71,23 +71,6 @@ import { useReplicateSessionFlow } from "@/components/sessions/useReplicateSessi
 import { ReplicateSessionModal } from "@/components/sessions/ReplicateSessionModal";
 import { ReplicateSessionConflictModal } from "@/components/sessions/ReplicateSessionConflictModal";
 import { SessionPrescriptionEditAction } from "@/components/sessionProgramming/SessionPrescriptionEditAction";
-const STATUS_LABELS: Record<string, string> = {
-    planned: "Planificada",
-    completed: "Completada",
-    cancelled: "Cancelada",
-    skipped: "Cancelada",
-    modified: "Planificada",
-    in_progress: "Planificada",
-};
-
-const STATUS_BADGE_VARIANT: Record<string, BadgeVariant> = {
-    planned: "subtle",
-    completed: "subtle-success",
-    cancelled: "subtle-destructive",
-    skipped: "subtle-destructive",
-    modified: "subtle",
-    in_progress: "subtle",
-};
 
 const TYPE_BADGE_VARIANT: Record<string, BadgeVariant> = {
     strength: "subtle",
@@ -95,14 +78,6 @@ const TYPE_BADGE_VARIANT: Record<string, BadgeVariant> = {
     technique: "subtle",
     assessment: "subtle-secondary",
 };
-
-function getInitials(fullName: string): string {
-    const parts = fullName.trim().split(/\s+/).filter(Boolean);
-    if (parts.length === 0) return "—";
-    const first = parts[0]?.[0] ?? "";
-    const last = parts.length > 1 ? parts[parts.length - 1]?.[0] ?? "" : "";
-    return `${first}${last}`.toUpperCase();
-}
 
 const DEFAULT_BACK_TO_SESSIONS = "/dashboard/sessions";
 
@@ -213,8 +188,6 @@ export const SessionDetail: React.FC = () => {
         );
     }
 
-    const statusLabel = STATUS_LABELS[session.status] || "Planificada";
-    const statusVariant: BadgeVariant = STATUS_BADGE_VARIANT[session.status] ?? "subtle";
     const sessionTypeKey = String(session.session_type || "").toLowerCase();
     const typeLabel = labelSessionType(session.session_type);
     const typeVariant: BadgeVariant = TYPE_BADGE_VARIANT[sessionTypeKey] ?? "subtle-secondary";
@@ -234,16 +207,20 @@ export const SessionDetail: React.FC = () => {
             <div className={SESSION_DETAIL_MOBILE_BLOCK}>
             <div className={SESSION_DETAIL_HEADER}>
                 <div className={SESSION_DETAIL_IDENTITY}>
-                    <span className={SESSION_DETAIL_AVATAR}>
-                        <span className={SESSION_DETAIL_AVATAR_INNER}>
-                            {getInitials(clientName)}
-                        </span>
-                    </span>
+                    <ClientAvatar
+                        clientId={session.client_id ?? 0}
+                        nombre={client?.nombre}
+                        apellidos={client?.apellidos}
+                        size="lg"
+                    />
                     <div className={SESSION_DETAIL_BODY}>
                         <div className={SESSION_DETAIL_TITLE_GROUP}>
                             <h1 className={SESSION_DETAIL_TITLE}>{sessionTitle}</h1>
                             <div className={SESSION_DETAIL_BADGE_ROW}>
-                                <Badge variant={statusVariant}>{statusLabel}</Badge>
+                                <TrainingSessionStatusBadge
+                                    session={session}
+                                    hasAthleteRecords={executionSummary?.has_athlete_records}
+                                />
                                 <Badge variant={typeVariant}>{typeLabel}</Badge>
                             </div>
                         </div>
@@ -299,6 +276,8 @@ export const SessionDetail: React.FC = () => {
                     sessionId={session.id}
                 />
             ) : null}
+
+            <SessionAthleteFeedback sessionId={session.id} />
 
             {showExecutionSummary && session.client_id ? (
                 <SessionExecutionSummary
@@ -364,28 +343,6 @@ export const SessionDetail: React.FC = () => {
                 outcome={replicateFlow.conflictOutcome}
                 isLoading={replicateFlow.isReplicating}
             />
-
-            {session.status === "completed" && session.notes && (
-                <div className="rounded-xl bg-card p-5">
-                    <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                        <CheckCircle className="h-4 w-4 text-[hsl(var(--success))]" aria-hidden />
-                        Feedback post-sesión
-                    </h3>
-                    <div className="space-y-2 text-sm">
-                        <div className="flex gap-6">
-                            <p>
-                                <span className="text-muted-foreground">RPE percibido: </span>
-                                {session.actual_intensity ?? "—"}/10
-                            </p>
-                            <p>
-                                <span className="text-muted-foreground">Fecha: </span>
-                                {formatCalendarDate(session.updated_at?.slice(0, 10))}
-                            </p>
-                        </div>
-                        <p className="text-muted-foreground">{session.notes}</p>
-                    </div>
-                </div>
-            )}
 
             <DashboardFixedFooter>
                 <div className={PLATFORM_DASHBOARD_FOOTER_ROW}>

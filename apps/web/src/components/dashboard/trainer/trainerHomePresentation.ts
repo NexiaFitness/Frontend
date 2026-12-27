@@ -266,18 +266,6 @@ export const TRAINER_HOME_TIME_NONE = "text-xs font-medium";
 
 export type TrainerHomeTone = "primary" | "success" | "neutral";
 
-/** Sesión de entrenamiento. El nombre del estado de una cita sale de scheduledSessionPresentation. */
-const TRAINING_STATUS_LABEL: Record<string, string> = {
-    planned: "Planificada",
-    completed: "Completada",
-    skipped: "Saltada",
-    modified: "Modificada",
-};
-
-export function trainerHomeTrainingStatusLabel(status: string): string {
-    return TRAINING_STATUS_LABEL[status] ?? status;
-}
-
 const STATUS_TONE: Record<string, TrainerHomeTone> = {
     scheduled: "primary",
     confirmed: "success",

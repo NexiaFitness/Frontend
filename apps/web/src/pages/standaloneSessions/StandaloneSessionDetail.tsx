@@ -19,8 +19,6 @@ import { Calendar, Clock, Timer } from "lucide-react";
 import { Button } from "@/components/ui/buttons";
 import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
 import {
-    SESSION_DETAIL_AVATAR,
-    SESSION_DETAIL_AVATAR_INNER,
     SESSION_DETAIL_BADGE_ROW,
     SESSION_DETAIL_BODY,
     SESSION_DETAIL_CLIENT,
@@ -56,28 +54,12 @@ import { SessionDetailExerciseCard } from "@/components/sessionProgramming";
 import { StandaloneSessionLoadSummary } from "@/components/standaloneSessions/StandaloneSessionLoadSummary";
 import { StandaloneSessionClientFeedbackPanel } from "@/components/standaloneSessions/StandaloneSessionClientFeedbackPanel";
 import { StandaloneSessionPrescriptionActions } from "./StandaloneSessionPrescriptionActions";
+import { TrainingSessionStatusBadge } from "@/components/sessions/TrainingSessionStatusBadge";
+import { ClientAvatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { navigateAfterSessionDelete, navigateDashboardBack, readSafeReturnTo } from "@/lib/sessionDetailNavigation";
 
 const DEFAULT_STANDALONE_BACK = "/dashboard/sessions";
-
-const STATUS_LABELS: Record<string, string> = {
-    planned: "Planificada",
-    completed: "Completada",
-    cancelled: "Cancelada",
-    skipped: "Saltada",
-    in_progress: "En curso",
-    modified: "Modificada",
-    archived: "Archivada",
-};
-
-const STATUS_STYLES: Record<string, string> = {
-    planned: "bg-primary/15 text-primary",
-    completed: "bg-[hsl(var(--success))]/15 text-[hsl(var(--success))]",
-    cancelled: "bg-destructive/15 text-destructive",
-    skipped: "bg-destructive/15 text-destructive",
-    in_progress: "bg-primary/15 text-primary",
-};
 
 const TYPE_STYLES: Record<string, string> = {
     strength: "bg-primary/20 text-primary",
@@ -85,14 +67,6 @@ const TYPE_STYLES: Record<string, string> = {
     technique: "bg-info/20 text-info",
     assessment: "bg-[hsl(270,60%,60%)]/20 text-[hsl(270,60%,60%)]",
 };
-
-function getInitials(fullName: string): string {
-    const parts = fullName.trim().split(/\s+/).filter(Boolean);
-    if (parts.length === 0) return "--";
-    const first = parts[0]?.[0] ?? "";
-    const last = parts.length > 1 ? parts[parts.length - 1]?.[0] ?? "" : "";
-    return `${first}${last}`.toUpperCase();
-}
 
 function formatLongDate(dateStr: string | null | undefined): string {
     if (!dateStr) return "Sin fecha";
@@ -235,8 +209,6 @@ export const StandaloneSessionDetail: React.FC = () => {
         );
     }
 
-    const statusLabel = STATUS_LABELS[session.status] || "Planificada";
-    const statusStyle = STATUS_STYLES[session.status] || "bg-primary/15 text-primary";
     const sessionTypeKey = String(session.session_type || "").toLowerCase();
     const typeLabel = labelSessionType(session.session_type);
     const typeStyle = TYPE_STYLES[sessionTypeKey] || "bg-primary/20 text-primary";
@@ -248,23 +220,17 @@ export const StandaloneSessionDetail: React.FC = () => {
             <div className={SESSION_DETAIL_MOBILE_BLOCK}>
             <div className={SESSION_DETAIL_HEADER}>
                 <div className={SESSION_DETAIL_IDENTITY}>
-                    <span className={SESSION_DETAIL_AVATAR}>
-                        <span className={SESSION_DETAIL_AVATAR_INNER}>
-                            {getInitials(clientName)}
-                        </span>
-                    </span>
+                    <ClientAvatar
+                        clientId={session.client_id ?? 0}
+                        nombre={client?.nombre}
+                        apellidos={client?.apellidos}
+                        size="lg"
+                    />
                     <div className={SESSION_DETAIL_BODY}>
                         <div className={SESSION_DETAIL_TITLE_GROUP}>
                             <h1 className={SESSION_DETAIL_TITLE}>{sessionTitle}</h1>
                             <div className={SESSION_DETAIL_BADGE_ROW}>
-                                <Badge
-                                    className={cn(
-                                        "inline-flex items-center rounded-full border-0 px-2.5 py-0.5 text-xs font-semibold",
-                                        statusStyle
-                                    )}
-                                >
-                                    {statusLabel}
-                                </Badge>
+                                <TrainingSessionStatusBadge session={session} />
                                 <Badge
                                     className={cn(
                                         "inline-flex items-center rounded-full border-0 px-2.5 py-0.5 text-xs font-semibold",

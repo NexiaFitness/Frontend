@@ -13,7 +13,7 @@ export const STRUCTURE_DRIFT_CALLOUT_SHELL = cn(
     "relative p-4 pt-5",
 );
 
-export const STRUCTURE_DRIFT_CALLOUT_TITLE = "Deriva estructura ↔ sesiones";
+export const STRUCTURE_DRIFT_CALLOUT_TITLE = "Sesiones en días sin entreno";
 
 export const STRUCTURE_DRIFT_CALLOUT_BODY = STRUCTURE_DRIFT_WARNING_COPY;
 
@@ -27,21 +27,21 @@ export const STRUCTURE_DRIFT_BADGE_CLASS =
 
 export function formatStructureDriftBadgeLabel(count: number): string {
     if (count <= 0) return "";
-    return count === 1 ? "1 deriva" : `${count} derivas`;
+    return count === 1 ? "1 fuera de día" : `${count} fuera de día`;
 }
 
 export function structureDriftBadgeAriaLabel(count: number): string {
     if (count <= 0) return "";
     return count === 1
-        ? "1 sesión planificada con deriva de estructura"
-        : `${count} sesiones planificadas con deriva de estructura`;
+        ? "1 sesión planificada en un día sin entreno"
+        : `${count} sesiones planificadas en días sin entreno`;
 }
 
 export function buildEditSessionPath(sessionId: number): string {
     return `/dashboard/session-programming/edit-session/${sessionId}`;
 }
 
-export const STRUCTURE_DRIFT_EDIT_BANNER_TITLE = "Deriva de estructura semanal";
+export const STRUCTURE_DRIFT_EDIT_BANNER_TITLE = "Este día no tiene entreno en el bloque";
 
 export const STRUCTURE_DRIFT_EDIT_BANNER_BODY =
-    "Esta sesión está planificada en un día que ya no tiene entreno en la semana tipo del bloque. Puedes editarla o replanificar; las sesiones completadas no se marcan como error.";
+    "La semana tipo del bloque no tiene patrones este día. Puedes seguir así, cambiar la fecha o añadir el día a la semana tipo.";

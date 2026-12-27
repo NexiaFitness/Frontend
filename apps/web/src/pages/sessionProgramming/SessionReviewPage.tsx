@@ -17,7 +17,6 @@ import { trainingSessionsApi } from "@nexia/shared/api/trainingSessionsApi";
 import {
     CalendarPlus,
     AlertTriangle,
-    CheckCircle2,
     Copy,
     Eye,
     Trash2,
@@ -32,11 +31,17 @@ import {
 import { useGetPhysicalQualitiesQuery } from "@nexia/shared/api/catalogsApi";
 import { useGetPeriodBlocksQuery } from "@nexia/shared/api/periodBlocksApi";
 import { useGetWeeklyStructureQuery } from "@nexia/shared/api/weeklyStructureApi";
-import { displaySessionTitle, formatCalendarDate, formatClientIdentityLine, labelSessionType, resolveNextSessionScheduleDate } from "@nexia/shared";
+import {
+    displaySessionTitle,
+    formatCalendarDate,
+    formatClientIdentityLine,
+    hasConfiguredTrainingDays,
+    labelSessionType,
+    resolveNextSessionScheduleDate,
+} from "@nexia/shared";
 import { useValidateSessionMutation } from "@nexia/shared/api/sessionValidationApi";
 import { useGetClientQuery } from "@nexia/shared/api/clientsApi";
-import { TRAINING_SESSION_STATUS_LABELS } from "@nexia/shared/types/trainingSessions";
-import type { TrainingSessionStatus } from "@nexia/shared/types/trainingSessions";
+import { TrainingSessionStatusBadge } from "@/components/sessions/TrainingSessionStatusBadge";
 
 import { Button } from "@/components/ui/buttons";
 import { LoadingSpinner, Alert, useToast } from "@/components/ui/feedback";
@@ -76,6 +81,7 @@ import {
     SESSION_REVIEW_ALERT_PANEL,
     SESSION_REVIEW_BLOCK_SCHEDULE_COMPLETE_CHIP,
     SESSION_REVIEW_BLOCK_SCHEDULE_COMPLETE_COPY,
+    SESSION_REVIEW_NO_WEEKLY_STRUCTURE_COPY,
     SESSION_REVIEW_CLIENT_META,
     SESSION_REVIEW_FOOTER_MGMT,
     SESSION_REVIEW_FOOTER_ROW,
@@ -92,7 +98,6 @@ import {
     SESSION_REVIEW_NOTES_SHELL,
     SESSION_REVIEW_PAGE,
     SESSION_REVIEW_STACK,
-    SESSION_REVIEW_STATUS_BADGE,
     SESSION_REVIEW_SUMMARY_BODY,
     SESSION_REVIEW_SUMMARY_CARD,
     SESSION_REVIEW_SUMMARY_HEADER,
@@ -100,7 +105,6 @@ import {
     SESSION_REVIEW_SUMMARY_TITLE,
     SESSION_REVIEW_TITLE,
     SESSION_REVIEW_TYPE_CHIP,
-    sessionReviewStatusBadgeClass,
 } from "@/components/sessionProgramming/sessionReviewPresentation";
 import { DurationMetric, LoadMetric } from "@/components/sessionProgramming/SessionReviewMetrics";
 
@@ -114,15 +118,14 @@ const SessionReviewHeader: React.FC<{
     };
     canScheduleNext: boolean;
     blockScheduleComplete: boolean;
+    lacksWeeklyStructure: boolean;
     onBack: () => void;
     onSchedule: () => void;
-}> = ({ session, canScheduleNext, blockScheduleComplete, onBack, onSchedule }) => {
+}> = ({ session, canScheduleNext, blockScheduleComplete, lacksWeeklyStructure, onBack, onSchedule }) => {
     const { data: client, isLoading: isLoadingClient } = useGetClientQuery(session.client_id, {
         skip: !session.client_id,
     });
 
-    const statusLabel =
-        TRAINING_SESSION_STATUS_LABELS[session.status as TrainingSessionStatus] ?? session.status;
     const sessionTitle = displaySessionTitle(session.session_name, session.session_date);
 
     return (
@@ -148,17 +151,7 @@ const SessionReviewHeader: React.FC<{
                                 {sessionTitle}
                             </h1>
                             <div className={SESSION_DETAIL_BADGE_ROW}>
-                                <span
-                                    className={cn(
-                                        SESSION_REVIEW_STATUS_BADGE,
-                                        sessionReviewStatusBadgeClass(session.status),
-                                    )}
-                                >
-                                    {session.status === "completed" ? (
-                                        <CheckCircle2 className="size-3.5" aria-hidden />
-                                    ) : null}
-                                    {statusLabel}
-                                </span>
+                                <TrainingSessionStatusBadge session={session} />
                             </div>
                         </div>
                         {client ? (
@@ -183,7 +176,9 @@ const SessionReviewHeader: React.FC<{
                             data-testid="session-review-block-schedule-complete"
                             role="status"
                         >
-                            {SESSION_REVIEW_BLOCK_SCHEDULE_COMPLETE_COPY}
+                            {lacksWeeklyStructure
+                                ? SESSION_REVIEW_NO_WEEKLY_STRUCTURE_COPY
+                                : SESSION_REVIEW_BLOCK_SCHEDULE_COMPLETE_COPY}
                         </p>
                     ) : null}
                 </div>
@@ -378,8 +373,10 @@ export const SessionReviewPage: React.FC = () => {
     }, [session?.session_date, activeBlock, weeklyStructure?.weeks, blockSessions]);
 
     const canScheduleNext = nextScheduleDate != null;
+    const lacksWeeklyStructure =
+        weeklyStructure != null && !hasConfiguredTrainingDays(weeklyStructure.weeks);
     const blockScheduleComplete =
-        !!session?.session_date && !!activeBlock && nextScheduleDate == null;
+        !!session?.session_date && !!activeBlock && weeklyStructure != null && nextScheduleDate == null;
 
     const [validateSession, { isLoading: isValidating, data: validationData, error: validationError }] =
         useValidateSessionMutation();
@@ -497,6 +494,7 @@ export const SessionReviewPage: React.FC = () => {
                     session={session}
                     canScheduleNext={canScheduleNext}
                     blockScheduleComplete={blockScheduleComplete}
+                    lacksWeeklyStructure={lacksWeeklyStructure}
                     onBack={handleBack}
                     onSchedule={handleSchedule}
                 />

@@ -9,7 +9,14 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { returnToStateFromView } from "@/lib/sessionDetailNavigation";
 import type { PlanTrainingSession } from "@nexia/shared";
 import { useGetSessionCoherenceQuery } from "@nexia/shared/api/trainingSessionsApi";
-import { displaySessionTitle, isSessionDeletable, labelSessionType } from "@nexia/shared";
+import {
+    displaySessionTitle,
+    isSessionDeletable,
+    labelSessionType,
+    resolveTrainingSessionStatus,
+    trainingSessionStatusLabel,
+} from "@nexia/shared";
+import { TRAINING_SESSION_STATUS_TONE } from "@/components/sessions/trainingSessionStatusPresentation";
 import type { SessionCoherence } from "@nexia/shared/types/trainingSessions";
 import {
     buildCoherencePhaseChipViewModel,
@@ -35,11 +42,9 @@ import type { SessionListItem } from "@nexia/shared/types/standaloneSessions";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/buttons";
 import {
-    resolveSessionCardStatusTone,
     SESSION_CARD_COHERENCE_CHIP,
     SESSION_CARD_BODY_LIST_CLASS,
     SESSION_CARD_CARGA_STACK_CLASS,
-    SESSION_CARD_DEFAULT_STATUS,
     SESSION_CARD_FOOTER_PIN_CLASS,
     SESSION_CARD_PREFOOTER_CLASS,
     SESSION_CARD_MAIN_STACK_CLASS,
@@ -153,9 +158,7 @@ export const SessionCard: React.FC<SessionCardProps> = ({
     const inlineCoherence = sessionCoherenceFromSession(session);
     const showPhaseChip = !isStandalone && session.id > 0;
 
-    const statusTone = resolveSessionCardStatusTone(
-        session.status || SESSION_CARD_DEFAULT_STATUS,
-    );
+    const statusTone = TRAINING_SESSION_STATUS_TONE[resolveTrainingSessionStatus(session)];
 
     const dateLabel = session.session_date
         ? parseLocalDateLabel(session.session_date)
@@ -176,7 +179,7 @@ export const SessionCard: React.FC<SessionCardProps> = ({
     const durationBadge =
         session.planned_duration != null
             ? `${session.planned_duration} min`
-            : statusTone.label;
+            : trainingSessionStatusLabel(session);
 
     const hasCarga = plannedVolume != null || plannedIntensity != null;
     const showFooter = !!(onViewDetail || onReplicate);

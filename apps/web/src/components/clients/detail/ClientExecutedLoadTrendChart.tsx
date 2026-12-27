@@ -36,9 +36,9 @@ const CHART_TOOLTIP_STYLE: React.CSSProperties = {
 };
 
 const PERIOD_TITLES = {
-    weekly: "Tonnage semanal ejecutado",
-    monthly: "Tonnage mensual ejecutado",
-    annual: "Tonnage anual ejecutado",
+    weekly: "Kilos levantados por semana",
+    monthly: "Kilos levantados por mes",
+    annual: "Kilos levantados por año",
 } as const;
 
 export type ClientExecutedLoadTrendChartProps = UseClientExecutedLoadTrendOptions;
@@ -79,7 +79,7 @@ export const ClientExecutedLoadTrendChart: React.FC<
                     {PERIOD_TITLES[period]}
                 </h3>
                 <Alert variant="error">
-                    No se pudo cargar el tonnage ejecutado. Intenta de nuevo.
+                    No se pudieron cargar los kilos levantados. Inténtalo de nuevo.
                 </Alert>
             </div>
         );
@@ -120,7 +120,7 @@ export const ClientExecutedLoadTrendChart: React.FC<
             {isEmpty ? (
                 <div className="flex min-h-[250px] w-full items-center justify-center rounded-lg border border-dashed border-border/50 bg-muted/10 px-4 text-center">
                     <p className="text-sm text-muted-foreground">
-                        Sin tonnage ejecutado en este periodo. Aparecerá cuando el atleta
+                        Sin kilos registrados en este periodo. Aparecerán cuando el atleta
                         registre series con peso en sesión.
                     </p>
                 </div>
@@ -159,13 +159,13 @@ export const ClientExecutedLoadTrendChart: React.FC<
                                     const sessions = item.payload?.sessions_count ?? 0;
                                     return [
                                         `${value.toLocaleString("es-ES")} kg · ${sessions} sesión${sessions === 1 ? "" : "es"}`,
-                                        "Tonnage",
+                                        "Levantado",
                                     ];
                                 }}
                             />
                             <Bar
                                 dataKey="tonnage_kg"
-                                name="Tonnage"
+                                name="Kilos levantados"
                                 fill="hsl(var(--primary))"
                                 radius={[4, 4, 0, 0]}
                                 maxBarSize={56}

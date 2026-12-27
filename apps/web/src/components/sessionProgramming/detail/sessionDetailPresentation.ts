@@ -9,6 +9,7 @@
  */
 
 import { cn } from "@/lib/utils";
+import { NEXIA_GLASS_CARD } from "@/components/ui/surface/glassSurfacePresentation";
 import { PLATFORM_PAGE_TITLE_H1 } from "@/components/ui/surface/platformPremiumPresentation";
 
 /** Bloque identidad + Volver (stack en estrecho). */
@@ -20,12 +21,6 @@ export const SESSION_DETAIL_HEADER = cn(
 );
 
 export const SESSION_DETAIL_IDENTITY = cn("flex min-w-0 flex-1 items-start gap-4");
-
-export const SESSION_DETAIL_AVATAR =
-    "relative flex h-14 w-14 shrink-0 overflow-hidden rounded-full";
-
-export const SESSION_DETAIL_AVATAR_INNER =
-    "flex h-full w-full items-center justify-center rounded-full bg-success/20 text-lg font-bold text-success";
 
 export const SESSION_DETAIL_BODY = "min-w-0 flex-1";
 
@@ -49,6 +44,12 @@ export const SESSION_DETAIL_META = cn(
 );
 
 export const SESSION_DETAIL_META_ITEM = "flex items-center gap-1.5";
+
+export const SESSION_DETAIL_FEEDBACK = cn(NEXIA_GLASS_CARD, "space-y-3 p-4 sm:p-5");
+
+export const SESSION_DETAIL_FEEDBACK_TITLE = "flex items-center gap-2 text-sm font-semibold";
+
+export const SESSION_DETAIL_FEEDBACK_RATINGS = "flex flex-wrap gap-x-6 gap-y-1 text-sm";
 
 /** Volver + acciones secundarias: columna en móvil, fila desde md. */
 export const SESSION_DETAIL_TOOLBAR = cn(

@@ -1,5 +1,20 @@
 # Changelog — @nexia/shared
 
+## 10.5.0 — 2026-12-27
+
+### Added
+
+- `resolveTrainingSessionStatus` y `trainingSessionStatusLabel`: un solo nombre para el estado de una sesión. Una planificada con registros del atleta es «Empezada».
+- `hasConfiguredTrainingDays`: el bloque tiene semana tipo.
+
+### Removed
+
+- `TRAINING_SESSION_STATUS_LABELS`. La sustituye `trainingSessionStatusLabel`.
+
+### Fixed
+
+- `listStructureDriftPlannedSessionIds` avisaba en bloques sin semana tipo.
+
 ## 10.4.1 — 2026-12-27
 
 ### Changed

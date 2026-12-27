@@ -9,10 +9,10 @@ import { getBlockCalendarWeekOrdinal } from "../utils/calendarWeekForBlock";
 const PLANNED_STATUSES = new Set(["planned", "modified", "in_progress"]);
 
 export const STRUCTURE_DRIFT_WARNING_COPY =
-    "La estructura semanal cambió: hay sesiones planificadas en días que ya no tienen entreno en el bloque. Revísalas; las sesiones completadas no se marcan como error.";
+    "La semana tipo del bloque no tiene entreno esos días. Cambia la fecha de las sesiones o añade el día a la semana tipo.";
 
 export const SESSION_OUTSIDE_PHASE_COPY =
-    "Esta sesión no está vinculada a ninguna fase del plan para esta fecha. Es válida en dominio; revisa la periodización si esperabas una fase concreta.";
+    "Esta sesión no pertenece a ningún bloque del plan en esta fecha. Se puede entrenar igual; revisa la planificación si esperabas un bloque.";
 
 export function isProgramSessionStatusEligibleForStructureDrift(
     status: string | null | undefined,
@@ -50,6 +50,11 @@ export function hasTrainingPatternsOnDate(
     return (day?.patterns.length ?? 0) > 0;
 }
 
+/** Un bloque sin semana tipo no tiene de qué desviarse. */
+export function hasConfiguredTrainingDays(weeklyStructureWeeks: WeeklyStructureWeek[]): boolean {
+    return weeklyStructureWeeks.some((week) => week.days.some((day) => day.patterns.length > 0));
+}
+
 export interface StructureDriftSessionInput {
     id: number;
     session_date: string | null;
@@ -63,6 +68,7 @@ export function listStructureDriftPlannedSessionIds(
     weeklyStructureWeeks: WeeklyStructureWeek[],
     todayYmd: string,
 ): number[] {
+    if (!hasConfiguredTrainingDays(weeklyStructureWeeks)) return [];
     const ids: number[] = [];
     for (const session of sessions) {
         const date = session.session_date;

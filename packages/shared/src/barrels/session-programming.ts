@@ -20,3 +20,4 @@ export * from "../sessionProgramming/sessionBriefMath";
 export * from "../sessionProgramming/constructorBlockInstance";
 export * from "../sessionProgramming/constructorBlockInstanceCoherence";
 export * from "../sessionProgramming/sessionPrescriptionLock";
+export * from "../sessionProgramming/trainingSessionStatus";

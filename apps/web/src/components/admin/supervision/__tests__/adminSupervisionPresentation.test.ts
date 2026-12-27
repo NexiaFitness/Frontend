@@ -3,13 +3,10 @@ import {
     formatPlanName,
     formatPlanStatus,
     formatSessionDate,
-    formatSessionStatus,
 } from "../adminSupervisionPresentation";
 
 describe("adminSupervisionPresentation", () => {
-    it("traduce estado de sesión y de plan al español", () => {
-        expect(formatSessionStatus("completed")).toBe("Completada");
-        expect(formatSessionStatus("planned")).toBe("Planificada");
+    it("traduce el estado del plan al español", () => {
         expect(formatPlanStatus("active")).toBe("Activo");
     });
 

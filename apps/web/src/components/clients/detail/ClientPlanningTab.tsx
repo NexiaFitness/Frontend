@@ -386,11 +386,11 @@ export const ClientPlanningTab: React.FC<ClientPlanningTabProps> = ({
                 <Alert
                     variant="warning"
                     className="text-sm"
-                    title="Estás viendo la periodización de un plan concreto (enlace o pestaña)."
+                    title="Este no es el plan activo"
                     description={
                         activePlan
-                            ? "Puede no ser el plan activo del cliente."
-                            : "No hay plan activo asignado."
+                            ? "El cliente tiene otro plan en marcha."
+                            : "El cliente no tiene ningún plan en marcha hoy."
                     }
                     action={
                         <Button

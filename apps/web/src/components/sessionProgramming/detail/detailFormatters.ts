@@ -38,6 +38,11 @@ export function formatEffort(
     }
 }
 
+/** Peso total movido: series × repeticiones × kilos. */
+export function formatLiftedKg(kg: number): string {
+    return `${kg.toLocaleString("es-ES", { maximumFractionDigits: 1 })} kg levantados`;
+}
+
 export function formatRest(seconds: number | null): string | null {
     if (seconds == null) return null;
     if (seconds <= 0) return "0s";

@@ -63,26 +63,9 @@ export const SESSION_REVIEW_HEADER_ACTIONS = cn(
 export const SESSION_REVIEW_SCHEDULE_NEXT_LABEL = "Programar siguiente";
 
 export const SESSION_REVIEW_BLOCK_SCHEDULE_COMPLETE_COPY =
-    "No hay más días de entreno programables en este bloque";
-
-export function sessionReviewStatusBadgeClass(status: string): string {
-    switch (status) {
-        case "completed":
-            return "border-success/30 bg-success/10 text-success";
-        case "planned":
-            return "border-primary/30 bg-primary/10 text-primary";
-        case "skipped":
-            return "border-destructive/30 bg-destructive/10 text-destructive";
-        case "modified":
-            return "border-warning/30 bg-warning/10 text-warning";
-        default:
-            return "border-border/60 bg-muted/30 text-muted-foreground";
-    }
-}
-
-export const SESSION_REVIEW_STATUS_BADGE = cn(
-    "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold",
-);
+    "No quedan días de entreno libres en este bloque";
+export const SESSION_REVIEW_NO_WEEKLY_STRUCTURE_COPY =
+    "Este bloque aún no tiene semana tipo: sin ella no hay siguiente día que proponer";
 
 export const SESSION_REVIEW_SUMMARY_CARD = cn(
     NEXIA_GLASS_CARD,

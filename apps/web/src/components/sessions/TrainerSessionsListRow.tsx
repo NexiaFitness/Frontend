@@ -7,6 +7,7 @@ import { Pencil } from "lucide-react";
 import type { SessionOut } from "@nexia/shared/types/sessions";
 import { displaySessionTitle, labelSessionType } from "@nexia/shared";
 import { ClientAvatar } from "@/components/ui/avatar";
+import { TrainingSessionStatusBadge } from "./TrainingSessionStatusBadge";
 import { Button } from "@/components/ui/buttons";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { cn } from "@/lib/utils";
@@ -22,8 +23,6 @@ import {
     SESSIONS_PAGE_LIST_ITEM_TITLE,
     SESSIONS_PAGE_META_BADGE,
     SESSIONS_PAGE_TYPE_BADGE,
-    sessionsPageStatusBadgeClass,
-    sessionsPageStatusLabel,
 } from "./sessionsPagePresentation";
 
 export interface TrainerSessionsListRowProps {
@@ -87,9 +86,7 @@ export const TrainerSessionsListRow: React.FC<TrainerSessionsListRowProps> = ({
                 >
                     {labelSessionType(session.session_type)}
                 </span>
-                <span className={sessionsPageStatusBadgeClass(session.status)}>
-                    {sessionsPageStatusLabel(session.status)}
-                </span>
+                <TrainingSessionStatusBadge session={session} />
                 <span className={SESSIONS_PAGE_LIST_ITEM_META}>
                     {session.exercises_count} ejerc.
                     {session.planned_duration != null ? ` · ${session.planned_duration} min` : ""}

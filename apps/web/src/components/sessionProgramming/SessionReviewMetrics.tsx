@@ -22,7 +22,7 @@ function formatDuration(min: number | null): string {
 
 function formatMetric(v: number | null): string {
     if (v == null) return "—";
-    return String(v);
+    return v.toLocaleString("es-ES", { maximumFractionDigits: 1 });
 }
 
 function TextMetric({

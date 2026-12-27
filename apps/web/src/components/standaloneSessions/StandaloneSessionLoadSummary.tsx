@@ -8,6 +8,7 @@ import { Activity } from "lucide-react";
 import type { StandaloneSessionExerciseOut } from "@nexia/shared/types/standaloneSessions";
 import { computeStandaloneSessionTonnage } from "@nexia/shared/utils/trainer/computeStandaloneSessionTonnage";
 import { Badge } from "@/components/ui/Badge";
+import { formatLiftedKg } from "@/components/sessionProgramming/detail/detailFormatters";
 
 export interface StandaloneSessionLoadSummaryProps {
     exercises: StandaloneSessionExerciseOut[];
@@ -30,7 +31,7 @@ export const StandaloneSessionLoadSummary: React.FC<
     if (summary.exercisesWithLoad === 0) {
         return (
             <div className="rounded-xl border border-dashed border-border/60 bg-muted/10 px-4 py-6 text-center text-sm text-muted-foreground">
-                Sin carga registrada (actual_sets × reps × peso) en esta sesión libre.
+                Esta sesión no tiene pesos registrados.
             </div>
         );
     }
@@ -45,7 +46,7 @@ export const StandaloneSessionLoadSummary: React.FC<
                     </h2>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="outline">{summary.tonnageKg} kg tonnage</Badge>
+                    <Badge variant="outline">{formatLiftedKg(summary.tonnageKg)}</Badge>
                     <Badge variant="outline">
                         {summary.exercisesWithLoad} ejercicio
                         {summary.exercisesWithLoad === 1 ? "" : "s"}
@@ -53,8 +54,7 @@ export const StandaloneSessionLoadSummary: React.FC<
                 </div>
             </div>
             <p className="text-xs text-muted-foreground">
-                Calculado desde datos legacy de la sesión libre (actual_sets × reps ×
-                peso). No incluye run atleta ni SetExecution.
+                Series × repeticiones × peso de cada ejercicio.
             </p>
             <ul className="space-y-2">
                 {summary.rows.map((row) => (

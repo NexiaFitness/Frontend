@@ -74,7 +74,6 @@ export type {
 export {
     SESSION_TYPE_LABELS,
     INTENSITY_LABELS,
-    TRAINING_SESSION_STATUS_LABELS,
     isSessionDeletable,
 } from "../types/trainingSessions";
 export type { SessionDeletableInput } from "../types/trainingSessions";

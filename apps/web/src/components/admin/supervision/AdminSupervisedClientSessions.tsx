@@ -12,7 +12,7 @@
  */
 
 import React from "react";
-import { displaySessionTitle } from "@nexia/shared";
+import { displaySessionTitle, trainingSessionStatusLabel } from "@nexia/shared";
 import { useSessionExercisesDisplay } from "@nexia/shared/hooks/sessionProgramming";
 import { Button } from "@/components/ui/buttons";
 import { Alert } from "@/components/ui/feedback";
@@ -43,7 +43,6 @@ import {
     ADMIN_SUP_TABLE_HEADER,
     ADMIN_SUP_TABLE_TITLE,
     formatSessionDate,
-    formatSessionStatus,
 } from "./adminSupervisionPresentation";
 import type { AdminSupervisedClientData } from "./useAdminSupervisedClient";
 
@@ -113,7 +112,7 @@ export const AdminSupervisedClientSessions: React.FC<AdminSupervisedClientSessio
                                 </span>
                                 <span className={ADMIN_SUP_META}>
                                     {formatSessionDate(session.session_date)} ·{" "}
-                                    {formatSessionStatus(session.status)}
+                                    {trainingSessionStatusLabel(session)}
                                 </span>
                             </button>
                         ))}
@@ -145,7 +144,7 @@ export const AdminSupervisedClientSessions: React.FC<AdminSupervisedClientSessio
                                         {formatSessionDate(
                                             data.sessionDetail.session_date
                                         )}{" "}
-                                        · {formatSessionStatus(data.sessionDetail.status)}
+                                        · {trainingSessionStatusLabel(data.sessionDetail)}
                                     </p>
                                     {data.sessionDetail.notes ? (
                                         <p className={ADMIN_SUP_SESSION_NOTES}>

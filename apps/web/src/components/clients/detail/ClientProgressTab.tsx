@@ -418,7 +418,7 @@ const ClientProgressTabComponent: React.FC<ClientProgressTabProps> = ({
     return (
         <div className="w-full space-y-8">
             <p className="text-sm text-muted-foreground">
-                Evolución corporal y rendimiento gym — tonnage, historial por ejercicio y PR
+                Evolución corporal, kilos levantados, historial por ejercicio y récords
             </p>
 
             {/* Sub-tab chips */}
@@ -822,7 +822,7 @@ const ClientProgressTabComponent: React.FC<ClientProgressTabProps> = ({
                 <div className="space-y-6">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                         <p className="text-sm text-muted-foreground max-w-xl">
-                            Volumen ejecutado (tonnage real) y, si el plan lo permite, carga
+                            Kilos levantados y, si el plan lo permite, carga
                             planificada (CID).
                         </p>
                         <MetricsPeriodSelector
@@ -922,7 +922,7 @@ const ClientProgressTabComponent: React.FC<ClientProgressTabProps> = ({
                             <div>
                                 <p>Sin datos de tendencia en el periodo seleccionado.</p>
                                 <p className="mt-1 text-xs text-muted-foreground/70">
-                                    El tonnage aparece cuando el atleta registra series; CID requiere
+                                    Los kilos levantados aparecen cuando el atleta registra series; CID requiere
                                     plan con volumen/intensidad.
                                 </p>
                             </div>

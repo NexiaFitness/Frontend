@@ -2,10 +2,6 @@
  * orgClientHistoryPresentation.ts — Textos de la ficha cliente empresa (F5).
  */
 
-import {
-    TRAINING_SESSION_STATUS_LABELS,
-    type TrainingSessionStatus,
-} from "@nexia/shared/types/trainingSessions";
 import { cn } from "@/lib/utils";
 import { ORG_PORTAL_BLOCK_TITLE, ORG_PORTAL_META, ORG_PORTAL_SECTION } from "./organizationPortalPresentation";
 
@@ -48,7 +44,3 @@ export function orgClientHistoryCount(count: number, one: string, many: string):
     return `${count} ${count === 1 ? one : many}`;
 }
 
-/** El estado de la sesión en español; uno desconocido no se enseña en código. */
-export function orgClientHistorySessionStatus(status: string): string {
-    return TRAINING_SESSION_STATUS_LABELS[status as TrainingSessionStatus] ?? "Programada";
-}

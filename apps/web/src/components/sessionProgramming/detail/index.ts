@@ -18,3 +18,4 @@ export { SessionExecutionSummary } from "./SessionExecutionSummary";
 export type { SessionExecutionSummaryProps } from "./SessionExecutionSummary";
 export { SessionTimedAthleteResultsPanel } from "./SessionTimedAthleteResultsPanel";
 export type { SessionTimedAthleteResultsPanelProps } from "./SessionTimedAthleteResultsPanel";
+export { SessionAthleteFeedback } from "./SessionAthleteFeedback";

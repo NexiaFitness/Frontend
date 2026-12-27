@@ -52,6 +52,20 @@ describe("weeklyStructureSessionDrift", () => {
         expect(ids).toEqual([]);
     });
 
+    it("no marca nada en un bloque sin semana tipo", () => {
+        const session = {
+            id: 42,
+            session_date: "2026-09-22",
+            status: "planned",
+            period_block_id: 10,
+        };
+        expect(listStructureDriftPlannedSessionIds([session], block, [], "2026-09-21")).toEqual([]);
+        const emptyWeek: WeeklyStructureWeek[] = [{ id: 1, week_ordinal: 1, days: [] }];
+        expect(
+            listStructureDriftPlannedSessionIds([session], block, emptyWeek, "2026-09-21"),
+        ).toEqual([]);
+    });
+
     it("flags planned future session on day without patterns", () => {
         const ids = listStructureDriftPlannedSessionIds(
             [

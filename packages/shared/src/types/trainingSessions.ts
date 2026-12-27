@@ -189,13 +189,6 @@ export type TrainingSessionStatus =
     | 'skipped'   // Saltada
     | 'modified'; // Modificada
 
-export const TRAINING_SESSION_STATUS_LABELS: Record<TrainingSessionStatus, string> = {
-    planned: 'Planificada',
-    completed: 'Completada',
-    skipped: 'Saltada',
-    modified: 'Modificada',
-};
-
 /**
  * Input minimo para evaluar si una sesion es eliminable.
  * Compatible con TrainingSession, StandaloneSessionOut y SessionListItem.
