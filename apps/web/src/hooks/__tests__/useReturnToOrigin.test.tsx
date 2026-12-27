@@ -19,6 +19,7 @@ describe("useReturnToOrigin", () => {
     beforeEach(() => {
         mockNavigate.mockClear();
         mockLocation = { key: "history-entry", pathname: "/dashboard/admin/catalog" };
+        vi.spyOn(window.history, "state", "get").mockReturnValue({ idx: 2 });
     });
 
     it("usa navigate(-1) cuando hay historial y no hay state.from", () => {
@@ -33,7 +34,8 @@ describe("useReturnToOrigin", () => {
         expect(mockNavigate).toHaveBeenCalledWith(-1);
     });
 
-    it("usa fallback cuando la entrada es directa (location.key default)", () => {
+    it("usa fallback cuando la entrada es directa (idx 0)", () => {
+        vi.spyOn(window.history, "state", "get").mockReturnValue({ idx: 0 });
         mockLocation = { key: "default", pathname: "/dashboard/admin/catalog" };
 
         const { result } = renderHook(() =>
@@ -45,6 +47,22 @@ describe("useReturnToOrigin", () => {
         });
 
         expect(mockNavigate).toHaveBeenCalledWith("/dashboard/admin", { replace: false });
+    });
+
+    it("usa fallback si idx es 0 aunque location.key ya no sea default", () => {
+        vi.spyOn(window.history, "state", "get").mockReturnValue({ idx: 0 });
+        mockLocation = { key: "after-redirect", pathname: "/dashboard/admin/catalog" };
+
+        const { result } = renderHook(() =>
+            useReturnToOrigin({ fallbackPath: "/dashboard/admin" })
+        );
+
+        act(() => {
+            result.current.goBack();
+        });
+
+        expect(mockNavigate).toHaveBeenCalledWith("/dashboard/admin", { replace: false });
+        expect(mockNavigate).not.toHaveBeenCalledWith(-1);
     });
 
     it("prioriza location.state.from sobre el historial", () => {
@@ -66,5 +84,24 @@ describe("useReturnToOrigin", () => {
             replace: false,
             state: undefined,
         });
+    });
+
+    it("ignora from si no es una ruta interna", () => {
+        mockLocation = {
+            key: "history-entry",
+            pathname: "/dashboard/sessions/1",
+            state: { from: "agenda" },
+        };
+
+        const { result } = renderHook(() =>
+            useReturnToOrigin({ fallbackPath: "/dashboard/sessions" })
+        );
+
+        act(() => {
+            result.current.goBack();
+        });
+
+        expect(mockNavigate).toHaveBeenCalledWith(-1);
+        expect(mockNavigate).not.toHaveBeenCalledWith("agenda", expect.anything());
     });
 });
