@@ -2,6 +2,7 @@
  * AthleteSessionRunGate.tsx — Pantallas de espera, error y vacío del guiado.
  * Contexto: AthleteSessionRunPage. Extraído para que la página no supere 600 líneas.
  * Notas: sin red y sin progreso cacheado, el aviso I5 gana al error genérico de fetch.
+ * Da igual que la estructura aún no haya llegado: sin GET progress el guiado no reanuda.
  * El registro manual también necesita ese progreso: I5 ofrece Reintentar y Volver.
  * El padre sigue orquestando el paso actual.
  *
@@ -65,7 +66,6 @@ export function resolveAthleteSessionRunGate({
     const offlineGuidedBlocked =
         !isOnline &&
         !isLoading &&
-        runStepsLength > 0 &&
         runProgress == null &&
         !runProgressFetchSucceeded;
 
