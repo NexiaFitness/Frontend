@@ -264,11 +264,12 @@ export const TRAINER_HOME_TIME = "w-12 shrink-0 text-[15px] font-semibold tabula
 
 export const TRAINER_HOME_TIME_NONE = "text-xs font-medium";
 
-export type TrainerHomeTone = "primary" | "success" | "neutral";
+export type TrainerHomeTone = "primary" | "success" | "warning" | "neutral";
 
 const STATUS_TONE: Record<string, TrainerHomeTone> = {
     scheduled: "primary",
     confirmed: "success",
+    started: "warning",
 };
 
 export function trainerHomeStatusTone(status: string): TrainerHomeTone {
@@ -297,6 +298,7 @@ export function trainerHomeSessionKindLabel(
 export const TRAINER_HOME_STATUS_TAG: Record<TrainerHomeTone, string> = {
     primary: "bg-primary/15 text-primary",
     success: "bg-success/15 text-success",
+    warning: "bg-warning/15 text-warning",
     neutral: "bg-muted text-muted-foreground",
 };
 
@@ -307,6 +309,7 @@ export const TRAINER_HOME_STATUS_TAG_BASE =
 export const TRAINER_HOME_STATUS_TEXT: Record<TrainerHomeTone, string> = {
     primary: "font-semibold text-primary lg:hidden",
     success: "font-semibold text-success lg:hidden",
+    warning: "font-semibold text-warning lg:hidden",
     neutral: "font-semibold text-foreground/80 lg:hidden",
 };
 

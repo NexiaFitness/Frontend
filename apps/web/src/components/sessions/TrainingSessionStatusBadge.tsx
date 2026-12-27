@@ -2,7 +2,7 @@
  * TrainingSessionStatusBadge.tsx — Etiqueta de estado de una sesión, igual en toda la app.
  *
  * Contexto: listas, detalle (plan y suelta) y revisión. `hasAthleteRecords` viene
- * del resumen de ejecución cuando la pantalla lo tiene; sin él decide `actual_*`.
+ * del resumen de ejecución cuando la pantalla lo tiene; la lista trae `has_started`.
  *
  * @author Frontend Team
  * @since v10.4.2
@@ -31,10 +31,7 @@ export const TrainingSessionStatusBadge: React.FC<TrainingSessionStatusBadgeProp
     hasAthleteRecords,
 }) => {
     const input = {
-        status: session.status,
-        actual_duration: session.actual_duration,
-        actual_volume: session.actual_volume,
-        actual_intensity: session.actual_intensity,
+        ...session,
         hasAthleteRecords: hasAthleteRecords ?? session.hasAthleteRecords,
     };
     const status = resolveTrainingSessionStatus(input);

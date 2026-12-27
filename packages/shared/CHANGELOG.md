@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 11.1.0 — 2026-12-27
+
+### Added
+
+- `SessionOut.has_started`: una sesión planificada con registros del atleta dice «Empezada» también en Sesiones e Inicio.
+
 ## 11.0.0 — 2026-12-27
 
 ### Changed

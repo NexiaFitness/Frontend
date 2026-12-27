@@ -8,7 +8,7 @@
  */
 
 import React from "react";
-import { trainingSessionStatusLabel } from "@nexia/shared";
+import { resolveTrainingSessionStatus, trainingSessionStatusLabel } from "@nexia/shared";
 import type { TrainerTodayItem } from "@nexia/shared/utils/trainerTodayItems";
 import { formatMinutesUntil, type TrainerTodayPhase } from "@nexia/shared/utils/trainerTodayTimeline";
 import { appointmentClientLabel, scheduledSessionTypeLabel } from "@nexia/shared/types/scheduling";
@@ -78,7 +78,7 @@ function rowText(item: TrainerTodayItem, client: TrainerClientName | undefined):
             trainerHomeSessionKindLabel(session),
             ...(session.planned_duration == null ? [] : [`${session.planned_duration} min`]),
         ],
-        status: session.status,
+        status: resolveTrainingSessionStatus(session),
         statusLabel: trainingSessionStatusLabel(session),
     };
 }

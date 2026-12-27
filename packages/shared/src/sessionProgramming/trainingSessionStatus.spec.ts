@@ -10,6 +10,9 @@ describe("trainingSessionStatus", () => {
         expect(trainingSessionStatusLabel({ status: "planned", hasAthleteRecords: true })).toBe("Empezada");
         expect(trainingSessionStatusLabel({ status: "planned", actual_volume: 0.83 })).toBe("Empezada");
         expect(trainingSessionStatusLabel({ status: "in_progress" })).toBe("Empezada");
+        expect(trainingSessionStatusLabel({ status: "planned", has_started: true })).toBe("Empezada");
+        expect(trainingSessionStatusLabel({ status: "planned", has_started: false })).toBe("Planificada");
+        expect(trainingSessionStatusLabel({ status: "completed", has_started: true })).toBe("Completada");
     });
 
     it("una cerrada no cambia por tener registros", () => {

@@ -6,8 +6,8 @@
  * registros siguen editables. Completada / en curso / actual_* / registros del
  * atleta bloquean. hasAthleteRecords sale de execution-summary
  * `has_athlete_records`, nunca de `has_executions` ni de las filas pending del
- * resumen (son la prescripción pintada, no ejecución). El listado no trae el
- * resumen; el 409 del servidor cubre planned + registros.
+ * resumen (son la prescripción pintada, no ejecución). GET /sessions no trae el
+ * resumen: trae `has_started`, con la misma regla.
  *
  * @author Frontend Team
  * @since v6.6.0
@@ -21,6 +21,8 @@ export interface SessionPrescriptionLockInput {
     actual_volume?: number | null;
     actual_intensity?: number | null;
     hasAthleteRecords?: boolean;
+    /** Lo trae GET /sessions: la regla completa, ya calculada en el servidor. */
+    has_started?: boolean | null;
 }
 
 export function isSessionPrescriptionLocked(
@@ -39,7 +41,7 @@ export function isSessionPrescriptionLocked(
     if (session.actual_intensity != null) {
         return true;
     }
-    return session.hasAthleteRecords === true;
+    return session.hasAthleteRecords === true || session.has_started === true;
 }
 
 export interface StandaloneExerciseExecutionFields {

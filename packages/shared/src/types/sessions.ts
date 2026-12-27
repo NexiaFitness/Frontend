@@ -32,6 +32,8 @@ export interface SessionOut {
     created_at: string;
     updated_at: string;
     is_active: boolean;
+    /** El atleta ya la ejecutó o dejó registros. Misma regla que cierra la edición. */
+    has_started?: boolean | null;
 }
 
 /** Parámetros para GET /sessions */
