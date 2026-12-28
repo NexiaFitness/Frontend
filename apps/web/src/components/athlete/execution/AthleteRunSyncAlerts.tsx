@@ -23,6 +23,8 @@ import {
     ATHLETE_RUN_SYNC_DISCARD_LABEL,
     ATHLETE_RUN_SYNC_FORBIDDEN_BODY,
     ATHLETE_RUN_SYNC_FORBIDDEN_TITLE,
+    ATHLETE_RUN_SYNC_SESSION_CLOSED_BODY,
+    ATHLETE_RUN_SYNC_SESSION_CLOSED_TITLE,
     ATHLETE_RUN_SYNC_REJECTED_BODY,
     ATHLETE_RUN_SYNC_REJECTED_BODY_WITH_EFFORT,
     ATHLETE_RUN_SYNC_REJECTED_TITLE,
@@ -86,6 +88,13 @@ export const AthleteRunSyncAlerts: React.FC<AthleteRunSyncAlertsProps> = ({
                         </Button>
                     </div>
                 </>
+            ) : null}
+            {syncNotice === "session_closed" ? (
+                <Alert
+                    variant="warning"
+                    title={ATHLETE_RUN_SYNC_SESSION_CLOSED_TITLE}
+                    description={ATHLETE_RUN_SYNC_SESSION_CLOSED_BODY}
+                />
             ) : null}
             {syncNotice === "forbidden" ? (
                 <Alert

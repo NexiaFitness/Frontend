@@ -77,10 +77,16 @@ export async function persistSessionSnapshot(input: {
 }): Promise<void> {
     if (!isIndexedDbAvailable()) return;
     const existing = await getSessionSnapshot(input.sessionId);
+    const structureSource = input.flatExercises.some(
+        (exercise) => (exercise.sessionBlockId ?? 0) < 0
+    )
+        ? "legacy"
+        : "blocks";
     await saveSessionSnapshot({
         ...input,
         localExecutions: input.localExecutions ?? existing?.localExecutions ?? [],
         registrationWindowDiscarded: existing?.registrationWindowDiscarded,
+        structureSource,
         savedAt: Date.now(),
     });
 }
@@ -206,6 +212,7 @@ export async function queueSessionComplete(sessionId: number): Promise<void> {
 export {
     AthleteSyncAuthError,
     AthleteSyncForbiddenError,
+    AthleteSyncSessionClosedError,
     athleteSyncStopMessage,
     isRegistrationWindowClosedSyncError,
     isTransientSyncError,
@@ -224,6 +231,7 @@ export {
     AthletePendingSyncError,
     ATHLETE_PENDING_SYNC_MESSAGE,
     countUnsyncedWork,
+    discardClosedSessionPendingWork,
     discardUnsyncedWork,
     stripInvalidEffortFromPendingExecutions,
 } from "./athleteSessionPendingWork";

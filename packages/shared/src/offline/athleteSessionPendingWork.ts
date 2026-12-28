@@ -303,3 +303,20 @@ export async function discardUnsyncedWork(sessionId: number): Promise<number> {
     }
     return discarded;
 }
+
+/** Quita toda la cola de una sesión cerrada. Solo tras aviso y confirmación del atleta. */
+export async function discardClosedSessionPendingWork(sessionId: number): Promise<number> {
+    if (!isIndexedDbAvailable()) return 0;
+    const logs = await getPendingLogs(sessionId);
+    const executions = await getPendingExecutions(sessionId);
+    const timed = await getPendingTimedResults(sessionId);
+    const notes = await getPendingExerciseNotes(sessionId);
+    const discarded = logs.length + executions.length + timed.length + notes.length;
+    for (const row of executions) await removePendingExecution(row.id);
+    for (const row of timed) await removePendingTimedResult(row.id);
+    for (const row of notes) await removePendingExerciseNote(row.id);
+    for (const row of logs) await removePendingLog(row.id);
+    await removePendingComplete(sessionId);
+    notifyPendingAthleteWorkChanged();
+    return discarded;
+}

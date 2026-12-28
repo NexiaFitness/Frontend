@@ -4,6 +4,7 @@
  * Pasa de 400: el drenaje recorre series, tiempos, notas, registros y el cierre
  * en un solo flujo; partirlo por tipo duplicaría el tratamiento de 401/403/409.
  * 401 y 403 que no son el plazo paran el envío y no marcan la cola como rechazada.
+ * Una sesión cancelada o saltada también conserva la cola y no se trata como plazo.
  */
 
 import {
@@ -25,10 +26,12 @@ import { AthleteSyncConflictError } from "./athleteSessionTypes";
 import {
     AthleteSyncAuthError,
     AthleteSyncForbiddenError,
+    AthleteSyncSessionClosedError,
     isAuthExpiredSyncError,
     isConflictSyncError,
     isForbiddenKeepQueueSyncError,
     isRegistrationWindowClosedSyncError,
+    isSessionClosedSyncError,
     isTransientSyncError,
 } from "./athleteSessionSyncErrors";
 import {
@@ -67,6 +70,9 @@ function wrapAdapterError(error: unknown): never {
     if (isAuthExpiredSyncError(error)) {
         throw new AthleteSyncAuthError();
     }
+    if (isSessionClosedSyncError(error)) {
+        throw new AthleteSyncSessionClosedError();
+    }
     if (isForbiddenKeepQueueSyncError(error)) {
         throw new AthleteSyncForbiddenError();
     }
@@ -84,6 +90,7 @@ async function settleFlushItemError(
     }
     if (isConflictError(error)) return "conflict";
     if (isAuthExpiredSyncError(error)) throw new AthleteSyncAuthError();
+    if (isSessionClosedSyncError(error)) throw new AthleteSyncSessionClosedError();
     if (isForbiddenKeepQueueSyncError(error)) throw new AthleteSyncForbiddenError();
     if (!isTransientSyncError(error)) {
         await onRejected();
@@ -267,7 +274,7 @@ async function flushPendingSessionSyncUnlocked(
     let syncedLogs = 0;
     for (const log of logs) {
         try {
-            await adapter.updateExercise(log.blockExerciseId, log.payload);
+            await adapter.updateExercise(log.blockExerciseId, log.payload, sessionId);
             await removePendingLog(log.id);
             syncedLogs += 1;
         } catch (error) {

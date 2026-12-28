@@ -45,6 +45,18 @@ export const ATHLETE_RUN_SYNC_FORBIDDEN_TITLE = "No se pudo enviar";
 export const ATHLETE_RUN_SYNC_FORBIDDEN_BODY =
     "Lo guardado en el móvil se queda. Si sigue así, entra de nuevo.";
 
+export const ATHLETE_RUN_SYNC_SESSION_CLOSED_TITLE = "Esta sesión ya no admite registro";
+
+export const ATHLETE_RUN_SYNC_SESSION_CLOSED_BODY =
+    "Se canceló o se saltó. Las series que solo estaban en el móvil no se han enviado. Siguen en el móvil. No se borran solas.";
+
+export const ATHLETE_RUN_SYNC_SESSION_CLOSED_DISCARD_LABEL = "Descartar lo que no se pudo enviar";
+
+export const ATHLETE_RUN_SYNC_SESSION_CLOSED_DISCARD_TITLE = "¿Descartar lo que no se pudo enviar?";
+
+export const ATHLETE_RUN_SYNC_SESSION_CLOSED_DISCARD_BODY =
+    "Se perderán las series, tiempos o notas que solo estaban en el móvil. El entrenador no las verá. Lo ya enviado no se toca.";
+
 export const ATHLETE_RUN_SYNC_WINDOW_TITLE = "El plazo de registro ha cerrado";
 
 export const ATHLETE_RUN_SYNC_WINDOW_BODY =

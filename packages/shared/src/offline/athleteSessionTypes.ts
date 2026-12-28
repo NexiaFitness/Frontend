@@ -61,6 +61,8 @@ export interface AthleteSessionSnapshot {
     localExecutions?: LocalSetExecution[];
     /** El plazo cerró y se descartó trabajo que solo estaba en el móvil. */
     registrationWindowDiscarded?: boolean;
+    /** blocks o legacy: el drenaje del portal elige el endpoint del registro agregado. */
+    structureSource?: "blocks" | "legacy";
 }
 
 /** Registro local derivado de una ejecución en cola o sync reciente. */
@@ -131,7 +133,11 @@ export interface PendingSessionComplete {
 }
 
 export interface AthleteSessionSyncAdapter {
-    updateExercise: (blockExerciseId: number, data: SessionBlockExerciseUpdate) => Promise<void>;
+    updateExercise: (
+        blockExerciseId: number,
+        data: SessionBlockExerciseUpdate,
+        sessionId?: number
+    ) => Promise<void>;
     completeSession: (sessionId: number) => Promise<void>;
     postExecution: (payload: AthleteRunExecutionCreate) => Promise<void>;
     postTimedResult: (payload: AthleteRunTimedResultCreate) => Promise<void>;

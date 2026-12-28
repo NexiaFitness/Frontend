@@ -26,6 +26,17 @@ export class AthleteSyncForbiddenError extends Error {
     }
 }
 
+export class AthleteSyncSessionClosedError extends Error {
+    readonly status = 403;
+
+    constructor(
+        message = "Esta sesión se canceló o se saltó. Las series que solo estaban en el móvil no se han enviado. Siguen en el móvil."
+    ) {
+        super(message);
+        this.name = "AthleteSyncSessionClosedError";
+    }
+}
+
 export function readSyncErrorStatus(error: unknown): number | undefined {
     const status =
         (error as { status?: number })?.status ??
@@ -48,9 +59,38 @@ export function isAuthExpiredSyncError(error: unknown): boolean {
     return readSyncErrorStatus(error) === 401;
 }
 
-/** 403 que no es el plazo: no reintentar en bucle y no marcar la cola como rechazada. */
+function readSyncErrorDetail(error: unknown): string {
+    const data = (error as { data?: { detail?: unknown } })?.data;
+    return typeof data?.detail === "string"
+        ? data.detail
+        : String((error as { message?: string })?.message ?? "");
+}
+
+/** 403 de sesión cancelada o saltada: conservar la cola y avisar; no es el plazo. */
+export function isSessionClosedSyncError(error: unknown): boolean {
+    if (readSyncErrorStatus(error) !== 403) return false;
+    return /no admite registro/i.test(readSyncErrorDetail(error));
+}
+
+/** 403 que no es el plazo ni una sesión cerrada: no marcar la cola como rechazada. */
 export function isForbiddenKeepQueueSyncError(error: unknown): boolean {
-    return readSyncErrorStatus(error) === 403 && !isRegistrationWindowClosedSyncError(error);
+    return (
+        readSyncErrorStatus(error) === 403 &&
+        !isRegistrationWindowClosedSyncError(error) &&
+        !isSessionClosedSyncError(error)
+    );
+}
+
+/** Sin código HTTP: no hay red o la petición no llegó. Para el drenaje de todas las sesiones. */
+export function isNetworkSyncError(error: unknown): boolean {
+    if (
+        error instanceof AthleteSyncAuthError ||
+        error instanceof AthleteSyncForbiddenError ||
+        error instanceof AthleteSyncSessionClosedError
+    ) {
+        return false;
+    }
+    return readSyncErrorStatus(error) == null;
 }
 
 export function isConflictSyncError(error: unknown): boolean {
@@ -72,6 +112,9 @@ export function athleteSyncStopMessage(error: unknown): string | null {
     }
     if (isAuthExpiredSyncError(error)) {
         return new AthleteSyncAuthError().message;
+    }
+    if (error instanceof AthleteSyncSessionClosedError || isSessionClosedSyncError(error)) {
+        return new AthleteSyncSessionClosedError().message;
     }
     if (isForbiddenKeepQueueSyncError(error)) {
         return new AthleteSyncForbiddenError().message;

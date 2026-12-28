@@ -1,5 +1,13 @@
 # Changelog — @nexia/shared
 
+## 14.0.5 — 2026-12-28
+
+### Fixed
+
+- El drenaje del portal aísla cada sesión: un 403 de sesión cancelada o un 5xx no impiden enviar las siguientes. Solo un 401 o la falta de red paran todo. La cola de la sesión cancelada se queda y se avisa.
+- Si el envío falla con la red puesta, el portal reintenta a los 15 s y al volver a la pestaña.
+- El emisor del portal actualiza un registro legacy con el endpoint de SessionExercise, igual que el run.
+
 ## 14.0.4 — 2026-12-28
 
 ### Fixed

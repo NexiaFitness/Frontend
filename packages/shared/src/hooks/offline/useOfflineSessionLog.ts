@@ -43,8 +43,10 @@ import { AthleteSyncConflictError } from "../../offline/athleteSessionTypes";
 import {
     AthleteSyncAuthError,
     AthleteSyncForbiddenError,
+    AthleteSyncSessionClosedError,
     isAuthExpiredSyncError,
     isForbiddenKeepQueueSyncError,
+    isSessionClosedSyncError,
 } from "../../offline/athleteSessionSyncErrors";
 import { setAthleteSyncNotice } from "../../offline/athleteSessionSyncNotice";
 import { useOnlineStatus } from "./useOnlineStatus";
@@ -198,6 +200,10 @@ export function useOfflineSessionLog(
                 setAthleteSyncNotice("auth");
                 return;
             }
+            if (error instanceof AthleteSyncSessionClosedError) {
+                setAthleteSyncNotice("session_closed", [sessionId]);
+                return;
+            }
             if (error instanceof AthleteSyncForbiddenError) {
                 setAthleteSyncNotice("forbidden");
                 return;
@@ -241,6 +247,18 @@ export function useOfflineSessionLog(
                     throw error instanceof AthleteSyncAuthError
                         ? error
                         : new AthleteSyncAuthError();
+                }
+                if (
+                    isSessionClosedSyncError(error) ||
+                    error instanceof AthleteSyncSessionClosedError
+                ) {
+                    await queue();
+                    await refreshPendingCount();
+                    await reloadSnapshot();
+                    setAthleteSyncNotice("session_closed", [sessionId]);
+                    throw error instanceof AthleteSyncSessionClosedError
+                        ? error
+                        : new AthleteSyncSessionClosedError();
                 }
                 if (
                     isForbiddenKeepQueueSyncError(error) ||
@@ -346,6 +364,15 @@ export function useOfflineSessionLog(
             if (error instanceof AthleteSyncAuthError || isAuthExpiredSyncError(error)) {
                 setAthleteSyncNotice("auth");
                 throw error instanceof AthleteSyncAuthError ? error : new AthleteSyncAuthError();
+            }
+            if (
+                error instanceof AthleteSyncSessionClosedError ||
+                isSessionClosedSyncError(error)
+            ) {
+                setAthleteSyncNotice("session_closed", [sessionId]);
+                throw error instanceof AthleteSyncSessionClosedError
+                    ? error
+                    : new AthleteSyncSessionClosedError();
             }
             if (
                 error instanceof AthleteSyncForbiddenError ||

@@ -7,8 +7,10 @@ import { finishOnlineSession, flushPendingSessionSync } from "./athleteSessionSy
 import {
     AthleteSyncAuthError,
     AthleteSyncForbiddenError,
+    AthleteSyncSessionClosedError,
     athleteSyncStopMessage,
     isForbiddenKeepQueueSyncError,
+    isSessionClosedSyncError,
     isTransientSyncError,
 } from "./athleteSessionSyncErrors";
 
@@ -105,6 +107,18 @@ describe("clasificar 401 y 403", () => {
                 data: { detail: "Athlete role required" },
             })
         ).toBe(true);
+        expect(
+            isSessionClosedSyncError({
+                status: 403,
+                data: { detail: "Esta sesión no admite registro." },
+            })
+        ).toBe(true);
+        expect(
+            isForbiddenKeepQueueSyncError({
+                status: 403,
+                data: { detail: "Esta sesión no admite registro." },
+            })
+        ).toBe(false);
     });
 });
 
@@ -132,11 +146,27 @@ describe("flushPendingSessionSync 401 y 403", () => {
         expect(pending.completes).toHaveLength(1);
     });
 
+    it("un 403 de sesión cancelada para esa sesión y no marca rejected", async () => {
+        const sync = adapter({
+            postExecution: vi.fn().mockRejectedValue({
+                status: 403,
+                data: { detail: "Esta sesión no admite registro." },
+            }),
+        });
+
+        await expect(flushPendingSessionSync(77, sync)).rejects.toBeInstanceOf(
+            AthleteSyncSessionClosedError
+        );
+        expect(pending.executions).toHaveLength(2);
+        expect(pending.executions.every((row) => row.rejected !== true)).toBe(true);
+        expect(sync.completeSession).not.toHaveBeenCalled();
+    });
+
     it("un 403 que no es el plazo para el envío y no marca rejected", async () => {
         const sync = adapter({
             postExecution: vi.fn().mockRejectedValue({
                 status: 403,
-                data: { detail: "Esta sesión no admite registro" },
+                data: { detail: "Athlete role required" },
             }),
         });
 

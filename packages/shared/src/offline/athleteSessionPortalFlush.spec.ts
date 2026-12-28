@@ -128,4 +128,68 @@ describe("flushAllPendingAthleteSessions", () => {
         expect(pending.executions).toHaveLength(2);
         expect(adapter.completeSession).not.toHaveBeenCalled();
     });
+
+    it("si la primera sesión está cancelada, envía la siguiente y no borra la cola", async () => {
+        const adapter = {
+            updateExercise: vi.fn(),
+            completeSession: vi.fn().mockResolvedValue(undefined),
+            postExecution: vi.fn().mockImplementation(async (payload: { training_session_id: number }) => {
+                if (payload.training_session_id === 11) {
+                    throw {
+                        status: 403,
+                        data: { detail: "Esta sesión no admite registro." },
+                    };
+                }
+            }),
+            postTimedResult: vi.fn(),
+            putExerciseNote: vi.fn(),
+        };
+
+        const result = await flushAllPendingAthleteSessions(adapter);
+
+        expect(result.closedSessionIds).toEqual([11]);
+        expect(adapter.postExecution).toHaveBeenCalledTimes(2);
+        expect(adapter.completeSession).toHaveBeenCalledTimes(1);
+        expect(adapter.completeSession).toHaveBeenCalledWith(22);
+        expect(pending.executions.map((row) => row.sessionId)).toEqual([11]);
+        expect(pending.completes.map((row) => row.sessionId)).toEqual([11]);
+    });
+
+    it("un 5xx de una sesión no impide enviar la siguiente", async () => {
+        const adapter = {
+            updateExercise: vi.fn(),
+            completeSession: vi.fn().mockResolvedValue(undefined),
+            postExecution: vi.fn().mockImplementation(async (payload: { training_session_id: number }) => {
+                if (payload.training_session_id === 11) {
+                    throw { status: 503 };
+                }
+            }),
+            postTimedResult: vi.fn(),
+            putExerciseNote: vi.fn(),
+        };
+
+        const result = await flushAllPendingAthleteSessions(adapter);
+
+        expect(result.hadTransient).toBe(true);
+        expect(adapter.postExecution).toHaveBeenCalledTimes(2);
+        expect(adapter.completeSession).toHaveBeenCalledWith(22);
+        expect(pending.executions.map((row) => row.sessionId)).toEqual([11]);
+    });
+
+    it("la falta de red para el resto de sesiones", async () => {
+        const adapter = {
+            updateExercise: vi.fn(),
+            completeSession: vi.fn(),
+            postExecution: vi.fn().mockRejectedValue({ status: "FETCH_ERROR" }),
+            postTimedResult: vi.fn(),
+            putExerciseNote: vi.fn(),
+        };
+
+        await expect(flushAllPendingAthleteSessions(adapter)).rejects.toEqual({
+            status: "FETCH_ERROR",
+        });
+        expect(adapter.postExecution).toHaveBeenCalledTimes(1);
+        expect(pending.executions).toHaveLength(2);
+        expect(adapter.completeSession).not.toHaveBeenCalled();
+    });
 });
