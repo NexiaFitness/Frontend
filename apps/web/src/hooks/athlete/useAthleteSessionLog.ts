@@ -26,6 +26,7 @@ import { useOfflineSessionLog } from "@nexia/shared/hooks/offline";
 import { AthletePendingSyncError } from "@nexia/shared/offline/athleteSessionPendingWork";
 import { athleteSyncStopMessage } from "@nexia/shared/offline/athleteSessionSyncErrors";
 import type { SessionStructureView } from "@nexia/shared/sessionProgramming/sessionBlockView";
+import { formatAthleteBlockSaveError } from "@nexia/shared/utils/athlete/athleteLoggingUtils";
 import {
     buildBlockSavePayloads,
     buildInitialBlockDraft,
@@ -414,8 +415,8 @@ export function useAthleteSessionLog({
             }
             await refreshPendingCount();
             closeBlock();
-        } catch {
-            setSaveError("No se pudo guardar el bloque. Revisa la conexión e inténtalo de nuevo.");
+        } catch (err) {
+            setSaveError(formatAthleteBlockSaveError(err));
         } finally {
             setIsSavingBlock(false);
         }

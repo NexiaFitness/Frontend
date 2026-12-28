@@ -33,9 +33,13 @@ export function resolveWeightIncrementStepKg(input: {
     return usesFineStep ? DUMBBELL_STEP_KG : DEFAULT_BARBELL_STEP_KG;
 }
 
+/** Límite API (`AthleteRunExecutionCreate.weight_kg` le=1000). */
+export const ATHLETE_MAX_WEIGHT_KG = 1000;
+
 export function clampWeightKg(value: number): number {
     if (!Number.isFinite(value)) return 0;
-    return Math.max(0, Math.round(value * 100) / 100);
+    const rounded = Math.max(0, Math.round(value * 100) / 100);
+    return Math.min(rounded, ATHLETE_MAX_WEIGHT_KG);
 }
 
 export interface SeriesWeightAutofillScope {
@@ -176,4 +180,31 @@ export function resolveExecutionFieldsForInputMode(
         weight_kg: weight,
         reps: Math.max(0, values.reps),
     };
+}
+
+const BLOCK_SAVE_ERROR_FALLBACK =
+    "No se pudo guardar el bloque. Revisa la conexión e inténtalo de nuevo.";
+
+/** Mensaje legible cuando el POST de registro devuelve 422 (p. ej. peso fuera de rango). */
+export function formatAthleteBlockSaveError(error: unknown): string {
+    if (!error || typeof error !== "object") {
+        return BLOCK_SAVE_ERROR_FALLBACK;
+    }
+    const data = (error as { data?: unknown }).data;
+    if (!data || typeof data !== "object") {
+        return BLOCK_SAVE_ERROR_FALLBACK;
+    }
+    const errors = (
+        data as { errors?: Array<{ loc?: unknown[]; msg?: string; type?: string }> }
+    ).errors;
+    if (!Array.isArray(errors)) {
+        return BLOCK_SAVE_ERROR_FALLBACK;
+    }
+    const weightErr = errors.find(
+        (entry) => Array.isArray(entry.loc) && entry.loc.includes("weight_kg")
+    );
+    if (weightErr) {
+        return `Peso no válido: el máximo es ${ATHLETE_MAX_WEIGHT_KG} kg. Revisa el valor e inténtalo de nuevo.`;
+    }
+    return BLOCK_SAVE_ERROR_FALLBACK;
 }

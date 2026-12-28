@@ -4,8 +4,11 @@
 
 import { describe, expect, it } from "vitest";
 import {
+    ATHLETE_MAX_WEIGHT_KG,
+    clampWeightKg,
     distributeAmrapPartialReps,
     formatAmrapIncompleteRoundBreakdown,
+    formatAthleteBlockSaveError,
     resolveSeriesWeightAutofillKey,
     resolveWeightIncrementStepKg,
     shouldCommitNumericDraftOnChange,
@@ -93,5 +96,27 @@ describe("resolveSeriesWeightAutofillKey", () => {
                 blockExerciseId: 55,
             })
         ).toBe("block:55");
+    });
+});
+
+describe("clampWeightKg", () => {
+    it("no supera el máximo de la API", () => {
+        expect(clampWeightKg(2526)).toBe(ATHLETE_MAX_WEIGHT_KG);
+    });
+});
+
+describe("formatAthleteBlockSaveError", () => {
+    it("traduce 422 de weight_kg a mensaje de peso máximo", () => {
+        const msg = formatAthleteBlockSaveError({
+            data: {
+                errors: [
+                    {
+                        loc: ["body", "weight_kg"],
+                        msg: "Input should be less than or equal to 1000",
+                    },
+                ],
+            },
+        });
+        expect(msg).toMatch(/máximo es 1000 kg/i);
     });
 });

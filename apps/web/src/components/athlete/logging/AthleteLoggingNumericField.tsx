@@ -101,8 +101,12 @@ export const AthleteLoggingNumericField: React.FC<AthleteLoggingNumericFieldProp
                 <label htmlFor={inputId} className={ATHLETE_RUN_FIELD_LABEL}>
                     {label}
                 </label>
-                {unit ? (
-                    <span className="text-xs text-muted-foreground/70">{unit}</span>
+                {unit || max != null ? (
+                    <span className="text-xs text-muted-foreground/70">
+                        {unit ?? ""}
+                        {unit && max != null ? " · " : ""}
+                        {max != null ? `máx. ${max}${unit ? ` ${unit}` : ""}` : ""}
+                    </span>
                 ) : null}
             </div>
             <div className={ATHLETE_RUN_STEPPER_ROW}>
@@ -138,7 +142,11 @@ export const AthleteLoggingNumericField: React.FC<AthleteLoggingNumericFieldProp
                             commitDraft(normalized);
                         }
                     }}
-                    onFocus={() => setFocused(true)}
+                    onFocus={(event) => {
+                        setFocused(true);
+                        // Sustituir el valor al teclear (evita 25+26 → 2526 en móvil).
+                        event.currentTarget.select();
+                    }}
                     onBlur={() => {
                         setFocused(false);
                         if (allowEmpty && draft.trim() === "") {

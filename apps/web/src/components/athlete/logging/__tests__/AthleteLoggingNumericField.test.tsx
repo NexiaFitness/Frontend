@@ -8,6 +8,7 @@ import { useState } from "react";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { render } from "@/test-utils/render";
+import { ATHLETE_MAX_WEIGHT_KG } from "@nexia/shared/utils/athlete/athleteLoggingUtils";
 import { AthleteLoggingNumericField } from "../AthleteLoggingNumericField";
 
 function RepsField({ allowEmpty }: { allowEmpty: boolean }) {
@@ -47,5 +48,49 @@ describe("AthleteLoggingNumericField", () => {
         await user.tab();
 
         expect(input).toHaveValue("1");
+    });
+
+    it("al enfocar y teclear sustituye el valor (no concatena 25→26 en 2526)", async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+        render(
+            <AthleteLoggingNumericField
+                label="Peso"
+                value={25}
+                onChange={onChange}
+                allowDecimal
+                inputMode="decimal"
+                max={ATHLETE_MAX_WEIGHT_KG}
+            />
+        );
+
+        const input = screen.getByLabelText("Peso");
+        await user.click(input);
+        await user.keyboard("26");
+
+        expect(onChange).toHaveBeenLastCalledWith(26);
+        expect(onChange).not.toHaveBeenCalledWith(2526);
+    });
+
+    it("respeta el máximo de peso al confirmar el borrador", async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+        render(
+            <AthleteLoggingNumericField
+                label="Peso"
+                value={40}
+                onChange={onChange}
+                allowDecimal
+                inputMode="decimal"
+                max={ATHLETE_MAX_WEIGHT_KG}
+            />
+        );
+
+        const input = screen.getByLabelText("Peso");
+        await user.click(input);
+        await user.keyboard("1500");
+        await user.tab();
+
+        expect(onChange).toHaveBeenLastCalledWith(ATHLETE_MAX_WEIGHT_KG);
     });
 });

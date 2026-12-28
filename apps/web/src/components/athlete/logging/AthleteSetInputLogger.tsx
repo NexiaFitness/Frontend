@@ -10,7 +10,10 @@ import React, { useMemo } from "react";
 import type { AthleteRunInputMode } from "@nexia/shared/utils/athlete/buildAthleteRunSteps";
 import type { EffortCharacter } from "@nexia/shared/types/sessionProgramming";
 import { parsePrescribedEffortFromPlannedLabel } from "@nexia/shared/utils/athlete/athleteRunPrescribedEffort";
-import { resolveWeightIncrementStepKg } from "@nexia/shared/utils/athlete/athleteLoggingUtils";
+import {
+    ATHLETE_MAX_WEIGHT_KG,
+    resolveWeightIncrementStepKg,
+} from "@nexia/shared/utils/athlete/athleteLoggingUtils";
 import { AthleteRunEffortPicker } from "@/components/athlete/execution/AthleteRunEffortPicker";
 import { AthleteLoggingNumericField } from "./AthleteLoggingNumericField";
 
@@ -132,6 +135,7 @@ export const AthleteSetInputLogger: React.FC<AthleteSetInputLoggerProps> = ({
                 allowEmpty
                 step={weightStep}
                 min={0}
+                max={ATHLETE_MAX_WEIGHT_KG}
                 inputMode="decimal"
                 allowDecimal
             />
