@@ -59,4 +59,50 @@ describe("hydrateSessionBlocksToConstructorRows", () => {
         const instanceIds = new Set(rows.map((r) => r.blockInstanceId));
         expect(instanceIds.size).toBe(1);
     });
+
+    it("keeps the saved effort on a single set with one series", () => {
+        const block: SessionBlock = {
+            id: 1334,
+            training_session_id: 8844,
+            block_type_id: 18,
+            order_in_session: 1,
+            set_type: SET_TYPE.SINGLE_SET,
+            rounds: null,
+            time_cap: null,
+            interval_seconds: null,
+            objective_text: null,
+            planned_intensity: null,
+            planned_volume: null,
+            actual_intensity: null,
+            actual_volume: null,
+            estimated_duration: null,
+            actual_duration: null,
+            notes: null,
+            created_at: "",
+            updated_at: "",
+            is_active: true,
+        };
+        const rows = hydrateSessionBlocksToConstructorRows([block], {
+            1334: [
+                {
+                    id: 3826,
+                    exercise_id: 251,
+                    order_in_block: 1,
+                    planned_sets: 1,
+                    planned_reps: "10",
+                    planned_weight: null,
+                    planned_assistance_kg: null,
+                    planned_rest: 60,
+                    planned_duration: null,
+                    effort_character: "rir",
+                    effort_value: 2,
+                    notes: null,
+                    superset_group_id: null,
+                    dropset_sequence: null,
+                },
+            ],
+        });
+        expect(rows[0]?.setData?.[0]?.effortCharacter).toBe("rir");
+        expect(rows[0]?.setData?.[0]?.effortValue).toBe(2);
+    });
 });

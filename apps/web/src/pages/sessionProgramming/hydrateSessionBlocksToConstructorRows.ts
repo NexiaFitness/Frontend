@@ -31,7 +31,6 @@ import {
     hydrateGiantSetConstructorRow,
     hydrateSingleSetConstructorRow,
     hydrateSupersetConstructorRow,
-    isCollapsedSingleSetApiLines,
     normalizeAmrapRow,
     normalizeDropsetRow,
     normalizeEmomRow,
@@ -106,6 +105,13 @@ function baseRowFromBlock(
     };
 }
 
+/** El constructor lee series y esfuerzo de `setData`. Una línea con una serie también entra ahí. */
+function isSingleExerciseSingleSet(exs: SessionBlockExerciseHydrationLine[]): boolean {
+    if (exs.length === 0) return false;
+    const firstId = exs[0].exercise_id;
+    return exs.every((exercise) => exercise.exercise_id === firstId);
+}
+
 function hydrateBlockToRows(
     block: SessionBlock,
     exs: SessionBlockExerciseHydrationLine[],
@@ -129,14 +135,14 @@ function hydrateBlockToRows(
                     segment,
                     rowId,
                 );
-                if (isCollapsedSingleSetApiLines(segment)) {
+                if (isSingleExerciseSingleSet(segment)) {
                     return hydrateSingleSetConstructorRow(rowBase, segment);
                 }
                 return { ...rowBase, exercises: mapGenericExercises(segment) };
             });
         }
 
-        if (isCollapsedSingleSetApiLines(exs)) {
+        if (isSingleExerciseSingleSet(exs)) {
             return [hydrateSingleSetConstructorRow(base, exs)];
         }
     }
