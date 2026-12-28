@@ -7,7 +7,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import {
     useGetTemplateProgramSessionQuery,
@@ -47,9 +47,11 @@ import { useSessionConstructorEditor } from "@/pages/sessionProgramming/useSessi
 import { constructorRowsToSessionContentContract } from "./constructorRowsToSessionContentContract";
 import { templateSessionBlocksToConstructorRows } from "./templateSessionBlocksToConstructorRows";
 import { useTemplateSessionMuscles } from "./useTemplateSessionMuscles";
+import { navigateDashboardBack } from "@/lib/sessionDetailNavigation";
 
 export const EditTemplateSessionPage: React.FC = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { templateId: templateIdParam, sessionId: sessionIdParam } = useParams<{
         templateId: string;
         sessionId: string;
@@ -126,8 +128,12 @@ export const EditTemplateSessionPage: React.FC = () => {
     }, [exerciseNameById, session, loadRows]);
 
     const handleBack = useCallback(() => {
-        navigate(`/dashboard/training-plans/templates/${templateId}/edit`);
-    }, [navigate, templateId]);
+        navigateDashboardBack(
+            navigate,
+            location.state,
+            `/dashboard/training-plans/templates/${templateId}/edit`,
+        );
+    }, [navigate, location.state, templateId]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();

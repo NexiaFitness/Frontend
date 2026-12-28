@@ -66,6 +66,7 @@ function renderPage() {
                 element: <EditTemplateSessionPage />,
             },
             { path: "/dashboard/training-plans/templates/:id/edit", element: <p>editor de plantilla</p> },
+            { path: "/dashboard/training-plans/templates/:id", element: <p>ficha de plantilla</p> },
         ],
         { initialEntries: ["/dashboard/training-plans/templates/45/sessions/4/edit"] },
     );
@@ -84,6 +85,32 @@ describe("EditTemplateSessionPage", () => {
         renderPage();
         fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
         expect(await screen.findByText("editor de plantilla")).toBeInTheDocument();
+    });
+
+    it("vuelve a la ficha si la sesión se abrió desde ella", async () => {
+        const router = createMemoryRouter(
+            [
+                {
+                    path: "/dashboard/training-plans/templates/:templateId/sessions/:sessionId/edit",
+                    element: <EditTemplateSessionPage />,
+                },
+                { path: "/dashboard/training-plans/templates/:id/edit", element: <p>editor de plantilla</p> },
+                { path: "/dashboard/training-plans/templates/:id", element: <p>ficha de plantilla</p> },
+            ],
+            {
+                initialEntries: [
+                    "/dashboard/training-plans/templates/45",
+                    {
+                        pathname: "/dashboard/training-plans/templates/45/sessions/4/edit",
+                        state: { from: "/dashboard/training-plans/templates/45" },
+                    },
+                ],
+            },
+        );
+        render(<RouterProvider router={router} />);
+        fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+        expect(await screen.findByText("ficha de plantilla")).toBeInTheDocument();
+        expect(screen.queryByText("editor de plantilla")).not.toBeInTheDocument();
     });
 
     it("pregunta antes de perder los cambios", async () => {

@@ -3,7 +3,7 @@
  */
 
 import React, { useState, useMemo } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Check, Copy } from "lucide-react";
 import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
 import { useGetTrainingPlanTemplateQuery } from "@nexia/shared/api/trainingPlansApi";
@@ -50,6 +50,7 @@ import {
 } from "@/components/trainingPlans/templateLibraryPresentation";
 import { labelTrainingGoal } from "@nexia/shared";
 import { cn } from "@/lib/utils";
+import { returnToStateFromView } from "@/lib/sessionDetailNavigation";
 
 const LEVEL_LABELS: Record<string, string> = {
     beginner: "Principiante",
@@ -59,6 +60,7 @@ const LEVEL_LABELS: Record<string, string> = {
 
 export const TrainingPlanTemplateDetail: React.FC = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { id } = useParams<{ id: string }>();
     const templateId = useMemo(() => {
         const n = Number(id);
@@ -314,6 +316,7 @@ export const TrainingPlanTemplateDetail: React.FC = () => {
                         onOpenSession={(sessionId) =>
                             navigate(
                                 `/dashboard/training-plans/templates/${templateId}/sessions/${sessionId}/edit`,
+                                { state: returnToStateFromView(location) },
                             )
                         }
                     />
