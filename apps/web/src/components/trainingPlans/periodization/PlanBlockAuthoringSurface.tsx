@@ -424,11 +424,11 @@ export const PlanBlockAuthoringSurface: React.FC<Props> = ({
 
     const handleToggleDay = useCallback(
         (dayOfWeek: number) => {
-            if (
-                form.startDate &&
-                form.endDate &&
-                !isWeekdayInBlockRange(dayOfWeek, form.startDate, form.endDate)
-            ) {
+            const outsideRange =
+                !!form.startDate &&
+                !!form.endDate &&
+                !isWeekdayInBlockRange(dayOfWeek, form.startDate, form.endDate);
+            if (outsideRange && !activeDays.includes(dayOfWeek)) {
                 return;
             }
             const set = new Set(activeDays);

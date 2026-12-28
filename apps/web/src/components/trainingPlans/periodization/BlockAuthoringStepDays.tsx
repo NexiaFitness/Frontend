@@ -56,12 +56,13 @@ export const BlockAuthoringStepDays: React.FC<Props> = ({
 
     const handleKey = useCallback(
         (dayOfWeek: number) => () => {
-            if (!selectableDays.has(dayOfWeek)) {
+            const active = activeDays.includes(dayOfWeek);
+            if (!selectableDays.has(dayOfWeek) && !active) {
                 return;
             }
             onToggleDay(dayOfWeek);
         },
-        [onToggleDay, selectableDays],
+        [activeDays, onToggleDay, selectableDays],
     );
 
     return (
@@ -95,7 +96,9 @@ export const BlockAuthoringStepDays: React.FC<Props> = ({
                 {WEEKDAY_ISO_ORDER.map((iso, index) => {
                     const active = activeSet.has(iso);
                     const enabled =
-                        selectableDays.size === 0 || selectableDays.has(iso);
+                        selectableDays.size === 0 ||
+                        selectableDays.has(iso) ||
+                        active;
                     const disabledReason =
                         startDate && endDate
                             ? blockWeekdayUnavailableReason(iso, startDate, endDate)
