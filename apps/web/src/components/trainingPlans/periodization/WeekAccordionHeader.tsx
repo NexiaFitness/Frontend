@@ -32,6 +32,7 @@ export interface WeekAccordionHeaderProps {
     showRestore: boolean;
     onToggle: () => void;
     onRestore?: () => void;
+    onDelete?: () => void;
 }
 
 export const WeekAccordionHeader: React.FC<WeekAccordionHeaderProps> = ({
@@ -44,6 +45,7 @@ export const WeekAccordionHeader: React.FC<WeekAccordionHeaderProps> = ({
     showRestore,
     onToggle,
     onRestore,
+    onDelete,
 }) => (
     <div
         className={cn(
@@ -92,6 +94,11 @@ export const WeekAccordionHeader: React.FC<WeekAccordionHeaderProps> = ({
                         {configured}/{total} días
                     </span>
                 </p>
+                {weekKind === "heredada" && weekOrdinal !== 1 ? (
+                    <p className="text-xs text-muted-foreground">
+                        Esta semana copia los días de la semana 1.
+                    </p>
+                ) : null}
             </div>
         </button>
         {showRestore && onRestore ? (
@@ -102,6 +109,16 @@ export const WeekAccordionHeader: React.FC<WeekAccordionHeaderProps> = ({
                 aria-label={`Restaurar semana tipo de la semana ${weekOrdinal}`}
             >
                 Restaurar semana tipo
+            </button>
+        ) : null}
+        {onDelete ? (
+            <button
+                type="button"
+                className={WEEK_ACCORDION_RESTORE_BTN_CLASS}
+                onClick={onDelete}
+                aria-label={`Eliminar semana ${weekOrdinal}`}
+            >
+                Eliminar semana
             </button>
         ) : null}
     </div>

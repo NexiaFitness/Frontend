@@ -1,15 +1,19 @@
 /**
- * BlockWeeksRepeatWeekSection.tsx — Repetir semana (legacy editor) en gestión de semanas.
+ * BlockWeeksRepeatWeekSection.tsx — Repetir una semana del bloque.
  *
- * Contexto: WeeklyStructureEditor incluye «Repetir semana» y toast weeks_skipped (D-REP-6);
- * no estaba montado en ninguna ruta tras D-PAP. Sección acotada bajo Ver semanas (APB-03).
+ * Contexto: «Ver semanas» tiene un solo editor. Repetir copia estructura y
+ * sesiones a otras semanas; el segundo editor de patrones ya no se monta aquí.
  */
 
-import React from "react";
+import React, { useState } from "react";
 
+import { useGetWeeklyStructureQuery } from "@nexia/shared/api/weeklyStructureApi";
 import type { PlanPeriodBlock } from "@nexia/shared/types/planningCargas";
+import type { WeeklyStructureWeek } from "@nexia/shared/types/weeklyStructure";
 
-import { WeeklyStructureEditor } from "./WeeklyStructureEditor";
+import { Button } from "@/components/ui/buttons";
+
+import { RepeatWeekModal } from "./RepeatWeekModal";
 
 export interface BlockWeeksRepeatWeekSectionProps {
     planId: number;
@@ -19,24 +23,46 @@ export interface BlockWeeksRepeatWeekSectionProps {
 export const BlockWeeksRepeatWeekSection: React.FC<
     BlockWeeksRepeatWeekSectionProps
 > = ({ planId, block }) => {
+    const { data } = useGetWeeklyStructureQuery({ planId, blockId: block.id });
+    const [weekToRepeat, setWeekToRepeat] = useState<WeeklyStructureWeek | null>(
+        null,
+    );
+    const weeks = data?.weeks ?? [];
+
+    if (weeks.length < 2) return null;
+
     return (
         <section
-            className="mt-6 rounded-lg border border-border/60 bg-surface/50 p-4"
+            className="mt-6 space-y-2"
             aria-label="Repetir semana y sesiones"
-            data-testid="weekly-structure-editor"
+            data-testid="weekly-structure-repeat"
         >
-            <p className="text-xs text-muted-foreground mb-3">
-                Repetir semana copia estructura y sesiones planificadas a otras
-                semanas del bloque.
+            <p className="text-xs text-muted-foreground">
+                Repetir copia los días y las sesiones de esa semana a otras del bloque.
             </p>
-            <WeeklyStructureEditor
-                planId={planId}
-                blockId={block.id}
-                block={{
-                    start_date: block.start_date,
-                    end_date: block.end_date,
-                }}
-            />
+            <div className="flex flex-wrap gap-2">
+                {weeks.map((week) => (
+                    <Button
+                        key={week.id}
+                        type="button"
+                        variant="ghost-primary"
+                        size="sm"
+                        onClick={() => setWeekToRepeat(week)}
+                    >
+                        Repetir semana {week.week_ordinal}
+                    </Button>
+                ))}
+            </div>
+            {weekToRepeat ? (
+                <RepeatWeekModal
+                    planId={planId}
+                    blockId={block.id}
+                    blockStartDate={block.start_date}
+                    week={weekToRepeat}
+                    weeks={weeks}
+                    onClose={() => setWeekToRepeat(null)}
+                />
+            ) : null}
         </section>
     );
 };

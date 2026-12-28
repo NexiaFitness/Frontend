@@ -7,6 +7,8 @@
  * Notas de mantenimiento: diff estructural vía weekStructureDiff de @nexia/shared;
  * edit con cambio de semana tipo usa POST sync-recurring (atómico BE).
  * D-PRES: baseline vacío tras GET confirmado = sin estructura en servidor (bootstrap vía sync).
+ * Más de 400 líneas por cohesión del guardado verificado; el borrado de semanas
+ * vive en persistDeletedWeeks.
  *
  * @author Frontend Team
  * @since v9.0.0
@@ -233,6 +235,11 @@ export function serverReflectsWeeklyStructureSave(
                 return false;
             }
         }
+        for (const week of synced) {
+            if (!draftByOrdinal.has(week.week_ordinal)) {
+                return false;
+            }
+        }
         return true;
     }
 
@@ -402,8 +409,11 @@ export async function persistBlockStructureEdit(
             weekChangedVsBaseline(weekDraft, baselineByOrdinal),
         )
         .map((weekDraft) => weekDraft.week_ordinal);
+    const removedWeek = diffBaseline.some(
+        (week) => !draft.some((item) => item.week_ordinal === week.week_ordinal),
+    );
 
-    if (changedOrdinals.length === 0) {
+    if (changedOrdinals.length === 0 && !removedWeek) {
         return { changed: false };
     }
 

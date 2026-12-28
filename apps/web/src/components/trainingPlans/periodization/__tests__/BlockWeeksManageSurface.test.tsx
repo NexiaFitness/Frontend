@@ -117,6 +117,10 @@ describe("BlockWeeksManageSurface", () => {
             await screen.findByText(/Bloque 22 sep 2026 — 28 sep 2026/),
         ).toBeInTheDocument();
         expect(surface.textContent).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+        await waitFor(() => {
+            expect(screen.getAllByText("Quitar día").length).toBeGreaterThan(0);
+        });
+        expect(screen.getAllByText("Añadir día").length).toBeGreaterThan(0);
     });
 
     it("restaurar semana 2 y guardar envía PUT con estructura de semana tipo", async () => {

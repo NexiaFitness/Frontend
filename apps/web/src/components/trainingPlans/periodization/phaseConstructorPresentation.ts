@@ -73,7 +73,7 @@ export const WEEK_KIND_BADGE_CLASS = {
 } as const;
 
 export const WEEK_KIND_LABEL_ES = {
-    heredada: "Heredada",
+    heredada: "Sigue la semana 1",
     personalizada: "Personalizada",
     pasada: "Semana pasada",
 } as const;

@@ -4,6 +4,7 @@
  * (D-ST, propagateTemplateWeekEdit), en paridad con sync-recurring (APB-03).
  * Notas de mantenimiento: >400 líneas por cohesión hidratación D-PRES + guardado
  * verificado; reglas puras viven en @nexia/shared (weekStructureDiff).
+ * Los días visibles y el alta/baja viven en useBlockWeeksManageControls.
  */
 
 import React, {
@@ -21,13 +22,13 @@ import {
     formatWeeksSkippedToast,
     getMutationErrorMessage,
     isWeeklyStructureDirty,
-    propagateTemplateWeekEdit,
     resolveWeekStructureKindByOrdinal,
     weeklyStructureDraftsEqual,
 } from "@nexia/shared";
 import { useGetWeeklyStructureQuery } from "@nexia/shared/api/weeklyStructureApi";
 import {
     useCreateWeeklyStructureWeekMutation,
+    useDeleteWeeklyStructureWeekMutation,
     useUpdateWeeklyStructureWeekMutation,
     useSyncRecurringWeeklyStructureMutation,
 } from "@nexia/shared/api/weeklyStructureApi";
@@ -38,12 +39,17 @@ import type { Client, TrainingDayValue } from "@nexia/shared/types/client";
 
 import { Button } from "@/components/ui/buttons";
 import { Alert, useToast } from "@/components/ui/feedback";
-import { DiscardUnsavedChangesModal } from "@/components/ui/modals";
+import {
+    DiscardUnsavedChangesModal,
+    NexiaPremiumConfirmModal,
+} from "@/components/ui/modals";
 import { DashboardFixedFooter } from "@/components/dashboard/shared";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 
 import { BlockWeeksRepeatWeekSection } from "./BlockWeeksRepeatWeekSection";
+import { persistDeletedWeeks } from "./persistDeletedWeeks";
 import { PeriodizationWeeklyStructureEditor } from "./PeriodizationWeeklyStructureEditor";
+import { useBlockWeeksManageControls } from "./useBlockWeeksManageControls";
 import {
     cloneWeeklyStructureDraft,
     persistBlockStructureEdit,
@@ -120,9 +126,11 @@ export const BlockWeeksManageSurface: React.FC<Props> = ({
 
     const [createWeek] = useCreateWeeklyStructureWeekMutation();
     const [updateWeek] = useUpdateWeeklyStructureWeekMutation();
+    const [deleteWeek] = useDeleteWeeklyStructureWeekMutation();
     const [syncRecurring] = useSyncRecurringWeeklyStructureMutation();
     const [isSaving, setIsSaving] = useState(false);
     const [discardModalOpen, setDiscardModalOpen] = useState(false);
+    const [weekToDelete, setWeekToDelete] = useState<number | null>(null);
 
     const setDraftSynced = useCallback(
         (
@@ -139,22 +147,20 @@ export const BlockWeeksManageSurface: React.FC<Props> = ({
         [],
     );
 
-    /** Edición del usuario: aplica la regla D-ST de semana tipo antes de guardar. */
-    const planningOptions = useMemo(
-        () => ({
-            blockStartISO: block.start_date,
-            todayYmd: businessTodayYmd(),
-        }),
-        [block.start_date],
-    );
+    const editorTrainingDays = useMemo(() => {
+        const fromStructure = structureDaysToTrainingDays(draft);
+        if (fromStructure.length > 0) return fromStructure;
+        return clientProfile?.training_days ?? null;
+    }, [draft, clientProfile?.training_days]);
 
-    const handleDraftEdit = useCallback(
-        (next: WeeklyStructureWeekCreate[]) =>
-            setDraftSynced((prev) =>
-                propagateTemplateWeekEdit(prev, next, 1, planningOptions),
-            ),
-        [setDraftSynced, planningOptions],
-    );
+    const manage = useBlockWeeksManageControls({
+        startDate: block.start_date,
+        endDate: block.end_date,
+        trainingDays: editorTrainingDays,
+        draft,
+        loaded,
+        setDraft: setDraftSynced,
+    });
 
     const setBaselineSynced = useCallback(
         (value: WeeklyStructureWeekCreate[]) => {
@@ -209,19 +215,15 @@ export const BlockWeeksManageSurface: React.FC<Props> = ({
         [draft, block.start_date],
     );
 
-    const editorTrainingDays = useMemo(() => {
-        const fromStructure = structureDaysToTrainingDays(draft);
-        if (fromStructure.length > 0) return fromStructure;
-        return clientProfile?.training_days ?? null;
-    }, [draft, clientProfile?.training_days]);
-
     const handleRestoreWeek = useCallback(
         (weekOrdinal: number) => {
-            setDraftSynced((prev) =>
-                restoreWeekFromTemplate(prev, weekOrdinal),
-            );
+            setDraftSynced((prev) => {
+                const next = restoreWeekFromTemplate(prev, weekOrdinal);
+                manage.resetWeekDaysFromDraft(next);
+                return next;
+            });
         },
-        [setDraftSynced],
+        [setDraftSynced, manage.resetWeekDaysFromDraft],
     );
 
     const handleExit = useCallback(() => {
@@ -261,7 +263,14 @@ export const BlockWeeksManageSurface: React.FC<Props> = ({
                 createWeek,
                 syncRecurring,
             );
-            if (!persistResult.changed) {
+            const deleted = await persistDeletedWeeks(
+                planId,
+                block.id,
+                draft,
+                existingStructure,
+                deleteWeek,
+            );
+            if (!persistResult.changed && !deleted) {
                 showWarning("No hay cambios que guardar.");
                 return;
             }
@@ -298,6 +307,7 @@ export const BlockWeeksManageSurface: React.FC<Props> = ({
             const baselineSynced = cloneWeeklyStructureDraft(synced);
             setDraftSynced(draftSynced);
             setBaselineSynced(baselineSynced);
+            manage.resetWeekDaysFromDraft(draftSynced);
             const skippedMsg = formatWeeksSkippedToast(
                 persistResult.weeksSkipped,
             );
@@ -320,12 +330,14 @@ export const BlockWeeksManageSurface: React.FC<Props> = ({
         existingStructure,
         updateWeek,
         createWeek,
+        deleteWeek,
         syncRecurring,
         block.start_date,
         block.end_date,
         refetch,
         setDraftSynced,
         setBaselineSynced,
+        manage.resetWeekDaysFromDraft,
         showSuccess,
         showWarning,
         showError,
@@ -421,14 +433,40 @@ export const BlockWeeksManageSurface: React.FC<Props> = ({
                         patternsLoading={patternsLoading}
                         patternsError={patternsError}
                         value={draft}
-                        onChange={handleDraftEdit}
+                        onChange={manage.handleDraftEdit}
                         showRangeHeader
                         mode="all"
                         weekKindByOrdinal={weekKindByOrdinal}
                         onRestoreWeek={handleRestoreWeek}
                         fillContainer={false}
+                        weekDaysByOrdinal={
+                            Object.keys(manage.weekDays).length > 0
+                                ? manage.weekDays
+                                : undefined
+                        }
+                        weeksFromDraft
+                        onAddDay={manage.handleAddDay}
+                        onRemoveDay={manage.handleRemoveDay}
+                        onDeleteWeek={setWeekToDelete}
+                        canDeleteWeek={manage.canDeleteWeek}
+                        addableDays={manage.addableDays}
                     />
                 )}
+                {manage.missingWeeks.length > 0 ? (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                        {manage.missingWeeks.map((ordinal) => (
+                            <Button
+                                key={ordinal}
+                                type="button"
+                                variant="ghost-primary"
+                                size="sm"
+                                onClick={() => manage.handleAddWeek(ordinal)}
+                            >
+                                Añadir semana {ordinal}
+                            </Button>
+                        ))}
+                    </div>
+                ) : null}
             </div>
 
             <BlockWeeksRepeatWeekSection planId={planId} block={block} />
@@ -455,6 +493,23 @@ export const BlockWeeksManageSurface: React.FC<Props> = ({
                 isOpen={discardModalOpen}
                 onConfirm={handleConfirmDiscard}
                 onCancel={() => setDiscardModalOpen(false)}
+            />
+            <NexiaPremiumConfirmModal
+                isOpen={weekToDelete != null}
+                onClose={() => setWeekToDelete(null)}
+                onConfirm={() => {
+                    if (weekToDelete != null) manage.handleDeleteWeek(weekToDelete);
+                    setWeekToDelete(null);
+                }}
+                title="Eliminar semana"
+                description={
+                    weekToDelete != null
+                        ? `La semana ${weekToDelete} deja de formar parte de este bloque. Puedes volver a añadirla antes de guardar.`
+                        : undefined
+                }
+                confirmLabel="Eliminar semana"
+                cancelLabel="Cancelar"
+                confirmVariant="destructive"
             />
         </div>
     );

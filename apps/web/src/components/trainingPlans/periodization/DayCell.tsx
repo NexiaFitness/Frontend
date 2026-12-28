@@ -40,6 +40,7 @@ interface Props {
     onOpenPopover: () => void;
     onClosePopover: () => void;
     onToggle: (patternId: number) => void;
+    onRemoveDay?: () => void;
     className?: string;
 }
 
@@ -59,6 +60,7 @@ export const DayCell: React.FC<Props> = ({
     onOpenPopover,
     onClosePopover,
     onToggle,
+    onRemoveDay,
     className,
 }) => {
     const editRef = useRef<HTMLButtonElement>(null);
@@ -111,7 +113,7 @@ export const DayCell: React.FC<Props> = ({
                     )}
                 </div>
             </div>
-            <div className="relative shrink-0">
+            <div className="relative flex shrink-0 flex-wrap items-center gap-2">
                 <Button
                     ref={editRef}
                     type="button"
@@ -124,6 +126,16 @@ export const DayCell: React.FC<Props> = ({
                     <Pencil className="h-3.5 w-3.5" aria-hidden />
                     Editar
                 </Button>
+                {onRemoveDay ? (
+                    <Button
+                        type="button"
+                        variant="ghost-primary"
+                        size="sm"
+                        onClick={onRemoveDay}
+                    >
+                        Quitar día
+                    </Button>
+                ) : null}
                 {pickerPlacement === "portal" && (
                     <PatternSelectorPopover
                         isOpen={isPopoverOpen}

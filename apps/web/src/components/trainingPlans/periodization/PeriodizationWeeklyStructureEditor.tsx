@@ -5,6 +5,9 @@
  * Sin estado de draft propio: `value` + `onChange` controlados por el padre.
  *
  * Spec: docs/specs/estructura-semanal/02_SPEC_TECNICO_MODAL.md
+ *
+ * Notas de mantenimiento: más de 400 líneas porque el constructor y «Ver semanas»
+ * comparten el mismo acordeón; el alta y la baja de días viven en props opcionales.
  */
 
 import React, { useCallback, useMemo, useState } from "react";
@@ -21,6 +24,8 @@ import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim
 
 import { DayCell } from "./DayCell";
 import { WeekAccordionHeader } from "./WeekAccordionHeader";
+import { WeekAddDayBar } from "./WeekAddDayBar";
+import { blockDatesByWeek } from "./blockWeekDays";
 import {
     countConfiguredTrainableDays,
     formatBlockWeekRange,
@@ -59,6 +64,14 @@ export interface PeriodizationWeeklyStructureEditorProps {
     /** template = solo semana 1 (semana tipo); all = todas las semanas. */
     mode?: WeeklyStructureEditorMode;
     onRestoreWeek?: (weekOrdinal: number) => void;
+    /** «Ver semanas»: días por semana, alta, baja y borrado. El constructor no los usa. */
+    weekDaysByOrdinal?: Record<number, number[]>;
+    weeksFromDraft?: boolean;
+    onAddDay?: (weekOrdinal: number, dayOfWeek: number) => void;
+    onRemoveDay?: (weekOrdinal: number, dayOfWeek: number) => void;
+    onDeleteWeek?: (weekOrdinal: number) => void;
+    canDeleteWeek?: (weekOrdinal: number) => boolean;
+    addableDays?: (weekOrdinal: number) => TrainingDateInfo[];
 }
 
 export const PeriodizationWeeklyStructureEditor: React.FC<
@@ -79,6 +92,13 @@ export const PeriodizationWeeklyStructureEditor: React.FC<
     weekKindByOrdinal,
     mode = "all",
     onRestoreWeek,
+    weekDaysByOrdinal,
+    weeksFromDraft = false,
+    onAddDay,
+    onRemoveDay,
+    onDeleteWeek,
+    canDeleteWeek,
+    addableDays,
 }) => {
     const [activePickerDayId, setActivePickerDayId] = useState<string | null>(
         null,
@@ -86,10 +106,26 @@ export const PeriodizationWeeklyStructureEditor: React.FC<
     /** Constructor: picker inline bajo el día; scroll del panel como cualidades. */
     const inlinePicker = fillContainer;
 
-    const trainingDates = useMemo(
-        () => getTrainingDatesInRange(startDate, endDate, trainingDays),
-        [startDate, endDate, trainingDays],
-    );
+    const trainingDates = useMemo(() => {
+        if (!weekDaysByOrdinal) {
+            return getTrainingDatesInRange(startDate, endDate, trainingDays);
+        }
+        const allowed = new Map(
+            Object.entries(weekDaysByOrdinal).map(([ordinal, days]) => [
+                Number(ordinal),
+                new Set(days),
+            ]),
+        );
+        const dates: TrainingDateInfo[] = [];
+        for (const [ordinal, days] of blockDatesByWeek(startDate, endDate)) {
+            const keep = allowed.get(ordinal);
+            if (!keep) continue;
+            for (const day of days) {
+                if (keep.has(day.dayOfWeek)) dates.push(day);
+            }
+        }
+        return dates;
+    }, [startDate, endDate, trainingDays, weekDaysByOrdinal]);
 
     const groupedByWeek = useMemo(() => {
         const map = new Map<number, TrainingDateInfo[]>();
@@ -97,21 +133,23 @@ export const PeriodizationWeeklyStructureEditor: React.FC<
             if (!map.has(d.weekOrdinal)) map.set(d.weekOrdinal, []);
             map.get(d.weekOrdinal)!.push(d);
         }
+        const present = new Set(value.map((week) => week.week_ordinal));
         const ordered: { weekOrdinal: number; days: TrainingDateInfo[] }[] = [];
-        const sortedWeeks = Array.from(map.keys()).sort((a, b) => a - b);
+        const sortedWeeks = weeksFromDraft
+            ? [...present].sort((a, b) => a - b)
+            : Array.from(map.keys()).sort((a, b) => a - b);
         for (const w of sortedWeeks) {
             if (mode === "template" && w !== 1) continue;
-            ordered.push({
-                weekOrdinal: w,
-                days: map.get(w)!.sort((a, b) => a.dayOfWeek - b.dayOfWeek),
-            });
+            const days = (map.get(w) ?? []).sort(
+                (a, b) => a.dayOfWeek - b.dayOfWeek,
+            );
+            if (!weeksFromDraft && days.length === 0) continue;
+            ordered.push({ weekOrdinal: w, days });
         }
         return ordered;
-    }, [trainingDates, mode]);
+    }, [trainingDates, mode, weeksFromDraft, value]);
 
-    const [expandedWeek, setExpandedWeek] = useState<number | null>(() =>
-        groupedByWeek.length > 0 ? groupedByWeek[0].weekOrdinal : null,
-    );
+    const [expandedWeek, setExpandedWeek] = useState<number | null>(1);
 
     React.useEffect(() => {
         if (groupedByWeek.length === 0) {
@@ -121,7 +159,7 @@ export const PeriodizationWeeklyStructureEditor: React.FC<
         const stillExists = groupedByWeek.some(
             (w) => w.weekOrdinal === expandedWeek,
         );
-        if (!stillExists) {
+        if (!stillExists || expandedWeek == null) {
             setExpandedWeek(groupedByWeek[0].weekOrdinal);
         }
     }, [groupedByWeek, expandedWeek]);
@@ -207,8 +245,11 @@ export const PeriodizationWeeklyStructureEditor: React.FC<
         (weekOrdinal: number, weekDays: TrainingDateInfo[]) => {
             const total = weekDays.length;
             const week = value.find((w) => w.week_ordinal === weekOrdinal);
+            const trainable = new Set(weekDays.map((day) => day.dayOfWeek));
             const configured = week
-                ? week.days.filter((d) => d.patterns.length > 0).length
+                ? week.days.filter(
+                      (d) => d.patterns.length > 0 && trainable.has(d.day_of_week),
+                  ).length
                 : 0;
             return { configured, total };
         },
@@ -216,7 +257,7 @@ export const PeriodizationWeeklyStructureEditor: React.FC<
     );
 
     const emptyContent = (() => {
-        if (!trainingDays?.length) {
+        if (!weekDaysByOrdinal && !trainingDays?.length) {
             return (
                 <div className="rounded-md border border-dashed border-border bg-muted/20 p-4 text-center">
                     <p className="text-sm text-muted-foreground">
@@ -228,7 +269,7 @@ export const PeriodizationWeeklyStructureEditor: React.FC<
                 </div>
             );
         }
-        if (totalTrainable === 0) {
+        if (!weekDaysByOrdinal && totalTrainable === 0) {
             return (
                 <div className="rounded-md border border-dashed border-border bg-muted/20 p-4 text-center">
                     <p className="text-sm text-muted-foreground">
@@ -332,6 +373,15 @@ export const PeriodizationWeeklyStructureEditor: React.FC<
                                                       )
                                                 : undefined
                                         }
+                                        onDelete={
+                                            onDeleteWeek &&
+                                            canDeleteWeek?.(weekGroup.weekOrdinal)
+                                                ? () =>
+                                                      onDeleteWeek(
+                                                          weekGroup.weekOrdinal,
+                                                      )
+                                                : undefined
+                                        }
                                     />
                                     {isExpanded && (
                                         <>
@@ -418,9 +468,31 @@ export const PeriodizationWeeklyStructureEditor: React.FC<
                                                                 patternId,
                                                             )
                                                         }
+                                                        onRemoveDay={
+                                                            onRemoveDay
+                                                                ? () =>
+                                                                      onRemoveDay(
+                                                                          weekGroup.weekOrdinal,
+                                                                          dayInfo.dayOfWeek,
+                                                                      )
+                                                                : undefined
+                                                        }
                                                     />
                                                 );
                                             })}
+                                            {onAddDay && addableDays ? (
+                                                <WeekAddDayBar
+                                                    days={addableDays(
+                                                        weekGroup.weekOrdinal,
+                                                    )}
+                                                    onAdd={(dayOfWeek) =>
+                                                        onAddDay(
+                                                            weekGroup.weekOrdinal,
+                                                            dayOfWeek,
+                                                        )
+                                                    }
+                                                />
+                                            ) : null}
                                             </div>
                                         </>
                                     )}

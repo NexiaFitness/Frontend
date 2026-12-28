@@ -3,7 +3,9 @@
  */
 
 import {
+    addDaysToLocalISO,
     formatCalendarWeekRange,
+    getMondayOfWeekLocal,
     getTrainingDatesInRange,
 } from "@nexia/shared";
 import type { WeeklyStructureWeekCreate } from "@nexia/shared/types/weeklyStructure";
@@ -37,13 +39,23 @@ export function formatRangeShort(startDate: string, endDate: string): string {
     return `${fmt(startDate)} – ${fmt(endDate)}`;
 }
 
-/** Etiqueta lun–dom de la semana calendario N del bloque. */
+/** Etiqueta de la semana N, recortada al inicio y al fin del bloque. */
 export function formatBlockWeekRange(
     blockStartISO: string,
     weekOrdinal: number,
-    _blockEndISO?: string,
+    blockEndISO?: string,
 ): string {
-    return formatCalendarWeekRange(weekOrdinal, blockStartISO);
+    if (!blockEndISO) {
+        return formatCalendarWeekRange(weekOrdinal, blockStartISO);
+    }
+    const monday = addDaysToLocalISO(
+        getMondayOfWeekLocal(blockStartISO),
+        (weekOrdinal - 1) * 7,
+    );
+    const sunday = addDaysToLocalISO(monday, 6);
+    const start = monday < blockStartISO ? blockStartISO : monday;
+    const end = sunday > blockEndISO ? blockEndISO : sunday;
+    return formatRangeShort(start, end);
 }
 
 export interface WeeklyStructureMetrics {
