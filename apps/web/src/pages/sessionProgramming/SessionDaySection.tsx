@@ -14,7 +14,12 @@ import type { InjuryWithDetails } from "@nexia/shared/types/injuries";
 import { SessionDayGoalsCard } from "@/components/sessionProgramming/editor/SessionDayGoalsCard";
 import { SessionDayNotice } from "@/components/sessionProgramming/editor/SessionDayNotice";
 import { SessionLoadMeters } from "@/components/sessionProgramming/editor/SessionLoadMeters";
-import { injuriesText, sessionLoadNote } from "@/components/sessionProgramming/editor/sessionEditorPresentation";
+import {
+    injuriesText,
+    SESSION_EDITOR_COPY,
+    SESSION_EDITOR_MUTED,
+    sessionLoadNote,
+} from "@/components/sessionProgramming/editor/sessionEditorPresentation";
 import type { SessionEditorForm } from "@/components/sessionProgramming/editor/sessionEditorTypes";
 import { returnToStateFromView } from "@/lib/sessionDetailNavigation";
 import { toLoadLevel } from "./useSessionEditorForm";
@@ -86,23 +91,27 @@ export const SessionDaySection: React.FC<SessionDaySectionProps> = ({
                 ) : null
             }
             load={
-                <SessionLoadMeters
-                    volume={volume}
-                    intensity={intensity}
-                    reference={blockReference}
-                    note={sessionLoadNote({
-                        volume,
-                        intensity,
-                        isSaved: isLoadSaved,
-                        isTouched: isLoadTouched,
-                        reference: blockReference,
-                        source: dayPlan.load.source,
-                    })}
-                    onChange={onLoadChange}
-                    onUseBlockLoad={() => {
-                        if (blockReference) onUseBlockLoad(blockReference.volume, blockReference.intensity);
-                    }}
-                />
+                dayPlan.loadPending ? (
+                    <p className={SESSION_EDITOR_MUTED}>{SESSION_EDITOR_COPY.loadingLoad}</p>
+                ) : (
+                    <SessionLoadMeters
+                        volume={volume}
+                        intensity={intensity}
+                        reference={blockReference}
+                        note={sessionLoadNote({
+                            volume,
+                            intensity,
+                            isSaved: isLoadSaved,
+                            isTouched: isLoadTouched,
+                            reference: blockReference,
+                            source: dayPlan.load.source,
+                        })}
+                        onChange={onLoadChange}
+                        onUseBlockLoad={() => {
+                            if (blockReference) onUseBlockLoad(blockReference.volume, blockReference.intensity);
+                        }}
+                    />
+                )
             }
         />
     );

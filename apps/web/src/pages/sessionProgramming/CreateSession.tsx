@@ -216,7 +216,6 @@ export const CreateSession: React.FC<CreateSessionProps> = ({ clientIdProp, back
               : planActivation === "no_active_plan"
                 ? PROGRAM_PLAN_NO_ACTIVE_FOR_DATE_COPY
                 : null;
-
     const dayPlan = useSessionDayPlan({
         clientId: effectiveClientId,
         trainerId,
@@ -224,10 +223,11 @@ export const CreateSession: React.FC<CreateSessionProps> = ({ clientIdProp, back
         planId: sessionPlanId,
         followsPlan: !isStandalone,
         plannedVolume: toLoadLevel(form.plannedVolume),
+        plannedIntensity: toLoadLevel(form.plannedIntensity),
+        loadTouched: isLoadTouched,
         draftExercises: editor.draftExercises,
         intent: "create_session",
     });
-
     /* Rellenos automáticos: carga, duración y nombre. */
     const { volume: dayVolume, intensity: dayIntensity, isLoading: isLoadingLoad } = dayPlan.load;
     useEffect(() => {

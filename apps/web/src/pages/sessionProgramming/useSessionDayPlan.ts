@@ -17,6 +17,7 @@ import { useGetActivePlanByClientQuery } from "@nexia/shared/api/trainingPlansAp
 import { useGetSessionRecommendationsQuery } from "@nexia/shared/api/trainingSessionsApi";
 import { useSessionVolumeIntensityPrefill } from "@nexia/shared/hooks/sessionProgramming/useSessionVolumeIntensityPrefill";
 import { useWeeklyClientVolumePanel } from "@nexia/shared/hooks/sessionProgramming/useWeeklyClientVolumePanel";
+import { constructorLoadReady } from "@nexia/shared/training/constructorLoadReady";
 import { buildSessionDayGoals } from "@nexia/shared/training/sessionDayGoals";
 import type { WeeklyClientVolumePanelIntent } from "@nexia/shared/training/weeklyVolumePanelModel";
 import type { SessionLoadDraftExerciseIn } from "@nexia/shared/types/sessionLoad";
@@ -36,6 +37,14 @@ export interface UseSessionDayPlanParams {
     planId: number | null;
     followsPlan: boolean;
     plannedVolume: number;
+    plannedIntensity: number;
+    /** El entrenador ha fijado volumen o intensidad. */
+    loadTouched?: boolean;
+    /** Edición: la sesión guardada aún no está en el formulario. */
+    sessionPending?: boolean;
+    /** Carga guardada de la sesión, solo mientras la fecha sigue siendo la original. */
+    savedVolume?: number | null;
+    savedIntensity?: number | null;
     draftExercises: SessionLoadDraftExerciseIn[];
     intent: WeeklyClientVolumePanelIntent;
     /** Sesión que se edita: no se suma a sí misma en la semana. */
@@ -52,6 +61,11 @@ export function useSessionDayPlan({
     planId,
     followsPlan,
     plannedVolume,
+    plannedIntensity,
+    loadTouched = false,
+    sessionPending = false,
+    savedVolume = null,
+    savedIntensity = null,
     draftExercises,
     intent,
     sessionId,
@@ -102,8 +116,20 @@ export function useSessionDayPlan({
         clientId,
         sessionDate,
         trainerId,
-        enabled: hasClient && trainerId > 0,
+        enabled: hasClient,
         followsPlan: countsInPlan,
+    });
+
+    const loadPending = !constructorLoadReady({
+        loadLoading: load.isLoading,
+        loadTouched,
+        formVolume: plannedVolume,
+        formIntensity: plannedIntensity,
+        prefillVolume: load.volume,
+        prefillIntensity: load.intensity,
+        sessionPending,
+        savedVolume,
+        savedIntensity,
     });
 
     const volume = useWeeklyClientVolumePanel({
@@ -114,6 +140,7 @@ export function useSessionDayPlan({
         includeStandalone: true,
         draftExercises,
         draftPending,
+        volumePending: loadPending,
         intent,
         followsPlan: countsInPlan,
     });
@@ -164,6 +191,8 @@ export function useSessionDayPlan({
         goals,
         volume,
         load,
+        /** Todavía no se sabe el volumen con el que calcular las series ni pintar los medidores. */
+        loadPending,
         blockQualitySlugs,
         qualities,
         isLoading: volume.isLoading || (canAsk && recommendations.isFetching && !dayResponse),

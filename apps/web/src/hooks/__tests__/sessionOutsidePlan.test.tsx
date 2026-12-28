@@ -36,18 +36,20 @@ describe("sesión fuera del plan", () => {
             unwrap: () => Promise.resolve({ rows: [], missing_day_patterns: [], weekly_target: 0 }),
         });
         sessionRec.mockReturnValue({
-            data: {
+            currentData: {
                 has_planned_values: true,
                 recommendations: { planned_volume_scale: 9, planned_intensity_scale: 8 },
             },
             isLoading: false,
+            isFetching: false,
         });
         planRec.mockReturnValue({
-            data: {
+            currentData: {
                 status: "complete",
                 recommendations: { volume: { level: "medium" }, intensity: { level: "low" } },
             },
             isLoading: false,
+            isFetching: false,
         });
     });
 
@@ -92,6 +94,19 @@ describe("sesión fuera del plan", () => {
         ]);
     });
 
+    it("mientras no se conoce el volumen, no pide el cálculo", async () => {
+        const { result, rerender } = renderHook(
+            ({ pending }: { pending: boolean }) =>
+                useWeeklyClientVolumePanel({ ...VOLUME_PARAMS, volumePending: pending }),
+            { initialProps: { pending: true } },
+        );
+        expect(validateDraft).not.toHaveBeenCalled();
+        expect(result.current.isLoading).toBe(true);
+        rerender({ pending: false });
+        await waitFor(() => expect(validateDraft).toHaveBeenCalledTimes(1));
+        expect(validateDraft.mock.calls[0][0]).toMatchObject({ volume_level: 6 });
+    });
+
     it("sin nivel propio no inventa uno: el servidor usa el del bloque", async () => {
         renderHook(() => useWeeklyClientVolumePanel({ ...VOLUME_PARAMS, plannedVolume1to10: null }));
         await waitFor(() => expect(validateDraft).toHaveBeenCalled());
@@ -110,5 +125,16 @@ describe("sesión fuera del plan", () => {
             useSessionVolumeIntensityPrefill({ ...params, followsPlan: false }),
         );
         expect(outside.result.current).toMatchObject({ source: "profile", volume: 6, intensity: 3 });
+    });
+
+    it("dentro del plan, sin entrenador todavía, no da por buena la carga", () => {
+        const waiting = renderHook(() =>
+            useSessionVolumeIntensityPrefill({
+                clientId: 7,
+                sessionDate: "2026-12-28",
+                trainerId: 0,
+            }),
+        );
+        expect(waiting.result.current.isLoading).toBe(true);
     });
 });

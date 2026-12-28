@@ -47,6 +47,7 @@ export const SESSION_EDITOR_COPY = {
     musclesUnitFree: "Series puestas",
     musclesEmpty: "Aquí verás las series de cada músculo según añadas ejercicios.",
     loadingGoals: "Calculando las series del día…",
+    loadingLoad: "Cargando la carga de la sesión…",
     goalsError: "No se han podido calcular las series del día",
     goalsErrorHint: "Lo que has montado sigue aquí.",
     retry: "Reintentar",

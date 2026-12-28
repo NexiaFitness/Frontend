@@ -142,6 +142,17 @@ export const EditSession: React.FC = () => {
         planId: session?.training_plan_id ?? null,
         followsPlan: !isStandaloneSession,
         plannedVolume: toLoadLevel(form.plannedVolume),
+        plannedIntensity: toLoadLevel(form.plannedIntensity),
+        loadTouched: isLoadTouched,
+        sessionPending: originalSessionDate == null,
+        savedVolume:
+            session?.planned_volume != null && form.sessionDate === originalSessionDate
+                ? toLoadLevel(session.planned_volume)
+                : null,
+        savedIntensity:
+            session?.planned_intensity != null && form.sessionDate === originalSessionDate
+                ? toLoadLevel(session.planned_intensity)
+                : null,
         draftExercises: editor.draftExercises,
         intent: "edit_session",
         sessionId: sessionId > 0 ? sessionId : undefined,
