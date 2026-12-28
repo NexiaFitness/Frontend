@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 14.0.2 — 2026-12-28
+
+### Fixed
+
+- Un guardado online de la misma serie, tiempo, nota o registro retira el pendiente rechazado. Quitar el esfuerzo inválido también quita `rejected`.
+
 ## 14.0.1 — 2026-12-28
 
 ### Fixed
@@ -15,6 +21,7 @@
 ### Added
 
 - `formatSingleDayShareNotice`: el resumen del bloque avisa si un músculo solo sale un día y esa sesión pediría más de 11 series.
+- `listed_today` / `listedToday`: un músculo de hoy sin número semanal sale en el constructor y en la revisión, con las series puestas.
 - `today_covered` / `todayCovered`: un músculo de hoy que ya no pide nada sigue en la tarjeta y dice «Semana completa» o «Ya está en la otra sesión de hoy» (`TODAY_COVERED_LABEL`).
 - `above_usual_max` / `aboveUsualMax` y `formatWeekAboveUsual`: una frase cuando la semana pasa de lo habitual para el cliente.
 

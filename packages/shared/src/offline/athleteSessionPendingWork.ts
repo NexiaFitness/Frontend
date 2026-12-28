@@ -99,11 +99,57 @@ export async function stripInvalidEffortFromPendingExecutions(
         if (!isEffortOutOfRpeRange(row.payload.rpe ?? null)) continue;
         await addPendingExecution({
             ...row,
+            rejected: false,
             payload: { ...row.payload, rpe: undefined },
         });
         stripped += 1;
     }
     return stripped;
+}
+
+/** Un POST online de esa serie deja de necesitar la copia local, también si estaba rechazada. */
+export async function dropPendingExecutionsForStep(
+    sessionId: number,
+    stepKey: string
+): Promise<void> {
+    if (!isIndexedDbAvailable()) return;
+    const rows = await getPendingExecutions(sessionId);
+    for (const row of rows) {
+        if (row.stepKey === stepKey) await removePendingExecution(row.id);
+    }
+}
+
+export async function dropPendingTimedResultsForStep(
+    sessionId: number,
+    stepKey: string
+): Promise<void> {
+    if (!isIndexedDbAvailable()) return;
+    const rows = await getPendingTimedResults(sessionId);
+    for (const row of rows) {
+        if (row.stepKey === stepKey) await removePendingTimedResult(row.id);
+    }
+}
+
+export async function dropPendingExerciseNotesForBlock(
+    sessionId: number,
+    blockExerciseId: number
+): Promise<void> {
+    if (!isIndexedDbAvailable()) return;
+    const rows = await getPendingExerciseNotes(sessionId);
+    for (const row of rows) {
+        if (row.blockExerciseId === blockExerciseId) await removePendingExerciseNote(row.id);
+    }
+}
+
+export async function dropPendingLogsForBlock(
+    sessionId: number,
+    blockExerciseId: number
+): Promise<void> {
+    if (!isIndexedDbAvailable()) return;
+    const rows = await getPendingLogs(sessionId);
+    for (const row of rows) {
+        if (row.blockExerciseId === blockExerciseId) await removePendingLog(row.id);
+    }
 }
 
 export async function markPendingExecutionRejected(

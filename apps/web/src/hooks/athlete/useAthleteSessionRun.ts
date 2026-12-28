@@ -8,12 +8,12 @@ import {
     useUpdateSessionExerciseMutation,
 } from "@nexia/shared/api/trainingSessionsApi";
 import { useUpdateSessionBlockExerciseMutation } from "@nexia/shared/api/sessionProgrammingApi";
+import { useGetAthleteRunReferenceQuery } from "@nexia/shared/api/athleteApi";
 import {
-    useGetAthleteRunReferenceQuery,
-    usePostAthleteRunExecutionMutation,
-    usePostAthleteRunTimedResultMutation,
-    usePutAthleteExerciseNoteMutation,
-} from "@nexia/shared/api/athleteApi";
+    useAthleteDropPendingExecutionPoster,
+    useAthleteDropPendingNotePoster,
+    useAthleteDropPendingTimedPoster,
+} from "@/hooks/athlete/useAthleteDropPendingPosters";
 import type {
     AthleteRunExecutionCreate,
     AthleteRunTimedResultCreate,
@@ -128,9 +128,9 @@ export function useAthleteSessionRun({
     const [updateBlockExercise] = useUpdateSessionBlockExerciseMutation();
     const [updateSessionExercise] = useUpdateSessionExerciseMutation();
     const [updateSession] = useUpdateTrainingSessionMutation();
-    const [postRunExecution] = usePostAthleteRunExecutionMutation();
-    const [postTimedResult] = usePostAthleteRunTimedResultMutation();
-    const [putExerciseNote] = usePutAthleteExerciseNoteMutation();
+    const postRunExecution = useAthleteDropPendingExecutionPoster(sessionId);
+    const postTimedResult = useAthleteDropPendingTimedPoster(sessionId);
+    const putExerciseNote = useAthleteDropPendingNotePoster(sessionId);
 
     const adapter = useMemo(
         () => ({

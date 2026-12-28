@@ -5,8 +5,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
     discardUnsyncedWork,
+    dropPendingExecutionsForStep,
     hasInvalidEffortInPendingExecutions,
     listRejectedWorkLabels,
+    stripInvalidEffortFromPendingExecutions,
 } from "./athleteSessionPendingWork";
 import { flushPendingSessionSync } from "./athleteSessionSync";
 
@@ -206,5 +208,55 @@ describe("discardUnsyncedWork", () => {
         expect(pending.snapshot?.localExecutions).toEqual([
             { step_key: "k1", exercise_id: 1, weight_kg: 40, reps: 10 },
         ]);
+    });
+
+    it("al corregir con red retira el rechazado de esa misma serie", async () => {
+        pending.executions = [
+            {
+                id: "e1",
+                sessionId: 77,
+                stepKey: "k1",
+                payload: { training_session_id: 77, step_key: "k1", exercise_id: 1, rpe: 75 },
+                ts: 1,
+                retryCount: 1,
+                rejected: true,
+            },
+            {
+                id: "e2",
+                sessionId: 77,
+                stepKey: "k2",
+                payload: { training_session_id: 77, step_key: "k2", exercise_id: 1 },
+                ts: 2,
+                retryCount: 0,
+            },
+        ];
+
+        await dropPendingExecutionsForStep(77, "k1");
+
+        expect(pending.executions).toEqual([
+            expect.objectContaining({ id: "e2", stepKey: "k2" }),
+        ]);
+        expect(await listRejectedWorkLabels(77)).toEqual([]);
+    });
+
+    it("al quitar el esfuerzo inválido la serie deja de estar rechazada", async () => {
+        pending.executions = [
+            {
+                id: "e1",
+                sessionId: 77,
+                stepKey: "k1",
+                payload: { training_session_id: 77, step_key: "k1", exercise_id: 1, rpe: 75 },
+                ts: 1,
+                retryCount: 1,
+                rejected: true,
+            },
+        ];
+
+        expect(await stripInvalidEffortFromPendingExecutions(77)).toBe(1);
+        expect(pending.executions[0]?.rejected).toBe(false);
+        expect(pending.executions[0]?.payload).toEqual(
+            expect.objectContaining({ rpe: undefined })
+        );
+        expect(await listRejectedWorkLabels(77)).toEqual([]);
     });
 });

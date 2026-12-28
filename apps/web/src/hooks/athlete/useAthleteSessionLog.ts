@@ -1,5 +1,7 @@
 /**
  * useAthleteSessionLog.ts — Registro al final FE-3 (sheet por bloque, BE-1/BE-2, offline).
+ * Pasa de 400: el sheet, el borrador y el cierre de un bloque viven en el mismo hook.
+ * Un POST online retira el pendiente de esa serie para no dejar el cierre bloqueado.
  * @author Frontend Team
  * @since v8.3.0
  */
@@ -9,10 +11,12 @@ import type { AthleteRunBlockStatus } from "@nexia/shared/types/athleteRunProgre
 import {
     useGetAthleteRunProgressQuery,
     usePostAthleteRunNotPerformedMutation,
-    usePostAthleteRunExecutionMutation,
-    usePostAthleteRunTimedResultMutation,
-    usePutAthleteExerciseNoteMutation,
 } from "@nexia/shared/api/athleteApi";
+import {
+    useAthleteDropPendingExecutionPoster,
+    useAthleteDropPendingNotePoster,
+    useAthleteDropPendingTimedPoster,
+} from "@/hooks/athlete/useAthleteDropPendingPosters";
 import { queueExerciseNoteLog } from "@nexia/shared/offline/athleteSessionSync";
 import { useUpdateTrainingSessionMutation } from "@nexia/shared/api/trainingSessionsApi";
 import type { AthleteRunExecutionCreate, AthleteRunTimedResultCreate } from "@nexia/shared/types/athleteRunReference";
@@ -81,10 +85,10 @@ export function useAthleteSessionLog({
         setOptimisticBlockStatus(new Map());
     }, [sessionId]);
 
-    const [postExecution] = usePostAthleteRunExecutionMutation();
-    const [postTimedResult] = usePostAthleteRunTimedResultMutation();
+    const postExecution = useAthleteDropPendingExecutionPoster(sessionId);
+    const postTimedResult = useAthleteDropPendingTimedPoster(sessionId);
     const [postNotPerformed] = usePostAthleteRunNotPerformedMutation();
-    const [putExerciseNote] = usePutAthleteExerciseNoteMutation();
+    const putExerciseNote = useAthleteDropPendingNotePoster(sessionId);
     const [updateSession] = useUpdateTrainingSessionMutation();
 
     const runSteps = useMemo(() => buildAthleteRunSteps(view), [view]);

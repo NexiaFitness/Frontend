@@ -14,8 +14,8 @@ import {
     buildExerciseNoteUpsertPayload,
     exerciseNotesMapFromProgress,
 } from "@nexia/shared/utils/athlete/athleteExerciseNoteUtils";
-import { usePutAthleteExerciseNoteMutation } from "@nexia/shared/api/athleteApi";
 import { queueExerciseNoteLog } from "@nexia/shared/offline/athleteSessionSync";
+import { useAthleteDropPendingNotePoster } from "@/hooks/athlete/useAthleteDropPendingPosters";
 
 export interface UseAthleteRunExerciseNotesOptions {
     sessionId: number;
@@ -32,7 +32,7 @@ export function useAthleteRunExerciseNotes({
 }: UseAthleteRunExerciseNotesOptions) {
     const savedMap = useMemo(() => exerciseNotesMapFromProgress(progress), [progress]);
     const [draftBySlot, setDraftBySlot] = useState<Map<number, string>>(() => new Map());
-    const [putNote] = usePutAthleteExerciseNoteMutation();
+    const putNote = useAthleteDropPendingNotePoster(sessionId);
 
     useEffect(() => {
         setDraftBySlot((prev) => {

@@ -23,6 +23,9 @@ import {
 import {
     AthletePendingSyncError,
     discardUnsyncedWork,
+    dropPendingExecutionsForStep,
+    dropPendingLogsForBlock,
+    dropPendingTimedResultsForStep,
     hasInvalidEffortInPendingExecutions,
     listRejectedWorkLabels,
     stripInvalidEffortFromPendingExecutions,
@@ -255,19 +258,24 @@ export function useOfflineSessionLog(
 
     const logSet = useCallback(
         async (blockExerciseId: number, payload: SessionBlockExerciseUpdate) => {
-            return trySyncOrQueue(
+            const result = await trySyncOrQueue(
                 () => adapter.updateExercise(blockExerciseId, payload),
                 async () => {
                     await queueExerciseLog({ sessionId, blockExerciseId, payload });
                 }
             );
+            if (result === "synced") {
+                await dropPendingLogsForBlock(sessionId, blockExerciseId);
+                await refreshPendingCount();
+            }
+            return result;
         },
-        [adapter, sessionId, trySyncOrQueue]
+        [adapter, refreshPendingCount, sessionId, trySyncOrQueue]
     );
 
     const logExecution = useCallback(
         async (payload: AthleteRunExecutionCreate) => {
-            return trySyncOrQueue(
+            const result = await trySyncOrQueue(
                 () => adapter.postExecution(payload),
                 async () => {
                     await queueExecutionLog({
@@ -277,13 +285,18 @@ export function useOfflineSessionLog(
                     });
                 }
             );
+            if (result === "synced") {
+                await dropPendingExecutionsForStep(sessionId, payload.step_key);
+                await refreshPendingCount();
+            }
+            return result;
         },
-        [adapter, sessionId, trySyncOrQueue]
+        [adapter, refreshPendingCount, sessionId, trySyncOrQueue]
     );
 
     const logTimedResult = useCallback(
         async (payload: AthleteRunTimedResultCreate) => {
-            return trySyncOrQueue(
+            const result = await trySyncOrQueue(
                 () => adapter.postTimedResult(payload),
                 async () => {
                     await queueTimedResultLog({
@@ -293,8 +306,13 @@ export function useOfflineSessionLog(
                     });
                 }
             );
+            if (result === "synced") {
+                await dropPendingTimedResultsForStep(sessionId, payload.step_key);
+                await refreshPendingCount();
+            }
+            return result;
         },
-        [adapter, sessionId, trySyncOrQueue]
+        [adapter, refreshPendingCount, sessionId, trySyncOrQueue]
     );
 
     const finishSession = useCallback(async () => {
