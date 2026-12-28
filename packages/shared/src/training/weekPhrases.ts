@@ -14,7 +14,7 @@
 import { formatSetVolume } from "./volumeDisplay";
 import type { WeeklyVolumePanelRowModel } from "./weeklyVolumePanelModel";
 
-function joinEs(items: readonly string[]): string {
+export function joinEs(items: readonly string[]): string {
     if (items.length < 2) return items.join("");
     const last = items[items.length - 1];
     const and = /^h?i/i.test(last) ? "e" : "y";

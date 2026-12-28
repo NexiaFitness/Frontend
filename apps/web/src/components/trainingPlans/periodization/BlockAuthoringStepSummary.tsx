@@ -4,9 +4,10 @@
  * Contexto: Semana tipo unificada (días + patrones); veredicto = Alert solo si
  * falta algo; si completo, el primary del footer es el veredicto.
  * DESIGN_PREMIUM.md §2, §4.4, §5.2.
+ * Aviso de un solo día: useBlockDayShareNotice. No bloquea guardar.
  *
  * @author Frontend Team
- * @updated v9.2.2 — Semana tipo + veredicto incompleto
+ * @updated v14.0.0 — Aviso de músculo en un solo día
  */
 
 import React, { useMemo } from "react";
@@ -32,6 +33,7 @@ import {
 } from "./phaseAuthoringPresentation";
 import type { BlockAuthorStep } from "./blockAuthoringModel";
 import { buildBlockAuthoringSummaryGaps } from "./blockAuthoringSummaryGaps";
+import { useBlockDayShareNotice } from "./useBlockDayShareNotice";
 import {
     BLOCK_AUTHORING_SUMMARY_DAY_CHIP_CLASS,
     BLOCK_AUTHORING_SUMMARY_DAYS_ROW_CLASS,
@@ -50,6 +52,7 @@ import {
     BLOCK_AUTHORING_SUMMARY_SECTION_LABEL_CLASS,
     BLOCK_AUTHORING_SUMMARY_STACK_CLASS,
     BLOCK_AUTHORING_SUMMARY_VERDICT_INCOMPLETE_TITLE,
+    BLOCK_AUTHORING_SUMMARY_DAY_SHARE_CLASS,
     BLOCK_AUTHORING_SUMMARY_WEEK_TYPE_CLASS,
     BLOCK_AUTHORING_SUMMARY_WEEK_TYPE_LABEL,
 } from "./blockAuthoringSummaryPresentation";
@@ -139,6 +142,7 @@ export const BlockAuthoringStepSummary: React.FC<Props> = ({
     structureCoverageMessage = null,
 }) => {
     const activeSet = new Set(activeDays);
+    const dayShareNotice = useBlockDayShareNotice(volumeLevel, weeklyStructure);
 
     const patternsById = useMemo(
         () => new Map(patternsCatalog.map((p) => [p.id, p])),
@@ -343,6 +347,15 @@ export const BlockAuthoringStepSummary: React.FC<Props> = ({
                     </>
                 )}
             </section>
+
+            {dayShareNotice ? (
+                <p
+                    className={BLOCK_AUTHORING_SUMMARY_DAY_SHARE_CLASS}
+                    data-testid="block-authoring-day-share"
+                >
+                    {dayShareNotice}
+                </p>
+            ) : null}
         </div>
     );
 };

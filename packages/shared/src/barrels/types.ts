@@ -43,6 +43,7 @@ export * from "../training/volumeDisplay";
 export * from "../training/weeklyVolumePanelModel";
 export * from "../training/sessionDayGoals";
 export * from "../training/weekPhrases";
+export * from "../training/singleDayShareNotice";
 export * from "../training/sessionOutcome";
 export * from "../training/weeklyVolumePanelPresentation";
 export * from "../training/templateProgramPresentation";

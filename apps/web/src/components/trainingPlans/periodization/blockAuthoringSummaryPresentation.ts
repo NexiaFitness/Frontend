@@ -78,6 +78,10 @@ export const BLOCK_AUTHORING_SUMMARY_PATTERN_BADGES_CLASS =
 export const BLOCK_AUTHORING_SUMMARY_PATTERN_EMPTY_CLASS =
     "text-[11px] leading-relaxed text-muted-foreground/90";
 
+/** Aviso neutro: un músculo en un solo día. No es una alarma y no bloquea guardar. */
+export const BLOCK_AUTHORING_SUMMARY_DAY_SHARE_CLASS =
+    "text-xs leading-relaxed text-muted-foreground";
+
 /** Meta intro legacy (constructor no-wizard). */
 export const BLOCK_AUTHORING_SUMMARY_INTRO_CLASS =
     AUTHORING_STEP_SECTION_LABEL_CLASS;

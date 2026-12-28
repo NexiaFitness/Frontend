@@ -11,6 +11,8 @@ import type {
   PlanPeriodBlockWithStructureOut,
   PhaseEvaluationContextList,
 } from "../types/planningCargas";
+import type { WeeklyStructureWeekCreate } from "../types/weeklyStructure";
+import type { SingleDayShareWeek } from "../training/singleDayShareNotice";
 
 export const periodBlocksApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -180,6 +182,18 @@ export const periodBlocksApi = baseApi.injectEndpoints({
       ],
     }),
 
+    /** Borrador del bloque: músculos que solo salen un día. No guarda nada. */
+    getBlockDayShareWarnings: builder.query<
+      { weekly_target: number; weeks: SingleDayShareWeek[] },
+      { planId: number; volumeLevel: number; weeks: WeeklyStructureWeekCreate[] }
+    >({
+      query: ({ planId, volumeLevel, weeks }) => ({
+        url: `/training-plans/${planId}/period-blocks/day-share-warnings`,
+        method: "POST",
+        body: { volume_level: volumeLevel, weeks },
+      }),
+    }),
+
     /** D-BLQ-5: reactiva (idempotente); 409 si solapa o queda fuera del plan. */
     reactivatePeriodBlock: builder.mutation<
       PlanPeriodBlock,
@@ -212,4 +226,5 @@ export const {
   useArchivePeriodBlockMutation,
   useGetArchivedPeriodBlocksQuery,
   useReactivatePeriodBlockMutation,
+  useGetBlockDayShareWarningsQuery,
 } = periodBlocksApi;

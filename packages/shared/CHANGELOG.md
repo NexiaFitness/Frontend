@@ -4,6 +4,7 @@
 
 ### Added
 
+- `formatSingleDayShareNotice`: el resumen del bloque avisa si un músculo solo sale un día y esa sesión pediría más de 11 series.
 - `today_covered` / `todayCovered`: un músculo de hoy que ya no pide nada sigue en la tarjeta y dice «Semana completa» o «Ya está en la otra sesión de hoy» (`TODAY_COVERED_LABEL`).
 - `above_usual_max` / `aboveUsualMax` y `formatWeekAboveUsual`: una frase cuando la semana pasa de lo habitual para el cliente.
 
