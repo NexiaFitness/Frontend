@@ -75,6 +75,30 @@ describe("AthleteLoggingNumericField", () => {
         expect(onChange).not.toHaveBeenCalledWith(2526);
     });
 
+    it("peso allowEmpty: blur con borrador inválido no guarda 0 kg", async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+        const onClear = vi.fn();
+        render(
+            <AthleteLoggingNumericField
+                label="Peso"
+                value={null}
+                onChange={onChange}
+                onClearValue={onClear}
+                allowEmpty
+                allowDecimal
+                min={0}
+                unit="kg"
+            />
+        );
+        const input = screen.getByLabelText("Peso");
+        await user.click(input);
+        await user.type(input, ".");
+        await user.tab();
+        expect(onClear).toHaveBeenCalled();
+        expect(onChange).not.toHaveBeenCalledWith(0);
+    });
+
     it("no trunca el peso al máximo; avisa en el campo", async () => {
         const user = userEvent.setup();
         function WeightField() {

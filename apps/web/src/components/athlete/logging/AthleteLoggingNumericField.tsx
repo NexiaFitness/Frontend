@@ -107,6 +107,10 @@ export const AthleteLoggingNumericField: React.FC<AthleteLoggingNumericFieldProp
         (raw: string) => {
             const parsed = allowDecimal ? parseDecimalInput(raw) : Number.parseInt(raw, 10);
             if (parsed == null || Number.isNaN(parsed)) {
+                if (allowEmpty) {
+                    onClearValue?.();
+                    return;
+                }
                 onChange(min);
                 return;
             }
@@ -114,7 +118,7 @@ export const AthleteLoggingNumericField: React.FC<AthleteLoggingNumericFieldProp
             if (next < min) next = min;
             onChange(next);
         },
-        [allowDecimal, min, onChange]
+        [allowDecimal, allowEmpty, min, onChange, onClearValue]
     );
 
     const adjust = (delta: number) => {
