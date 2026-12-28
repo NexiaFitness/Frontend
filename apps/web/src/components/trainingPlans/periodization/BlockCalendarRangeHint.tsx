@@ -46,7 +46,7 @@ interface Props {
 
 const RANGE_HINTS = [
     "El calendario muestra la vigencia del plan y los bloques ya creados.",
-    "Con dos clics defines inicio y fin; luego pulsa Continuar para configurar la fase.",
+    "Elige el primer día y el último; luego pulsa Continuar para configurar la fase.",
 ] as const;
 
 export const BlockCalendarRangeHint: React.FC<Props> = ({

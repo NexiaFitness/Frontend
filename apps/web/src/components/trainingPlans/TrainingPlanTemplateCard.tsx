@@ -29,6 +29,7 @@ import {
     TEMPLATE_LIBRARY_CARD_BADGE_ROW,
     TEMPLATE_LIBRARY_CARD_DUPLICATE_BTN,
     TEMPLATE_LIBRARY_CARD_HINT,
+    TEMPLATE_LIBRARY_CARD_SECONDARY_BTN,
     TEMPLATE_LIBRARY_CARD_META,
     TEMPLATE_LIBRARY_CARD_STAT_ROW,
     TEMPLATE_LIBRARY_CARD_STAT_VALUE,
@@ -212,6 +213,14 @@ export const TrainingPlanTemplateCard: React.FC<TrainingPlanTemplateCardProps> =
                     {!cardActions.assignEnabled && cardActions.assignDisabledReason ? (
                         <p className={TEMPLATE_LIBRARY_CARD_HINT}>{cardActions.assignDisabledReason}</p>
                     ) : null}
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className={TEMPLATE_LIBRARY_CARD_SECONDARY_BTN}
+                        onClick={handleOpenDetail}
+                    >
+                        Ver plantilla
+                    </Button>
                     <Button
                         variant="ghost-primary"
                         size="sm"
