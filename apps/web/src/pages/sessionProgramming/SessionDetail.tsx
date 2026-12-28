@@ -235,6 +235,10 @@ export const SessionDetail: React.FC = () => {
                             <span className={SESSION_DETAIL_META_ITEM}>
                                 <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden />
                                 {formatCalendarDateLong(session.session_date)}
+                                {session.performed_on &&
+                                session.performed_on !== session.session_date
+                                    ? ` · Hecha el ${formatCalendarDateLong(session.performed_on)}`
+                                    : ""}
                             </span>
                             <span className={SESSION_DETAIL_META_ITEM}>
                                 <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />

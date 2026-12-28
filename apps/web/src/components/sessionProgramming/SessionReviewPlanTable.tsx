@@ -30,6 +30,7 @@ function levelLabel(value: number | null): string {
 export const SessionReviewPlanTable: React.FC<{
     session: {
         session_date: string | null;
+        performed_on?: string | null;
         session_time?: string | null;
         session_type: string;
         planned_duration: number | null;
@@ -50,6 +51,9 @@ export const SessionReviewPlanTable: React.FC<{
                 <span className={SESSION_REVIEW_META_CHIP}>
                     <span className="mr-1.5 text-muted-foreground">Fecha</span>
                     {formatCalendarDate(session.session_date)}
+                    {session.performed_on && session.performed_on !== session.session_date
+                        ? ` · Hecha el ${formatCalendarDate(session.performed_on)}`
+                        : ""}
                     {session.session_time ? ` · ${session.session_time.slice(0, 5)}` : ""}
                 </span>
                 <span className={SESSION_REVIEW_TYPE_CHIP}>
