@@ -299,6 +299,7 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                     }
                                     plannedLabel={step.plannedLabel}
                                     prescribedEffortCharacter={step.prescribedEffortCharacter}
+                                    pickerEffortCharacter={row.effortPickerCharacter}
                                     rpe={row.effortValue ?? null}
                                     onRpeChange={(effortValue) => {
                                         markEffortTouched(row.stepKey);
@@ -478,6 +479,7 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                 />
                                 <AthleteRunEffortPicker
                                     prescribedCharacter={
+                                        draft.timed.effortPickerCharacter ??
                                         parsePrescribedEffortFromPlannedLabel(
                                             timedStep.plannedLabel
                                         ).character
@@ -519,6 +521,7 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                     })
                                 }
                                 blockEffortCharacter={
+                                    draft.timed.effortPickerCharacter ??
                                     parsePrescribedEffortFromPlannedLabel(timedStep.plannedLabel)
                                         .character
                                 }
@@ -546,6 +549,7 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                         })
                                     }
                                     blockEffortCharacter={
+                                        draft.timed.effortPickerCharacter ??
                                         parsePrescribedEffortFromPlannedLabel(
                                             timedStep.plannedLabel
                                         ).character

@@ -161,6 +161,7 @@ export interface AthleteRunExecutionEffortUpsert {
     touched: boolean;
     uiValue: number | null;
     preserved: LoggedEffortSnapshot;
+    pickerCharacter?: import("../../types/sessionProgramming").EffortCharacter | null;
 }
 
 export function buildAthleteRunExecutionPayloadFromSlot(
@@ -263,6 +264,7 @@ export function buildAthleteRunExecutionPayload(
                   preserved: effortUpsert.preserved,
                   exercise,
                   surface: "set",
+                  pickerCharacter: effortUpsert.pickerCharacter,
               })
           )
         : applyRunEffortToExecutionPayload(

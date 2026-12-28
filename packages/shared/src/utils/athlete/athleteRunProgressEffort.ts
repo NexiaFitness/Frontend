@@ -17,6 +17,7 @@ import {
     type RunLoggedEffortScale,
     prescribedCharacterForRunEffort,
 } from "./athleteRunEffortFields";
+import { parsePrescribedEffortFromPlannedLabel } from "./athleteRunPrescribedEffort";
 
 export type StoredEffortScale = RunLoggedEffortScale | "legacy_unlabeled" | null;
 
@@ -40,13 +41,6 @@ export function readLoggedEffortSnapshot(
         return { scale: "legacy_unlabeled", value: saved.rpe };
     }
     return { scale: null, value: null };
-}
-
-/** @deprecated Use readLoggedEffortSnapshot — solo valor sin escala. */
-export function readLoggedEffortValue(
-    saved?: AthleteRunProgressStep | null
-): number | null {
-    return readLoggedEffortSnapshot(saved).value;
 }
 
 /** Escala del picker si el atleta no ha tocado el campo. */
@@ -75,6 +69,8 @@ export interface ResolveEffortUpsertInput {
         prescribedEffortCharacter?: EffortCharacter | null;
     };
     surface: RunEffortSurface;
+    /** Escala mostrada en el picker (legacy → RPE); si tocó, guardar con la misma escala. */
+    pickerCharacter?: EffortCharacter | null;
 }
 
 export type ResolvedEffortUpsert =
@@ -103,14 +99,35 @@ export function resolveEffortForUpsert(input: ResolveEffortUpsertInput): Resolve
 
     if (input.uiValue == null) return { kind: "none" };
 
+    const pickerScale =
+        input.pickerCharacter ??
+        effortPickerScaleForSnapshot(
+            input.preserved,
+            prescribedCharacterForRunEffort(input.exercise)
+        );
+
     return {
         kind: "labeled",
         effort: buildRunLoggedEffort({
-            prescribedCharacter: prescribedCharacterForRunEffort(input.exercise),
+            prescribedCharacter: pickerScale,
             surface: input.surface,
             value: input.uiValue,
         }),
     };
+}
+
+export function resolveLogEffortPickerCharacter(args: {
+    preserved?: LoggedEffortSnapshot | null;
+    prescribedEffortCharacter?: EffortCharacter | null;
+    plannedLabel?: string | null;
+}): EffortCharacter | null {
+    const prescribed =
+        args.prescribedEffortCharacter ??
+        parsePrescribedEffortFromPlannedLabel(args.plannedLabel ?? "").character;
+    return effortPickerScaleForSnapshot(
+        args.preserved ?? { scale: null, value: null },
+        prescribed
+    );
 }
 
 export function applyResolvedEffortToExecutionPayload(
@@ -153,6 +170,7 @@ export function resolveTimedBlockEffortForUpsert(input: {
     preserved: LoggedEffortSnapshot;
     plannedLabel: string;
     prescribedEffortCharacter?: EffortCharacter | null;
+    pickerCharacter?: EffortCharacter | null;
 }): ResolvedEffortUpsert {
     return resolveEffortForUpsert({
         touched: input.touched,
@@ -163,5 +181,6 @@ export function resolveTimedBlockEffortForUpsert(input: {
             prescribedEffortCharacter: input.prescribedEffortCharacter,
         },
         surface: "timed_block",
+        pickerCharacter: input.pickerCharacter,
     });
 }

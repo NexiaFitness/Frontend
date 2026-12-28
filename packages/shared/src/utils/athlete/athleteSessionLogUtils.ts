@@ -28,8 +28,10 @@ import {
     amrapPartialRepsFromDetail,
     amrapPartialTotalFromDetail,
 } from "../../types/timedBlockResultDetail";
+import type { EffortCharacter } from "../../types/sessionProgramming";
 import {
     readLoggedEffortSnapshot,
+    resolveLogEffortPickerCharacter,
     type LoggedEffortSnapshot,
 } from "./athleteRunProgressEffort";
 
@@ -40,6 +42,8 @@ export interface AthleteSessionLogSlotValues {
     effortValue?: number | null;
     /** Esfuerzo tal como vino del servidor (escala incluida). */
     preservedEffort?: LoggedEffortSnapshot;
+    /** Escala del picker (puede diferir de la pauta si el guardado es legacy). */
+    effortPickerCharacter?: EffortCharacter | null;
 }
 
 export interface AthleteSessionLogBlockModel {
@@ -61,6 +65,7 @@ export interface AthleteSessionLogSetDraft {
     reps: number;
     effortValue?: number | null;
     preservedEffort?: LoggedEffortSnapshot;
+    effortPickerCharacter?: EffortCharacter | null;
     skipped: boolean;
 }
 
@@ -79,6 +84,7 @@ export interface AthleteSessionLogTimedDraft {
     emomAthleteNote: string;
     roundRpe: number | null;
     preservedEffort?: LoggedEffortSnapshot;
+    effortPickerCharacter?: EffortCharacter | null;
     forTimeTotalSeconds: number;
     skipped: boolean;
 }
@@ -253,6 +259,11 @@ function defaultSetDraft(step: AthleteRunStep, saved?: AthleteRunProgressStep): 
         reps: saved?.reps ?? step.defaultReps ?? 8,
         effortValue: preservedEffort.value,
         preservedEffort,
+        effortPickerCharacter: resolveLogEffortPickerCharacter({
+            preserved: preservedEffort,
+            prescribedEffortCharacter: step.prescribedEffortCharacter,
+            plannedLabel: step.plannedLabel,
+        }),
         skipped: saved?.status === "not_performed",
     };
 }
@@ -272,6 +283,11 @@ function defaultRoundDraft(
             durationSeconds: slotSaved?.duration_seconds ?? slot.defaultReps,
             effortValue: preservedEffort.value,
             preservedEffort,
+            effortPickerCharacter: resolveLogEffortPickerCharacter({
+                preserved: preservedEffort,
+                prescribedEffortCharacter: slot.prescribedEffortCharacter,
+                plannedLabel: slot.plannedLabel,
+            }),
         };
     }
     return {
@@ -305,6 +321,11 @@ function defaultTimedDraft(
         emomAthleteNote,
         roundRpe: preservedEffort.value,
         preservedEffort,
+        effortPickerCharacter: resolveLogEffortPickerCharacter({
+            preserved: preservedEffort,
+            prescribedEffortCharacter: step.prescribedEffortCharacter,
+            plannedLabel: step.plannedLabel,
+        }),
         forTimeTotalSeconds: saved?.total_seconds ?? 0,
         skipped: saved?.status === "not_performed",
     };

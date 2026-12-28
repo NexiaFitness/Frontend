@@ -62,6 +62,8 @@ export const AthleteDropsetBatchLogger: React.FC<AthleteDropsetBatchLoggerProps>
                                 reps={log.reps}
                                 plannedWeight={slot.defaultWeight}
                                 plannedLabel={slot.plannedLabel}
+                                prescribedEffortCharacter={slot.prescribedEffortCharacter}
+                                pickerEffortCharacter={log.effortPickerCharacter}
                                 rpe={log.effortValue ?? null}
                                 onWeightChange={(value) =>
                                     onSlotChange(slot.stepKey, { weight: value })

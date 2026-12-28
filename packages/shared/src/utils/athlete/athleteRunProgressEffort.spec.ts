@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
     readLoggedEffortSnapshot,
-    readLoggedEffortValue,
+    effortPickerScaleForSnapshot,
     resolveEffortForUpsert,
     applyResolvedEffortToExecutionPayload,
 } from "./athleteRunProgressEffort";
 import type { AthleteRunProgressStep } from "../../types/athleteRunProgress";
 
-describe("readLoggedEffortValue", () => {
+describe("readLoggedEffortSnapshot", () => {
     const step = (partial: Partial<AthleteRunProgressStep>): AthleteRunProgressStep => ({
         step_key: "k1",
         status: "registered",
@@ -15,24 +15,30 @@ describe("readLoggedEffortValue", () => {
         ...partial,
     });
 
-    it("lee RIR desde effort_value aunque rpe venga null", () => {
+    it("lee RIR etiquetado", () => {
         expect(
-            readLoggedEffortValue(
+            readLoggedEffortSnapshot(
                 step({ effort_character: "rir", effort_value: 2, rpe: null })
             )
-        ).toBe(2);
+        ).toEqual({ scale: "rir", value: 2 });
     });
 
-    it("lee RPE etiquetado desde effort_value", () => {
+    it("legacy unlabeled", () => {
+        expect(readLoggedEffortSnapshot(step({ rpe: 7 }))).toEqual({
+            scale: "legacy_unlabeled",
+            value: 7,
+        });
+    });
+});
+
+describe("effortPickerScaleForSnapshot", () => {
+    it("legacy en pauta RIR muestra picker RPE", () => {
         expect(
-            readLoggedEffortValue(
-                step({ effort_character: "rpe", effort_value: 8, rpe: 8 })
+            effortPickerScaleForSnapshot(
+                { scale: "legacy_unlabeled", value: 3 },
+                "rir"
             )
-        ).toBe(8);
-    });
-
-    it("legacy unlabeled usa rpe", () => {
-        expect(readLoggedEffortValue(step({ rpe: 7 }))).toBe(7);
+        ).toBe("rpe");
     });
 });
 
@@ -41,12 +47,7 @@ describe("resolveEffortForUpsert", () => {
         const resolved = resolveEffortForUpsert({
             touched: false,
             uiValue: 8,
-            preserved: readLoggedEffortSnapshot({
-                step_key: "s",
-                status: "registered",
-                kind: "execution",
-                rpe: 8,
-            }),
+            preserved: { scale: "legacy_unlabeled", value: 8 },
             exercise: {
                 plannedLabel: "RIR 2",
                 prescribedEffortCharacter: "rir",
@@ -54,6 +55,46 @@ describe("resolveEffortForUpsert", () => {
             surface: "set",
         });
         expect(resolved).toEqual({ kind: "legacy_rpe", value: 8 });
+    });
+
+    it("tocar con picker RPE guarda RPE aunque la pauta sea RIR", () => {
+        const resolved = resolveEffortForUpsert({
+            touched: true,
+            uiValue: 7,
+            preserved: { scale: "legacy_unlabeled", value: 8 },
+            exercise: {
+                plannedLabel: "RIR 2",
+                prescribedEffortCharacter: "rir",
+            },
+            surface: "set",
+            pickerCharacter: "rpe",
+        });
+        expect(resolved).toEqual({
+            kind: "labeled",
+            effort: { scale: "rpe", value: 7 },
+        });
+    });
+
+    it("tocar y vaciar borra esfuerzo", () => {
+        const resolved = resolveEffortForUpsert({
+            touched: true,
+            uiValue: null,
+            preserved: { scale: "rir", value: 2 },
+            exercise: { plannedLabel: "RIR 2", prescribedEffortCharacter: "rir" },
+            surface: "set",
+            pickerCharacter: "rir",
+        });
+        expect(resolved).toEqual({ kind: "none" });
+    });
+
+    it("legacy aplicado a payload de ejecución", () => {
+        const resolved = resolveEffortForUpsert({
+            touched: false,
+            uiValue: 8,
+            preserved: { scale: "legacy_unlabeled", value: 8 },
+            exercise: { plannedLabel: "RIR 2", prescribedEffortCharacter: "rir" },
+            surface: "set",
+        });
         const payload = applyResolvedEffortToExecutionPayload(
             {
                 training_session_id: 1,
@@ -68,22 +109,5 @@ describe("resolveEffortForUpsert", () => {
         );
         expect(payload.rpe).toBe(8);
         expect(payload.effort_character).toBeUndefined();
-    });
-
-    it("tocar y vaciar borra esfuerzo", () => {
-        const resolved = resolveEffortForUpsert({
-            touched: true,
-            uiValue: null,
-            preserved: readLoggedEffortSnapshot({
-                step_key: "s",
-                status: "registered",
-                kind: "execution",
-                effort_character: "rir",
-                effort_value: 2,
-            }),
-            exercise: { plannedLabel: "RIR 2", prescribedEffortCharacter: "rir" },
-            surface: "set",
-        });
-        expect(resolved).toEqual({ kind: "none" });
     });
 });

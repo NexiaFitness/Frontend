@@ -27,6 +27,8 @@ export interface AthleteSetInputLoggerProps {
     /** Pauta del ejercicio o slot; sin pauta el esfuerzo queda plegado. */
     plannedLabel?: string;
     prescribedEffortCharacter?: EffortCharacter | null;
+    /** Si viene del guardado (legacy), puede ser RPE aunque la pauta sea RIR. */
+    pickerEffortCharacter?: EffortCharacter | null;
     showRpe?: boolean;
     rpe?: number | null;
     onRpeChange?: (value: number | null) => void;
@@ -44,6 +46,7 @@ export const AthleteSetInputLogger: React.FC<AthleteSetInputLoggerProps> = ({
     referenceWeightKg,
     plannedLabel = "",
     prescribedEffortCharacter,
+    pickerEffortCharacter,
     showRpe = true,
     rpe = null,
     onRpeChange,
@@ -59,11 +62,14 @@ export const AthleteSetInputLogger: React.FC<AthleteSetInputLoggerProps> = ({
     );
 
     const effortCharacter = useMemo(() => {
+        if (pickerEffortCharacter !== undefined) {
+            return pickerEffortCharacter;
+        }
         if (prescribedEffortCharacter !== undefined) {
             return prescribedEffortCharacter;
         }
         return parsePrescribedEffortFromPlannedLabel(plannedLabel).character;
-    }, [plannedLabel, prescribedEffortCharacter]);
+    }, [plannedLabel, pickerEffortCharacter, prescribedEffortCharacter]);
 
     const effortPicker =
         showRpe && onRpeChange ? (

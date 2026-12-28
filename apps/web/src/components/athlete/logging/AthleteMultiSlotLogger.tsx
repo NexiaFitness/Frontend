@@ -17,11 +17,14 @@ import {
 import { formatAthleteLogSlotSecondaryLabel } from "@nexia/shared/utils/athlete/athleteRunLabelPresentation";
 import { resolveInitialSlotWeight } from "@nexia/shared/utils/athlete/runLoggerHydrationPolicy";
 
+import type { EffortCharacter } from "@nexia/shared/types/sessionProgramming";
+
 export interface SlotLogValues {
     weight: number | null;
     reps: number;
     durationSeconds?: number;
     effortValue?: number | null;
+    effortPickerCharacter?: EffortCharacter | null;
 }
 
 export interface AthleteMultiSlotLoggerProps {
@@ -71,6 +74,8 @@ export const AthleteMultiSlotLogger: React.FC<AthleteMultiSlotLoggerProps> = ({
                                 plannedWeight={slot.defaultWeight}
                                 referenceWeightKg={slotReferenceWeightKg[slot.stepKey]}
                                 plannedLabel={slot.plannedLabel}
+                                prescribedEffortCharacter={slot.prescribedEffortCharacter}
+                                pickerEffortCharacter={log.effortPickerCharacter}
                                 rpe={effortValue}
                                 onWeightChange={(value) =>
                                     onSlotChange(slot.stepKey, {

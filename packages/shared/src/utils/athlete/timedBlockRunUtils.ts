@@ -23,6 +23,7 @@ export interface TimedBlockEffortUpsert {
     touched: boolean;
     uiValue: number | null;
     preserved: LoggedEffortSnapshot;
+    pickerCharacter?: import("../../types/sessionProgramming").EffortCharacter | null;
 }
 
 function finishTimedResultPayload(
@@ -38,6 +39,7 @@ function finishTimedResultPayload(
             preserved: blockEffortUpsert.preserved,
             plannedLabel: runStep.plannedLabel,
             prescribedEffortCharacter: runStep.prescribedEffortCharacter,
+            pickerCharacter: blockEffortUpsert.pickerCharacter,
         });
         return applyResolvedEffortToTimedPayload(payload, resolved);
     }

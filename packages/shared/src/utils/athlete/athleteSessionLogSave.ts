@@ -87,12 +87,14 @@ function effortUpsertForStep(
     stepKey: string,
     uiValue: number | null,
     preserved: LoggedEffortSnapshot | undefined,
-    touch?: AthleteSessionLogBlockSaveTouch
+    touch?: AthleteSessionLogBlockSaveTouch,
+    pickerCharacter?: import("../../types/sessionProgramming").EffortCharacter | null
 ): AthleteRunExecutionEffortUpsert {
     return {
         touched: touch?.effortTouchedStepKeys.has(stepKey) ?? false,
         uiValue,
         preserved: preserved ?? EMPTY_LOGGED_EFFORT,
+        pickerCharacter,
     };
 }
 
@@ -184,7 +186,8 @@ export function buildBlockSavePayloads(
                     setDraft.stepKey,
                     setDraft.effortValue ?? null,
                     setDraft.preservedEffort,
-                    touch
+                    touch,
+                    setDraft.effortPickerCharacter
                 )
             )
         );
@@ -215,7 +218,8 @@ export function buildBlockSavePayloads(
                         slot.stepKey,
                         log.effortValue ?? null,
                         log.preservedEffort,
-                        touch
+                        touch,
+                        log.effortPickerCharacter
                     )
                 )
             );
@@ -239,6 +243,7 @@ export function buildBlockSavePayloads(
                   touched: touch?.timedEffortTouched ?? false,
                   uiValue: draft.timed.roundRpe,
                   preserved: draft.timed.preservedEffort ?? EMPTY_LOGGED_EFFORT,
+                  pickerCharacter: draft.timed.effortPickerCharacter,
               }
             : undefined;
         if (draft.timed.skipped) {
