@@ -24,7 +24,8 @@ import { AthleteEmomCompletionReview } from "./AthleteEmomCompletionReview";
 import { AthleteForTimeCompletionReview } from "./AthleteForTimeCompletionReview";
 import { AthleteForTimeLiveProgress } from "./AthleteForTimeLiveProgress";
 import { AthleteRunBlockTimer } from "./AthleteRunBlockTimer";
-import { AthleteRoundEffortSection } from "./AthleteRoundEffortSection";
+import { AthleteRunEffortPicker } from "./AthleteRunEffortPicker";
+import { parsePrescribedEffortFromPlannedLabel } from "@nexia/shared/utils/athlete/athleteRunPrescribedEffort";
 import { AthleteRunSessionReadyCard } from "./AthleteRunSessionReadyCard";
 import { AthleteRunTimedReferenceCard } from "./AthleteRunTimedReferenceCard";
 import { AthleteRunProgressHeader } from "./AthleteRunProgressHeader";
@@ -140,6 +141,9 @@ export const TimedBlockStepView: React.FC<TimedBlockStepViewProps> = ({
             : "Bloque");
 
     const loggingSummaryLabel = `${badgeLabel} · ${roundLabel}`;
+    const blockEffortCharacter = parsePrescribedEffortFromPlannedLabel(
+        runStep.plannedLabel
+    ).character;
 
     const slotMeta = useMemo<GroupContextSlotMeta[]>(() => {
         const techniqueSlots = isEmom
@@ -278,8 +282,8 @@ export const TimedBlockStepView: React.FC<TimedBlockStepViewProps> = ({
                                 showValidationError={amrapValidationVisible}
                                 onValidationReset={onAmrapValidationReset}
                             />
-                            <AthleteRoundEffortSection
-                                variant="block"
+                            <AthleteRunEffortPicker
+                                prescribedCharacter={blockEffortCharacter}
                                 value={roundRpe}
                                 onChange={onRoundRpeChange}
                             />
@@ -294,6 +298,7 @@ export const TimedBlockStepView: React.FC<TimedBlockStepViewProps> = ({
                             onAsPlannedChange={onEmomAsPlannedChange}
                             athleteNote={emomAthleteNote}
                             onAthleteNoteChange={onEmomAthleteNoteChange}
+                            blockEffortCharacter={blockEffortCharacter}
                             roundRpe={roundRpe}
                             onRoundRpeChange={onRoundRpeChange}
                         />
@@ -303,6 +308,7 @@ export const TimedBlockStepView: React.FC<TimedBlockStepViewProps> = ({
                         <AthleteForTimeCompletionReview
                             totalSeconds={forTimeTotalSeconds}
                             onTotalSecondsChange={onForTimeTotalSecondsChange}
+                            blockEffortCharacter={blockEffortCharacter}
                             roundRpe={roundRpe}
                             onRoundRpeChange={onRoundRpeChange}
                         />
@@ -313,8 +319,6 @@ export const TimedBlockStepView: React.FC<TimedBlockStepViewProps> = ({
                             slots={runStep.slots}
                             slotLogs={slotLogs}
                             onSlotChange={onSlotChange}
-                            roundRpe={roundRpe}
-                            onRoundRpeChange={onRoundRpeChange}
                         />
                     ) : null}
 

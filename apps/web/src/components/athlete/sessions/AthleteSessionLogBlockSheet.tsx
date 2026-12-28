@@ -17,7 +17,8 @@ import {
     type SlotLogValues,
 } from "@/components/athlete/logging";
 import { AthleteForTimeCompletionReview } from "@/components/athlete/execution/AthleteForTimeCompletionReview";
-import { AthleteRoundEffortSection } from "@/components/athlete/execution/AthleteRoundEffortSection";
+import { AthleteRunEffortPicker } from "@/components/athlete/execution/AthleteRunEffortPicker";
+import { parsePrescribedEffortFromPlannedLabel } from "@nexia/shared/utils/athlete/athleteRunPrescribedEffort";
 import {
     applyLogSetWeightChange,
     type AthleteSessionLogBlockDraft,
@@ -347,15 +348,6 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                             ),
                                         })
                                     }
-                                    roundRpe={round.roundRpe ?? null}
-                                    onRoundRpeChange={(roundRpe) =>
-                                        onDraftChange({
-                                            ...draft,
-                                            groupRounds: draft.groupRounds.map((r) =>
-                                                r.stepKey === round.stepKey ? { ...r, roundRpe } : r
-                                            ),
-                                        })
-                                    }
                                 />
                             ) : (
                                 <p className="text-xs text-muted-foreground">Ronda no realizada.</p>
@@ -417,15 +409,6 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                             ),
                                         })
                                     }
-                                    roundRpe={round.roundRpe ?? null}
-                                    onRoundRpeChange={(roundRpe) =>
-                                        onDraftChange({
-                                            ...draft,
-                                            dropsetRounds: draft.dropsetRounds.map((r) =>
-                                                r.stepKey === round.stepKey ? { ...r, roundRpe } : r
-                                            ),
-                                        })
-                                    }
                                 />
                             ) : (
                                 <p className="text-xs text-muted-foreground">Ronda no realizada.</p>
@@ -462,8 +445,12 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                         })
                                     }
                                 />
-                                <AthleteRoundEffortSection
-                                    variant="block"
+                                <AthleteRunEffortPicker
+                                    prescribedCharacter={
+                                        parsePrescribedEffortFromPlannedLabel(
+                                            timedStep.plannedLabel
+                                        ).character
+                                    }
                                     value={draft.timed.roundRpe}
                                     onChange={(value) =>
                                         onDraftChange({
@@ -498,6 +485,10 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                         timed: { ...draft.timed!, emomAthleteNote: note },
                                     })
                                 }
+                                blockEffortCharacter={
+                                    parsePrescribedEffortFromPlannedLabel(timedStep.plannedLabel)
+                                        .character
+                                }
                                 roundRpe={draft.timed.roundRpe}
                                 onRoundRpeChange={(value) =>
                                     onDraftChange({
@@ -519,6 +510,11 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                                 forTimeTotalSeconds: totalSeconds,
                                             },
                                         })
+                                    }
+                                    blockEffortCharacter={
+                                        parsePrescribedEffortFromPlannedLabel(
+                                            timedStep.plannedLabel
+                                        ).character
                                     }
                                     roundRpe={draft.timed.roundRpe}
                                     onRoundRpeChange={(value) =>

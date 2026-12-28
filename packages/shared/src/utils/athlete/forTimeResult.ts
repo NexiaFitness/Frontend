@@ -90,7 +90,6 @@ export function buildForTimeSavePayloads(input: {
     rounds: readonly AthleteForTimeRound[];
     cumulativeSplits?: readonly number[];
     totalSeconds: number;
-    roundRpe: number | null;
     getNextActualSets: (blockExerciseId: number, loggedSets?: number) => number;
 }): Array<{
     blockExerciseId: number;
@@ -135,11 +134,6 @@ export function buildForTimeSavePayloads(input: {
             });
             wroteDuration = true;
         }
-    }
-
-    const last = payloads[payloads.length - 1];
-    if (last && input.roundRpe != null) {
-        last.data.actual_effort_value = input.roundRpe;
     }
 
     return payloads;

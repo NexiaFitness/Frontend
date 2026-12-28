@@ -95,7 +95,7 @@ describe("forTimeResult", () => {
         expect(payloads).toHaveLength(4);
         expect(payloads[0]?.data.actual_duration).toBe(754);
         expect(payloads[0]?.data).not.toHaveProperty("notes");
-        expect(payloads[3]?.data.actual_effort_value).toBe(7);
+        expect(payloads[3]?.data).not.toHaveProperty("actual_effort_value");
     });
 
     it("buildForTimeSavePayloads — duration y nota con splits legacy", () => {

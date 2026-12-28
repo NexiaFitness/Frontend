@@ -9,6 +9,7 @@ import type {
     AthleteRunRoundSlot,
     AthleteRunStep,
 } from "./buildAthleteRunSteps";
+import { applyBlockEffortToTimedPayload } from "./athleteRunEffortFields";
 import { computeAmrapPartialTotal, formatAmrapResultSummary } from "./amrapResult";
 import { formatForTimeDuration } from "./forTimeResult";
 
@@ -95,23 +96,28 @@ export function buildAmrapTimedResultPayload(input: {
     fullRounds: number;
     slots: readonly AthleteRunRoundSlot[];
     partialReps: Record<string, number>;
+    blockEffortValue?: number | null;
 }): AthleteRunTimedResultCreate {
     const partialTotal = computeAmrapPartialTotal(
         input.slots.map((slot) => input.partialReps[slot.stepKey] ?? 0)
     );
-    return {
-        training_session_id: input.sessionId,
-        group_id: input.runStep.groupId,
-        step_key: input.runStep.stepKey,
-        timed_mode: "amrap",
-        session_block_id: input.runStep.blockId,
-        rounds_completed: input.fullRounds,
-        detail: {
-            kind: "amrap",
-            partial_total: partialTotal,
-            partial_by_slot: input.partialReps,
+    return applyBlockEffortToTimedPayload(
+        {
+            training_session_id: input.sessionId,
+            group_id: input.runStep.groupId,
+            step_key: input.runStep.stepKey,
+            timed_mode: "amrap",
+            session_block_id: input.runStep.blockId,
+            rounds_completed: input.fullRounds,
+            detail: {
+                kind: "amrap",
+                partial_total: partialTotal,
+                partial_by_slot: input.partialReps,
+            },
         },
-    };
+        input.runStep.plannedLabel,
+        input.blockEffortValue ?? null
+    );
 }
 
 export function buildEmomTimedResultPayload(input: {
@@ -121,6 +127,7 @@ export function buildEmomTimedResultPayload(input: {
     asPlanned: boolean;
     failedCount: number;
     athleteNote?: string | null;
+    blockEffortValue?: number | null;
     /** Intervalos con reloj completado (incl. cierre anticipado P1-7). */
     completedIntervalCount?: number;
     finishedEarly?: boolean;
@@ -137,23 +144,27 @@ export function buildEmomTimedResultPayload(input: {
               emom_failed_count: 0,
           }
         : { emom_completed_count: null, emom_failed_count: null };
-    return {
-        training_session_id: input.sessionId,
-        group_id: input.runStep.groupId,
-        step_key: input.runStep.stepKey,
-        timed_mode: "emom",
-        session_block_id: input.runStep.blockId,
-        ...emomCounts,
-        detail: {
-            kind: "emom",
-            interval_total: intervalTotal,
-            as_planned: input.asPlanned,
-            ...(input.finishedEarly
-                ? { finished_early: true, completed_interval_count: completed }
-                : {}),
-            ...(note ? { athlete_note: note } : {}),
+    return applyBlockEffortToTimedPayload(
+        {
+            training_session_id: input.sessionId,
+            group_id: input.runStep.groupId,
+            step_key: input.runStep.stepKey,
+            timed_mode: "emom",
+            session_block_id: input.runStep.blockId,
+            ...emomCounts,
+            detail: {
+                kind: "emom",
+                interval_total: intervalTotal,
+                as_planned: input.asPlanned,
+                ...(input.finishedEarly
+                    ? { finished_early: true, completed_interval_count: completed }
+                    : {}),
+                ...(note ? { athlete_note: note } : {}),
+            },
         },
-    };
+        input.runStep.plannedLabel,
+        input.blockEffortValue ?? null
+    );
 }
 
 export function buildForTimeTimedResultPayload(input: {
@@ -161,17 +172,22 @@ export function buildForTimeTimedResultPayload(input: {
     runStep: AthleteRunStep;
     totalSeconds: number;
     cumulativeSplits: readonly number[];
+    blockEffortValue?: number | null;
 }): AthleteRunTimedResultCreate {
-    return {
-        training_session_id: input.sessionId,
-        group_id: input.runStep.groupId,
-        step_key: input.runStep.stepKey,
-        timed_mode: "for_time",
-        session_block_id: input.runStep.blockId,
-        total_seconds: input.totalSeconds,
-        detail: {
-            kind: "for_time",
-            cumulative_splits: [...input.cumulativeSplits],
+    return applyBlockEffortToTimedPayload(
+        {
+            training_session_id: input.sessionId,
+            group_id: input.runStep.groupId,
+            step_key: input.runStep.stepKey,
+            timed_mode: "for_time",
+            session_block_id: input.runStep.blockId,
+            total_seconds: input.totalSeconds,
+            detail: {
+                kind: "for_time",
+                cumulative_splits: [...input.cumulativeSplits],
+            },
         },
-    };
+        input.runStep.plannedLabel,
+        input.blockEffortValue ?? null
+    );
 }

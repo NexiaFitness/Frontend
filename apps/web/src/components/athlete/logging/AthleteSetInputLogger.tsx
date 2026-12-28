@@ -8,8 +8,10 @@
 
 import React, { useMemo } from "react";
 import type { AthleteRunInputMode } from "@nexia/shared/utils/athlete/buildAthleteRunSteps";
+import type { EffortCharacter } from "@nexia/shared/types/sessionProgramming";
+import { parsePrescribedEffortFromPlannedLabel } from "@nexia/shared/utils/athlete/athleteRunPrescribedEffort";
 import { resolveWeightIncrementStepKg } from "@nexia/shared/utils/athlete/athleteLoggingUtils";
-import { AthleteRunRpePicker } from "@/components/athlete/execution/AthleteRunRpePicker";
+import { AthleteRunEffortPicker } from "@/components/athlete/execution/AthleteRunEffortPicker";
 import { AthleteLoggingNumericField } from "./AthleteLoggingNumericField";
 
 export interface AthleteSetInputLoggerProps {
@@ -22,6 +24,9 @@ export interface AthleteSetInputLoggerProps {
     onDurationSecondsChange?: (value: number) => void;
     plannedWeight?: number | null;
     referenceWeightKg?: number | null;
+    /** Pauta del ejercicio o slot; sin pauta el esfuerzo queda plegado. */
+    plannedLabel?: string;
+    prescribedEffortCharacter?: EffortCharacter | null;
     showRpe?: boolean;
     rpe?: number | null;
     onRpeChange?: (value: number | null) => void;
@@ -37,6 +42,8 @@ export const AthleteSetInputLogger: React.FC<AthleteSetInputLoggerProps> = ({
     onDurationSecondsChange,
     plannedWeight,
     referenceWeightKg,
+    plannedLabel = "",
+    prescribedEffortCharacter,
     showRpe = true,
     rpe = null,
     onRpeChange,
@@ -50,6 +57,22 @@ export const AthleteSetInputLogger: React.FC<AthleteSetInputLoggerProps> = ({
             }),
         [plannedWeight, referenceWeightKg, weight]
     );
+
+    const effortCharacter = useMemo(() => {
+        if (prescribedEffortCharacter !== undefined) {
+            return prescribedEffortCharacter;
+        }
+        return parsePrescribedEffortFromPlannedLabel(plannedLabel).character;
+    }, [plannedLabel, prescribedEffortCharacter]);
+
+    const effortPicker =
+        showRpe && onRpeChange ? (
+            <AthleteRunEffortPicker
+                prescribedCharacter={effortCharacter}
+                value={rpe}
+                onChange={onRpeChange}
+            />
+        ) : null;
 
     if (inputMode === "duration") {
         return (
@@ -69,9 +92,7 @@ export const AthleteSetInputLogger: React.FC<AthleteSetInputLoggerProps> = ({
                     min={1}
                     inputMode="numeric"
                 />
-                {showRpe && onRpeChange ? (
-                    <AthleteRunRpePicker value={rpe} onChange={onRpeChange} />
-                ) : null}
+                {effortPicker}
             </div>
         );
     }
@@ -89,9 +110,7 @@ export const AthleteSetInputLogger: React.FC<AthleteSetInputLoggerProps> = ({
                     min={1}
                     inputMode="numeric"
                 />
-                {showRpe && onRpeChange ? (
-                    <AthleteRunRpePicker value={rpe} onChange={onRpeChange} />
-                ) : null}
+                {effortPicker}
             </div>
         );
     }
@@ -120,9 +139,7 @@ export const AthleteSetInputLogger: React.FC<AthleteSetInputLoggerProps> = ({
                 min={1}
                 inputMode="numeric"
             />
-            {showRpe && onRpeChange ? (
-                <AthleteRunRpePicker value={rpe} onChange={onRpeChange} />
-            ) : null}
+            {effortPicker}
         </div>
     );
 };

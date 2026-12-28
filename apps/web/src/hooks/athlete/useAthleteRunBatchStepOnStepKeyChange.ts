@@ -71,6 +71,7 @@ export function useAthleteRunBatchStepOnStepKeyChange({
             initial[slot.stepKey] = {
                 weight: resolveInitialSlotWeight(slot.defaultWeight),
                 reps: slot.defaultReps,
+                effortValue: null,
             };
         }
 

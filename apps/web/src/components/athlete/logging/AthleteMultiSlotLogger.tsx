@@ -8,7 +8,6 @@ import React from "react";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import type { AthleteRunRoundSlot } from "@nexia/shared/utils/athlete/buildAthleteRunSteps";
 import { AthleteSetInputLogger } from "./AthleteSetInputLogger";
-import { AthleteRoundEffortSection } from "@/components/athlete/execution/AthleteRoundEffortSection";
 import {
     ATHLETE_RUN_LOGGER_REVEAL,
     ATHLETE_RUN_SLOT_LOGGER_CARD,
@@ -22,14 +21,13 @@ export interface SlotLogValues {
     weight: number | null;
     reps: number;
     durationSeconds?: number;
+    effortValue?: number | null;
 }
 
 export interface AthleteMultiSlotLoggerProps {
     slots: AthleteRunRoundSlot[];
     slotLogs: Record<string, SlotLogValues>;
     onSlotChange: (slotKey: string, patch: Partial<SlotLogValues>) => void;
-    roundRpe: number | null;
-    onRoundRpeChange: (value: number | null) => void;
     slotReferenceWeightKg?: Record<string, number | null | undefined>;
 }
 
@@ -37,8 +35,6 @@ export const AthleteMultiSlotLogger: React.FC<AthleteMultiSlotLoggerProps> = ({
     slots,
     slotLogs,
     onSlotChange,
-    roundRpe,
-    onRoundRpeChange,
     slotReferenceWeightKg = {},
 }) => {
     return (
@@ -48,7 +44,9 @@ export const AthleteMultiSlotLogger: React.FC<AthleteMultiSlotLoggerProps> = ({
                     weight: resolveInitialSlotWeight(slot.defaultWeight),
                     reps: slot.defaultReps,
                     durationSeconds: slot.defaultReps,
+                    effortValue: null,
                 };
+                const effortValue = log.effortValue ?? null;
 
                 return (
                     <div key={slot.stepKey} className={ATHLETE_RUN_SLOT_LOGGER_CARD}>
@@ -72,7 +70,8 @@ export const AthleteMultiSlotLogger: React.FC<AthleteMultiSlotLoggerProps> = ({
                                 durationSeconds={log.durationSeconds ?? log.reps}
                                 plannedWeight={slot.defaultWeight}
                                 referenceWeightKg={slotReferenceWeightKg[slot.stepKey]}
-                                showRpe={false}
+                                plannedLabel={slot.plannedLabel}
+                                rpe={effortValue}
                                 onWeightChange={(value) =>
                                     onSlotChange(slot.stepKey, {
                                         weight: value,
@@ -87,17 +86,14 @@ export const AthleteMultiSlotLogger: React.FC<AthleteMultiSlotLoggerProps> = ({
                                         reps: value,
                                     })
                                 }
+                                onRpeChange={(value) =>
+                                    onSlotChange(slot.stepKey, { effortValue: value })
+                                }
                             />
                         </div>
                     </div>
                 );
             })}
-
-            <AthleteRoundEffortSection
-                variant="round"
-                value={roundRpe}
-                onChange={onRoundRpeChange}
-            />
         </div>
     );
 };

@@ -90,7 +90,8 @@ export const AthleteRunReferenceCard: React.FC<AthleteRunReferenceCardProps> = (
                         valueLine={formatRunReferenceLine(
                             reference.weight_kg,
                             reference.reps,
-                            reference.rpe
+                            reference.rpe,
+                            reference
                         )}
                         meta={reference.session_date_label}
                         valueClassName={ATHLETE_RUN_REFERENCE_VALUE}

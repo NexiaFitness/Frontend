@@ -63,8 +63,8 @@ describe("planned label y cabecera", () => {
     });
 
     it("RIR 2 y RPE 8 y pérdida de velocidad tienen etiqueta propia", () => {
-        expect(formatPrescribedEffortHeader("rir", 2)).toBe("te pedían dejar 2");
-        expect(formatPrescribedEffortHeader("rir", 0)).toBe("te pedían no dejar ninguna");
+        expect(formatPrescribedEffortHeader("rir", 2)).toBe("deja 2 en reserva");
+        expect(formatPrescribedEffortHeader("rir", 0)).toBe("no dejes ninguna en reserva");
         expect(formatPrescribedEffortHeader("rpe", 8)).toBe("esfuerzo objetivo 8");
         expect(formatPrescribedEffortHeader("velocity_loss", 20)).toBe(
             "pérdida de velocidad 20 %"

@@ -171,6 +171,7 @@ export const ExerciseStepView: React.FC<ExerciseStepViewProps> = ({
                                 durationSeconds={reps}
                                 plannedWeight={plannedWeight}
                                 referenceWeightKg={referenceWeightKg}
+                                plannedLabel={exercise.plannedLabel}
                                 rpe={rpe}
                                 onWeightChange={onWeightChange}
                                 onRepsChange={onRepsChange}

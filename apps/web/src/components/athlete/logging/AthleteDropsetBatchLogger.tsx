@@ -8,7 +8,6 @@ import React from "react";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import type { AthleteRunRoundSlot } from "@nexia/shared/utils/athlete/buildAthleteRunSteps";
 import { AthleteSetInputLogger } from "./AthleteSetInputLogger";
-import { AthleteRoundEffortSection } from "@/components/athlete/execution/AthleteRoundEffortSection";
 import {
     ATHLETE_RUN_LOGGER_REVEAL,
     ATHLETE_RUN_SLOT_LOGGER_CARD,
@@ -23,16 +22,12 @@ export interface AthleteDropsetBatchLoggerProps {
     slots: AthleteRunRoundSlot[];
     slotLogs: Record<string, SlotLogValues>;
     onSlotChange: (slotKey: string, patch: Partial<SlotLogValues>) => void;
-    roundRpe: number | null;
-    onRoundRpeChange: (value: number | null) => void;
 }
 
 export const AthleteDropsetBatchLogger: React.FC<AthleteDropsetBatchLoggerProps> = ({
     slots,
     slotLogs,
     onSlotChange,
-    roundRpe,
-    onRoundRpeChange,
 }) => {
     if (!slots.length) return null;
 
@@ -52,6 +47,7 @@ export const AthleteDropsetBatchLogger: React.FC<AthleteDropsetBatchLoggerProps>
                 const log = slotLogs[slot.stepKey] ?? {
                     weight: slot.defaultWeight > 0 ? slot.defaultWeight : null,
                     reps: slot.defaultReps,
+                    effortValue: null,
                 };
                 const stepTitle = formatRunSetLabel(slot.setLabel || slot.slotLabel);
 
@@ -65,24 +61,22 @@ export const AthleteDropsetBatchLogger: React.FC<AthleteDropsetBatchLoggerProps>
                                 weight={log.weight}
                                 reps={log.reps}
                                 plannedWeight={slot.defaultWeight}
-                                showRpe={false}
+                                plannedLabel={slot.plannedLabel}
+                                rpe={log.effortValue ?? null}
                                 onWeightChange={(value) =>
                                     onSlotChange(slot.stepKey, { weight: value })
                                 }
                                 onRepsChange={(value) =>
                                     onSlotChange(slot.stepKey, { reps: value })
                                 }
+                                onRpeChange={(value) =>
+                                    onSlotChange(slot.stepKey, { effortValue: value })
+                                }
                             />
                         </div>
                     </div>
                 );
             })}
-
-            <AthleteRoundEffortSection
-                variant="dropset"
-                value={roundRpe}
-                onChange={onRoundRpeChange}
-            />
         </div>
     );
 };

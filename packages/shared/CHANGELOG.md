@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 14.0.9 — 2026-12-28
+
+### Added
+
+- GET /exercises/volume dice cuánto cuenta una serie de cada ejercicio, para los músculos de una sesión de plantilla.
+
 ## 14.0.8 — 2026-12-28
 
 ### Added

@@ -138,7 +138,6 @@ export function buildEmomSavePayloads(input: {
     failedCount: number;
     failureEntries: readonly EmomFailureEntry[];
     templateSlots: readonly AthleteRunRoundSlot[];
-    roundRpe: number | null;
 }): Array<{
     blockExerciseId: number;
     intervalKey: string;
@@ -188,11 +187,6 @@ export function buildEmomSavePayloads(input: {
                 },
             });
         }
-    }
-
-    const last = payloads[payloads.length - 1];
-    if (last && input.roundRpe != null) {
-        last.data.actual_effort_value = input.roundRpe;
     }
 
     return payloads;

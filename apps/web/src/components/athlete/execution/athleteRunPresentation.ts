@@ -50,7 +50,7 @@ export const ATHLETE_RUN_INSTRUCTION = "text-sm leading-snug text-muted-foregrou
 export const ATHLETE_RUN_EXERCISE_TITLE = "text-xl font-bold tracking-tight text-foreground";
 
 export const ATHLETE_RUN_PRESCRIPTION = cn(
-    "text-sm font-medium text-primary/90",
+    "text-sm font-medium text-primary/90 whitespace-normal break-words",
     "rounded-lg border border-primary/20 bg-primary/8 px-3 py-2"
 );
 
@@ -694,24 +694,15 @@ export function formatSingleSetHeroLabels(exercise: AthleteFlatExercise): {
     };
 }
 
-/** Línea legible para referencia / mejor marca (F6-UX-04). */
-export function formatRunReferenceLine(
-    weightKg: number | null,
-    reps: number | null,
-    rpe: number | null
-): string {
-    const parts: string[] = [];
-    if (weightKg != null) parts.push(`${weightKg} kg`);
-    if (reps != null) parts.push(`× ${reps}`);
-    if (rpe != null) parts.push(`@ RPE ${rpe}`);
-    return parts.join(" ") || "—";
-}
+import { formatRunReferenceValueLine } from "@nexia/shared/utils/athlete/runReferenceUtils";
+
+export const formatRunReferenceLine = formatRunReferenceValueLine;
 
 export function formatRunPersonalBestLine(
     weightKg: number | null,
     reps: number | null
 ): string {
-    return formatRunReferenceLine(weightKg, reps, null);
+    return formatRunReferenceValueLine(weightKg, reps, null);
 }
 
 export function resolveRunGroupBadge(exercise: AthleteFlatExercise): string | null {

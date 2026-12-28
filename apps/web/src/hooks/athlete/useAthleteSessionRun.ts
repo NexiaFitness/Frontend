@@ -467,7 +467,15 @@ export function useAthleteSessionRun({
             if (patch.durationSeconds != null) {
                 markSlotField(slotKey, "durationSeconds");
             }
-            if (patch.weight !== undefined || patch.reps != null || patch.durationSeconds != null) {
+            if (patch.effortValue !== undefined) {
+                markSlotField(slotKey, "rpe");
+            }
+            if (
+                patch.weight !== undefined ||
+                patch.reps != null ||
+                patch.durationSeconds != null ||
+                patch.effortValue !== undefined
+            ) {
                 // Solo paso + slot: tocar todos los slots anula el skip S5 y reenvia los no editados.
                 touchedWeightStepKeysRef.current.add(slotKey);
                 if (currentRunStep) touchedWeightStepKeysRef.current.add(currentRunStep.stepKey);
@@ -680,7 +688,6 @@ export function useAthleteSessionRun({
                         loggedSets: slot.loggedSets,
                     })),
                     partialReps: amrapPartialReps,
-                    roundRpe,
                     getNextActualSets,
                 });
 
@@ -692,6 +699,7 @@ export function useAthleteSessionRun({
                             fullRounds: amrapRounds,
                             slots: currentRunStep.slots,
                             partialReps: amrapPartialReps,
+                            blockEffortValue: roundRpe,
                         })
                     ).unwrap();
                 } else {
@@ -702,6 +710,7 @@ export function useAthleteSessionRun({
                             fullRounds: amrapRounds,
                             slots: currentRunStep.slots,
                             partialReps: amrapPartialReps,
+                            blockEffortValue: roundRpe,
                         })
                     );
                 }
@@ -733,7 +742,7 @@ export function useAthleteSessionRun({
                         {
                             weight: payload.data.actual_weight,
                             reps: Number.parseInt(payload.data.actual_reps, 10) || 0,
-                            rpe: roundRpe,
+                            effortValue: null,
                         },
                         slotReferences[slot.stepKey]?.suggestion
                     );
@@ -759,7 +768,6 @@ export function useAthleteSessionRun({
                     rounds: currentRunStep.forTimeRounds,
                     cumulativeSplits: [],
                     totalSeconds,
-                    roundRpe,
                     getNextActualSets,
                 });
 
@@ -770,6 +778,7 @@ export function useAthleteSessionRun({
                             runStep: currentRunStep,
                             totalSeconds,
                             cumulativeSplits: [],
+                            blockEffortValue: roundRpe,
                         })
                     ).unwrap();
                 } else {
@@ -779,6 +788,7 @@ export function useAthleteSessionRun({
                             runStep: currentRunStep,
                             totalSeconds,
                             cumulativeSplits: [],
+                            blockEffortValue: roundRpe,
                         })
                     );
                 }
@@ -809,7 +819,7 @@ export function useAthleteSessionRun({
                                 {
                                     weight: payload.data.actual_weight,
                                     reps: Number.parseInt(payload.data.actual_reps, 10) || 0,
-                                    rpe: payload.data.actual_effort_value ?? roundRpe,
+                                    effortValue: null,
                                 },
                                 slotReferences[slot.stepKey]?.suggestion
                             ),
@@ -831,7 +841,6 @@ export function useAthleteSessionRun({
                     sessionId,
                     runStep: currentRunStep,
                     slotLogs,
-                    roundRpe,
                     completedStepKeys: completedStepKeysRef.current,
                     touchedKeys: touchedWeightStepKeysRef.current,
                     slotReferences,
@@ -1041,7 +1050,6 @@ export function useAthleteSessionRun({
         setReps,
         setRpe,
         setSlotLogs,
-        setRoundRpeState: setRoundRpe,
     });
 
     const blockWork = useAthleteBlockWorkPhase(

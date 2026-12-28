@@ -125,14 +125,13 @@ describe("emomResult", () => {
             failedCount: 1,
             failureEntries: [{ "i1-s1": 6 }],
             templateSlots,
-            roundRpe: 8,
         });
 
         expect(payloads).toHaveLength(2);
         expect(payloads[0]?.data.actual_reps).toBe("10");
         expect(payloads[0]?.data).not.toHaveProperty("notes");
         expect(payloads[1]?.data.actual_reps).toBe("6");
-        expect(payloads[1]?.data.actual_effort_value).toBe(8);
+        expect(payloads[1]?.data).not.toHaveProperty("actual_effort_value");
     });
 });
 
@@ -150,7 +149,6 @@ describe("buildEmomSavePayloads · peso no prescrito (F1)", () => {
             failedCount: 0,
             failureEntries: [],
             templateSlots: getEmomTemplateSlots(intervals),
-            roundRpe: null,
         });
 
         expect(payloads.map((p) => p.data.actual_weight)).toEqual([null, 24]);

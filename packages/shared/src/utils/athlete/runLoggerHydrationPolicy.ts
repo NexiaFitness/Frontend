@@ -23,6 +23,7 @@ export interface RunLoggerSlotLogShape {
     weight: number | null;
     reps: number;
     durationSeconds?: number;
+    effortValue?: number | null;
 }
 
 export interface MergeSlotLogInput {
@@ -85,7 +86,7 @@ export function resolveApplicableSlotWeight(
 function isSlotFieldTouched(
     touched: ReadonlySet<string>,
     slotStepKey: string,
-    field: "weight" | "reps" | "durationSeconds"
+    field: "weight" | "reps" | "durationSeconds" | "rpe"
 ): boolean {
     return touched.has(buildRunLoggerFieldTouchKey("slot", slotStepKey, field));
 }
@@ -230,6 +231,12 @@ export function mergeSlotLogWithDefaults(input: MergeSlotLogInput): RunLoggerSlo
         !isSlotFieldTouched(touched, slotStepKey, "durationSeconds")
     ) {
         next.durationSeconds = defaults.reps > 0 ? defaults.reps : prev.durationSeconds;
+    }
+
+    if (!isSlotFieldTouched(touched, slotStepKey, "rpe")) {
+        next.effortValue = defaults.rpe;
+    } else {
+        next.effortValue = prev?.effortValue ?? null;
     }
 
     return next;

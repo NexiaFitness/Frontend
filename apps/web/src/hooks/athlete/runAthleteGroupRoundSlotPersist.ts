@@ -21,7 +21,6 @@ export interface PersistGroupRoundSlotsInput {
     sessionId: number;
     runStep: AthleteRunStep;
     slotLogs: Record<string, SlotLogValues>;
-    roundRpe: number | null;
     completedStepKeys: Set<string>;
     touchedKeys: ReadonlySet<string>;
     slotReferences: Record<string, { suggestion?: unknown } | undefined>;
@@ -42,7 +41,6 @@ export async function persistGroupRoundStandardSlots(
         sessionId,
         runStep,
         slotLogs,
-        roundRpe,
         completedStepKeys,
         touchedKeys,
         slotReferences,
@@ -85,7 +83,7 @@ export async function persistGroupRoundStandardSlots(
             {
                 weight: log.weight,
                 reps: log.reps,
-                rpe: roundRpe,
+                effortValue: log.effortValue ?? null,
                 durationSeconds: log.durationSeconds ?? log.reps,
             },
             slotReferences[slot.stepKey]?.suggestion as never

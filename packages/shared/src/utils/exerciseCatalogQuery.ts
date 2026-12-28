@@ -17,6 +17,8 @@ import type {
     ExerciseListQueryFilters,
     ExerciseLookupOut,
     ExerciseLookupResponse,
+    ExerciseVolumeOut,
+    ExerciseVolumeResponse,
 } from "../types/exerciseCatalogRead";
 import { exerciseDisplayName } from "./exerciseNames";
 
@@ -119,6 +121,22 @@ export async function collectLookupChunks<E>(
         exercises.push(...result.data.exercises);
     }
     exercises.sort((a, b) => a.id - b.id);
+    return { data: { exercises } };
+}
+
+/** Igual que el lookup, para GET /exercises/volume (las filas van por exercise_id). */
+export async function collectVolumeChunks<E>(
+    ids: readonly number[],
+    chunkSize: number,
+    fetchChunk: (chunk: number[]) => Promise<CatalogFetchResult<ExerciseVolumeResponse, E>>
+): Promise<CatalogFetchResult<ExerciseVolumeResponse, E>> {
+    const results = await Promise.all(chunkItems(ids, chunkSize).map(fetchChunk));
+    const exercises: ExerciseVolumeOut[] = [];
+    for (const result of results) {
+        if ("error" in result) return { error: result.error };
+        exercises.push(...result.data.exercises);
+    }
+    exercises.sort((a, b) => a.exercise_id - b.exercise_id);
     return { data: { exercises } };
 }
 

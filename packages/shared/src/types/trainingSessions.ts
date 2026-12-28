@@ -65,6 +65,7 @@ export interface TrainingSession {
     client_id: number;
     trainer_id: number;
     session_date: string | null;      // ISO date: "2026-01-23", nullable for generic plans
+    performed_on?: string | null;     // Día real si se hizo antes; session_date sigue siendo el previsto
     /** Hora local de la sesión (backend: Time → JSON "HH:MM:SS" o null). */
     session_time?: string | null;
     session_name: string;

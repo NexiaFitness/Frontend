@@ -111,7 +111,6 @@ export function buildAmrapSavePayloads(input: {
         loggedSets: number;
     }>;
     partialReps: Record<string, number>;
-    roundRpe: number | null;
     getNextActualSets: (blockExerciseId: number, loggedSets: number) => number;
 }): Array<{
     blockExerciseId: number;
@@ -146,9 +145,6 @@ export function buildAmrapSavePayloads(input: {
                     slot.blockExerciseId,
                     slot.loggedSets
                 ),
-                ...(input.roundRpe != null
-                    ? { actual_effort_value: input.roundRpe }
-                    : {}),
                 ...(index === 0 ? { notes: scoreNote } : {}),
             },
         };

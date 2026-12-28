@@ -22,7 +22,7 @@ export function useAthleteRunLoggerTouchState(currentStepKey: string | undefined
     }, [currentStepKey]);
 
     const markSlotField = useCallback(
-        (slotStepKey: string, field: Exclude<RunLoggerTouchField, "roundRpe">) => {
+        (slotStepKey: string, field: "weight" | "reps" | "durationSeconds" | "rpe") => {
             touchedFieldsRef.current.add(
                 buildRunLoggerFieldTouchKey("slot", slotStepKey, field)
             );

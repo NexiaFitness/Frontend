@@ -41,7 +41,6 @@ export interface UseAthleteRunLoggerDefaultEffectsOptions {
     setReps: (v: number) => void;
     setRpe: (v: number | null) => void;
     setSlotLogs: Dispatch<SetStateAction<Record<string, SlotLogValues>>>;
-    setRoundRpeState: Dispatch<SetStateAction<number | null>>;
 }
 
 export function useAthleteRunLoggerDefaultEffects({
@@ -62,7 +61,6 @@ export function useAthleteRunLoggerDefaultEffects({
     setReps,
     setRpe,
     setSlotLogs,
-    setRoundRpeState,
 }: UseAthleteRunLoggerDefaultEffectsOptions): void {
     const prevSingleStepKeyRef = useRef<string | null>(null);
     useEffect(() => {
@@ -84,7 +82,6 @@ export function useAthleteRunLoggerDefaultEffects({
         localExecutions,
         getTouchedSnapshot,
         setSlotLogs,
-        setRoundRpeState,
     });
 
     useAthleteRunSingleLoggerDefaults({

@@ -30,7 +30,9 @@ export function formatPrescribedEffortHeader(
 ): string | null {
     if (value == null || !Number.isFinite(value)) return null;
     if (character === "rir") {
-        return value === 0 ? "te pedían no dejar ninguna" : `te pedían dejar ${value}`;
+        if (value === 0) return "no dejes ninguna en reserva";
+        if (value >= 5) return "deja 5 o más en reserva";
+        return `deja ${value} en reserva`;
     }
     if (character === "rpe") return `esfuerzo objetivo ${value}`;
     if (character === "pct_rm") return `${value} % del máximo`;

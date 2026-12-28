@@ -162,7 +162,7 @@ export function buildBlockSavePayloads(
                 buildAthleteRunExecutionPayloadFromSlot(sessionId, step, slot, {
                     weight: log.weight,
                     reps: log.reps,
-                    rpe: round.roundRpe ?? null,
+                    effortValue: log.effortValue ?? null,
                     durationSeconds: log.durationSeconds ?? log.reps,
                 })
             );
@@ -192,6 +192,7 @@ export function buildBlockSavePayloads(
                     fullRounds: draft.timed.amrapRounds,
                     slots,
                     partialReps: draft.timed.amrapPartialReps,
+                    blockEffortValue: draft.timed.roundRpe,
                 });
 
                 const amrapPlans = buildAmrapSavePayloads({
@@ -204,7 +205,6 @@ export function buildBlockSavePayloads(
                         loggedSets: slot.loggedSets,
                     })),
                     partialReps: draft.timed.amrapPartialReps,
-                    roundRpe: draft.timed.roundRpe,
                     getNextActualSets: (_blockExerciseId, loggedSets) =>
                         Math.max(0, loggedSets) + 1,
                 });
@@ -217,7 +217,7 @@ export function buildBlockSavePayloads(
                         buildAthleteRunExecutionPayloadFromSlot(sessionId, step, slot, {
                             weight: plan.data.actual_weight,
                             reps: Number.parseInt(plan.data.actual_reps, 10) || 0,
-                            rpe: plan.data.actual_effort_value ?? draft.timed.roundRpe,
+                            effortValue: null,
                         })
                     );
                 }
@@ -237,6 +237,7 @@ export function buildBlockSavePayloads(
                     asPlanned,
                     failedCount,
                     athleteNote: draft.timed.emomAthleteNote,
+                    blockEffortValue: draft.timed.roundRpe,
                 });
 
                 const emomPlans = buildEmomSavePayloads({
@@ -245,7 +246,6 @@ export function buildBlockSavePayloads(
                     failedCount,
                     failureEntries: [],
                     templateSlots,
-                    roundRpe: draft.timed.roundRpe,
                 });
                 for (const plan of emomPlans) {
                     const interval = intervals.find((item) => item.intervalKey === plan.intervalKey);
@@ -258,7 +258,7 @@ export function buildBlockSavePayloads(
                         buildAthleteRunExecutionPayloadFromSlot(sessionId, step, slot, {
                             weight: plan.data.actual_weight,
                             reps: Number.parseInt(plan.data.actual_reps, 10) || 0,
-                            rpe: plan.data.actual_effort_value ?? draft.timed.roundRpe,
+                            effortValue: null,
                         })
                     );
                 }
@@ -269,6 +269,7 @@ export function buildBlockSavePayloads(
                     runStep: step,
                     totalSeconds: draft.timed.forTimeTotalSeconds,
                     cumulativeSplits: [],
+                    blockEffortValue: draft.timed.roundRpe,
                 });
 
                 if (forTimeRounds.length > 0 && draft.timed.forTimeTotalSeconds > 0) {
@@ -276,7 +277,6 @@ export function buildBlockSavePayloads(
                         rounds: forTimeRounds,
                         cumulativeSplits: [],
                         totalSeconds: draft.timed.forTimeTotalSeconds,
-                        roundRpe: draft.timed.roundRpe,
                         getNextActualSets: (_blockExerciseId, loggedSets = 0) =>
                             Math.max(0, loggedSets) + 1,
                     });
@@ -292,7 +292,7 @@ export function buildBlockSavePayloads(
                         const executionValues = {
                             weight: plan.data.actual_weight,
                             reps: Number.parseInt(plan.data.actual_reps, 10) || 0,
-                            rpe: plan.data.actual_effort_value ?? draft.timed.roundRpe,
+                            effortValue: null,
                             ...(plan.data.actual_duration != null
                                 ? { durationSeconds: plan.data.actual_duration }
                                 : {}),

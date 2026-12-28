@@ -19,6 +19,7 @@ export function buildDefaultSlotLog(slot: AthleteRunRoundSlot): GroupRoundSlotLo
         weight: resolveInitialSlotWeight(slot.defaultWeight),
         reps: slot.defaultReps,
         durationSeconds: slot.defaultReps,
+        effortValue: null,
     };
 }
 

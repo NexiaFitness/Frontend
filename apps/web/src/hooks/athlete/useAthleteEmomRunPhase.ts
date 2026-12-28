@@ -267,7 +267,6 @@ export function useAthleteEmomRunPhase({
             failedCount: effectiveFailedCount,
             failureEntries: emomFailureState.failureEntries,
             templateSlots: emomTemplateSlots,
-            roundRpe,
         });
 
         const emomTimedPayload = buildEmomTimedResultPayload({
@@ -277,6 +276,7 @@ export function useAthleteEmomRunPhase({
             asPlanned: emomAsPlanned,
             failedCount: effectiveFailedCount,
             athleteNote: emomAthleteNote,
+            blockEffortValue: roundRpe,
             completedIntervalCount: completedCount,
             finishedEarly: emomFlow.finishedEarly,
         });
@@ -310,7 +310,7 @@ export function useAthleteEmomRunPhase({
                         {
                             weight: payload.data.actual_weight,
                             reps: Number.parseInt(payload.data.actual_reps, 10) || 0,
-                            rpe: payload.data.actual_effort_value ?? roundRpe,
+                            effortValue: null,
                         },
                         slotReferences[slot.stepKey]?.suggestion
                     );

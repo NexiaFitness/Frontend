@@ -66,7 +66,6 @@ describe("amrapResult", () => {
                 },
             ],
             partialReps: { a: 12, b: 7 },
-            roundRpe: 8,
             getNextActualSets: () => 1,
         });
 
@@ -87,7 +86,6 @@ describe("buildAmrapSavePayloads · peso no prescrito (F1)", () => {
                 { stepKey: "b", blockExerciseId: 2, plannedRepsPerRound: 8, defaultWeight: 40, loggedSets: 0 },
             ],
             partialReps: {},
-            roundRpe: null,
             getNextActualSets: () => 1,
         });
 

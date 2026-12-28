@@ -8,7 +8,8 @@
 import React, { useMemo } from "react";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import type { AthleteEmomInterval } from "@nexia/shared/utils/athlete/buildAthleteRunSteps";
-import { AthleteRoundEffortSection } from "@/components/athlete/execution/AthleteRoundEffortSection";
+import { AthleteRunEffortPicker } from "@/components/athlete/execution/AthleteRunEffortPicker";
+import type { EffortCharacter } from "@nexia/shared/types/sessionProgramming";
 import {
     ATHLETE_RUN_AMRAP_HINT,
     ATHLETE_RUN_AMRAP_ROUNDS_CARD,
@@ -26,6 +27,7 @@ export interface AthleteEmomCompletionReviewProps {
     onAsPlannedChange: (value: boolean) => void;
     athleteNote: string;
     onAthleteNoteChange: (value: string) => void;
+    blockEffortCharacter?: EffortCharacter | null;
     roundRpe: number | null;
     onRoundRpeChange: (value: number | null) => void;
 }
@@ -37,6 +39,7 @@ export const AthleteEmomCompletionReview: React.FC<AthleteEmomCompletionReviewPr
     onAsPlannedChange,
     athleteNote,
     onAthleteNoteChange,
+    blockEffortCharacter = null,
     roundRpe,
     onRoundRpeChange,
 }) => {
@@ -104,8 +107,8 @@ export const AthleteEmomCompletionReview: React.FC<AthleteEmomCompletionReviewPr
                 </div>
             ) : null}
 
-            <AthleteRoundEffortSection
-                variant="block"
+            <AthleteRunEffortPicker
+                prescribedCharacter={blockEffortCharacter}
                 value={roundRpe}
                 onChange={onRoundRpeChange}
             />

@@ -2,10 +2,7 @@
  * useAthleteRunGroupLoggerDefaults.ts — Defaults incrementales por slot en logging_rest.
  *
  * Contexto: superset/giant/dropset; fusiona con slotLogs sin pisar campos tocados.
- * Notas: ref display en tarjetas no muta estado aquí. El RPE de ronda se escribe con
- * actualización funcional, igual que slotLogs: al cambiar de paso,
- * useAthleteRunBatchStepOnStepKeyChange reinicia el RPE en el mismo commit y el
- * estado del render aún trae el valor de la ronda anterior (R-LOG-05).
+ * Notas: ref display en tarjetas no muta estado aquí. El esfuerzo es por serie/slot (B-23).
  *
  * @author Frontend Team
  * @since v8.5.0
@@ -14,11 +11,9 @@
 import { useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 import type { LocalSetExecution } from "@nexia/shared/offline/athleteSessionTypes";
 import {
-    resolveLocalRoundRpeFromExecutions,
     resolveLocalRunReference,
 } from "@nexia/shared/utils/athlete/localRunReferenceUtils";
 import {
-    mergeRoundRpeWithDefaults,
     mergeSlotLogWithDefaults,
     runLoggerSlotHydrationToken,
 } from "@nexia/shared/utils/athlete/runLoggerHydrationPolicy";
@@ -37,7 +32,6 @@ export interface UseAthleteRunGroupLoggerDefaultsOptions {
     localExecutions: LocalSetExecution[];
     getTouchedSnapshot: () => ReadonlySet<string>;
     setSlotLogs: Dispatch<SetStateAction<Record<string, SlotLogValues>>>;
-    setRoundRpeState: Dispatch<SetStateAction<number | null>>;
 }
 
 export function useAthleteRunGroupLoggerDefaults({
@@ -48,14 +42,11 @@ export function useAthleteRunGroupLoggerDefaults({
     localExecutions,
     getTouchedSnapshot,
     setSlotLogs,
-    setRoundRpeState,
 }: UseAthleteRunGroupLoggerDefaultsOptions): void {
     const appliedRefTokenBySlotRef = useRef<Map<string, string>>(new Map());
-    const appliedRoundRpeTokenRef = useRef<string>("");
 
     useEffect(() => {
         appliedRefTokenBySlotRef.current = new Map();
-        appliedRoundRpeTokenRef.current = "";
     }, [currentRunStep?.stepKey]);
 
     useEffect(() => {
@@ -119,26 +110,6 @@ export function useAthleteRunGroupLoggerDefaults({
             });
         }
 
-        const prescribedRpe =
-            currentRunStep.slots.find((s) => s.defaultRpe != null)?.defaultRpe ?? null;
-        const apiRpe = currentRunStep.slots
-            .map((s) => slotReferences[s.stepKey]?.reference?.rpe)
-            .find((v) => v != null);
-        const localRpe = resolveLocalRoundRpeFromExecutions(
-            localExecutions,
-            currentRunStep.roundIndex,
-            currentRunStep.groupKind,
-            currentRunStep.groupId
-        );
-        const refRpe = apiRpe ?? localRpe;
-        const roundRpeToken = `${currentRunStep.roundIndex}|${refRpe ?? "na"}|${prescribedRpe ?? "na"}`;
-        if (appliedRoundRpeTokenRef.current !== roundRpeToken) {
-            appliedRoundRpeTokenRef.current = roundRpeToken;
-            const roundStepKey = currentRunStep.stepKey;
-            setRoundRpeState((prev) =>
-                mergeRoundRpeWithDefaults(prev, null, roundStepKey, touched)
-            );
-        }
     }, [
         restShowLogger,
         isGroupRound,
@@ -147,6 +118,5 @@ export function useAthleteRunGroupLoggerDefaults({
         localExecutions,
         getTouchedSnapshot,
         setSlotLogs,
-        setRoundRpeState,
     ]);
 }

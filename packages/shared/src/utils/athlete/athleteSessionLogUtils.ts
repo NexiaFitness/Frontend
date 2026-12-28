@@ -33,6 +33,7 @@ export interface AthleteSessionLogSlotValues {
     weight: number | null;
     reps: number;
     durationSeconds?: number;
+    effortValue?: number | null;
 }
 
 export interface AthleteSessionLogBlockModel {

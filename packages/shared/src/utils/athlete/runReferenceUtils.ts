@@ -18,6 +18,11 @@ import type {
 } from "./buildAthleteRunSteps";
 import { resolveExecutionFieldsForInputMode } from "./athleteLoggingUtils";
 import {
+    applyRunEffortToExecutionPayload,
+    effortFromFlatExercise,
+    formatLoggedEffortLine,
+} from "./athleteRunEffortFields";
+import {
     parsePrescribedEffortFromPlannedLabel,
     prescribedRirForReferenceQuery,
     prescribedRpeForReferenceQuery,
@@ -154,7 +159,8 @@ export function buildAthleteRunExecutionPayloadFromSlot(
     values: {
         weight: number | null;
         reps: number;
-        rpe: number | null;
+        rpe?: number | null;
+        effortValue?: number | null;
         durationSeconds?: number;
     },
     suggestion?: AthleteRunSuggestion | null
@@ -199,7 +205,8 @@ export function buildAthleteRunExecutionPayload(
     values: {
         weight: number | null;
         reps: number;
-        rpe: number | null;
+        rpe?: number | null;
+        effortValue?: number | null;
         durationSeconds?: number;
     },
     suggestion?: AthleteRunSuggestion | null
@@ -227,10 +234,18 @@ export function buildAthleteRunExecutionPayload(
         weight_kg: resolved.weight_kg ?? null,
         reps: resolved.reps ?? null,
         duration_seconds: resolved.duration_seconds ?? null,
-        rpe: values.rpe ?? undefined,
         source: "run_live",
     };
-    return attachSuggestionSnapshotToExecutionPayload(payload, suggestion);
+    return attachSuggestionSnapshotToExecutionPayload(
+        applyRunEffortToExecutionPayload(
+            payload,
+            effortFromFlatExercise(
+                exercise,
+                values.effortValue ?? values.rpe ?? null
+            )
+        ),
+        suggestion
+    );
 }
 
 /** Defaults al entrar en logging_rest (P-SIMPLE §10 — autofill silencioso, sin chips). */
@@ -246,18 +261,36 @@ export function resolveRunLoggerDefaults(input: RunLoggerDefaultsInput): RunLogg
         input.defaultWeight != null && input.defaultWeight > 0 ? input.defaultWeight : 0;
     const weight = prescribedWeight ?? referenceWeight ?? fallbackWeight;
     const reps = input.prescribedReps > 0 ? input.prescribedReps : 8;
+    const refEffort =
+        ref?.effort_value != null
+            ? ref.effort_value
+            : ref?.rpe != null
+              ? ref.rpe
+              : null;
 
-    return { weight, reps, rpe: null };
+    return { weight, reps, rpe: refEffort };
 }
 
 export function formatRunReferenceValueLine(
     weightKg: number | null,
     reps: number | null,
-    rpe: number | null
+    rpe: number | null,
+    effort?: {
+        effort_character?: string | null;
+        effort_value?: number | null;
+        effort_source?: string | null;
+    }
 ): string {
     const parts: string[] = [];
     if (weightKg != null) parts.push(`${weightKg} kg`);
     if (reps != null) parts.push(`× ${reps}`);
-    if (rpe != null) parts.push(`@ RPE ${rpe}`);
+    const effortLine =
+        effort &&
+        formatLoggedEffortLine({
+            ...effort,
+            rpe,
+        });
+    if (effortLine) parts.push(effortLine);
+    else if (rpe != null) parts.push(`@ RPE ${rpe}`);
     return parts.join(" ") || "—";
 }

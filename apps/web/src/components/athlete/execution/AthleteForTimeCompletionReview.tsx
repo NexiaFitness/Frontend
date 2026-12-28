@@ -13,7 +13,8 @@ import {
     combineForTimeMinSec,
     splitForTimeTotalSeconds,
 } from "@nexia/shared/utils/athlete/forTimeResult";
-import { AthleteRoundEffortSection } from "./AthleteRoundEffortSection";
+import { AthleteRunEffortPicker } from "./AthleteRunEffortPicker";
+import type { EffortCharacter } from "@nexia/shared/types/sessionProgramming";
 import {
     ATHLETE_RUN_AMRAP_HINT,
     ATHLETE_RUN_AMRAP_ROUNDS_CARD,
@@ -24,6 +25,7 @@ import {
 export interface AthleteForTimeCompletionReviewProps {
     totalSeconds: number;
     onTotalSecondsChange: (seconds: number) => void;
+    blockEffortCharacter?: EffortCharacter | null;
     roundRpe: number | null;
     onRoundRpeChange: (value: number | null) => void;
 }
@@ -35,6 +37,7 @@ const NUMERIC_INPUT_CLASS =
 export const AthleteForTimeCompletionReview: React.FC<AthleteForTimeCompletionReviewProps> = ({
     totalSeconds,
     onTotalSecondsChange,
+    blockEffortCharacter = null,
     roundRpe,
     onRoundRpeChange,
 }) => {
@@ -179,8 +182,8 @@ export const AthleteForTimeCompletionReview: React.FC<AthleteForTimeCompletionRe
                 </div>
             </div>
 
-            <AthleteRoundEffortSection
-                variant="block"
+            <AthleteRunEffortPicker
+                prescribedCharacter={blockEffortCharacter}
                 value={roundRpe}
                 onChange={onRoundRpeChange}
             />

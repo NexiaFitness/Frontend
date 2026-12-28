@@ -35,8 +35,6 @@ export interface GroupRoundStepViewProps {
     groupContext: AthleteRunGroupContextView;
     slotLogs: Record<string, SlotLogValues>;
     onSlotChange: (slotKey: string, patch: Partial<SlotLogValues>) => void;
-    roundRpe: number | null;
-    onRoundRpeChange: (value: number | null) => void;
     restPhase: AthleteRunRestPhase;
     showLogger?: boolean;
     onViewTechnique?: (target: AthleteExerciseTechniqueTarget) => void;
@@ -61,8 +59,6 @@ export const GroupRoundStepView: React.FC<GroupRoundStepViewProps> = ({
     groupContext,
     slotLogs,
     onSlotChange,
-    roundRpe,
-    onRoundRpeChange,
     restPhase,
     showLogger = true,
     onViewTechnique,
@@ -205,16 +201,12 @@ export const GroupRoundStepView: React.FC<GroupRoundStepViewProps> = ({
                             slots={runStep.slots}
                             slotLogs={slotLogs}
                             onSlotChange={onSlotChange}
-                            roundRpe={roundRpe}
-                            onRoundRpeChange={onRoundRpeChange}
                         />
                     ) : (
                         <AthleteMultiSlotLogger
                             slots={runStep.slots}
                             slotLogs={slotLogs}
                             onSlotChange={onSlotChange}
-                            roundRpe={roundRpe}
-                            onRoundRpeChange={onRoundRpeChange}
                         />
                     )}
                     {getExerciseNote && onExerciseNoteChange
