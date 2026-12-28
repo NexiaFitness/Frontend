@@ -1,5 +1,7 @@
 /**
  * athleteRunPresentation.ts — Tokens V05 run (glass, badges, contexto).
+ * Pasa de 400 líneas: tokens y copy de contexto del run viven juntos.
+ * La cabecera de prescripción se extrajo a athleteRunPrescriptionFormat.ts.
  * @see docs/audits/portal-atleta/especificaciones-atleta/run-y-diseno/RUN_TIPOS_DE_SERIE.md
  */
 
@@ -690,54 +692,6 @@ export function formatSingleSetHeroLabels(exercise: AthleteFlatExercise): {
         badgeLabel,
         roundLabel,
     };
-}
-
-/** Prescripción compacta para fila slot (sin repetir serie). */
-export function formatRunPrescriptionCompact(exercise: AthleteFlatExercise): string {
-    const parts: string[] = [];
-
-    const repsMatch = exercise.plannedLabel.match(/([\d][\d-]*)\s*reps?/i);
-    if (repsMatch) {
-        parts.push(`${repsMatch[1]} repeticiones`);
-    } else if (exercise.defaultReps > 0) {
-        parts.push(`${exercise.defaultReps} repeticiones`);
-    }
-
-    const rpeMatch = exercise.plannedLabel.match(/RPE\s*(\d+)/i);
-    if (rpeMatch) {
-        parts.push(`RPE ${rpeMatch[1]}`);
-    }
-
-    const durationMatch = exercise.plannedLabel.match(/(\d+)s/);
-    if (durationMatch) {
-        parts.push(`${durationMatch[1]} segundos`);
-    }
-
-    return parts.join(" · ") || exercise.plannedLabel;
-}
-
-/** Prescripción legible bajo el nombre del ejercicio. */
-export function formatRunPrescriptionLine(exercise: AthleteFlatExercise): string {
-    const parts: string[] = [formatRunSetLabel(exercise.setLabel)];
-
-    const repsMatch = exercise.plannedLabel.match(/([\d][\d-]*)\s*reps?/i);
-    if (repsMatch) {
-        parts.push(`${repsMatch[1]} repeticiones`);
-    } else if (exercise.defaultReps > 0) {
-        parts.push(`${exercise.defaultReps} repeticiones`);
-    }
-
-    const rpeMatch = exercise.plannedLabel.match(/RPE\s*(\d+)/i);
-    if (rpeMatch) {
-        parts.push(`RPE ${rpeMatch[1]} objetivo`);
-    }
-
-    const durationMatch = exercise.plannedLabel.match(/(\d+)s/);
-    if (durationMatch) {
-        parts.push(`${durationMatch[1]} segundos`);
-    }
-
-    return parts.join(" · ");
 }
 
 /** Línea legible para referencia / mejor marca (F6-UX-04). */

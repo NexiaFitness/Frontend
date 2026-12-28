@@ -41,7 +41,8 @@ export function hydrateAmrapPlannedReps(
 /** Pie de card AMRAP (constructor y vista detalle). */
 export function amrapFooterHint(timeCapMinutes: number | null | undefined): string {
     if (timeCapMinutes != null && timeCapMinutes > 0) {
-        return `Completa el máximo de rondas posibles en ${timeCapMinutes} minutos.`;
+        const unit = timeCapMinutes === 1 ? "minuto" : "minutos";
+        return `Completa el máximo de rondas posibles en ${timeCapMinutes} ${unit}.`;
     }
     return "Completa el máximo de rondas posibles.";
 }

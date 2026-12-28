@@ -17,6 +17,11 @@ import type {
     AthleteRunStep,
 } from "./buildAthleteRunSteps";
 import { resolveExecutionFieldsForInputMode } from "./athleteLoggingUtils";
+import {
+    parsePrescribedEffortFromPlannedLabel,
+    prescribedRirForReferenceQuery,
+    prescribedRpeForReferenceQuery,
+} from "./athleteRunPrescribedEffort";
 
 const DEFAULT_LOAD_STEP_KG = 2.5;
 
@@ -176,7 +181,14 @@ export function buildAthleteRunReferenceQuery(
         group_kind: exercise.groupKind ?? "single_set",
         prescribed_reps: exercise.defaultReps > 0 ? exercise.defaultReps : undefined,
         prescribed_reps_max: exercise.defaultReps > 0 ? exercise.defaultReps : undefined,
-        prescribed_rpe: exercise.defaultRpe ?? undefined,
+        prescribed_rpe: prescribedRpeForReferenceQuery(
+            parsePrescribedEffortFromPlannedLabel(exercise.plannedLabel).character,
+            parsePrescribedEffortFromPlannedLabel(exercise.plannedLabel).value
+        ),
+        prescribed_rir: prescribedRirForReferenceQuery(
+            parsePrescribedEffortFromPlannedLabel(exercise.plannedLabel).character,
+            parsePrescribedEffortFromPlannedLabel(exercise.plannedLabel).value
+        ),
         input_mode: exercise.inputMode ?? "weight_reps",
     };
 }
@@ -235,12 +247,7 @@ export function resolveRunLoggerDefaults(input: RunLoggerDefaultsInput): RunLogg
     const weight = prescribedWeight ?? referenceWeight ?? fallbackWeight;
     const reps = input.prescribedReps > 0 ? input.prescribedReps : 8;
 
-    let rpe = input.prescribedRpe;
-    if (input.setIndex > 1 && ref?.rpe != null && prescribedWeight == null) {
-        rpe = ref.rpe;
-    }
-
-    return { weight, reps, rpe };
+    return { weight, reps, rpe: null };
 }
 
 export function formatRunReferenceValueLine(

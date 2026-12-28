@@ -74,9 +74,6 @@ export function useAthleteRunBatchStepOnStepKeyChange({
             };
         }
 
-        const prescribedRpe =
-            runStep.slots.find((slot) => slot.defaultRpe != null)?.defaultRpe ?? null;
-
         setSlotLogs((prev) => {
             const keys = Object.keys(initial);
             if (
@@ -97,7 +94,7 @@ export function useAthleteRunBatchStepOnStepKeyChange({
             return initial;
         });
 
-        setRoundRpe((prev) => (prev === prescribedRpe ? prev : prescribedRpe));
+        setRoundRpe(null);
         setAmrapRounds((prev) => (prev === 0 ? prev : 0));
         setAmrapPartialReps((prev) => {
             const keys = Object.keys(initialPartial);

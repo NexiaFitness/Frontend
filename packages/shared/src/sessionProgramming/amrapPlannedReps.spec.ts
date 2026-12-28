@@ -37,6 +37,9 @@ describe("amrapPlannedReps", () => {
         expect(amrapFooterHint(10)).toBe(
             "Completa el máximo de rondas posibles en 10 minutos."
         );
+        expect(amrapFooterHint(1)).toBe(
+            "Completa el máximo de rondas posibles en 1 minuto."
+        );
         expect(amrapFooterHint(null)).toBe("Completa el máximo de rondas posibles.");
     });
 });

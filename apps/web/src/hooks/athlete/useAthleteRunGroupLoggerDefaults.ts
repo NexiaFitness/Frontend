@@ -134,11 +134,9 @@ export function useAthleteRunGroupLoggerDefaults({
         const roundRpeToken = `${currentRunStep.roundIndex}|${refRpe ?? "na"}|${prescribedRpe ?? "na"}`;
         if (appliedRoundRpeTokenRef.current !== roundRpeToken) {
             appliedRoundRpeTokenRef.current = roundRpeToken;
-            const defaultsRpe =
-                currentRunStep.roundIndex > 1 && refRpe != null ? refRpe : prescribedRpe;
             const roundStepKey = currentRunStep.stepKey;
             setRoundRpeState((prev) =>
-                mergeRoundRpeWithDefaults(prev, defaultsRpe, roundStepKey, touched)
+                mergeRoundRpeWithDefaults(prev, null, roundStepKey, touched)
             );
         }
     }, [

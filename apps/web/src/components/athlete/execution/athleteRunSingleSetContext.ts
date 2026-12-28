@@ -4,10 +4,8 @@
 
 import type { AthleteFlatExercise } from "@nexia/shared/offline";
 import type { AthleteRunGroupContextView } from "@nexia/shared/utils/athlete/athleteRunGroupContext";
-import {
-    formatRunPrescriptionCompact,
-    formatSingleSetHeroLabels,
-} from "./athleteRunPresentation";
+import { formatSingleSetHeroLabels } from "./athleteRunPresentation";
+import { formatRunPrescriptionCompact } from "./athleteRunPrescriptionFormat";
 
 export function buildAthleteRunSingleSetContext(
     exercise: AthleteFlatExercise

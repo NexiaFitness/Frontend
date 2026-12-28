@@ -14,9 +14,9 @@ import {
     ATHLETE_RUN_ROUND_PILL,
     ATHLETE_RUN_STEP_CAPTION,
     formatRunContextLine,
-    formatRunPrescriptionLine,
     resolveRunGroupBadge,
 } from "./athleteRunPresentation";
+import { formatRunPrescriptionLine } from "./athleteRunPrescriptionFormat";
 
 export interface AthleteRunStepHeaderProps {
     exercise: AthleteFlatExercise;

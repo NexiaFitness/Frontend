@@ -1,5 +1,6 @@
 /**
  * buildAthleteRunSteps.ts — Orden de ejecución atleta por tipo de serie (V05 Fase A).
+ * Pasa de 600 líneas: no puede crecer. La pauta de esfuerzo vive en athleteRunPrescribedEffort.
  *
  * Expande SessionStructureView en pasos en el orden del gimnasio:
  * superset/giant/for_time → A1·R1 → A2·R1 → descanso → A1·R2…
@@ -15,6 +16,10 @@ import type {
 } from "../../sessionProgramming/sessionBlockView";
 import { buildTimedBlockExplanation } from "./athleteRunGroupContext";
 import { parseAthleteReps } from "./athleteSessionUtils";
+import {
+    buildAthleteRunPlannedLabel,
+    resolveRunDefaultEffort,
+} from "./athleteRunPrescribedEffort";
 
 export {
     flattenRunStepsToFlatExercises,
@@ -114,16 +119,7 @@ const GROUP_INSTRUCTION: Partial<Record<SessionGroupKind, string>> = {
 };
 
 function buildPlannedLabel(set: SessionExerciseSetView): string {
-    const parts: string[] = [];
-    if (set.label) parts.push(set.label);
-    if (set.plannedReps) parts.push(`${set.plannedReps} reps`);
-    if (set.effortValue != null) {
-        if (set.effortCharacter === "rpe") parts.push(`RPE ${set.effortValue}`);
-        else if (set.effortCharacter === "rir") parts.push(`RIR ${set.effortValue}`);
-        else if (set.effortCharacter === "pct_rm") parts.push(`${set.effortValue}% RM`);
-    }
-    if (set.plannedDuration != null) parts.push(`${set.plannedDuration}s`);
-    return parts.join(" · ") || "Según prescripción";
+    return buildAthleteRunPlannedLabel(set);
 }
 
 /** D-B3: fuerza → weight_reps (peso opcional); duration por prescripción; no inferir reps_only por planned_weight null. */
@@ -192,7 +188,7 @@ function buildStep(ctx: StepBuildContext): AthleteRunStep {
         plannedWeight: set.plannedWeight ?? null,
         defaultWeight: resolveStepDefaultWeightKg(set),
         defaultReps: parseAthleteReps(set.plannedReps ?? set.actualReps),
-        defaultRpe: set.actualEffortValue ?? set.effortValue ?? null,
+        defaultRpe: resolveRunDefaultEffort(set.actualEffortValue),
         loggedSets: set.rowLoggedSets ?? 0,
         totalSetsInSlot: slot.sets.length,
         timeCapMinutes: group.timeCapMinutes,
@@ -217,7 +213,7 @@ function buildRoundSlot(ctx: StepBuildContext): AthleteRunRoundSlot {
         inputMode: resolveInputMode(set),
         defaultWeight: resolveStepDefaultWeightKg(set),
         defaultReps: parseAthleteReps(set.plannedReps ?? set.actualReps),
-        defaultRpe: set.actualEffortValue ?? set.effortValue ?? null,
+        defaultRpe: resolveRunDefaultEffort(set.actualEffortValue),
         loggedSets: set.rowLoggedSets ?? 0,
     };
 }
