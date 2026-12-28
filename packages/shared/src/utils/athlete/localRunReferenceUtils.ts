@@ -83,32 +83,3 @@ export function stepKeyBelongsToGroup(
     return stepKey === groupId || stepKey.startsWith(`${groupId}-`);
 }
 
-/** RPE de ronda anterior desde cola offline (misma sesión, R2+, mismo grupo). */
-export function resolveLocalRoundRpeFromExecutions(
-    localExecutions: readonly LocalSetExecution[],
-    roundIndex: number,
-    groupKind: string | null | undefined,
-    groupId?: string | null
-): number | null {
-    if (!groupKind || !GROUP_ROUND_KINDS.has(groupKind) || roundIndex <= 1) {
-        return null;
-    }
-    const prevRound = roundIndex - 1;
-    for (const row of localExecutions) {
-        if (row.round_index !== prevRound || row.rpe == null) {
-            continue;
-        }
-        if (row.group_kind != null && row.group_kind !== groupKind) {
-            continue;
-        }
-        if (
-            groupId &&
-            row.step_key &&
-            !stepKeyBelongsToGroup(row.step_key, groupId)
-        ) {
-            continue;
-        }
-        return row.rpe;
-    }
-    return null;
-}
