@@ -15,7 +15,12 @@ export function executionToLocalReferencePoint(
         source: "same_session_offline",
         weight_kg: row.weight_kg,
         reps: row.reps,
-        rpe: row.rpe,
+        rpe:
+            row.effort_character === "rir"
+                ? null
+                : (row.effort_value ?? row.rpe ?? null),
+        effort_value: row.effort_value ?? null,
+        effort_character: row.effort_character ?? null,
         rounds_completed: row.rounds_completed ?? null,
         total_seconds: row.total_seconds ?? null,
         performed_at: new Date(row.performed_at).toISOString(),

@@ -28,6 +28,7 @@ import {
     amrapPartialRepsFromDetail,
     amrapPartialTotalFromDetail,
 } from "../../types/timedBlockResultDetail";
+import { readLoggedEffortValue } from "./athleteRunProgressEffort";
 
 export interface AthleteSessionLogSlotValues {
     weight: number | null;
@@ -53,7 +54,7 @@ export interface AthleteSessionLogSetDraft {
     /** null = sin peso (ni prescrito ni tecleado); 0 = 0 kg explícito (D-LOG-TOUCH-01). */
     weight: number | null;
     reps: number;
-    rpe?: number | null;
+    effortValue?: number | null;
     skipped: boolean;
 }
 
@@ -61,7 +62,6 @@ export interface AthleteSessionLogRoundDraft {
     stepKey: string;
     slotLogs: Record<string, AthleteSessionLogSlotValues>;
     skipped: boolean;
-    roundRpe?: number | null;
 }
 
 export interface AthleteSessionLogTimedDraft {
@@ -95,19 +95,6 @@ function progressStepMap(progress?: AthleteRunProgress | null): Map<string, Athl
         map.set(step.step_key, step);
     }
     return map;
-}
-
-/** RPE en progress puede vivir en el step agregado (ronda/timed) o en ejecuciones por slot. */
-function resolveProgressStepRpe(
-    byKey: Map<string, AthleteRunProgressStep>,
-    ...stepKeys: string[]
-): number | null {
-    for (const key of stepKeys) {
-        if (!key) continue;
-        const saved = byKey.get(key);
-        if (saved?.rpe != null && Number.isFinite(saved.rpe)) return saved.rpe;
-    }
-    return null;
 }
 
 function formatExecutionSummary(step: AthleteRunProgressStep, name?: string): string {
@@ -256,7 +243,7 @@ function defaultSetDraft(step: AthleteRunStep, saved?: AthleteRunProgressStep): 
         stepKey: step.stepKey,
         weight: resolveLogDraftSetWeight(step, saved),
         reps: saved?.reps ?? step.defaultReps ?? 8,
-        rpe: saved?.rpe ?? null,
+        effortValue: readLoggedEffortValue(saved),
         skipped: saved?.status === "not_performed",
     };
 }
@@ -273,14 +260,13 @@ function defaultRoundDraft(
             weight: slotSaved?.weight_kg ?? resolveInitialSlotWeight(slot.defaultWeight),
             reps: slotSaved?.reps ?? slot.defaultReps,
             durationSeconds: slotSaved?.duration_seconds ?? slot.defaultReps,
+            effortValue: readLoggedEffortValue(slotSaved),
         };
     }
-    const slotKeys = (step.slots ?? []).map((slot) => slot.stepKey);
     return {
         stepKey: step.stepKey,
         slotLogs,
         skipped: saved?.status === "not_performed",
-        roundRpe: resolveProgressStepRpe(progressByKey, step.stepKey, ...slotKeys),
     };
 }
 
@@ -305,11 +291,7 @@ function defaultTimedDraft(
         amrapPartialReps,
         emomAsPlanned,
         emomAthleteNote,
-        roundRpe: resolveProgressStepRpe(
-            progressByKey,
-            step.stepKey,
-            ...(step.slots ?? []).map((slot) => slot.stepKey)
-        ),
+        roundRpe: readLoggedEffortValue(saved),
         forTimeTotalSeconds: saved?.total_seconds ?? 0,
         skipped: saved?.status === "not_performed",
     };

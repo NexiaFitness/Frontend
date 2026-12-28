@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+    consumeRegistrationPerformedOnForPost,
     isFutureSessionDate,
     resolvePerformedOnForAthleteRegistration,
 } from "./athleteSessionPerformedOn";
@@ -33,6 +34,24 @@ describe("resolvePerformedOnForAthleteRegistration", () => {
                 deviceToday: wed,
             })
         ).toBeUndefined();
+    });
+});
+
+describe("consumeRegistrationPerformedOnForPost", () => {
+    it("sella en el primer POST, no al cargar la pantalla", () => {
+        const frozenRef = { current: undefined as string | undefined };
+        const first = consumeRegistrationPerformedOnForPost({
+            frozenRef,
+            sessionDate: "2026-12-30",
+            deviceToday: new Date(2026, 11, 28),
+        });
+        expect(first).toBe("2026-12-28");
+        const second = consumeRegistrationPerformedOnForPost({
+            frozenRef,
+            sessionDate: "2026-12-30",
+            deviceToday: new Date(2026, 11, 29),
+        });
+        expect(second).toBe("2026-12-28");
     });
 });
 

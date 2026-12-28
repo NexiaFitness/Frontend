@@ -14,6 +14,7 @@ import type {
     SessionGroupKind,
     SessionStructureView,
 } from "../../sessionProgramming/sessionBlockView";
+import type { EffortCharacter } from "../../types/sessionProgramming";
 import { buildTimedBlockExplanation } from "./athleteRunGroupContext";
 import { parseAthleteReps } from "./athleteSessionUtils";
 import {
@@ -45,6 +46,8 @@ export interface AthleteRunRoundSlot {
     setLabel: string;
     setIndex?: number;
     plannedLabel: string;
+    prescribedEffortCharacter?: EffortCharacter | null;
+    prescribedEffortValue?: number | null;
     blockExerciseId: number;
     inputMode: AthleteRunInputMode;
     defaultWeight: number;
@@ -88,6 +91,8 @@ export interface AthleteRunStep {
     setIndex: number;
     instruction: string;
     plannedLabel: string;
+    prescribedEffortCharacter?: EffortCharacter | null;
+    prescribedEffortValue?: number | null;
     restAfterSeconds: number | null;
     inputMode: AthleteRunInputMode;
     blockExerciseId: number;
@@ -182,6 +187,8 @@ function buildStep(ctx: StepBuildContext): AthleteRunStep {
         setIndex: set.index,
         instruction: GROUP_INSTRUCTION[group.kind] ?? "",
         plannedLabel: buildPlannedLabel(set),
+        prescribedEffortCharacter: set.effortCharacter,
+        prescribedEffortValue: set.effortValue,
         restAfterSeconds: ctx.restAfterSeconds,
         inputMode: resolveInputMode(set),
         blockExerciseId: set.sourceLineId,
@@ -209,6 +216,8 @@ function buildRoundSlot(ctx: StepBuildContext): AthleteRunRoundSlot {
         exerciseName: slot.exerciseName,
         setLabel: set.label,
         plannedLabel: buildPlannedLabel(set),
+        prescribedEffortCharacter: set.effortCharacter,
+        prescribedEffortValue: set.effortValue,
         blockExerciseId: set.sourceLineId,
         inputMode: resolveInputMode(set),
         defaultWeight: resolveStepDefaultWeightKg(set),

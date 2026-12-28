@@ -242,20 +242,6 @@ export function mergeSlotLogWithDefaults(input: MergeSlotLogInput): RunLoggerSlo
     return next;
 }
 
-/** RPE de ronda: conservar si el atleta lo tocó (R-LOG-05). */
-export function mergeRoundRpeWithDefaults(
-    prev: number | null,
-    defaultsRpe: number | null | undefined,
-    runStepKey: string,
-    touched: ReadonlySet<string>
-): number | null {
-    if (touched.has(buildRunLoggerFieldTouchKey("round", runStepKey, "roundRpe"))) {
-        return prev;
-    }
-    if (defaultsRpe != null) return defaultsRpe;
-    return prev;
-}
-
 /** Confirmación batch: lo visible debe ser válido (D-LOG-TOUCH-01). */
 export function isRunLoggerSlotConfirmValid(
     log: RunLoggerSlotLogShape,

@@ -26,6 +26,9 @@ export interface AthleteRunProgressStep {
     weight_kg?: number | null;
     reps?: number | null;
     rpe?: number | null;
+    effort_character?: string | null;
+    effort_value?: number | null;
+    effort_source?: string | null;
     duration_seconds?: number | null;
     rounds_completed?: number | null;
     partial_reps?: number | null;

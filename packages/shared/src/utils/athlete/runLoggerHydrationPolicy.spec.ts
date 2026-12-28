@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
     buildRunLoggerFieldTouchKey,
     isRunLoggerSlotConfirmValid,
-    mergeRoundRpeWithDefaults,
     mergeSingleLoggerWithDefaults,
     mergeSlotLogWithDefaults,
     resolveApplicableSlotWeight,
@@ -102,19 +101,6 @@ describe("runLoggerHydrationPolicy (D-LOG-TOUCH-01)", () => {
                 36
             )
         ).toBe(36);
-    });
-
-    it("R-LOG-05: round RPE touched is preserved", () => {
-        const stepKey = "g1-round-2";
-        const touched = new Set([
-            buildRunLoggerFieldTouchKey("round", stepKey, "roundRpe"),
-        ]);
-        expect(
-            mergeRoundRpeWithDefaults(8, 7, stepKey, touched)
-        ).toBe(8);
-        expect(
-            mergeRoundRpeWithDefaults(null, 7, stepKey, new Set())
-        ).toBe(7);
     });
 
     it("R-LOG-07 / D-B3: weight_reps reps > 0; peso opcional (0 explícito válido)", () => {

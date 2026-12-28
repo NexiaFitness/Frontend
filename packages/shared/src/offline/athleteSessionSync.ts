@@ -46,6 +46,8 @@ export function executionPayloadToLocal(
         weight_kg: payload.weight_kg ?? null,
         reps: payload.reps ?? null,
         rpe: payload.rpe ?? null,
+        effort_character: payload.effort_character ?? null,
+        effort_value: payload.effort_value ?? null,
         set_index: payload.set_index ?? null,
         round_index: payload.round_index ?? null,
         slot_label: payload.slot_label ?? null,

@@ -28,6 +28,8 @@ export interface AthleteFlatExercise {
     setIndex: number;
     totalSetsInSlot: number;
     plannedLabel: string;
+    prescribedEffortCharacter?: import("../types/sessionProgramming").EffortCharacter | null;
+    prescribedEffortValue?: number | null;
     /** Peso planificado de esta serie (kg), null si no prescrito. */
     plannedWeight: number | null;
     /** Segundos planificados (plancha, hold), null si no aplica. */
@@ -72,6 +74,8 @@ export interface LocalSetExecution {
     weight_kg: number | null;
     reps: number | null;
     rpe: number | null;
+    effort_character?: string | null;
+    effort_value?: number | null;
     set_index?: number | null;
     round_index?: number | null;
     slot_label?: string | null;

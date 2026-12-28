@@ -277,12 +277,16 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                             ),
                                         })
                                     }
-                                    rpe={row.rpe ?? null}
-                                    onRpeChange={(rpe) =>
+                                    plannedLabel={step.plannedLabel}
+                                    prescribedEffortCharacter={step.prescribedEffortCharacter}
+                                    rpe={row.effortValue ?? null}
+                                    onRpeChange={(effortValue) =>
                                         onDraftChange({
                                             ...draft,
                                             singleSets: draft.singleSets.map((s) =>
-                                                s.stepKey === row.stepKey ? { ...s, rpe } : s
+                                                s.stepKey === row.stepKey
+                                                    ? { ...s, effortValue }
+                                                    : s
                                             ),
                                         })
                                     }

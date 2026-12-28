@@ -409,19 +409,93 @@ describe("buildInitialBlockDraft · RPE hidratación", () => {
                     session_block_id: 1,
                     rounds_completed: 1,
                     timed_mode: "amrap",
-                },
-                {
-                    step_key: "block-1-amrap-slot-a",
-                    status: "registered",
-                    kind: "execution",
-                    session_block_id: 1,
+                    effort_character: "rpe",
+                    effort_value: 8,
                     rpe: 8,
-                    reps: 8,
                 },
             ],
         });
         const draft = buildInitialBlockDraft(block, p);
         expect(draft.timed?.roundRpe).toBe(8);
+    });
+
+    it("serie simple: RIR en progress se conserva en el borrador", () => {
+        const step: AthleteRunStep = {
+            stepKey: "blk-1-set-1",
+            kind: "single_set",
+            groupKind: "straight",
+            blockId: 1,
+            blockName: "Fuerza",
+            groupId: "g1",
+            badgeLabel: "S1",
+            roundIndex: 1,
+            roundTotal: 1,
+            slotLabel: "A",
+            exerciseId: 1,
+            exerciseName: "Press",
+            setLabel: "S1",
+            setIndex: 1,
+            instruction: "",
+            plannedLabel: "10 reps · RIR 2",
+            prescribedEffortCharacter: "rir",
+            prescribedEffortValue: 2,
+            restAfterSeconds: null,
+            blockExerciseId: 10,
+            inputMode: "weight_reps",
+            plannedWeight: null,
+            defaultWeight: 40,
+            defaultReps: 10,
+            defaultRpe: null,
+            loggedSets: 1,
+            totalSetsInSlot: 1,
+        };
+        const block: AthleteSessionLogBlockModel = {
+            sessionBlockId: 1,
+            blockTypeName: "Fuerza",
+            setType: "straight",
+            status: "registered",
+            expectedStepKeys: [step.stepKey],
+            steps: [step],
+            summaryLine: null,
+            isPendingHighlight: false,
+            hasRegisterableSteps: true,
+        };
+        const draft = buildInitialBlockDraft(
+            block,
+            progress({
+                steps: [
+                    {
+                        step_key: step.stepKey,
+                        status: "registered",
+                        kind: "execution",
+                        weight_kg: 40,
+                        reps: 10,
+                        effort_character: "rir",
+                        effort_value: 2,
+                        rpe: null,
+                    },
+                ],
+            })
+        );
+        expect(draft.singleSets[0]?.effortValue).toBe(2);
+        const payloads = buildBlockSavePayloads(99, block, {
+            ...draft,
+            singleSets: [
+                {
+                    ...draft.singleSets[0]!,
+                    weight: 42,
+                },
+            ],
+            groupRounds: [],
+            dropsetRounds: [],
+            timed: null,
+            mobilityDone: null,
+            exerciseNotes: {},
+        });
+        const ex = payloads.executions[0];
+        expect(ex?.weight_kg).toBe(42);
+        expect(ex?.effort_character).toBe("rir");
+        expect(ex?.effort_value).toBe(2);
     });
 });
 

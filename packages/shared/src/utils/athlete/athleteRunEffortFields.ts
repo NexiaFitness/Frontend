@@ -95,13 +95,24 @@ export function applyBlockEffortToTimedPayload(
     };
 }
 
+export function prescribedCharacterForRunEffort(exercise: {
+    plannedLabel: string;
+    prescribedEffortCharacter?: EffortCharacter | null;
+}): EffortCharacter | null {
+    const c = exercise.prescribedEffortCharacter;
+    if (c === "rir" || c === "rpe") return c;
+    return parsePrescribedEffortFromPlannedLabel(exercise.plannedLabel).character;
+}
+
 export function effortFromFlatExercise(
-    exercise: { plannedLabel: string },
+    exercise: {
+        plannedLabel: string;
+        prescribedEffortCharacter?: EffortCharacter | null;
+    },
     effortValue: number | null
 ): RunLoggedEffortInput {
-    const prescribed = parsePrescribedEffortFromPlannedLabel(exercise.plannedLabel);
     return buildRunLoggedEffort({
-        prescribedCharacter: prescribed.character,
+        prescribedCharacter: prescribedCharacterForRunEffort(exercise),
         surface: "set",
         value: effortValue,
     });

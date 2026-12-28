@@ -144,7 +144,7 @@ export function buildBlockSavePayloads(
             buildAthleteRunExecutionPayload(sessionId, flat, {
                 weight: setDraft.weight,
                 reps: setDraft.reps,
-                rpe: setDraft.rpe ?? null,
+                effortValue: setDraft.effortValue ?? null,
                 durationSeconds: setDraft.reps,
             })
         );
