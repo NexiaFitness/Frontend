@@ -320,6 +320,12 @@ export const TEMPLATE_ASSIGN_MODAL_COPY = {
     endDateHint: "Se calcula automáticamente al elegir la fecha de inicio.",
     endDateLoading: "Calculando fecha de fin…",
     durationWeeks: (weeks: number) => `${weeks} semanas de programa`,
+    clientSearch: "Buscar cliente",
+    clientsLoading: "Cargando clientes…",
+    clientsMore: "Hay más clientes. Escribe un nombre para encontrarlos.",
+    clientsNone: "Ningún cliente coincide con esa búsqueda.",
+    dayHasSession:
+        "Ese día este cliente ya tiene una sesión. Asignar la plantilla no la borra.",
 } as const;
 
 export type TemplateLibraryPrimaryIntent = "assign" | "continue_edit";

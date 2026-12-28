@@ -111,7 +111,6 @@ export {
     useCreateTrainingSessionMutation,
     useUpdateTrainingSessionMutation,
     useDeleteTrainingSessionMutation,
-    useCreateSessionExerciseMutation,
     useReplicateTrainingSessionMutation,
 } from "../api/trainingSessionsApi";
 export {

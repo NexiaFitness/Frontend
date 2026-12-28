@@ -1,5 +1,16 @@
 # Changelog — @nexia/shared
 
+## 14.0.12 — 2026-12-28
+
+### Removed
+
+- Las recomendaciones del día ya no mandan `recommended_daily_intensity_scale`: ninguna pantalla lo leía.
+- El cliente ya no llama a `POST /training-sessions/{id}/exercises`: el constructor guarda la sesión entera.
+
+### Fixed
+
+- Con fecha de sesión, el panel de series no pide el acumulado semanal que no enseña.
+
 ## 14.0.11 — 2026-12-28
 
 ### Added

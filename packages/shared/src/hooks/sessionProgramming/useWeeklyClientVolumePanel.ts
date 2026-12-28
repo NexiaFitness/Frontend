@@ -120,11 +120,14 @@ export function useWeeklyClientVolumePanel(
     const liveDraft = params.draftExercises ?? [];
     const hasLiveDraft = liveDraft.length > 0;
 
+    const daySurface = Boolean(params.sessionDateYmd) && Boolean(clientId) && Boolean(weekStart);
+
     const skipWeeklyQuery =
         !clientId ||
         clientId <= 0 ||
         !weekStart ||
-        intent === "create_session";
+        intent === "create_session" ||
+        daySurface;
 
     const q = useGetWeeklySessionLoadByMuscleQuery(
         {
@@ -183,7 +186,6 @@ export function useWeeklyClientVolumePanel(
     const [attempt, setAttempt] = useState(0);
     const [draftError, setDraftError] = useState(false);
     const reqId = useRef(0);
-    const daySurface = Boolean(params.sessionDateYmd) && Boolean(clientId) && Boolean(weekStart);
     const draftPending = params.draftPending === true;
 
     useEffect(() => {

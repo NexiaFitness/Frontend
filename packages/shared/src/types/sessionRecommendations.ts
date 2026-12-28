@@ -48,7 +48,6 @@ export interface SessionDayRecommendations {
     planned_volume_scale: number;
     planned_intensity_scale: number;
     training_frequency: number;
-    recommended_daily_intensity_scale: number;
     day_inherited: boolean;
     /** Origen de volumen/intensidad: block | week | month */
     source?: string | null;

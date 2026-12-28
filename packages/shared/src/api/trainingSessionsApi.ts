@@ -14,7 +14,6 @@ import type {
     TrainingSessionCreate,
     TrainingSessionUpdate,
     SessionExercise,
-    SessionExerciseCreate,
     SessionExerciseUpdate,
     SessionCoherence,
     TrainingSessionReplicateRequest,
@@ -482,35 +481,6 @@ export const trainingSessionsApi = baseApi.injectEndpoints({
         }),
 
         /**
-         * POST /training-sessions/{session_id}/exercises
-         * Agregar ejercicio a una sesión de entrenamiento
-         *
-         * @author Frontend Team - NEXIA
-         * @since v6.1.0
-         */
-        createSessionExercise: builder.mutation<
-            SessionExercise,
-            { sessionId: number; data: SessionExerciseCreate }
-        >({
-            query: ({ sessionId, data }) => ({
-                url: `/training-sessions/${sessionId}/exercises`,
-                method: 'POST',
-                body: data,
-            }),
-            invalidatesTags: (result, _error, { sessionId }) => {
-                const tags: Array<{ type: 'TrainingSession' | 'SessionExercise' | 'ExerciseSelectionAnalyze'; id: string | number }> = [
-                    { type: 'TrainingSession', id: sessionId },
-                    { type: 'SessionExercise', id: 'LIST' },
-                    exerciseSelectionAnalyzeTag(sessionId),
-                ];
-                if (result?.id) {
-                    tags.push({ type: 'SessionExercise', id: result.id });
-                }
-                return tags;
-            },
-        }),
-
-        /**
          * PUT /training-sessions/exercises/{id}
          * Actualizar ejercicio legacy (session_exercises) — F3c legacy run adapter
          */
@@ -575,7 +545,6 @@ export const {
     useUpdateTrainingSessionFullMutation,
     useDeleteTrainingSessionMutation,
     useReplicateTrainingSessionMutation,
-    useCreateSessionExerciseMutation,
     useUpdateSessionExerciseMutation,
 } = trainingSessionsApi;
 

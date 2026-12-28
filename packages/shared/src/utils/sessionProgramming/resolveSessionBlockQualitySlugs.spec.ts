@@ -43,7 +43,6 @@ describe("resolveSessionBlockQualitySlugs", () => {
                 planned_volume_scale: 8,
                 planned_intensity_scale: 8,
                 training_frequency: 4,
-                recommended_daily_intensity_scale: 8,
                 day_inherited: false,
                 month_volume: null,
                 month_intensity: null,
