@@ -99,7 +99,10 @@ describe("buildSessionDayGoals", () => {
         expect(goals.coveredPatterns).toBe(1);
         expect(goals.patterns.map((pattern) => pattern.isCovered)).toEqual([true, false]);
         expect(goals.patterns[1].name).toBe("Tracción — horizontal");
-        expect(buildSessionDayGoals({ ...base, rows: [] }).coveredPatterns).toBe(0);
+        expect(goals.patternsCoverageKnown).toBe(true);
+        const pending = buildSessionDayGoals({ ...base, rows: [] });
+        expect(pending.coveredPatterns).toBe(0);
+        expect(pending.patternsCoverageKnown).toBe(false);
     });
 
     it("un músculo de hoy sin número sale en su casilla, no en también trabaja", () => {

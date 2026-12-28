@@ -130,7 +130,7 @@ export const SessionDayGoalsCard: React.FC<SessionDayGoalsCardProps> = ({
                     <div className={SESSION_EDITOR_ROW_HEADER}>
                         <h3 className={SESSION_EDITOR_LABEL}>
                             {`${SESSION_EDITOR_COPY.patterns} `}
-                            {goals.patterns.length > 0 ? (
+                            {goals.patternsCoverageKnown && goals.patterns.length > 0 ? (
                                 <span className={SESSION_EDITOR_ROW_COUNT}>
                                     {`${goals.coveredPatterns} de ${goals.patterns.length}`}
                                 </span>
@@ -142,10 +142,20 @@ export const SessionDayGoalsCard: React.FC<SessionDayGoalsCardProps> = ({
                             {goals.patterns.map((pattern) => (
                                 <NexiaGoalTile
                                     key={pattern.id}
-                                    check
+                                    check={goals.patternsCoverageKnown}
                                     label={pattern.name}
-                                    state={pattern.isCovered ? "done" : "pending"}
-                                    statusText={pattern.isCovered ? "puesto" : "falta"}
+                                    state={
+                                        goals.patternsCoverageKnown && pattern.isCovered
+                                            ? "done"
+                                            : "pending"
+                                    }
+                                    statusText={
+                                        goals.patternsCoverageKnown
+                                            ? pattern.isCovered
+                                                ? "puesto"
+                                                : "falta"
+                                            : SESSION_EDITOR_COPY.patternsPending
+                                    }
                                 />
                             ))}
                         </ul>

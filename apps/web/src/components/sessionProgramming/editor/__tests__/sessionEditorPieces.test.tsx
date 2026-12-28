@@ -39,6 +39,7 @@ const GOALS: SessionDayGoals = {
         { id: 2, name: "empuje horizontal", isCovered: false },
     ],
     coveredPatterns: 1,
+    patternsCoverageKnown: true,
     muscles: [
         { id: 1, name: "Pectorales", doneSets: 2, targetSets: 3, fillPct: 66, isDone: false, covered: null },
         { id: 2, name: "Dorsales", doneSets: 0, targetSets: 3, fillPct: 0, isDone: false, covered: null },
@@ -115,7 +116,7 @@ describe("SessionDayGoalsCard", () => {
     });
 
     it("lo que falta en la semana es una sola frase, no un aviso por casilla", () => {
-        const sentence = "Pectorales no vuelve a entrenarse esta semana y se queda en 2 de 9 series.";
+        const sentence = "Con lo que hay puesto, Pectorales se queda en 2 de 9 series esta semana.";
         const above = "Con esta sesión, Pectorales llega a 24 series esta semana. Para su nivel, lo habitual es hasta 18.";
         renderGoals({ goals: { ...GOALS, weekShortfall: sentence, weekAboveUsual: above } });
         for (const text of [sentence, above]) {
@@ -146,6 +147,23 @@ describe("SessionDayGoalsCard", () => {
         renderGoals({ isError: true, onRetry });
         fireEvent.click(screen.getByRole("button", { name: SESSION_EDITOR_COPY.retry }));
         expect(onRetry).toHaveBeenCalledOnce();
+    });
+
+    it("sin respuesta del borrador no dice que el patrón falte", () => {
+        renderGoals({
+            isLoading: true,
+            goals: {
+                ...GOALS,
+                patterns: GOALS.patterns.map((pattern) => ({ ...pattern, isCovered: false })),
+                coveredPatterns: 0,
+                patternsCoverageKnown: false,
+            },
+        });
+        expect(screen.getByText(SESSION_EDITOR_COPY.loadingGoals)).toBeInTheDocument();
+        expect(screen.getByText("sentadilla")).toBeInTheDocument();
+        expect(screen.queryByText("falta")).toBeNull();
+        expect(screen.queryByText("0 de 2")).toBeNull();
+        expect(screen.getAllByText(`: ${SESSION_EDITOR_COPY.patternsPending}`)).toHaveLength(2);
     });
 });
 

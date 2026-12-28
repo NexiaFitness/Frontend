@@ -40,6 +40,7 @@ export const SESSION_EDITOR_COPY = {
     injuries: "Lesiones activas",
     injuriesUnknown: "ver ficha del cliente",
     patterns: "Patrones",
+    patternsPending: "por comprobar",
     patternsEmpty: "No hay patrones definidos para este día en la estructura semanal.",
     muscles: "Músculos que trabaja",
     musclesUnit: "Series puestas / objetivo",

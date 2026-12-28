@@ -47,6 +47,8 @@ export interface SessionDayExtraMuscle {
 export interface SessionDayGoals {
     patterns: SessionDayPatternGoal[];
     coveredPatterns: number;
+    /** False mientras el borrador no ha respondido: todavía no se sabe qué patrón está puesto. */
+    patternsCoverageKnown: boolean;
     muscles: SessionDayMuscleGoal[];
     /** Lo que suma sin ser objetivo de hoy. */
     extras: SessionDayExtraMuscle[];
@@ -122,6 +124,7 @@ export function buildSessionDayGoals({
     return {
         patterns,
         coveredPatterns: patterns.filter((pattern) => pattern.isCovered).length,
+        patternsCoverageKnown: missingDayPatterns != null,
         muscles: shown.map((row) => toMuscleGoal(row, hasTargets)),
         extras,
         hasTargets,
