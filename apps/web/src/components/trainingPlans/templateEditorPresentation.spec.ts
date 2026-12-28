@@ -11,6 +11,7 @@ import {
     displayTemplateSessionTitle,
     formatTemplateProgramWeeks,
     groupTemplateSessionsByWeek,
+    listTemplateProgramWeeks,
     templateProgramExerciseTotal,
 } from "./templateEditorPresentation";
 
@@ -77,6 +78,18 @@ describe("groupTemplateSessionsByWeek", () => {
         ]);
         expect(groups.map((g) => g.week)).toEqual([1, 2]);
         expect(groups[0].sessions.map((s) => s.id)).toEqual([3, 1]);
+    });
+});
+
+describe("listTemplateProgramWeeks", () => {
+    it("enseña también las semanas vacías del programa", () => {
+        const weeks = listTemplateProgramWeeks(
+            [baseSession({ id: 1, program_week: 1, day_of_week: 1 })],
+            4,
+        );
+        expect(weeks.map((group) => group.week)).toEqual([1, 2, 3, 4]);
+        expect(weeks[0].sessions).toHaveLength(1);
+        expect(weeks[1].sessions).toEqual([]);
     });
 });
 

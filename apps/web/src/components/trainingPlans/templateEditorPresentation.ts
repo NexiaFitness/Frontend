@@ -219,6 +219,22 @@ export function groupTemplateSessionsByWeek(
         }));
 }
 
+/** Semanas 1..N, también las que aún no tienen sesión. */
+export function listTemplateProgramWeeks(
+    sessions: TemplateProgramSessionListItem[],
+    weekCount: number | null | undefined,
+): TemplateProgramWeekGroup[] {
+    const grouped = groupTemplateSessionsByWeek(sessions);
+    const lastSessionWeek = grouped.reduce((max, group) => Math.max(max, group.week), 0);
+    const lastWeek = Math.max(weekCount ?? 0, lastSessionWeek);
+    if (lastWeek <= 0) return [];
+    const byWeek = new Map(grouped.map((group) => [group.week, group.sessions]));
+    return Array.from({ length: lastWeek }, (_, index) => {
+        const week = index + 1;
+        return { week, sessions: byWeek.get(week) ?? [] };
+    });
+}
+
 export function displayTemplatePhaseTitle(block: TemplateProgramBlock): string {
     if (block.name?.trim()) return block.name.trim();
     return `Semanas ${block.program_week_start}–${block.program_week_end}`;

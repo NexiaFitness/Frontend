@@ -40,6 +40,7 @@ export * from "../training/trainingPlanLifecycle";
 export * from "../training/volumeIntensityContext";
 export * from "../training/sessionVolumeIntensityPrefill";
 export * from "../training/volumeDisplay";
+export * from "../training/templateSessionMuscles";
 export * from "../training/weeklyVolumePanelModel";
 export * from "../training/sessionDayGoals";
 export * from "../training/weekPhrases";

@@ -67,6 +67,26 @@ export interface ExerciseLookupResponse {
     exercises: ExerciseLookupOut[];
 }
 
+/** Un grupo muscular y cuánto cuenta una serie del ejercicio (GET /exercises/volume). */
+export interface ExerciseVolumeGroupOut {
+    muscle_group_id: number;
+    name: string;
+    multiplier: number;
+}
+
+/** Volumen por serie de un ejercicio guardado. Misma cuenta que la vista previa del catálogo. */
+export interface ExerciseVolumeOut {
+    exercise_id: number;
+    groups: ExerciseVolumeGroupOut[];
+    empty_reason: "not_strength" | null;
+    is_plyometric: boolean;
+}
+
+/** Respuesta de GET /exercises/volume: ids existentes, ordenados por id. */
+export interface ExerciseVolumeResponse {
+    exercises: ExerciseVolumeOut[];
+}
+
 /** Una página de GET /exercises/, en cualquier vista. */
 export interface ExerciseCatalogPage<T> {
     exercises: T[];

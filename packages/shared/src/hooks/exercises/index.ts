@@ -27,6 +27,7 @@ export {
     useGetExerciseLibraryQuery,
     useGetExercisePickerLibraryQuery,
     useGetExercisesByIdsQuery,
+    useGetExerciseVolumeByIdsQuery,
 } from './exerciseLibraryApi';
 export {
     useExerciseNamesByIds,

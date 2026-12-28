@@ -1,5 +1,5 @@
 /**
- * TrainingPlanTemplateDetail.tsx — Detalle de plantilla (metadata + assign, premium).
+ * TrainingPlanTemplateDetail.tsx — Ficha de plantilla: datos, programa y asignar.
  */
 
 import React, { useState, useMemo } from "react";
@@ -7,6 +7,10 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Check, Copy } from "lucide-react";
 import { PlatformHeaderBackButton } from "@/components/ui/surface/PlatformHeaderBackButton";
 import { useGetTrainingPlanTemplateQuery } from "@nexia/shared/api/trainingPlansApi";
+import {
+    useGetTemplateProgramSessionsQuery,
+    useGetTemplateProgramSummaryQuery,
+} from "@nexia/shared/api/templateProgramApi";
 import {
     DUPLICATE_TEMPLATE_ACTION_LABEL,
     formatTemplateDurationHint,
@@ -21,6 +25,7 @@ import { Button } from "@/components/ui/buttons";
 import { LoadingSpinner, Alert } from "@/components/ui/feedback";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { AssignTemplateModal } from "@/components/trainingPlans/AssignTemplateModal";
+import { TemplateDetailProgram } from "@/components/trainingPlans/TemplateDetailProgram";
 import { DuplicateTemplateModal } from "@/components/trainingPlans/DuplicateTemplateModal";
 import {
     categoryChipsFromTemplate,
@@ -69,6 +74,17 @@ export const TrainingPlanTemplateDetail: React.FC = () => {
         isError,
         error,
     } = useGetTrainingPlanTemplateQuery(templateId, {
+        skip: templateId <= 0,
+    });
+    const {
+        data: sessions = [],
+        isLoading: isLoadingSessions,
+        isError: isSessionsError,
+    } = useGetTemplateProgramSessionsQuery(
+        { templateId },
+        { skip: templateId <= 0 },
+    );
+    const { data: programSummary } = useGetTemplateProgramSummaryQuery(templateId, {
         skip: templateId <= 0,
     });
 
@@ -285,6 +301,24 @@ export const TrainingPlanTemplateDetail: React.FC = () => {
                     </dl>
                 </article>
             )}
+
+            {template ? (
+                <div className="mt-6">
+                    <TemplateDetailProgram
+                        sessions={sessions}
+                        weekCount={
+                            programSummary?.program_week_count ?? template.program_week_count
+                        }
+                        isLoading={isLoadingSessions}
+                        isError={isSessionsError}
+                        onOpenSession={(sessionId) =>
+                            navigate(
+                                `/dashboard/training-plans/templates/${templateId}/sessions/${sessionId}/edit`,
+                            )
+                        }
+                    />
+                </div>
+            ) : null}
 
             <DuplicateTemplateModal
                 open={duplicateOpen}

@@ -30,13 +30,24 @@ vi.mock("@nexia/shared/api/templateProgramApi", () => ({
     useUpdateTemplateProgramSessionMutation: () => [vi.fn(), { isLoading: false }],
     useReplaceTemplateProgramSessionBlocksMutation: () => [vi.fn(), { isLoading: false }],
 }));
+vi.mock("@nexia/shared/api/trainingPlansApi", () => ({
+    useGetTrainingPlanTemplateQuery: () => ({ data: { name: "QA Hipertrofia Test" } }),
+}));
 
 const NAMES = { namesById: new Map<number, string>() };
-vi.mock("@nexia/shared/hooks/exercises", () => ({ useExerciseNamesByIds: () => NAMES }));
+vi.mock("@nexia/shared/hooks/exercises", () => ({
+    useExerciseNamesByIds: () => NAMES,
+    useGetExerciseVolumeByIdsQuery: () => ({ data: { exercises: [] }, isLoading: false, isError: false }),
+}));
 
 const loadRows = vi.fn();
 vi.mock("@/pages/sessionProgramming/useSessionConstructorEditor", () => ({
-    useSessionConstructorEditor: () => ({ rows: [], loadRows, checkRows: () => true }),
+    useSessionConstructorEditor: () => ({
+        rows: [],
+        loadRows,
+        checkRows: () => true,
+        blockTypes: [],
+    }),
 }));
 vi.mock("@/components/sessionProgramming/editor/SessionConstructorSection", () => ({
     SessionConstructorSection: () => <div>constructor</div>,
@@ -66,7 +77,7 @@ describe("EditTemplateSessionPage", () => {
 
     it("dice el día por su nombre", () => {
         renderPage();
-        expect(screen.getByText("Semana 1 · miércoles")).toBeInTheDocument();
+        expect(screen.getByText("QA Hipertrofia Test · Semana 1, miércoles")).toBeInTheDocument();
     });
 
     it("sale sin preguntar si no se ha tocado nada", async () => {

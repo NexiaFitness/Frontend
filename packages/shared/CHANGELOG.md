@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 14.0.10 — 2026-12-28
+
+### Added
+
+- La sesión de plantilla puede pedir el volumen por ids y sumar las series por músculo, sin cliente.
+
 ## 14.0.9 — 2026-12-28
 
 ### Added

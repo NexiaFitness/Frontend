@@ -26,11 +26,13 @@ import type {
     ExerciseListQueryFilters,
     ExerciseLookupResponse,
     ExercisePickerOut,
+    ExerciseVolumeResponse,
 } from "../../types/exerciseCatalogRead";
 import {
     appendExerciseListFilters,
     collectAllCatalogPages,
     collectLookupChunks,
+    collectVolumeChunks,
     exerciseListTags,
     exerciseLookupQuery,
     normalizeExerciseIds,
@@ -107,6 +109,26 @@ const exerciseLibraryApi = baseApi.injectEndpoints({
                 ),
             providesTags: (result) => exerciseListTags(result?.exercises),
         }),
+        /** Volumen por serie, para contar músculos sin cliente (sesión de plantilla). */
+        getExerciseVolumeByIds: builder.query<ExerciseVolumeResponse, readonly number[]>({
+            queryFn: (ids, _api, _extraOptions, fetchWithBQ) =>
+                collectVolumeChunks<FetchBaseQueryError>(
+                    normalizeExerciseIds(ids),
+                    EXERCISE_LOOKUP_MAX_IDS,
+                    async (chunk) => {
+                        const res = await fetchWithBQ({
+                            url: `/exercises/volume?${exerciseLookupQuery(chunk)}`,
+                            method: "GET",
+                        });
+                        if (res.error) return { error: res.error as FetchBaseQueryError };
+                        return { data: res.data as ExerciseVolumeResponse };
+                    }
+                ),
+            providesTags: (result) =>
+                exerciseListTags(
+                    result?.exercises.map((row) => ({ id: row.exercise_id }))
+                ),
+        }),
     }),
     overrideExisting: false,
 });
@@ -115,4 +137,5 @@ export const {
     useGetExerciseLibraryQuery,
     useGetExercisePickerLibraryQuery,
     useGetExercisesByIdsQuery,
+    useGetExerciseVolumeByIdsQuery,
 } = exerciseLibraryApi;
