@@ -26,19 +26,27 @@ const PHRASE_CLASS = "text-xs leading-relaxed text-muted-foreground";
 export const ConstructorDayBody: React.FC<{
     rows: WeeklyVolumePanelRowModel[];
     missingPatterns: MissingDayPatternOut[];
-}> = ({ rows, missingPatterns }) => {
-    const main = rows.filter(
-        (row) =>
+    hideZero?: boolean;
+    /** En la revisión el faltante de la semana ya está en «Qué revisar». */
+    hideWeekPhrases?: boolean;
+}> = ({ rows, missingPatterns, hideZero = false, hideWeekPhrases = false }) => {
+    const main = rows.filter((row) => {
+        const worked = (row.directSets ?? 0) > 0 || row.draftSets > 0;
+        if (hideZero) return worked;
+        return (
             row.listedToday ||
             row.targetToday != null ||
             row.todayCovered != null ||
-            (row.directSets ?? 0) > 0,
-    );
+            worked
+        );
+    });
     const supportLine = rows
         .filter((row) => !main.includes(row) && row.draftSets > 0)
         .map((row) => `${row.nameEs} ${formatSetVolume(row.draftSets)}`)
         .join(" · ");
-    const phrases = [formatWeekShortfall(rows), formatWeekAboveUsual(rows)].filter(Boolean);
+    const phrases = hideWeekPhrases
+        ? []
+        : [formatWeekShortfall(rows), formatWeekAboveUsual(rows)].filter(Boolean);
 
     return (
         <div className="space-y-3">

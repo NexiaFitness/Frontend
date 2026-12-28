@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 14.0.8 — 2026-12-28
+
+### Added
+
+- El hallazgo de seguridad de un ejercicio lleva su id y su nombre, para poder decirlo en la revisión.
+
 ## 14.0.7 — 2026-12-28
 
 ### Fixed

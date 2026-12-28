@@ -80,6 +80,8 @@ export interface ExerciseSafetyResponse {
     conflicting_movement_name?: string | null;
     suggested_alternatives: number[];
     pain_level?: number | null;
+    exercise_id?: number | null;
+    exercise_name?: string | null;
     status: ExerciseSafetyStatus;
     unverifiable_reason?: ExerciseUnverifiableReason | null;
     findings?: SafetyFinding[];

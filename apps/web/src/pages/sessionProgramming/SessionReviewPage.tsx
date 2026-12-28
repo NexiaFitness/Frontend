@@ -1,12 +1,12 @@
 /**
  * SessionReviewPage.tsx — Revisión post-creación/edición de sesión
  *
- * Enfoque UX: alineación con el plan (coherencia + validación), no listado de ejercicios.
+ * Enfoque UX: lo previsto y lo hecho, lo que hay que revisar y los músculos.
  * Los ejercicios se consultan en el detalle de sesión (footer).
  *
  * @author Frontend Team
  * @since v6.5.0
- * @updated v6.6.0 — Layout review grid (DESIGN.md / PeriodBlockCard)
+ * @updated 2026-12-28 — una tabla, qué revisar y músculos; se van los paneles que repetían lo mismo
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -15,7 +15,6 @@ import { useDispatch } from "react-redux";
 import type { AppDispatch } from "@nexia/shared/store";
 import { trainingSessionsApi } from "@nexia/shared/api/trainingSessionsApi";
 import {
-    AlertTriangle,
     Copy,
     Eye,
     Trash2,
@@ -32,22 +31,17 @@ import { useGetPhysicalQualitiesQuery } from "@nexia/shared/api/catalogsApi";
 import { useGetPeriodBlocksQuery } from "@nexia/shared/api/periodBlocksApi";
 import { useGetWeeklyStructureQuery } from "@nexia/shared/api/weeklyStructureApi";
 import {
-    formatCalendarDate,
     hasConfiguredTrainingDays,
-    labelSessionType,
     resolveNextSessionScheduleDate,
     resolveSessionOutcome,
-    type SessionOutcomeCopy,
 } from "@nexia/shared";
 import { useValidateSessionMutation } from "@nexia/shared/api/sessionValidationApi";
 
 import { Button } from "@/components/ui/buttons";
 import { LoadingSpinner, Alert, useToast } from "@/components/ui/feedback";
 import { TrainingSessionDeleteConfirmModal } from "@/components/sessions/TrainingSessionDeleteConfirmModal";
-import { CoherenceConclusionsPanel } from "@/components/sessionProgramming/CoherenceConclusionsPanel";
-import { SessionPhaseIntentMixPanel } from "@/components/sessionProgramming/SessionPhaseIntentMixPanel";
-import { stripLegacyCoherenceFromNotes } from "@/components/sessionProgramming/coherenceConclusionsPresentation";
-import { SessionReviewValidationSection } from "@/components/sessionProgramming/SessionReviewValidationSection";
+import { SessionReviewAlignment } from "@/components/sessionProgramming/SessionReviewAlignment";
+import { SessionReviewPlanTable } from "@/components/sessionProgramming/SessionReviewPlanTable";
 import { DashboardFixedFooter } from "@/components/dashboard/shared";
 import { ReplicateSessionModal } from "@/components/sessions/ReplicateSessionModal";
 import { ReplicateSessionConflictModal } from "@/components/sessions/ReplicateSessionConflictModal";
@@ -59,126 +53,17 @@ import {
     readReviewCoherenceFromState,
     returnToStateFromView,
 } from "@/lib/sessionDetailNavigation";
-import {
-} from "@/components/sessionProgramming/detail/sessionDetailPresentation";
-import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import { SessionPrescriptionEditAction } from "@/components/sessionProgramming/SessionPrescriptionEditAction";
 import {
-    SESSION_REVIEW_ALERT_BODY,
-    SESSION_REVIEW_ALERT_HEADER,
-    SESSION_REVIEW_ALERT_ITEM,
-    SESSION_REVIEW_ALERT_PANEL,
     SESSION_REVIEW_FOOTER_MGMT,
     SESSION_REVIEW_FOOTER_ROW,
     SESSION_REVIEW_FOOTER_SHELL,
     SESSION_REVIEW_FOOTER_VIEW_ACTION,
     SESSION_REVIEW_GLOW,
-    SESSION_REVIEW_META_CHIP,
-    SESSION_REVIEW_METRIC_GRID,
-    SESSION_REVIEW_METRIC_LABEL,
-    SESSION_REVIEW_NOTES_SHELL,
     SESSION_REVIEW_PAGE,
     SESSION_REVIEW_STACK,
-    SESSION_REVIEW_SUMMARY_BODY,
-    SESSION_REVIEW_SUMMARY_CARD,
-    SESSION_REVIEW_SUMMARY_HEADER,
-    SESSION_REVIEW_SUMMARY_SUBTITLE,
-    SESSION_REVIEW_SUMMARY_TITLE,
-    SESSION_REVIEW_TYPE_CHIP,
 } from "@/components/sessionProgramming/sessionReviewPresentation";
 import { SessionReviewHeader } from "@/components/sessionProgramming/SessionReviewHeader";
-import { DurationMetric, LoadMetric } from "@/components/sessionProgramming/SessionReviewMetrics";
-
-const CoherenceAlertsPanel: React.FC<{
-    warnings: Array<{ message: string }>;
-}> = ({ warnings }) => {
-    if (warnings.length === 0) return null;
-
-    return (
-        <section className={SESSION_REVIEW_ALERT_PANEL} aria-label="Avisos de coherencia">
-            <NexiaGlassAccentRim />
-            <div className={SESSION_REVIEW_ALERT_HEADER}>
-                <AlertTriangle className="size-4 shrink-0 text-warning" aria-hidden />
-                <h2 className="text-sm font-semibold text-foreground">Avisos de coherencia</h2>
-                <span className="ml-auto rounded-md border border-warning/30 bg-warning/10 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-warning">
-                    {warnings.length}
-                </span>
-            </div>
-            <ul className={SESSION_REVIEW_ALERT_BODY}>
-                {warnings.map((w, i) => (
-                    <li key={i} className={SESSION_REVIEW_ALERT_ITEM}>
-                        {w.message}
-                    </li>
-                ))}
-            </ul>
-        </section>
-    );
-};
-
-const SessionPlanSummaryCard: React.FC<{
-    session: {
-        session_date: string | null;
-        session_time?: string | null;
-        session_type: string;
-        planned_duration: number | null;
-        actual_duration: number | null;
-        planned_intensity: number | null;
-        planned_volume: number | null;
-        notes: string | null;
-    };
-    outcome: SessionOutcomeCopy | null;
-}> = ({ session, outcome }) => {
-    const typeLabel = labelSessionType(session.session_type);
-    const trainerNotes = stripLegacyCoherenceFromNotes(session.notes);
-
-    return (
-        <section className={SESSION_REVIEW_SUMMARY_CARD} aria-label="Resumen de sesión">
-            <NexiaGlassAccentRim />
-            <div className={SESSION_REVIEW_SUMMARY_HEADER}>
-                <div className="min-w-0 space-y-1">
-                    <p className={SESSION_REVIEW_SUMMARY_TITLE}>Resumen de sesión</p>
-                    <p className={SESSION_REVIEW_SUMMARY_SUBTITLE}>
-                        {outcome ? "Lo programado y lo que se hizo" : "Lo programado para esta sesión"}
-                    </p>
-                </div>
-            </div>
-
-            <div className={SESSION_REVIEW_SUMMARY_BODY}>
-                <div className="flex flex-wrap gap-2">
-                    <span className={SESSION_REVIEW_META_CHIP}>
-                        <span className="mr-1.5 text-muted-foreground">Fecha</span>
-                        {formatCalendarDate(session.session_date)}
-                        {session.session_time ? ` · ${session.session_time.slice(0, 5)}` : ""}
-                    </span>
-                    <span className={SESSION_REVIEW_TYPE_CHIP}>{typeLabel}</span>
-                </div>
-
-                <div className={SESSION_REVIEW_METRIC_GRID}>
-                    <DurationMetric planned={session.planned_duration} actual={session.actual_duration} />
-                    <LoadMetric
-                        tone="intensity"
-                        label="Intensidad"
-                        planned={session.planned_intensity}
-                        outcome={outcome?.effort ?? null}
-                    />
-                    <LoadMetric
-                        tone="volume"
-                        label="Volumen"
-                        planned={session.planned_volume}
-                        outcome={outcome?.completed ?? null}
-                    />
-                </div>
-
-                {trainerNotes ? (
-                    <div className={SESSION_REVIEW_NOTES_SHELL}>
-                        <p className={SESSION_REVIEW_METRIC_LABEL}>Notas del entrenador</p>
-                        <p className="mt-1 text-sm whitespace-pre-wrap text-foreground">{trainerNotes}</p>
-                    </div>
-                ) : null}
-            </div>
-        </section>
-    );
-};
 
 export const SessionReviewPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -214,15 +99,11 @@ export const SessionReviewPage: React.FC = () => {
         }
     }, [dispatch, seededCoherence, sessionId]);
 
-    const {
-        data: coherence,
-        isLoading: isLoadingCoherence,
-    } = useGetSessionCoherenceQuery(sessionId, {
+    const { data: coherence } = useGetSessionCoherenceQuery(sessionId, {
         skip: !sessionId || isNaN(sessionId),
     });
 
     const effectiveCoherence = coherence ?? seededCoherence;
-    const showCoherenceLoading = isLoadingCoherence && !effectiveCoherence;
 
     const { data: physicalQualities } = useGetPhysicalQualitiesQuery();
 
@@ -387,6 +268,19 @@ export const SessionReviewPage: React.FC = () => {
     }
 
     const coherenceWarnings = effectiveCoherence?.coherence_warnings ?? [];
+    const qualitiesLine = (() => {
+        const mix = effectiveCoherence?.coherence_report?.phase_intent?.mix;
+        if (!mix || Object.keys(mix).length === 0) return null;
+        return Object.entries(mix)
+            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+            .map(([slug, percentage]) => {
+                const name =
+                    physicalQualities?.find((quality) => quality.slug === slug)?.name ??
+                    slug;
+                return `${name} ${percentage} %`;
+            })
+            .join(" · ");
+    })();
 
     return (
         <>
@@ -403,26 +297,19 @@ export const SessionReviewPage: React.FC = () => {
                     onSchedule={handleSchedule}
                 />
 
-                <CoherenceAlertsPanel warnings={coherenceWarnings} />
-
-                <SessionPlanSummaryCard session={session} outcome={resolveSessionOutcome(executionSummary)} />
-
-                <SessionPhaseIntentMixPanel
-                    report={effectiveCoherence?.coherence_report}
-                    qualityCatalog={physicalQualities ?? []}
+                <SessionReviewPlanTable
+                    session={session}
+                    outcome={resolveSessionOutcome(executionSummary)}
+                    qualitiesLine={qualitiesLine}
                 />
 
-                <CoherenceConclusionsPanel
-                    report={effectiveCoherence?.coherence_report}
-                    isLoading={showCoherenceLoading}
-                    qualityCatalog={physicalQualities}
-                />
-
-                <SessionReviewValidationSection
+                <SessionReviewAlignment
                     session={session}
                     validationData={validationData}
                     isValidating={isValidating}
                     validationError={validationError}
+                    coherenceWarnings={coherenceWarnings}
+                    executionSummary={executionSummary}
                 />
                 </div>
             </div>
@@ -455,14 +342,16 @@ export const SessionReviewPage: React.FC = () => {
                             label="Editar"
                             buttonVariant="ghost-primary"
                         />
-                        <Button
-                            variant="outline-destructive"
-                            size="sm"
-                            onClick={() => setShowDeleteModal(true)}
-                        >
-                            <Trash2 className="size-3.5 shrink-0" aria-hidden />
-                            Eliminar
-                        </Button>
+                        {executionSummary?.has_athlete_records ? null : (
+                            <Button
+                                variant="outline-destructive"
+                                size="sm"
+                                onClick={() => setShowDeleteModal(true)}
+                            >
+                                <Trash2 className="size-3.5 shrink-0" aria-hidden />
+                                Eliminar
+                            </Button>
+                        )}
                     </div>
                 </div>
             </DashboardFixedFooter>
