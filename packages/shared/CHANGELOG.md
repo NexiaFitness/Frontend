@@ -1,5 +1,12 @@
 # Changelog — @nexia/shared
 
+## 14.0.6 — 2026-12-28
+
+### Fixed
+
+- La cabecera de la sesión cuenta las mismas semanas calendario que «Ver semanas».
+- Borrar un plan ya no vuelve a pedir ese plan ni sus sesiones.
+
 ## 14.0.5 — 2026-12-28
 
 ### Fixed

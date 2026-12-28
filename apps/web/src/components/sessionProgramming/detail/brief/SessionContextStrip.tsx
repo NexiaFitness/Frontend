@@ -31,7 +31,7 @@ import { useClientFatigue } from "@nexia/shared/hooks/clients/useClientFatigue";
 import { useOptionalWellbeingCheckIn } from "@/hooks/trainer/useOptionalWellbeingCheckIn";
 import { wellbeingCheckInTrainerStatusCopy } from "@nexia/shared/utils/athlete/wellbeingCheckInLabels";
 import {
-    computeWeekOfBlock,
+    formatSessionBlockWeekLabel,
     computeSessionPosition,
     coherenceLevelFor,
     formatPhaseNameWithStatus,
@@ -254,9 +254,16 @@ export const SessionContextStrip: React.FC<SessionContextStripProps> = ({
         useOptionalWellbeingCheckIn(sessionId);
 
     // --- derivados -------------------------------------------------------
-    const weekInfo = useMemo(
-        () => computeWeekOfBlock(block, sessionDate),
-        [block, sessionDate]
+    const weekLabel = useMemo(
+        () =>
+            block?.start_date && block?.end_date && sessionDate
+                ? formatSessionBlockWeekLabel({
+                      blockStartISO: block.start_date,
+                      blockEndISO: block.end_date,
+                      sessionDateISO: sessionDate,
+                  })
+                : null,
+        [block, sessionDate],
     );
     const position = useMemo(
         () => computeSessionPosition(planSessions, sessionId, periodBlockId),
@@ -279,7 +286,7 @@ export const SessionContextStrip: React.FC<SessionContextStripProps> = ({
         : (plan?.name ?? "Sin bloque asignado");
     const blockSub = (() => {
         const parts: string[] = [];
-        if (weekInfo) parts.push(`Semana ${weekInfo.current}/${weekInfo.total}`);
+        if (weekLabel) parts.push(weekLabel);
         if (position?.indexInBlock != null && position.totalInBlock != null) {
             parts.push(`Sesión ${position.indexInBlock}/${position.totalInBlock} del bloque`);
         } else if (position) {

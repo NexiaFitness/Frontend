@@ -287,9 +287,9 @@ describe("textos", () => {
             period_block_start_date: "2026-12-02",
             period_block_end_date: "2026-12-08",
         } as never;
-        // Un bloque de 7 días es una semana, aunque empiece en miércoles.
+        // Cuenta las semanas calendario, igual que «Ver semanas».
         expect(buildEditorContextLine("Plan Diana", rec, "2026-12-02")).toBe(
-            "Plan Diana · Fase 1 del 2 al 8 dic · Semana 1 de 1",
+            "Plan Diana · Fase 1 del 2 al 8 dic · Semana 1 de 2",
         );
         expect(buildEditorContextLine("Plan Diana", null, "2026-12-02")).toBe("Plan Diana");
     });

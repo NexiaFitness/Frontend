@@ -15,7 +15,6 @@
  * @since v9.2.0
  */
 
-import { computeWeekOfBlock } from "../sessionProgramming/sessionBriefMath";
 import type {
     ReplicateSkipReason,
     SkippedConflictItem,
@@ -116,9 +115,10 @@ export function getSessionBlockWeekOccupancy({
 }
 
 /**
- * «Semana 1 de 2» para una cabecera: semanas contadas desde el inicio del bloque, como en el
- * detalle de sesión. El total es del bloque y no depende del día. Para replicar, en cambio,
- * importa cuántas veces cabe ese día: getSessionBlockWeekOccupancy.
+ * «Semana 1 de 3» para una cabecera. Cuenta las mismas semanas calendario que
+ * «Ver semanas»: el lunes de la semana en que empieza el bloque. Un bloque de
+ * 14 días que empieza en miércoles tiene 3 semanas, no 2. Para replicar importa
+ * cuántas veces cabe ese día: getSessionBlockWeekOccupancy.
  */
 export function formatSessionBlockWeekLabel({
     blockStartISO,
@@ -126,8 +126,10 @@ export function formatSessionBlockWeekLabel({
     sessionDateISO,
 }: Omit<SessionReplicationWeekInput, "asOfDateISO">): string | null {
     if (sessionDateISO < blockStartISO || sessionDateISO > blockEndISO) return null;
-    const week = computeWeekOfBlock({ start_date: blockStartISO, end_date: blockEndISO }, sessionDateISO);
-    return week ? `Semana ${week.current} de ${week.total}` : null;
+    const total = getBlockCalendarWeekCount(blockStartISO, blockEndISO);
+    if (total <= 0) return null;
+    const current = getBlockCalendarWeekOrdinal(sessionDateISO, blockStartISO);
+    return `Semana ${current} de ${total}`;
 }
 
 export interface ReplicationSkipPartition {

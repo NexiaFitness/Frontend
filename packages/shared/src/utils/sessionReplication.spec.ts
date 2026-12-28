@@ -91,7 +91,7 @@ describe("buildSessionReplicationWeekOptions", () => {
 });
 
 describe("getSessionBlockWeekOccupancy", () => {
-    it("bloque 7 días mié→mar: Semana 1 de 1, no 1 de 2", () => {
+    it("bloque 7 días mié→mar: el miércoles cabe una vez; la cabecera cuenta 2 semanas", () => {
         expect(
             getSessionBlockWeekOccupancy({
                 blockStartISO: "2026-12-02",
@@ -109,14 +109,14 @@ describe("getSessionBlockWeekOccupancy", () => {
                 blockEndISO: "2026-12-08",
                 sessionDateISO: "2026-12-02",
             }),
-        ).toBe("Semana 1 de 1");
+        ).toBe("Semana 1 de 2");
         expect(
             formatSessionBlockWeekLabel({
                 blockStartISO: "2026-12-02",
                 blockEndISO: "2026-12-08",
                 sessionDateISO: "2026-12-08",
             }),
-        ).toBe("Semana 1 de 1");
+        ).toBe("Semana 2 de 2");
     });
 
     it("el total es del bloque: no cambia según el día de la semana", () => {
@@ -142,21 +142,28 @@ describe("getSessionBlockWeekOccupancy", () => {
         ).toBe("Semana 2 de 2");
     });
 
-    it("bloque 14 días mié→mar: el miércoles es Semana 1 de 2", () => {
+    it("bloque 14 días mié→mar: cuenta las semanas calendario, como Ver semanas", () => {
         expect(
             formatSessionBlockWeekLabel({
                 blockStartISO: "2026-12-02",
                 blockEndISO: "2026-12-15",
                 sessionDateISO: "2026-12-02",
             }),
-        ).toBe("Semana 1 de 2");
+        ).toBe("Semana 1 de 3");
         expect(
             formatSessionBlockWeekLabel({
                 blockStartISO: "2026-12-02",
                 blockEndISO: "2026-12-15",
                 sessionDateISO: "2026-12-09",
             }),
-        ).toBe("Semana 2 de 2");
+        ).toBe("Semana 2 de 3");
+        expect(
+            formatSessionBlockWeekLabel({
+                blockStartISO: "2026-12-02",
+                blockEndISO: "2026-12-15",
+                sessionDateISO: "2026-12-15",
+            }),
+        ).toBe("Semana 3 de 3");
     });
 });
 
