@@ -178,6 +178,7 @@ describe("flushPendingSessionSync", () => {
             syncedCompletes: 0,
             conflict: false,
             registrationWindowClosed: false,
+            blocked: false,
         });
     });
 });

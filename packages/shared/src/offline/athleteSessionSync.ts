@@ -1,5 +1,7 @@
 /**
  * athleteSessionSync.ts — Cola offline + flush para ejecución atleta (F1 + F5).
+ * Pasa de 400 líneas: cola, snapshot y cierre viven juntos; el trabajo pendiente
+ * que bloquea el cierre está en athleteSessionPendingWork.ts.
  * @see docs/audits/portal-atleta/07_MOBILE_PWA_Y_OFFLINE.md §5
  */
 
@@ -49,6 +51,11 @@ import {
     pruneSupersededTimedResults,
 } from "./athleteSessionQueueDedupe";
 import { getSessionSyncPlatform } from "./sessionSyncPlatform";
+import {
+    AthletePendingSyncError,
+    countUnsyncedWork,
+    markRegistrationWindowDiscarded,
+} from "./athleteSessionPendingWork";
 
 const SNAPSHOT_TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -103,6 +110,7 @@ export async function persistSessionSnapshot(input: {
     await saveSessionSnapshot({
         ...input,
         localExecutions: input.localExecutions ?? existing?.localExecutions ?? [],
+        registrationWindowDiscarded: existing?.registrationWindowDiscarded,
         savedAt: Date.now(),
     });
 }
@@ -262,6 +270,7 @@ export interface FlushResult {
     syncedCompletes: number;
     conflict: boolean;
     registrationWindowClosed: boolean;
+    blocked: boolean;
 }
 
 /** Red, timeout, 5xx, 408 y 429 cortan el drenaje; otros 4xx solo afectan a su elemento. */
@@ -301,6 +310,7 @@ async function flushPendingSessionSyncUnlocked(
             syncedCompletes: 0,
             conflict: false,
             registrationWindowClosed: false,
+            blocked: false,
         };
     }
 
@@ -327,6 +337,7 @@ async function flushPendingSessionSyncUnlocked(
         } catch (error) {
             if (isRegistrationWindowClosedSyncError(error)) {
                 await removePendingExecution(log.id);
+                await markRegistrationWindowDiscarded(sessionId, log.stepKey);
                 registrationWindowClosed = true;
                 continue;
             }
@@ -348,6 +359,7 @@ async function flushPendingSessionSyncUnlocked(
             syncedCompletes: 0,
             conflict: true,
             registrationWindowClosed,
+            blocked: false,
         };
     }
 
@@ -362,6 +374,7 @@ async function flushPendingSessionSyncUnlocked(
         } catch (error) {
             if (isRegistrationWindowClosedSyncError(error)) {
                 await removePendingTimedResult(log.id);
+                await markRegistrationWindowDiscarded(sessionId, log.stepKey);
                 registrationWindowClosed = true;
                 continue;
             }
@@ -383,6 +396,7 @@ async function flushPendingSessionSyncUnlocked(
             syncedCompletes: 0,
             conflict: true,
             registrationWindowClosed,
+            blocked: false,
         };
     }
 
@@ -401,6 +415,7 @@ async function flushPendingSessionSyncUnlocked(
         } catch (error) {
             if (isRegistrationWindowClosedSyncError(error)) {
                 await removePendingExerciseNote(log.id);
+                await markRegistrationWindowDiscarded(sessionId);
                 registrationWindowClosed = true;
                 continue;
             }
@@ -422,6 +437,7 @@ async function flushPendingSessionSyncUnlocked(
             syncedCompletes: 0,
             conflict: true,
             registrationWindowClosed,
+            blocked: false,
         };
     }
 
@@ -435,6 +451,12 @@ async function flushPendingSessionSyncUnlocked(
             await removePendingLog(log.id);
             syncedLogs += 1;
         } catch (error) {
+            if (isRegistrationWindowClosedSyncError(error)) {
+                await removePendingLog(log.id);
+                await markRegistrationWindowDiscarded(sessionId);
+                registrationWindowClosed = true;
+                continue;
+            }
             if (isConflictError(error)) {
                 conflict = true;
                 break;
@@ -453,6 +475,21 @@ async function flushPendingSessionSyncUnlocked(
             syncedCompletes: 0,
             conflict: true,
             registrationWindowClosed,
+            blocked: false,
+        };
+    }
+
+    const remainingWork = await countUnsyncedWork(sessionId);
+    if (remainingWork > 0) {
+        return {
+            syncedLogs,
+            syncedExecutions,
+            syncedTimedResults,
+            syncedExerciseNotes,
+            syncedCompletes: 0,
+            conflict: false,
+            registrationWindowClosed,
+            blocked: true,
         };
     }
 
@@ -466,6 +503,7 @@ async function flushPendingSessionSyncUnlocked(
         } catch (error) {
             if (isRegistrationWindowClosedSyncError(error)) {
                 await removePendingComplete(entry.sessionId);
+                await markRegistrationWindowDiscarded(sessionId);
                 registrationWindowClosed = true;
                 continue;
             }
@@ -506,6 +544,7 @@ async function flushPendingSessionSyncUnlocked(
         syncedCompletes,
         conflict: false,
         registrationWindowClosed,
+        blocked: false,
     };
 }
 
@@ -527,8 +566,21 @@ export async function finishOnlineSession(
         return { alreadyCompleted: true };
     }
 
+    const remaining = await countUnsyncedWork(sessionId);
+    if (flushResult.blocked || remaining > 0) {
+        throw new AthletePendingSyncError(remaining);
+    }
+
     await adapter.completeSession(sessionId);
     return { alreadyCompleted: false };
 }
+
+export {
+    AthletePendingSyncError,
+    ATHLETE_PENDING_SYNC_MESSAGE,
+    countUnsyncedWork,
+    discardUnsyncedWork,
+    stripInvalidEffortFromPendingExecutions,
+} from "./athleteSessionPendingWork";
 
 export { isIndexedDbAvailable };

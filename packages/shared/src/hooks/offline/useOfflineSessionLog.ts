@@ -19,6 +19,12 @@ import {
     queueSessionComplete,
     queueTimedResultLog,
 } from "../../offline/athleteSessionSync";
+import {
+    AthletePendingSyncError,
+    discardUnsyncedWork,
+    hasInvalidEffortInPendingExecutions,
+    stripInvalidEffortFromPendingExecutions,
+} from "../../offline/athleteSessionPendingWork";
 import type {
     AthleteFlatExercise,
     AthleteSessionSnapshot,
@@ -44,12 +50,17 @@ export interface UseOfflineSessionLogOptions {
 }
 
 export const REGISTRATION_WINDOW_SYNC_MESSAGE =
-    "El plazo para registrar o editar esta sesión ha cerrado. Se descartaron envíos pendientes sin conexión.";
+    "El plazo para registrar o editar esta sesión ha cerrado. Lo que estaba solo en el móvil se descartó y no está en el servidor.";
 
 export interface UseOfflineSessionLogResult {
     isOnline: boolean;
     pendingCount: number;
     registrationSyncBlocked: boolean;
+    syncRejected: boolean;
+    canSendWithoutEffort: boolean;
+    retrySync: () => Promise<void>;
+    sendPendingWithoutEffort: () => Promise<void>;
+    discardRejectedSync: () => Promise<void>;
     cachedSnapshot: AthleteSessionSnapshot | null;
     localExecutions: LocalSetExecution[];
     isUsingCache: boolean;
@@ -83,6 +94,8 @@ export function useOfflineSessionLog(
     const isOnline = useOnlineStatus();
     const [pendingCount, setPendingCount] = useState(0);
     const [registrationSyncBlocked, setRegistrationSyncBlocked] = useState(false);
+    const [syncRejected, setSyncRejected] = useState(false);
+    const [canSendWithoutEffort, setCanSendWithoutEffort] = useState(false);
     const [cachedSnapshot, setCachedSnapshot] = useState<AthleteSessionSnapshot | null>(null);
     const flushingRef = useRef(false);
     // Los llamadores pasan adapter/callbacks nuevos en cada render; si `flush` dependiera de ellos,
@@ -98,6 +111,7 @@ export function useOfflineSessionLog(
         if (!sessionId) return;
         const count = await countPendingForSession(sessionId);
         setPendingCount(count);
+        setCanSendWithoutEffort(await hasInvalidEffortInPendingExecutions(sessionId));
     }, [sessionId]);
 
     const reloadSnapshot = useCallback(async () => {
@@ -109,7 +123,11 @@ export function useOfflineSessionLog(
     useEffect(() => {
         let cancelled = false;
         reloadSnapshot().then((snap) => {
-            if (!cancelled && snap) setCachedSnapshot(snap);
+            if (cancelled || !snap) return;
+            setCachedSnapshot(snap);
+            if (snap.registrationWindowDiscarded) {
+                setRegistrationSyncBlocked(true);
+            }
         });
         refreshPendingCount();
         return () => {
@@ -137,6 +155,7 @@ export function useOfflineSessionLog(
             if (result.registrationWindowClosed) {
                 setRegistrationSyncBlocked(true);
             }
+            setSyncRejected(result.blocked);
             if (result.conflict) {
                 onConflictRef.current?.();
                 return;
@@ -249,11 +268,31 @@ export function useOfflineSessionLog(
                 onConflict?.();
                 throw error;
             }
+            if (error instanceof AthletePendingSyncError) {
+                setSyncRejected(true);
+                throw error;
+            }
             await queueSessionComplete(sessionId);
             await refreshPendingCount();
             return "queued";
         }
     }, [adapter, isOnline, onConflict, refreshPendingCount, reloadSnapshot, sessionId]);
+
+    const retrySync = useCallback(async () => {
+        await flush();
+    }, [flush]);
+
+    const sendPendingWithoutEffort = useCallback(async () => {
+        await stripInvalidEffortFromPendingExecutions(sessionId);
+        await flush();
+    }, [flush, sessionId]);
+
+    const discardRejectedSync = useCallback(async () => {
+        await discardUnsyncedWork(sessionId);
+        setSyncRejected(false);
+        await flush();
+        await refreshPendingCount();
+    }, [flush, refreshPendingCount, sessionId]);
 
     const isUsingCache =
         !isOnline && flatExercises.length === 0 && cachedSnapshot != null;
@@ -264,6 +303,11 @@ export function useOfflineSessionLog(
         isOnline,
         pendingCount,
         registrationSyncBlocked,
+        syncRejected,
+        canSendWithoutEffort,
+        retrySync,
+        sendPendingWithoutEffort,
+        discardRejectedSync,
         cachedSnapshot,
         localExecutions,
         isUsingCache,

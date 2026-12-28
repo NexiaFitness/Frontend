@@ -59,6 +59,8 @@ export interface AthleteSessionSnapshot {
     savedAt: number;
     /** Ejecuciones registradas localmente (defaults intra-sesión offline). */
     localExecutions?: LocalSetExecution[];
+    /** El plazo cerró y se descartó trabajo que solo estaba en el móvil. */
+    registrationWindowDiscarded?: boolean;
 }
 
 /** Registro local derivado de una ejecución en cola o sync reciente. */

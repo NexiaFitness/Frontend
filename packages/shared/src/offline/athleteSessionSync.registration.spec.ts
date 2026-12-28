@@ -29,6 +29,15 @@ vi.mock("./athleteSessionDb", () => ({
     removePendingExerciseNote: vi.fn(),
     removePendingLog: vi.fn(),
     removePendingComplete: vi.fn(),
+    getSessionSnapshot: async () => ({
+        sessionId: 99,
+        clientId: 1,
+        sessionName: "QA",
+        flatExercises: [],
+        savedAt: 1,
+        localExecutions: [{ step_key: "k1", exercise_id: 1, weight_kg: 40, reps: 10 }],
+    }),
+    saveSessionSnapshot: vi.fn(),
     clearSessionOfflineData: vi.fn(),
 }));
 
@@ -62,5 +71,13 @@ describe("flushPendingSessionSync FE-9", () => {
         expect(result.syncedExecutions).toBe(0);
         expect(removePendingExecution).toHaveBeenCalledWith("e1");
         expect(adapter.postExecution).toHaveBeenCalledTimes(1);
+        const { saveSessionSnapshot } = await import("./athleteSessionDb");
+        expect(saveSessionSnapshot).toHaveBeenCalledWith(
+            expect.objectContaining({
+                sessionId: 99,
+                registrationWindowDiscarded: true,
+                localExecutions: [],
+            })
+        );
     });
 });

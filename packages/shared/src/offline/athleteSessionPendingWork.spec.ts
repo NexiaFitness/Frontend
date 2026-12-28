@@ -1,0 +1,124 @@
+/**
+ * athleteSessionPendingWork.spec.ts — Descartar la cola no cierra la sesión.
+ */
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+    discardUnsyncedWork,
+    hasInvalidEffortInPendingExecutions,
+} from "./athleteSessionPendingWork";
+import { flushPendingSessionSync } from "./athleteSessionSync";
+
+const pending = {
+    executions: [] as Array<Record<string, unknown>>,
+    timed: [] as Array<Record<string, unknown>>,
+    notes: [] as Array<Record<string, unknown>>,
+    logs: [] as Array<Record<string, unknown>>,
+    completes: [] as Array<{ sessionId: number; ts: number }>,
+    snapshot: null as Record<string, unknown> | null,
+};
+
+vi.mock("./athleteSessionDb", () => ({
+    isIndexedDbAvailable: () => true,
+    getPendingExecutions: async () => pending.executions,
+    getPendingTimedResults: async () => pending.timed,
+    getPendingExerciseNotes: async () => pending.notes,
+    getPendingLogs: async () => pending.logs,
+    getPendingCompletes: async () => pending.completes,
+    getSessionSnapshot: async () => pending.snapshot,
+    saveSessionSnapshot: vi.fn(async (snapshot: Record<string, unknown>) => {
+        pending.snapshot = snapshot;
+    }),
+    removePendingExecution: vi.fn(async (id: string) => {
+        pending.executions = pending.executions.filter((row) => row.id !== id);
+    }),
+    removePendingTimedResult: vi.fn(async (id: string) => {
+        pending.timed = pending.timed.filter((row) => row.id !== id);
+    }),
+    removePendingExerciseNote: vi.fn(async (id: string) => {
+        pending.notes = pending.notes.filter((row) => row.id !== id);
+    }),
+    removePendingLog: vi.fn(async (id: string) => {
+        pending.logs = pending.logs.filter((row) => row.id !== id);
+    }),
+    removePendingComplete: vi.fn(async (sessionId: number) => {
+        pending.completes = pending.completes.filter((row) => row.sessionId !== sessionId);
+    }),
+    addPendingExecution: vi.fn(),
+    clearSessionOfflineData: vi.fn(),
+}));
+
+vi.mock("./athleteSessionQueueDedupe", async () => {
+    const actual = await vi.importActual<typeof import("./athleteSessionQueueDedupe")>(
+        "./athleteSessionQueueDedupe"
+    );
+    return {
+        ...actual,
+        pruneSupersededExecutions: vi.fn(async () => undefined),
+        pruneSupersededTimedResults: vi.fn(async () => undefined),
+        pruneSupersededExerciseNotes: vi.fn(async () => undefined),
+        pruneSupersededLogs: vi.fn(async () => undefined),
+    };
+});
+
+describe("discardUnsyncedWork", () => {
+    beforeEach(() => {
+        pending.executions = [
+            {
+                id: "e1",
+                sessionId: 77,
+                stepKey: "k1",
+                payload: { training_session_id: 77, step_key: "k1", exercise_id: 1 },
+                ts: 1,
+                retryCount: 0,
+            },
+        ];
+        pending.timed = [];
+        pending.notes = [];
+        pending.logs = [];
+        pending.completes = [{ sessionId: 77, ts: 1 }];
+        pending.snapshot = {
+            sessionId: 77,
+            localExecutions: [{ step_key: "k1", exercise_id: 1, weight_kg: 40, reps: 10 }],
+        };
+    });
+
+    it("quita el cierre en cola y no completa la sesión al sincronizar", async () => {
+        await discardUnsyncedWork(77);
+
+        expect(pending.executions).toHaveLength(0);
+        expect(pending.completes).toHaveLength(0);
+        expect(pending.snapshot?.localExecutions).toEqual([]);
+
+        const completeSession = vi.fn().mockResolvedValue(undefined);
+        await flushPendingSessionSync(77, {
+            updateExercise: vi.fn(),
+            completeSession,
+            postExecution: vi.fn(),
+            postTimedResult: vi.fn(),
+            putExerciseNote: vi.fn(),
+        });
+
+        expect(completeSession).not.toHaveBeenCalled();
+    });
+
+    it("solo ofrece enviar sin esfuerzo si una serie pendiente trae un esfuerzo fuera de 1–10", async () => {
+        pending.executions = [
+            {
+                id: "e1",
+                sessionId: 77,
+                stepKey: "k1",
+                payload: { training_session_id: 77, step_key: "k1", exercise_id: 1, rpe: 8 },
+                ts: 1,
+                retryCount: 0,
+            },
+        ];
+        expect(await hasInvalidEffortInPendingExecutions(77)).toBe(false);
+
+        pending.executions[0] = {
+            ...pending.executions[0],
+            payload: { training_session_id: 77, step_key: "k1", exercise_id: 1, rpe: 75 },
+        };
+        expect(await hasInvalidEffortInPendingExecutions(77)).toBe(true);
+    });
+});
