@@ -20,6 +20,7 @@ import { describe, expect, it } from "vitest";
 
 import type { AthleteRunProgress } from "@nexia/shared/types/athleteRunProgress";
 import type { AthleteRunStep } from "@nexia/shared/utils/athlete/buildAthleteRunSteps";
+import { baseApi } from "@nexia/shared/api/baseApi";
 import { createTestStore } from "@/test-utils/utils/store";
 import { server } from "@/test-utils/utils/msw";
 import { useAthleteRunProgressResume } from "./useAthleteRunProgressResume";
@@ -135,5 +136,30 @@ describe("useAthleteRunProgressResume — cambio de sessionId (DBG-G-01)", () =>
             { timeout: 5_000 }
         );
         expect(result.current.step).toBe(1);
+    });
+
+    it("si el paso actual queda resuelto tras el primer retomar, avanza al siguiente pendiente", async () => {
+        let registered: string[] = [];
+        server.use(
+            http.get("*/athlete/run-context/sessions/1/progress", () =>
+                HttpResponse.json(progressFor(1, registered))
+            )
+        );
+
+        const store = createTestStore();
+        const wrapper = ({ children }: PropsWithChildren) => <Provider store={store}>{children}</Provider>;
+        const { result } = renderHook(useHarness, {
+            wrapper,
+            initialProps: { sessionId: 1, runSteps: SESSION_1_STEPS },
+        });
+
+        await waitFor(() => expect(result.current.step).toBe(0), { timeout: 5_000 });
+
+        registered = [SESSION_1_STEPS[0].stepKey];
+        store.dispatch(
+            baseApi.util.invalidateTags([{ type: "AthleteRunProgress", id: 1 }])
+        );
+
+        await waitFor(() => expect(result.current.step).toBe(1), { timeout: 5_000 });
     });
 });

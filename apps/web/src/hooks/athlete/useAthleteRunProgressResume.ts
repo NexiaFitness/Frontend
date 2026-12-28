@@ -3,6 +3,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, type MutableRefObject } from "react";
+import { isAthleteRunRestHold } from "@/hooks/athlete/athleteRunRestHold";
 import { useGetAthleteRunProgressQuery } from "@nexia/shared/api/athleteApi";
 import type { AthleteRunStep } from "@nexia/shared/utils/athlete/buildAthleteRunSteps";
 import {
@@ -74,6 +75,41 @@ export function useAthleteRunProgressResume({
         sessionId,
         setSavedStepKeys,
         setStep,
+    ]);
+
+    useEffect(() => {
+        if (!runProgress || runSteps.length === 0) return;
+        const initKey = `${sessionId}:${runSteps.map((runStep) => runStep.stepKey).join("|")}`;
+        if (progressInitKeyRef.current !== initKey) return;
+        if (isAthleteRunRestHold()) return;
+
+        for (const runStep of runSteps) {
+            if (isRunStepResolved(runStep, runProgress)) {
+                completedStepKeysRef.current.add(runStep.stepKey);
+            }
+        }
+        setSavedStepKeys(new Set(completedStepKeysRef.current));
+
+        setStep((prev) => {
+            const current = runSteps[prev];
+            if (!current || !isRunStepResolved(current, runProgress)) return prev;
+            if (isRunStepTouchedForProgress(current, touchedWeightStepKeysRef.current)) {
+                return prev;
+            }
+            const pendingIndex = findFirstPendingStepIndex(runSteps, runProgress);
+            if (pendingIndex >= runSteps.length) {
+                return Math.max(0, runSteps.length - 1);
+            }
+            return pendingIndex;
+        });
+    }, [
+        completedStepKeysRef,
+        runProgress,
+        runSteps,
+        sessionId,
+        setSavedStepKeys,
+        setStep,
+        touchedWeightStepKeysRef,
     ]);
 
     const skipPersistForCurrentStep = useCallback(

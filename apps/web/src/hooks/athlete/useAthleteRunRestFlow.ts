@@ -6,6 +6,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { setAthleteRunRestHold } from "@/hooks/athlete/athleteRunRestHold";
 import {
     remainingSecondsUntil,
     useAthleteWallClockTick,
@@ -72,6 +73,11 @@ export function useAthleteRunRestFlow({
         setConfirmLoading(false);
         restDeadlineMsRef.current = null;
     }, [stepKey]);
+
+    useEffect(() => {
+        setAthleteRunRestHold(phase === "logging_rest" || phase === "rest_overlay");
+        return () => setAthleteRunRestHold(false);
+    }, [phase]);
 
     const restCountdownActive =
         hasRestTimer &&
