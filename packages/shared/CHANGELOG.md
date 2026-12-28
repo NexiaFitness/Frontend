@@ -1,5 +1,14 @@
 # Changelog — @nexia/shared
 
+## 14.0.7 — 2026-12-28
+
+### Fixed
+
+- Un 4xx rechazado se queda en la cola y no se reenvía solo.
+- Un 403 de permisos no reintenta cada 15 s: espera a volver a la pestaña o a la red.
+- Un 5xx reintenta con espera creciente, de 15 s hasta 2 min.
+- Si coinciden una sesión cancelada y otra con 403, el atleta ve los dos avisos.
+
 ## 14.0.6 — 2026-12-28
 
 ### Fixed

@@ -176,6 +176,76 @@ describe("flushAllPendingAthleteSessions", () => {
         expect(pending.executions.map((row) => row.sessionId)).toEqual([11]);
     });
 
+    it("un 403 de permisos no para la siguiente y queda en forbiddenSessionIds", async () => {
+        const adapter = {
+            updateExercise: vi.fn(),
+            completeSession: vi.fn().mockResolvedValue(undefined),
+            postExecution: vi.fn().mockImplementation(async (payload: { training_session_id: number }) => {
+                if (payload.training_session_id === 11) {
+                    throw {
+                        status: 403,
+                        data: { detail: "Athlete role required" },
+                    };
+                }
+            }),
+            postTimedResult: vi.fn(),
+            putExerciseNote: vi.fn(),
+        };
+
+        const result = await flushAllPendingAthleteSessions(adapter);
+
+        expect(result.forbidden).toBe(true);
+        expect(result.forbiddenSessionIds).toEqual([11]);
+        expect(adapter.postExecution).toHaveBeenCalledTimes(2);
+        expect(adapter.completeSession).toHaveBeenCalledWith(22);
+        expect(pending.executions.map((row) => row.sessionId)).toEqual([11]);
+    });
+
+    it("si coinciden cancelada y 403, informa de las dos", async () => {
+        pending.executions = [
+            {
+                id: "e1",
+                sessionId: 11,
+                stepKey: "k1",
+                payload: { training_session_id: 11, step_key: "k1", exercise_id: 1 },
+                ts: 1,
+                retryCount: 0,
+            },
+            {
+                id: "e2",
+                sessionId: 22,
+                stepKey: "k2",
+                payload: { training_session_id: 22, step_key: "k2", exercise_id: 1 },
+                ts: 1,
+                retryCount: 0,
+            },
+        ];
+        const adapter = {
+            updateExercise: vi.fn(),
+            completeSession: vi.fn(),
+            postExecution: vi.fn().mockImplementation(async (payload: { training_session_id: number }) => {
+                if (payload.training_session_id === 11) {
+                    throw {
+                        status: 403,
+                        data: { detail: "Esta sesión no admite registro." },
+                    };
+                }
+                throw {
+                    status: 403,
+                    data: { detail: "Athlete role required" },
+                };
+            }),
+            postTimedResult: vi.fn(),
+            putExerciseNote: vi.fn(),
+        };
+
+        const result = await flushAllPendingAthleteSessions(adapter);
+
+        expect(result.closedSessionIds).toEqual([11]);
+        expect(result.forbiddenSessionIds).toEqual([22]);
+        expect(result.forbidden).toBe(true);
+    });
+
     it("la falta de red para el resto de sesiones", async () => {
         const adapter = {
             updateExercise: vi.fn(),

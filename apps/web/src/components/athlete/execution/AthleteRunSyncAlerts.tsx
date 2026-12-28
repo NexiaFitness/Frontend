@@ -6,7 +6,7 @@
 import React, { useState, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-    getAthleteSyncNotice,
+    getAthleteSyncNoticeState,
     subscribeAthleteSyncNotice,
 } from "@nexia/shared/offline/athleteSessionSyncNotice";
 import { Alert } from "@/components/ui/feedback";
@@ -61,17 +61,24 @@ export const AthleteRunSyncAlerts: React.FC<AthleteRunSyncAlertsProps> = ({
     const navigate = useNavigate();
     const syncNotice = useSyncExternalStore(
         subscribeAthleteSyncNotice,
-        getAthleteSyncNotice,
-        getAthleteSyncNotice
+        getAthleteSyncNoticeState,
+        getAthleteSyncNoticeState
     );
 
-    if (!registrationWindowClosed && !syncRejected && !pendingToSend && !syncNotice) {
+    if (
+        !registrationWindowClosed &&
+        !syncRejected &&
+        !pendingToSend &&
+        !syncNotice.auth &&
+        !syncNotice.forbidden &&
+        !syncNotice.sessionClosed
+    ) {
         return null;
     }
 
     return (
         <div className={ATHLETE_RUN_SYNC_ALERT_STACK}>
-            {syncNotice === "auth" ? (
+            {syncNotice.auth ? (
                 <>
                     <Alert
                         variant="warning"
@@ -89,14 +96,14 @@ export const AthleteRunSyncAlerts: React.FC<AthleteRunSyncAlertsProps> = ({
                     </div>
                 </>
             ) : null}
-            {syncNotice === "session_closed" ? (
+            {syncNotice.sessionClosed ? (
                 <Alert
                     variant="warning"
                     title={ATHLETE_RUN_SYNC_SESSION_CLOSED_TITLE}
                     description={ATHLETE_RUN_SYNC_SESSION_CLOSED_BODY}
                 />
             ) : null}
-            {syncNotice === "forbidden" ? (
+            {syncNotice.forbidden ? (
                 <Alert
                     variant="warning"
                     title={ATHLETE_RUN_SYNC_FORBIDDEN_TITLE}

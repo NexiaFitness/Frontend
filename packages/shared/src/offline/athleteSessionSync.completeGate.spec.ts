@@ -122,6 +122,37 @@ describe("flushPendingSessionSync no cierra con cola rechazada", () => {
         expect(pending.completes).toHaveLength(1);
     });
 
+    it("una serie ya rechazada no se reenvía sola", async () => {
+        pending.executions = [
+            {
+                id: "e1",
+                sessionId: 77,
+                stepKey: "k1",
+                payload: {
+                    training_session_id: 77,
+                    step_key: "k1",
+                    exercise_id: 1,
+                    weight_kg: 40,
+                    reps: 10,
+                    rpe: 75,
+                },
+                ts: 1,
+                retryCount: 1,
+                rejected: true,
+            },
+        ];
+        const sync = adapter({
+            postExecution: vi.fn().mockRejectedValue({ status: 422 }),
+        });
+
+        await flushPendingSessionSync(77, sync);
+
+        expect(sync.postExecution).not.toHaveBeenCalled();
+        expect(pending.executions).toHaveLength(1);
+        expect(pending.executions[0]?.rejected).toBe(true);
+        expect(sync.completeSession).not.toHaveBeenCalled();
+    });
+
     it("un 422 de timed result no completa la sesión", async () => {
         pending.timed = [
             {

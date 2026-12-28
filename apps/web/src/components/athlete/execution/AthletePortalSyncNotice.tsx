@@ -8,8 +8,8 @@ import React, { useState, useSyncExternalStore } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
     getAthleteSyncClosedSessionIds,
-    getAthleteSyncNotice,
-    setAthleteSyncNotice,
+    getAthleteSyncNoticeState,
+    setAthleteSyncNoticeState,
     subscribeAthleteSyncNotice,
 } from "@nexia/shared/offline/athleteSessionSyncNotice";
 import { discardClosedSessionPendingWork } from "@nexia/shared/offline/athleteSessionPendingWork";
@@ -40,11 +40,14 @@ export const AthletePortalSyncNotice: React.FC = () => {
     const [confirmDiscard, setConfirmDiscard] = useState(false);
     const syncNotice = useSyncExternalStore(
         subscribeAthleteSyncNotice,
-        getAthleteSyncNotice,
-        getAthleteSyncNotice
+        getAthleteSyncNoticeState,
+        getAthleteSyncNoticeState
     );
 
-    if (!syncNotice || SESSION_SYNC_ALERT_PATH.test(location.pathname)) {
+    if (
+        (!syncNotice.auth && !syncNotice.forbidden && !syncNotice.sessionClosed) ||
+        SESSION_SYNC_ALERT_PATH.test(location.pathname)
+    ) {
         return null;
     }
 
@@ -53,12 +56,14 @@ export const AthletePortalSyncNotice: React.FC = () => {
         for (const sessionId of sessionIds) {
             await discardClosedSessionPendingWork(sessionId);
         }
-        setAthleteSyncNotice(null);
+        setAthleteSyncNoticeState({
+            forbidden: syncNotice.forbidden,
+        });
     };
 
     return (
         <div className={`${ATHLETE_RUN_SYNC_ALERT_STACK} px-4 pt-3`}>
-            {syncNotice === "auth" ? (
+            {syncNotice.auth ? (
                 <>
                     <Alert
                         variant="warning"
@@ -76,7 +81,7 @@ export const AthletePortalSyncNotice: React.FC = () => {
                     </div>
                 </>
             ) : null}
-            {syncNotice === "session_closed" ? (
+            {syncNotice.sessionClosed ? (
                 <>
                     <Alert
                         variant="warning"
@@ -122,7 +127,7 @@ export const AthletePortalSyncNotice: React.FC = () => {
                     </BottomSheet>
                 </>
             ) : null}
-            {syncNotice === "forbidden" ? (
+            {syncNotice.forbidden ? (
                 <Alert
                     variant="warning"
                     title={ATHLETE_RUN_SYNC_FORBIDDEN_TITLE}

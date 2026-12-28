@@ -1,6 +1,7 @@
 export * from "./athleteSessionTypes";
 export * from "./athleteSessionSync";
 export * from "./athleteSessionSyncNotice";
+export * from "./athleteSessionRetryPolicy";
 export * from "./athleteSessionPendingWork";
 export * from "./sessionSyncPlatform";
 export * from "./athleteSessionQueueDedupe";

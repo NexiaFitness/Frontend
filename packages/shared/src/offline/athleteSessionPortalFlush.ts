@@ -22,6 +22,7 @@ export interface PortalFlushResult {
     sessionIds: number[];
     results: FlushResult[];
     closedSessionIds: number[];
+    forbiddenSessionIds: number[];
     forbidden: boolean;
     hadTransient: boolean;
 }
@@ -32,6 +33,7 @@ export async function flushAllPendingAthleteSessions(
     const sessionIds = await listSessionIdsWithPendingWork();
     const results: FlushResult[] = [];
     const closedSessionIds: number[] = [];
+    const forbiddenSessionIds: number[] = [];
     let forbidden = false;
     let hadTransient = false;
 
@@ -57,6 +59,7 @@ export async function flushAllPendingAthleteSessions(
                 isForbiddenKeepQueueSyncError(error)
             ) {
                 forbidden = true;
+                forbiddenSessionIds.push(sessionId);
                 continue;
             }
             if (isTransientSyncError(error)) {
@@ -67,5 +70,12 @@ export async function flushAllPendingAthleteSessions(
         }
     }
 
-    return { sessionIds, results, closedSessionIds, forbidden, hadTransient };
+    return {
+        sessionIds,
+        results,
+        closedSessionIds,
+        forbiddenSessionIds,
+        forbidden,
+        hadTransient,
+    };
 }

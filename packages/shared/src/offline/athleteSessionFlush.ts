@@ -154,6 +154,7 @@ async function flushPendingSessionSyncUnlocked(
 
     const executions = dedupePendingExecutions(await getPendingExecutions(sessionId));
     for (const log of executions) {
+        if (log.rejected) continue;
         try {
             await adapter.postExecution(log.payload);
             await removePendingExecution(log.id);
@@ -192,6 +193,7 @@ async function flushPendingSessionSyncUnlocked(
 
     const timedResults = dedupePendingTimedResults(await getPendingTimedResults(sessionId));
     for (const log of timedResults) {
+        if (log.rejected) continue;
         try {
             await adapter.postTimedResult(log.payload);
             await removePendingTimedResult(log.id);
@@ -230,6 +232,7 @@ async function flushPendingSessionSyncUnlocked(
 
     const exerciseNotes = dedupePendingExerciseNotes(await getPendingExerciseNotes(sessionId));
     for (const log of exerciseNotes) {
+        if (log.rejected) continue;
         try {
             await adapter.putExerciseNote({
                 training_session_id: log.sessionId,
@@ -273,6 +276,7 @@ async function flushPendingSessionSyncUnlocked(
     const logs = dedupePendingLogs(await getPendingLogs(sessionId));
     let syncedLogs = 0;
     for (const log of logs) {
+        if (log.rejected) continue;
         try {
             await adapter.updateExercise(log.blockExerciseId, log.payload, sessionId);
             await removePendingLog(log.id);

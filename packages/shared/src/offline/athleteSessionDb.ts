@@ -291,6 +291,33 @@ export async function listSessionIdsWithPendingWork(): Promise<number[]> {
     return [...ids].sort((a, b) => a - b);
 }
 
+/** Sesiones con trabajo que aún se puede reenviar solo (no rechazado). */
+export async function listSessionIdsWithRetryableWork(): Promise<number[]> {
+    if (!isIndexedDbAvailable()) return [];
+    const ids = new Set<number>();
+    const rejectedIds = new Set<number>();
+    for (const row of await getPendingLogs()) {
+        if (row.rejected) rejectedIds.add(row.sessionId);
+        else ids.add(row.sessionId);
+    }
+    for (const row of await getPendingExecutions()) {
+        if (row.rejected) rejectedIds.add(row.sessionId);
+        else ids.add(row.sessionId);
+    }
+    for (const row of await getPendingTimedResults()) {
+        if (row.rejected) rejectedIds.add(row.sessionId);
+        else ids.add(row.sessionId);
+    }
+    for (const row of await getPendingExerciseNotes()) {
+        if (row.rejected) rejectedIds.add(row.sessionId);
+        else ids.add(row.sessionId);
+    }
+    for (const row of await getPendingCompletes()) {
+        if (!rejectedIds.has(row.sessionId)) ids.add(row.sessionId);
+    }
+    return [...ids].sort((a, b) => a - b);
+}
+
 export async function countPendingForSession(sessionId: number): Promise<number> {
     const logs = await getPendingLogs(sessionId);
     const executions = await getPendingExecutions(sessionId);

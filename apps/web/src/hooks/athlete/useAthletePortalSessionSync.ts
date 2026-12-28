@@ -2,8 +2,8 @@
  * useAthletePortalSessionSync.ts — Emisor único de la cola offline del portal atleta.
  * Contexto: arranca con el shell y al recuperar la red, aunque la sesión no esté abierta.
  * El run y la vista previa siguen drenando la sesión visible; el candado evita el doble envío.
- * Si el envío falla con la red puesta, reintenta a los 15 s y al volver a la pestaña.
- * En legacy el id del registro agregado es de SessionExercise, no de SessionBlockExercise.
+ * Un 5xx reintenta con espera creciente. Un 403 de permisos espera a la pestaña o a la red.
+ * Un 4xx rechazado no se reenvía solo. En legacy el id agregado es de SessionExercise.
  */
 
 import { useCallback, useEffect, useRef } from "react";
@@ -20,9 +20,13 @@ import {
     flushAllPendingAthleteSessions,
     loadSessionSnapshot,
 } from "@nexia/shared/offline/athleteSessionSync";
-import { listSessionIdsWithPendingWork } from "@nexia/shared/offline/athleteSessionDb";
+import { listSessionIdsWithRetryableWork } from "@nexia/shared/offline/athleteSessionDb";
 import { AthleteSyncAuthError } from "@nexia/shared/offline/athleteSessionSyncErrors";
-import { setAthleteSyncNotice } from "@nexia/shared/offline/athleteSessionSyncNotice";
+import { setAthleteSyncNoticeState } from "@nexia/shared/offline/athleteSessionSyncNotice";
+import {
+    nextPortalSyncRetryDelayMs,
+    shouldAutoRetryPortalSync,
+} from "@nexia/shared/offline/athleteSessionRetryPolicy";
 import { useOnlineStatus } from "@nexia/shared/hooks/offline/useOnlineStatus";
 import { useAthleteContext } from "@nexia/shared/hooks/athlete/useAthleteContext";
 import type { AthleteSessionSyncAdapter } from "@nexia/shared/offline/athleteSessionTypes";
@@ -33,8 +37,6 @@ import {
     useAthleteDropPendingNotePoster,
     useAthleteDropPendingTimedPoster,
 } from "@/hooks/athlete/useAthleteDropPendingPosters";
-
-const PORTAL_SYNC_RETRY_MS = 15_000;
 
 export function useAthletePortalSessionSync(enabled: boolean): void {
     const isOnline = useOnlineStatus();
@@ -48,6 +50,7 @@ export function useAthletePortalSessionSync(enabled: boolean): void {
     const putExerciseNote = useAthleteDropPendingNotePoster();
     const flushingRef = useRef(false);
     const retryTimerRef = useRef<number | null>(null);
+    const retryAttemptRef = useRef(0);
     const flushAllRef = useRef<() => Promise<void>>(async () => undefined);
 
     const adapterRef = useRef<AthleteSessionSyncAdapter | null>(null);
@@ -105,10 +108,12 @@ export function useAthletePortalSessionSync(enabled: boolean): void {
 
     const scheduleRetry = useCallback(() => {
         clearRetry();
+        const delay = nextPortalSyncRetryDelayMs(retryAttemptRef.current);
+        retryAttemptRef.current += 1;
         retryTimerRef.current = window.setTimeout(() => {
             retryTimerRef.current = null;
             void flushAllRef.current();
-        }, PORTAL_SYNC_RETRY_MS);
+        }, delay);
     }, [clearRetry]);
 
     const flushAll = useCallback(async () => {
@@ -116,23 +121,28 @@ export function useAthletePortalSessionSync(enabled: boolean): void {
         flushingRef.current = true;
         try {
             const result = await flushAllPendingAthleteSessions(adapterRef.current);
-            if (result.closedSessionIds.length > 0) {
-                setAthleteSyncNotice("session_closed", result.closedSessionIds);
-            } else if (result.forbidden) {
-                setAthleteSyncNotice("forbidden");
-            } else {
-                setAthleteSyncNotice(null);
-            }
-            const remaining = await listSessionIdsWithPendingWork();
-            const retryable = remaining.filter((id) => !result.closedSessionIds.includes(id));
-            if (retryable.length > 0) {
+            setAthleteSyncNoticeState({
+                sessionClosed: result.closedSessionIds.length > 0,
+                closedSessionIds: result.closedSessionIds,
+                forbidden: result.forbidden,
+            });
+            const remaining = await listSessionIdsWithRetryableWork();
+            if (
+                shouldAutoRetryPortalSync({
+                    retryableSessionIds: remaining,
+                    forbiddenSessionIds: result.forbiddenSessionIds,
+                    closedSessionIds: result.closedSessionIds,
+                })
+            ) {
                 scheduleRetry();
             } else {
+                retryAttemptRef.current = 0;
                 clearRetry();
             }
         } catch (error) {
             if (error instanceof AthleteSyncAuthError) {
-                setAthleteSyncNotice("auth");
+                setAthleteSyncNoticeState({ auth: true });
+                retryAttemptRef.current = 0;
                 clearRetry();
                 return;
             }
@@ -146,6 +156,7 @@ export function useAthletePortalSessionSync(enabled: boolean): void {
 
     useEffect(() => {
         if (enabled && isOnline) {
+            retryAttemptRef.current = 0;
             void flushAll();
         } else {
             clearRetry();
@@ -159,6 +170,7 @@ export function useAthletePortalSessionSync(enabled: boolean): void {
         if (!enabled) return;
         const onVisible = () => {
             if (document.visibilityState === "visible" && isOnline) {
+                retryAttemptRef.current = 0;
                 void flushAll();
             }
         };
