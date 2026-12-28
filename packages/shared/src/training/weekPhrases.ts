@@ -25,7 +25,7 @@ function nameOf(row: Pick<WeeklyVolumePanelRowModel, "muscleGroupId" | "nameEs">
     return row.nameEs || `Grupo ${row.muscleGroupId}`;
 }
 
-/** «Isquiotibiales no vuelve a entrenarse esta semana y se queda en 6 de 9 series.» */
+/** «Con lo que hay puesto, Isquiotibiales se queda en 6 de 9 series esta semana.» */
 export function formatWeekShortfall(
     rows: readonly Pick<
         WeeklyVolumePanelRowModel,
@@ -40,10 +40,10 @@ export function formatWeekShortfall(
     if (short.length === 0) return null;
     const [first, ...rest] = short;
     if (rest.length === 0) {
-        return `${first.name} no vuelve a entrenarse esta semana y se queda en ${first.sets} de ${first.of} series.`;
+        return `Con lo que hay puesto, ${first.name} se queda en ${first.sets} de ${first.of} series esta semana.`;
     }
     const others = rest.map(({ name, sets, of }) => `${name} en ${sets} de ${of}`);
-    return `Esta semana no vuelven a entrenarse: ${joinEs([
+    return `Con lo que hay puesto, esta semana ${joinEs([
         `${first.name} se queda en ${first.sets} de ${first.of} series`,
         ...others,
     ])}.`;

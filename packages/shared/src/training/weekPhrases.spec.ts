@@ -12,13 +12,13 @@ const row = (nameEs: string, weekShortfall: number, draftSets = 3) => ({
 describe("formatWeekShortfall", () => {
     it("un músculo: dice en qué se queda la semana", () => {
         expect(formatWeekShortfall([row("Isquiotibiales", 2.5), row("Dorsales", 0)])).toBe(
-            "Isquiotibiales no vuelve a entrenarse esta semana y se queda en 6,5 de 9 series.",
+            "Con lo que hay puesto, Isquiotibiales se queda en 6,5 de 9 series esta semana.",
         );
     });
 
     it("varios músculos: una sola frase", () => {
         expect(formatWeekShortfall([row("Pectorales", 4), row("Cuádriceps", 1), row("Isquiotibiales", 9, 0)])).toBe(
-            "Esta semana no vuelven a entrenarse: Pectorales se queda en 5 de 9 series, " +
+            "Con lo que hay puesto, esta semana Pectorales se queda en 5 de 9 series, " +
                 "Cuádriceps en 8 de 9 e Isquiotibiales en 0 de 9.",
         );
     });

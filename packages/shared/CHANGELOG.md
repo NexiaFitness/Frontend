@@ -13,6 +13,7 @@
 - `useWeeklyClientVolumePanel`: `plannedVolume1to10` admite `null` (el servidor usa el nivel del bloque).
 - `WeeklyVolumeRowStatus` es `pending`, `reached` o `no_target`: pasarse o quedarse corto ya no es un estado.
 - `weekShortfall.ts` pasa a `weekPhrases.ts`; la frase de varios músculos ya no dice «se quedan cortos».
+- La frase de semana corta dice lo que hay puesto («Con lo que hay puesto, Pectorales se queda en 6 de 9 series esta semana»). No afirma que el músculo no vuelva a entrenarse.
 - `ValidationStatus` pierde `slight_deviation`: la validación de volumen informa y no juzga.
 
 ### Removed
