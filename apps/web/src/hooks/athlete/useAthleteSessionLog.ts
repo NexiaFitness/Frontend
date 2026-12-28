@@ -20,6 +20,7 @@ import type { SessionBlockExerciseUpdate } from "@nexia/shared/types/sessionProg
 import { useAthleteContext } from "@nexia/shared/hooks/athlete/useAthleteContext";
 import { useOfflineSessionLog } from "@nexia/shared/hooks/offline";
 import { AthletePendingSyncError } from "@nexia/shared/offline/athleteSessionPendingWork";
+import { athleteSyncStopMessage } from "@nexia/shared/offline/athleteSessionSyncErrors";
 import type { SessionStructureView } from "@nexia/shared/sessionProgramming/sessionBlockView";
 import {
     buildBlockSavePayloads,
@@ -435,7 +436,8 @@ export function useAthleteSessionLog({
             setSaveError(
                 error instanceof AthletePendingSyncError
                     ? error.message
-                    : "No se pudo cerrar la sesión. Revisa la conexión e inténtalo de nuevo."
+                    : athleteSyncStopMessage(error) ||
+                      "No se pudo cerrar la sesión. Revisa la conexión e inténtalo de nuevo."
             );
             return false;
         }

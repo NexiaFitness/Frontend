@@ -1,5 +1,15 @@
 # Changelog — @nexia/shared
 
+## 14.0.1 — 2026-12-28
+
+### Fixed
+
+- Un 401 al drenar la cola para el envío, conserva todo y pide entrar de nuevo. Un 403 que no es el plazo de registro también para el envío y no marca la cola como rechazada.
+
+### Changed
+
+- El drenaje y el cierre online pasan a `athleteSessionFlush.ts`. `athleteSessionSync.ts` queda en cola y snapshot.
+
 ## 14.0.0 — 2026-12-28
 
 ### Added

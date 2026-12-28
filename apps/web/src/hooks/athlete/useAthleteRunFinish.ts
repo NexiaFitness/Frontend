@@ -7,6 +7,7 @@
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AthletePendingSyncError } from "@nexia/shared/offline/athleteSessionPendingWork";
+import { athleteSyncStopMessage } from "@nexia/shared/offline/athleteSessionSyncErrors";
 import { getMutationErrorMessage } from "@nexia/shared/utils/errorMessage";
 
 export interface UseAthleteRunFinishOptions {
@@ -39,7 +40,9 @@ export function useAthleteRunFinish({
             const message =
                 err instanceof AthletePendingSyncError
                     ? err.message
-                    : getMutationErrorMessage(err) || "No se pudo completar la sesión";
+                    : athleteSyncStopMessage(err) ||
+                      getMutationErrorMessage(err) ||
+                      "No se pudo completar la sesión";
             onError?.(message);
         } finally {
             setCompleting(false);

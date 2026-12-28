@@ -7,6 +7,7 @@
 
 import { useCallback, useState } from "react";
 import { AthletePendingSyncError } from "@nexia/shared/offline/athleteSessionPendingWork";
+import { athleteSyncStopMessage } from "@nexia/shared/offline/athleteSessionSyncErrors";
 import { getMutationErrorMessage } from "@nexia/shared/utils/errorMessage";
 
 export type AthleteRunFinishResult = "synced" | "queued" | "offline";
@@ -32,7 +33,8 @@ export function useAthleteRunForceFinish({
             const message =
                 error instanceof AthletePendingSyncError
                     ? error.message
-                    : getMutationErrorMessage(error) ||
+                    : athleteSyncStopMessage(error) ||
+                      getMutationErrorMessage(error) ||
                       "No se pudo cerrar la sesión. Revisa la conexión e inténtalo de nuevo.";
             onError?.(message);
             return false;

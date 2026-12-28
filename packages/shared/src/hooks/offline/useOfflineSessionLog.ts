@@ -1,5 +1,6 @@
 /**
  * useOfflineSessionLog.ts — Write-through IDB + flush on reconnect (F1 + F5).
+ * 401 y 403 que no son el plazo paran el envío y no marcan la cola.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -33,6 +34,13 @@ import type {
     LocalSetExecution,
 } from "../../offline/athleteSessionTypes";
 import { AthleteSyncConflictError } from "../../offline/athleteSessionTypes";
+import {
+    AthleteSyncAuthError,
+    AthleteSyncForbiddenError,
+    isAuthExpiredSyncError,
+    isForbiddenKeepQueueSyncError,
+} from "../../offline/athleteSessionSyncErrors";
+import { setAthleteSyncNotice } from "../../offline/athleteSessionSyncNotice";
 import { useOnlineStatus } from "./useOnlineStatus";
 
 export interface UseOfflineSessionLogOptions {
@@ -174,6 +182,17 @@ export function useOfflineSessionLog(
             ) {
                 onSyncedRef.current?.(result);
             }
+            setAthleteSyncNotice(null);
+        } catch (error) {
+            if (error instanceof AthleteSyncAuthError) {
+                setAthleteSyncNotice("auth");
+                return;
+            }
+            if (error instanceof AthleteSyncForbiddenError) {
+                setAthleteSyncNotice("forbidden");
+                return;
+            }
+            throw error;
         } finally {
             flushingRef.current = false;
         }
@@ -203,6 +222,27 @@ export function useOfflineSessionLog(
                 if (error instanceof AthleteSyncConflictError) {
                     onConflict?.();
                     throw error;
+                }
+                if (isAuthExpiredSyncError(error) || error instanceof AthleteSyncAuthError) {
+                    await queue();
+                    await refreshPendingCount();
+                    await reloadSnapshot();
+                    setAthleteSyncNotice("auth");
+                    throw error instanceof AthleteSyncAuthError
+                        ? error
+                        : new AthleteSyncAuthError();
+                }
+                if (
+                    isForbiddenKeepQueueSyncError(error) ||
+                    error instanceof AthleteSyncForbiddenError
+                ) {
+                    await queue();
+                    await refreshPendingCount();
+                    await reloadSnapshot();
+                    setAthleteSyncNotice("forbidden");
+                    throw error instanceof AthleteSyncForbiddenError
+                        ? error
+                        : new AthleteSyncForbiddenError();
                 }
                 await queue();
                 await refreshPendingCount();
@@ -277,6 +317,19 @@ export function useOfflineSessionLog(
             if (error instanceof AthletePendingSyncError) {
                 await refreshPendingCount();
                 throw error;
+            }
+            if (error instanceof AthleteSyncAuthError || isAuthExpiredSyncError(error)) {
+                setAthleteSyncNotice("auth");
+                throw error instanceof AthleteSyncAuthError ? error : new AthleteSyncAuthError();
+            }
+            if (
+                error instanceof AthleteSyncForbiddenError ||
+                isForbiddenKeepQueueSyncError(error)
+            ) {
+                setAthleteSyncNotice("forbidden");
+                throw error instanceof AthleteSyncForbiddenError
+                    ? error
+                    : new AthleteSyncForbiddenError();
             }
             await queueSessionComplete(sessionId);
             await refreshPendingCount();

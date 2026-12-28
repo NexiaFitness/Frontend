@@ -33,6 +33,18 @@ export function athleteRunDiscardConfirmBody(labels: readonly string[]): string 
     return `${named} Lo válido que sigue pendiente de enviar no se toca. El entrenador no verá lo descartado. La sesión no se cierra: podrás registrar de nuevo o finalizar después.`;
 }
 
+export const ATHLETE_RUN_SYNC_AUTH_TITLE = "Entra de nuevo";
+
+export const ATHLETE_RUN_SYNC_AUTH_BODY =
+    "Tu sesión ha caducado. Lo guardado en el móvil se queda. Entra de nuevo para enviarlo.";
+
+export const ATHLETE_RUN_SYNC_AUTH_LOGIN_LABEL = "Entrar de nuevo";
+
+export const ATHLETE_RUN_SYNC_FORBIDDEN_TITLE = "No se pudo enviar";
+
+export const ATHLETE_RUN_SYNC_FORBIDDEN_BODY =
+    "Lo guardado en el móvil se queda. Si sigue así, entra de nuevo.";
+
 export const ATHLETE_RUN_SYNC_WINDOW_TITLE = "El plazo de registro ha cerrado";
 
 export const ATHLETE_RUN_SYNC_WINDOW_BODY =

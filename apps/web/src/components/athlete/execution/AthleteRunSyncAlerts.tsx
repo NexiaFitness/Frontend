@@ -3,7 +3,12 @@
  * Contexto: /run y registro manual. El atleta no puede quedar encerrado ni perder datos en silencio.
  */
 
-import React, { useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+    getAthleteSyncNotice,
+    subscribeAthleteSyncNotice,
+} from "@nexia/shared/offline/athleteSessionSyncNotice";
 import { Alert } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/buttons";
 import { BottomSheet } from "@/components/ui/layout/BottomSheet";
@@ -11,8 +16,13 @@ import {
     ATHLETE_RUN_SYNC_ACTIONS,
     ATHLETE_RUN_SYNC_ALERT_STACK,
     athleteRunDiscardConfirmBody,
+    ATHLETE_RUN_SYNC_AUTH_BODY,
+    ATHLETE_RUN_SYNC_AUTH_LOGIN_LABEL,
+    ATHLETE_RUN_SYNC_AUTH_TITLE,
     ATHLETE_RUN_SYNC_DISCARD_CONFIRM_TITLE,
     ATHLETE_RUN_SYNC_DISCARD_LABEL,
+    ATHLETE_RUN_SYNC_FORBIDDEN_BODY,
+    ATHLETE_RUN_SYNC_FORBIDDEN_TITLE,
     ATHLETE_RUN_SYNC_REJECTED_BODY,
     ATHLETE_RUN_SYNC_REJECTED_BODY_WITH_EFFORT,
     ATHLETE_RUN_SYNC_REJECTED_TITLE,
@@ -46,11 +56,44 @@ export const AthleteRunSyncAlerts: React.FC<AthleteRunSyncAlertsProps> = ({
     onDiscard,
 }) => {
     const [confirmDiscard, setConfirmDiscard] = useState(false);
+    const navigate = useNavigate();
+    const syncNotice = useSyncExternalStore(
+        subscribeAthleteSyncNotice,
+        getAthleteSyncNotice,
+        getAthleteSyncNotice
+    );
 
-    if (!registrationWindowClosed && !syncRejected && !pendingToSend) return null;
+    if (!registrationWindowClosed && !syncRejected && !pendingToSend && !syncNotice) {
+        return null;
+    }
 
     return (
         <div className={ATHLETE_RUN_SYNC_ALERT_STACK}>
+            {syncNotice === "auth" ? (
+                <>
+                    <Alert
+                        variant="warning"
+                        title={ATHLETE_RUN_SYNC_AUTH_TITLE}
+                        description={ATHLETE_RUN_SYNC_AUTH_BODY}
+                    />
+                    <div className={ATHLETE_RUN_SYNC_ACTIONS}>
+                        <Button
+                            variant="primary"
+                            className="min-h-touch-athlete w-full"
+                            onClick={() => navigate("/auth/login")}
+                        >
+                            {ATHLETE_RUN_SYNC_AUTH_LOGIN_LABEL}
+                        </Button>
+                    </div>
+                </>
+            ) : null}
+            {syncNotice === "forbidden" ? (
+                <Alert
+                    variant="warning"
+                    title={ATHLETE_RUN_SYNC_FORBIDDEN_TITLE}
+                    description={ATHLETE_RUN_SYNC_FORBIDDEN_BODY}
+                />
+            ) : null}
             {registrationWindowClosed ? (
                 <Alert
                     variant="warning"
