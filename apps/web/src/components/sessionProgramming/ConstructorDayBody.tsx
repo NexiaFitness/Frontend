@@ -15,6 +15,7 @@ import {
     VOLUME_DAY_MISSING_LABEL,
     VOLUME_DAY_SUPPORT_LABEL,
 } from "@nexia/shared";
+import { orderDayMuscles } from "@nexia/shared/training/sessionDayGoals";
 import { formatWeekAboveUsual, formatWeekShortfall } from "@nexia/shared/training/weekPhrases";
 import { PatternBadge } from "@/components/trainingPlans/periodization/PatternBadge";
 import { NexiaProgressBar } from "@/components/ui/progress";
@@ -30,7 +31,7 @@ export const ConstructorDayBody: React.FC<{
     /** En la revisión el faltante de la semana ya está en «Qué revisar». */
     hideWeekPhrases?: boolean;
 }> = ({ rows, missingPatterns, hideZero = false, hideWeekPhrases = false }) => {
-    const main = rows.filter((row) => {
+    const main = orderDayMuscles(rows.filter((row) => {
         const worked = (row.directSets ?? 0) > 0 || row.draftSets > 0;
         if (hideZero) return worked;
         return (
@@ -39,7 +40,7 @@ export const ConstructorDayBody: React.FC<{
             row.todayCovered != null ||
             worked
         );
-    });
+    }));
     const supportLine = rows
         .filter((row) => !main.includes(row) && row.draftSets > 0)
         .map((row) => `${row.nameEs} ${formatSetVolume(row.draftSets)}`)

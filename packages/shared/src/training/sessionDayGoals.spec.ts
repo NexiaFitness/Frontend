@@ -122,4 +122,24 @@ describe("buildSessionDayGoals", () => {
         expect(goals.extras).toEqual([]);
         expect(goals.hasTargets).toBe(false);
     });
+
+    it("deja Zona media después de los músculos con objetivo", () => {
+        const goals = buildSessionDayGoals({
+            ...base,
+            rows: [
+                row({
+                    muscleGroupId: 1,
+                    nameEs: "Zona media / Core",
+                    targetToday: null,
+                    listedToday: true,
+                    status: "no_target",
+                }),
+                row({ muscleGroupId: 8, nameEs: "Pectorales", targetToday: 3 }),
+            ],
+        });
+        expect(goals.muscles.map((muscle) => muscle.name)).toEqual([
+            "Pectorales",
+            "Zona media / Core",
+        ]);
+    });
 });

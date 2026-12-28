@@ -75,6 +75,15 @@ function isDueToday(row: WeeklyVolumePanelRowModel): boolean {
     );
 }
 
+/** Los músculos con número van primero. Zona media, sin objetivo semanal, al final. */
+function hasWeeklyNumber(row: WeeklyVolumePanelRowModel): boolean {
+    return row.todayCovered != null || (row.targetToday != null && row.targetToday > 0);
+}
+
+export function orderDayMuscles<T extends WeeklyVolumePanelRowModel>(rows: readonly T[]): T[] {
+    return [...rows].sort((left, right) => Number(hasWeeklyNumber(right)) - Number(hasWeeklyNumber(left)));
+}
+
 function toMuscleGoal(row: WeeklyVolumePanelRowModel, hasTarget: boolean): SessionDayMuscleGoal {
     const doneSets = row.draftSets;
     const targetSets = hasTarget ? row.targetToday : null;
@@ -125,7 +134,7 @@ export function buildSessionDayGoals({
         patterns,
         coveredPatterns: patterns.filter((pattern) => pattern.isCovered).length,
         patternsCoverageKnown: missingDayPatterns != null,
-        muscles: shown.map((row) => toMuscleGoal(row, hasTargets)),
+        muscles: orderDayMuscles(shown).map((row) => toMuscleGoal(row, hasTargets)),
         extras,
         hasTargets,
         weekShortfall: formatWeekShortfall(rows),

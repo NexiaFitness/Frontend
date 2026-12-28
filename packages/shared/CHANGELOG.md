@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 14.0.13 — 2026-12-28
+
+### Fixed
+
+- En el día, los músculos con objetivo semanal salen antes que Zona media.
+
 ## 14.0.12 — 2026-12-28
 
 ### Removed

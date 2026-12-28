@@ -70,11 +70,11 @@ export const SessionExecutionSummary: React.FC<SessionExecutionSummaryProps> = (
                     <Badge variant="outline">
                         {data.executions_count === 1 ? "1 serie" : `${data.executions_count} series`}
                     </Badge>
-                    {data.rpe_adherence_pct != null && (
-                        <Badge variant="outline">
-                            Esfuerzo en objetivo: {data.rpe_adherence_pct.toFixed(0)}%
-                        </Badge>
-                    )}
+                    <Badge variant="outline">
+                        {data.rpe_adherence_pct != null
+                            ? `Esfuerzo en objetivo: ${data.rpe_adherence_pct.toFixed(0)}%`
+                            : "Esfuerzo en objetivo: Sin dato"}
+                    </Badge>
                 </div>
             </div>
 
