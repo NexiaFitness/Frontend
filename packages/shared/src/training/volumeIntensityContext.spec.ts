@@ -10,8 +10,9 @@ describe("buildVolumeIntensityContext", () => {
                 volume: { level: "Medium", max_sets: 13, weekly_sets_by_level: [1, 3, 4, 5, 7, 8, 9, 10, 12, 13] },
             },
         } as unknown as TrainingPlanRecommendationsResponse;
-        const weekAt = (level: number) => buildVolumeIntensityContext(recs, level, 5, 3).result.weekly_target_sets;
-        expect([weekAt(1), weekAt(5), weekAt(10)]).toEqual([1, 7, 13]);
+        const weekAt = (level: number) => buildVolumeIntensityContext(recs, level, 5).result;
+        expect([weekAt(1).weekly_target_sets, weekAt(5).weekly_target_sets, weekAt(10).weekly_target_sets]).toEqual([1, 7, 13]);
+        expect(weekAt(5).weekly_target_label).toBe("7 series por músculo a la semana");
     });
 });
 
@@ -23,7 +24,7 @@ describe("formatClientVolumeCapacitySetsLabel (A6)", () => {
                 maxSets: 16,
                 variesByMuscleGroup: false,
             })
-        ).toBe("16 series por grupo muscular a la semana");
+        ).toBe("16 series por músculo a la semana");
     });
 
     it("sin mínimo (solo techo) también muestra el máximo", () => {
@@ -33,7 +34,7 @@ describe("formatClientVolumeCapacitySetsLabel (A6)", () => {
                 maxSets: 16,
                 variesByMuscleGroup: false,
             })
-        ).toBe("16 series por grupo muscular a la semana");
+        ).toBe("16 series por músculo a la semana");
     });
 
     it("si el máximo varía por grupo deja el rango", () => {
@@ -43,7 +44,7 @@ describe("formatClientVolumeCapacitySetsLabel (A6)", () => {
                 maxSets: 16,
                 variesByMuscleGroup: true,
             })
-        ).toBe("8–16 series por grupo muscular a la semana");
+        ).toBe("8–16 series por músculo a la semana");
     });
 
     it("si varía por grupo pero min y max coinciden, solo el máximo", () => {
@@ -53,6 +54,6 @@ describe("formatClientVolumeCapacitySetsLabel (A6)", () => {
                 maxSets: 16,
                 variesByMuscleGroup: true,
             })
-        ).toBe("16 series por grupo muscular a la semana");
+        ).toBe("16 series por músculo a la semana");
     });
 });

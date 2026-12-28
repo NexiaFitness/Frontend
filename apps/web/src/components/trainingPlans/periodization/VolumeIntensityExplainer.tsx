@@ -86,8 +86,7 @@ export const VolumeIntensityExplainer: React.FC<Props> = ({
             {result.weekly_target_sets != null && (
                 <Row
                     label="Objetivo semanal resultante"
-                    value={`${result.weekly_target_sets} series`}
-                    detail={result.daily_target_label ?? undefined}
+                    value={result.weekly_target_label ?? `${result.weekly_target_sets} series`}
                 />
             )}
         </div>

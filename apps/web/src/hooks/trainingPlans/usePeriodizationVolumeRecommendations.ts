@@ -40,8 +40,7 @@ export interface UsePeriodizationVolumeRecommendationsResult {
 
 export function usePeriodizationVolumeRecommendations(
     clientId: number | undefined,
-    planGoal: string | undefined | null,
-    trainingFrequency: number = 3
+    planGoal: string | undefined | null
 ): UsePeriodizationVolumeRecommendationsResult {
     const goalParam = planGoal?.trim() || undefined;
 
@@ -76,8 +75,8 @@ export function usePeriodizationVolumeRecommendations(
 
     const buildContext = useCallback(
         (volumeLevel: number, intensityLevel: number) =>
-            buildVolumeIntensityContext(data, volumeLevel, intensityLevel, trainingFrequency),
-        [data, trainingFrequency]
+            buildVolumeIntensityContext(data, volumeLevel, intensityLevel),
+        [data]
     );
 
     const labelForVolumeLevel = useCallback(

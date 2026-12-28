@@ -26,9 +26,7 @@ export interface VolumeIntensityBlockModulation {
 
 export interface VolumeIntensityResult {
     weekly_target_sets: number | null;
-    daily_target_sets: number | null;
     weekly_target_label: string | null;
-    daily_target_label: string | null;
 }
 
 export interface VolumeIntensityContext {
@@ -60,9 +58,9 @@ export function formatClientVolumeCapacitySetsLabel(input: {
         minSets != null &&
         minSets !== maxSets
     ) {
-        return `${minSets}–${maxSets} series por grupo muscular a la semana`;
+        return `${minSets}–${maxSets} series por músculo a la semana`;
     }
-    return `${maxSets} series por grupo muscular a la semana`;
+    return `${maxSets} series por músculo a la semana`;
 }
 
 export function sliderLevelLabelEs(level: number): string {
@@ -74,23 +72,13 @@ export function sliderLevelLabelEs(level: number): string {
     return "Alto";
 }
 
-export function computeDailyTargetSets(
-    weeklyTarget: number,
-    trainingFrequency: number
-): number {
-    const freq = Math.max(1, Math.min(7, Math.round(trainingFrequency)));
-    return Math.max(1, Math.floor(weeklyTarget / freq));
-}
-
 export function buildVolumeIntensityContext(
     planRecs: TrainingPlanRecommendationsResponse | undefined,
     volumeLevel: number,
-    intensityLevel: number,
-    trainingFrequency: number
+    intensityLevel: number
 ): VolumeIntensityContext {
     const volLevel = Math.max(1, Math.min(10, Math.round(volumeLevel)));
     const intLevel = Math.max(1, Math.min(10, Math.round(intensityLevel)));
-    const freq = Math.max(1, Math.min(7, Math.round(trainingFrequency)));
 
     const block_modulation: VolumeIntensityBlockModulation = {
         volume_level: volLevel,
@@ -101,7 +89,6 @@ export function buildVolumeIntensityContext(
 
     let client_capacity: VolumeIntensityClientCapacity | null = null;
     let weekly_target_sets: number | null = null;
-    let daily_target_sets: number | null = null;
 
     if (planRecs?.status === "complete" && planRecs.recommendations) {
         const vol = planRecs.recommendations.volume;
@@ -109,9 +96,6 @@ export function buildVolumeIntensityContext(
         const maxSets = vol.max_sets;
         if (Number.isInteger(maxSets) && maxSets >= 1) {
             weekly_target_sets = vol.weekly_sets_by_level?.[volLevel - 1] ?? null;
-            if (weekly_target_sets != null) {
-                daily_target_sets = computeDailyTargetSets(weekly_target_sets, freq);
-            }
             client_capacity = {
                 volume_level_es: vol.level_es ?? vol.level,
                 max_sets: maxSets,
@@ -131,14 +115,9 @@ export function buildVolumeIntensityContext(
 
     const result: VolumeIntensityResult = {
         weekly_target_sets,
-        daily_target_sets,
         weekly_target_label:
             weekly_target_sets != null
-                ? `${weekly_target_sets} series por grupo muscular / semana`
-                : null,
-        daily_target_label:
-            daily_target_sets != null
-                ? `${daily_target_sets} series por día de entreno (referencia global)`
+                ? `${weekly_target_sets} series por músculo a la semana`
                 : null,
     };
 

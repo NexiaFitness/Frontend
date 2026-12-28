@@ -506,7 +506,6 @@ export const PlanPeriodizationSection: React.FC<Props> = ({
   const volumeNominal = usePeriodizationVolumeRecommendations(
     clientId,
     planGoalResolved,
-    trainingFrequency,
   );
 
   const handleCreateSessionForBlock = usePeriodBlockCreateSessionAction({

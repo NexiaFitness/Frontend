@@ -22,6 +22,7 @@
 - `status` y `deviation_percent` del volumen, `isOver`, la banda del ±10 % (`resolveDailyVolumeBand`, `rangeMin`, `rangeMax`), `volumeStatusLabel`, `volumeStatusDotClass`, `volumeStatusBarColorClass`, `summarizeVolumeRowStatuses` y los textos `VOLUME_REVIEW_*`.
 - Campos que ninguna pantalla leía: `hints` y `SessionLoadHintOut`; `weekly_volume_units`, `weekly_volume_unit_type`, `recommended_daily_volume_units`, `recommended_daily_volume_scale`, `volume_intensity_context` y `VolumeIntensityContextDto`.
 - `volumeMuscleValidationToPanelRow`: la revisión usa solo las filas de validate-draft.
+- `computeDailyTargetSets`, `daily_target_sets` y `daily_target_label`: el paso de volumen enseña solo la semana. El texto dice «por músculo a la semana».
 
 ## 13.1.1 — 2026-12-27
 

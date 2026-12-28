@@ -20,7 +20,6 @@ import {
     formatLocalDateOnly,
     isWeekdayInBlockRange,
     listStructureDriftPlannedSessionIds,
-    resolveClientTrainingFrequency,
     weekdayLabelEs,
 } from "@nexia/shared";
 import { useGetTrainingSessionsByClientQuery } from "@nexia/shared/api/trainingSessionsApi";
@@ -414,11 +413,9 @@ export const PlanBlockAuthoringSurface: React.FC<Props> = ({
 
     const planGoalResolved =
         activePlan?.display_goal ?? activePlan?.goal ?? planGoalForRecommendations;
-    const trainingFrequency = resolveClientTrainingFrequency(clientProfile);
     const volumeNominal = usePeriodizationVolumeRecommendations(
         clientProfile?.id,
         planGoalResolved,
-        trainingFrequency,
     );
     const formVolumeContext = volumeNominal.buildContext(
         form.volumeLevel,
