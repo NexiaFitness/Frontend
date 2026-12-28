@@ -6,7 +6,7 @@
  * @since v8.3.0
  */
 
-import React, { useCallback, useEffect, useId, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -76,6 +76,7 @@ export const AthleteLoggingNumericField: React.FC<AthleteLoggingNumericFieldProp
     const inputId = useId();
     const [draft, setDraft] = useState(value == null ? "" : String(value));
     const [focused, setFocused] = useState(false);
+    const selectAllOnEnterRef = useRef(true);
     const numericValue = value ?? 0;
 
     useEffect(() => {
@@ -177,15 +178,14 @@ export const AthleteLoggingNumericField: React.FC<AthleteLoggingNumericFieldProp
                     }}
                     onFocus={(event) => {
                         setFocused(true);
-                        selectAllOnNextFrame(event.currentTarget);
-                    }}
-                    onClick={(event) => {
-                        if (document.activeElement === event.currentTarget) {
+                        if (selectAllOnEnterRef.current) {
                             selectAllOnNextFrame(event.currentTarget);
+                            selectAllOnEnterRef.current = false;
                         }
                     }}
                     onBlur={() => {
                         setFocused(false);
+                        selectAllOnEnterRef.current = true;
                         if (allowEmpty && draft.trim() === "") {
                             onClearValue?.();
                             return;
