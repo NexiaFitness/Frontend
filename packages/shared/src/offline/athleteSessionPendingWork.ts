@@ -4,7 +4,22 @@
  * Notas: pendingCompletes no cuenta como trabajo; es la intención de cerrar.
  * Un ítem `rejected` es el que el servidor devolvió 4xx. El resto de la cola
  * puede seguir pendiente de enviar y no se descarta con él.
+ * Tras retirar o corregir un pendiente, avisa a la pantalla montada para
+ * que el aviso de rechazo no se quede con el estado anterior.
  */
+
+const pendingWorkListeners = new Set<() => void>();
+
+export function subscribePendingAthleteWorkChanged(listener: () => void): () => void {
+    pendingWorkListeners.add(listener);
+    return () => {
+        pendingWorkListeners.delete(listener);
+    };
+}
+
+function notifyPendingAthleteWorkChanged(): void {
+    pendingWorkListeners.forEach((listener) => listener());
+}
 
 import {
     addPendingExecution,
@@ -104,6 +119,7 @@ export async function stripInvalidEffortFromPendingExecutions(
         });
         stripped += 1;
     }
+    if (stripped > 0) notifyPendingAthleteWorkChanged();
     return stripped;
 }
 
@@ -117,6 +133,7 @@ export async function dropPendingExecutionsForStep(
     for (const row of rows) {
         if (row.stepKey === stepKey) await removePendingExecution(row.id);
     }
+    notifyPendingAthleteWorkChanged();
 }
 
 export async function dropPendingTimedResultsForStep(
@@ -128,6 +145,7 @@ export async function dropPendingTimedResultsForStep(
     for (const row of rows) {
         if (row.stepKey === stepKey) await removePendingTimedResult(row.id);
     }
+    notifyPendingAthleteWorkChanged();
 }
 
 export async function dropPendingExerciseNotesForBlock(
@@ -139,6 +157,7 @@ export async function dropPendingExerciseNotesForBlock(
     for (const row of rows) {
         if (row.blockExerciseId === blockExerciseId) await removePendingExerciseNote(row.id);
     }
+    notifyPendingAthleteWorkChanged();
 }
 
 export async function dropPendingLogsForBlock(
@@ -150,6 +169,7 @@ export async function dropPendingLogsForBlock(
     for (const row of rows) {
         if (row.blockExerciseId === blockExerciseId) await removePendingLog(row.id);
     }
+    notifyPendingAthleteWorkChanged();
 }
 
 export async function markPendingExecutionRejected(

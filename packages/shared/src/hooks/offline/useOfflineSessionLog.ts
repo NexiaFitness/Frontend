@@ -1,6 +1,8 @@
 /**
  * useOfflineSessionLog.ts — Write-through IDB + flush on reconnect (F1 + F5).
  * 401 y 403 que no son el plazo paran el envío y no marcan la cola.
+ * Pasa de 400: el aviso de rechazo tiene que releer la cola cuando un POST
+ * online retira el pendiente; si no, la pantalla sigue bloqueando el cierre.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -29,6 +31,7 @@ import {
     hasInvalidEffortInPendingExecutions,
     listRejectedWorkLabels,
     stripInvalidEffortFromPendingExecutions,
+    subscribePendingAthleteWorkChanged,
 } from "../../offline/athleteSessionPendingWork";
 import type {
     AthleteFlatExercise,
@@ -147,8 +150,12 @@ export function useOfflineSessionLog(
             }
         });
         refreshPendingCount();
+        const unsubscribe = subscribePendingAthleteWorkChanged(() => {
+            void refreshPendingCount();
+        });
         return () => {
             cancelled = true;
+            unsubscribe();
         };
     }, [reloadSnapshot, refreshPendingCount]);
 

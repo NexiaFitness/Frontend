@@ -235,6 +235,16 @@ describe("B2 — persistencia tras edición en mismo paso", () => {
         ).toBe(true);
         expect(touched.size).toBe(0);
     });
+
+    it("un paso guardado en local no cuenta como pendiente aunque el servidor aún no lo tenga", () => {
+        const step = singleStep("block-194-single-0-r1-S1-S1-1");
+        const saved = new Set([step.stepKey]);
+        const progress = progressPartial(194, [], [step.stepKey]);
+        expect(isRunStepSavedForUi(step, step.stepKey, saved, progress, new Set())).toBe(
+            true
+        );
+        expect(progress.pending_count).toBe(1);
+    });
 });
 
 describe("touchRunStepKeysForPersist (M9 edición guiado)", () => {

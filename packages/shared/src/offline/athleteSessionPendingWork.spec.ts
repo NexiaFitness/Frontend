@@ -9,6 +9,7 @@ import {
     hasInvalidEffortInPendingExecutions,
     listRejectedWorkLabels,
     stripInvalidEffortFromPendingExecutions,
+    subscribePendingAthleteWorkChanged,
 } from "./athleteSessionPendingWork";
 import { flushPendingSessionSync } from "./athleteSessionSync";
 
@@ -237,6 +238,27 @@ describe("discardUnsyncedWork", () => {
             expect.objectContaining({ id: "e2", stepKey: "k2" }),
         ]);
         expect(await listRejectedWorkLabels(77)).toEqual([]);
+    });
+
+    it("al retirar el rechazado de esa serie avisa a la pantalla montada", async () => {
+        pending.executions = [
+            {
+                id: "e1",
+                sessionId: 77,
+                stepKey: "k1",
+                payload: { training_session_id: 77, step_key: "k1", exercise_id: 1 },
+                ts: 1,
+                retryCount: 1,
+                rejected: true,
+            },
+        ];
+        const listener = vi.fn();
+        const unsubscribe = subscribePendingAthleteWorkChanged(listener);
+
+        await dropPendingExecutionsForStep(77, "k1");
+
+        expect(listener).toHaveBeenCalledTimes(1);
+        unsubscribe();
     });
 
     it("al quitar el esfuerzo inválido la serie deja de estar rechazada", async () => {

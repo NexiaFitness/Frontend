@@ -1339,7 +1339,7 @@ export function useAthleteSessionRun({
         slotReferences,
         isSlotReferencesLoading,
         runProgress,
-        progressPendingStepCount: runProgress?.pending_count ?? 0,
+        progressPendingStepCount: runSteps.filter((runStep) => !isRunStepSavedForUi(runStep, runStep.stepKey, savedStepKeys, runProgress, touchedWeightStepKeysRef.current)).length,
         sessionName: session?.session_name ?? "Entrenamiento",
         finishSession,
     };

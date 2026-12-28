@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 14.0.4 — 2026-12-28
+
+### Fixed
+
+- Tras un POST online que retira el pendiente de esa serie, la pantalla relee la cola y quita el aviso de rechazo.
+
 ## 14.0.3 — 2026-12-28
 
 ### Added
