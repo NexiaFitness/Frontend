@@ -123,6 +123,8 @@ export interface SessionLoadDraftRowOut {
     today_covered?: TodayCovered | null;
     /** Tope semanal habitual del cliente. Solo llega si esta sesión hace que el músculo lo pase. */
     above_usual_max?: number | null;
+    /** Hoy toca y no tiene número: el patrón no entrena ningún músculo con objetivo semanal. */
+    listed_today?: boolean;
 }
 
 export interface MissingDayPatternOut {

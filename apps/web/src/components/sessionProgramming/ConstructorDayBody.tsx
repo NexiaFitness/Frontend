@@ -28,7 +28,11 @@ export const ConstructorDayBody: React.FC<{
     missingPatterns: MissingDayPatternOut[];
 }> = ({ rows, missingPatterns }) => {
     const main = rows.filter(
-        (row) => row.targetToday != null || row.todayCovered != null || (row.directSets ?? 0) > 0,
+        (row) =>
+            row.listedToday ||
+            row.targetToday != null ||
+            row.todayCovered != null ||
+            (row.directSets ?? 0) > 0,
     );
     const supportLine = rows
         .filter((row) => !main.includes(row) && row.draftSets > 0)

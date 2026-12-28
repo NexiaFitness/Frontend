@@ -51,6 +51,15 @@ describe("volumen de una sesión: solo el día", () => {
         expect(empty).toMatchObject({ targetToday: null, targetCenter: 9, weekShortfall: 3, status: "reached" });
     });
 
+    it("un músculo de hoy sin número enseña las series puestas", () => {
+        const [row] = buildWeeklyVolumePanelRows(
+            [pecRow({ name_es: "Zona media / Core", draft_sets: 0, daily_target: 0, listed_today: true })],
+            11,
+        );
+        expect(row.listedToday).toBe(true);
+        expect(formatVolumeRatio(row)).toBe("0 series");
+    });
+
     it("la consulta semanal sí se mide con la semana", () => {
         const saved = mapWeeklySavedRowToPanelInput({ muscle_group_id: 1, name_es: "Pectorales", planned_sets_sum: 6 });
         const [row] = buildWeeklyVolumePanelRows([saved], 11);

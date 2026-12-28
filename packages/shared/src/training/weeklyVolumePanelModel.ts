@@ -32,6 +32,7 @@ export interface WeeklyVolumePanelApiRowInput {
     today_covered?: TodayCovered | null;
     projected_total?: number;
     above_usual_max?: number | null;
+    listed_today?: boolean;
     data_scope: WeeklyVolumePanelDataScope;
 }
 
@@ -92,6 +93,7 @@ export function mapSessionLoadDraftRowToPanelInput(row: {
     today_covered?: TodayCovered | null;
     projected_total?: number;
     above_usual_max?: number | null;
+    listed_today?: boolean;
 }): WeeklyVolumePanelApiRowInput {
     const draftSets = row.draft_sets ?? 0;
     return {
@@ -106,6 +108,7 @@ export function mapSessionLoadDraftRowToPanelInput(row: {
         today_covered: row.today_covered,
         projected_total: row.projected_total,
         above_usual_max: row.above_usual_max,
+        listed_today: row.listed_today,
         data_scope: "session_draft",
     };
 }
@@ -141,6 +144,8 @@ export interface WeeklyVolumePanelRowModel {
     targetToday: number | null;
     /** Hoy toca, pero ya está hecho. Con valor, `targetToday` es null. */
     todayCovered: TodayCovered | null;
+    /** Hoy toca, sin número. La cifra son las series puestas. */
+    listedToday: boolean;
     targetCenter: number | null;
     status: WeeklyVolumeRowStatus;
     /** Series que a la semana le faltarán sin remedio: hoy es el último día. 0 = nada que avisar. */
@@ -162,7 +167,8 @@ export function buildWeeklyVolumePanelRows(
         const draftSets = r.draft_sets ?? 0;
         const targetToday = r.daily_target != null && r.daily_target > 0 ? r.daily_target : null;
         const todayCovered = r.today_covered ?? null;
-        const isAskedToday = targetToday != null || todayCovered != null;
+        const listedToday = r.listed_today === true;
+        const isAskedToday = targetToday != null || todayCovered != null || listedToday;
         const weekTarget = isSession && !isAskedToday ? null : targetCenter;
         const accumulated = isSession ? draftSets : r.planned_sets_sum;
         return {
@@ -174,6 +180,7 @@ export function buildWeeklyVolumePanelRows(
             draftSets,
             targetToday,
             todayCovered,
+            listedToday,
             targetCenter: weekTarget,
             status: todayCovered ? "reached" : resolveVolumeStatus(accumulated, isSession ? targetToday : weekTarget),
             weekShortfall: r.week_shortfall ?? 0,

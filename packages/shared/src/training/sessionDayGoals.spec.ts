@@ -16,6 +16,7 @@ function row(patch: Partial<WeeklyVolumePanelRowModel>): WeeklyVolumePanelRowMod
         draftSets: 0,
         targetToday: 3,
         todayCovered: null,
+        listedToday: false,
         targetCenter: 12,
         status: "pending",
         weekShortfall: 0,
@@ -99,5 +100,23 @@ describe("buildSessionDayGoals", () => {
         expect(goals.patterns.map((pattern) => pattern.isCovered)).toEqual([true, false]);
         expect(goals.patterns[1].name).toBe("Tracción — horizontal");
         expect(buildSessionDayGoals({ ...base, rows: [] }).coveredPatterns).toBe(0);
+    });
+
+    it("un músculo de hoy sin número sale en su casilla, no en también trabaja", () => {
+        const goals = buildSessionDayGoals({
+            ...base,
+            rows: [
+                row({
+                    nameEs: "Zona media / Core",
+                    targetToday: null,
+                    listedToday: true,
+                    status: "no_target",
+                }),
+            ],
+        });
+        expect(goals.muscles.map((muscle) => muscle.name)).toEqual(["Zona media / Core"]);
+        expect(goals.muscles[0].targetSets).toBeNull();
+        expect(goals.extras).toEqual([]);
+        expect(goals.hasTargets).toBe(false);
     });
 });

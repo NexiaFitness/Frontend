@@ -87,6 +87,7 @@ describe("SessionValidationContent", () => {
                         draftSets: 0,
                         targetToday: null,
                         todayCovered: "week_complete",
+                        listedToday: false,
                         targetCenter: null,
                         status: "reached",
                         weekShortfall: 0,
@@ -102,6 +103,40 @@ describe("SessionValidationContent", () => {
         expect(screen.getByText("Semana completa")).toBeInTheDocument();
         expect(screen.queryByText("4/4")).not.toBeInTheDocument();
         expect(container.textContent).not.toMatch(/desalineado|desviación|déficit|exceso|%/i);
+    });
+
+    it("un músculo de hoy sin número sale en la revisión con las series puestas", () => {
+        render(
+            <SessionValidationContent
+                data={basePayload}
+                isLoading={false}
+                error={null}
+                layout="review"
+                muscleVolumeRows={[
+                    {
+                        muscleGroupId: 8,
+                        nameEs: "Zona media / Core",
+                        accumulated: 0,
+                        directSets: 0,
+                        indirectSets: 0,
+                        draftSets: 0,
+                        targetToday: null,
+                        todayCovered: null,
+                        listedToday: true,
+                        targetCenter: null,
+                        status: "no_target",
+                        weekShortfall: 0,
+                        weekTotal: 0,
+                        aboveUsualMax: null,
+                        dataScope: "session_draft",
+                    },
+                ]}
+                dayLabel="sáb 13"
+            />,
+        );
+        expect(screen.getByText("Zona media / Core")).toBeInTheDocument();
+        expect(screen.getByText("0 series")).toBeInTheDocument();
+        expect(screen.queryByText("También trabaja")).not.toBeInTheDocument();
     });
 
     it("mientras carga el borrador no pinta las cifras de la validación", () => {

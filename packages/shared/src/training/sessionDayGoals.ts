@@ -66,7 +66,11 @@ export interface BuildSessionDayGoalsInput {
 }
 
 function isDueToday(row: WeeklyVolumePanelRowModel): boolean {
-    return row.todayCovered != null || (row.targetToday != null && row.targetToday > 0);
+    return (
+        row.listedToday ||
+        row.todayCovered != null ||
+        (row.targetToday != null && row.targetToday > 0)
+    );
 }
 
 function toMuscleGoal(row: WeeklyVolumePanelRowModel, hasTarget: boolean): SessionDayMuscleGoal {
@@ -96,8 +100,10 @@ export function buildSessionDayGoals({
     }));
 
     const due = rows.filter(isDueToday);
-    const hasTargets = due.length > 0;
-    const shown = hasTargets ? due : rows.filter((row) => (row.directSets ?? 0) > 0);
+    const hasTargets = due.some(
+        (row) => row.todayCovered != null || (row.targetToday != null && row.targetToday > 0),
+    );
+    const shown = due.length > 0 ? due : rows.filter((row) => (row.directSets ?? 0) > 0);
     const shownIds = new Set(shown.map((row) => row.muscleGroupId));
 
     const extras: SessionDayExtraMuscle[] = [];
