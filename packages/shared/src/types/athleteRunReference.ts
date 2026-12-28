@@ -81,6 +81,7 @@ export interface AthleteRunExecutionCreate {
     rpe?: number | null;
     effort_character?: "rir" | "rpe" | string | null;
     effort_value?: number | null;
+    performed_on?: string | null;
     duration_seconds?: number | null;
     rounds_completed?: number | null;
     partial_reps?: number | null;
@@ -109,6 +110,7 @@ export interface AthleteRunTimedResultCreate {
     session_block_id?: number | null;
     effort_character?: string | null;
     effort_value?: number | null;
+    performed_on?: string | null;
     total_seconds?: number | null;
     rounds_completed?: number | null;
     emom_completed_count?: number | null;

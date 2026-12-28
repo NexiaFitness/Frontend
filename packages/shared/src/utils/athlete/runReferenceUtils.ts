@@ -163,13 +163,15 @@ export function buildAthleteRunExecutionPayloadFromSlot(
         effortValue?: number | null;
         durationSeconds?: number;
     },
-    suggestion?: AthleteRunSuggestion | null
+    suggestion?: AthleteRunSuggestion | null,
+    performedOn?: string | null
 ): AthleteRunExecutionCreate {
     return buildAthleteRunExecutionPayload(
         sessionId,
         buildSlotFlatExercise(runStep, slot),
         values,
-        suggestion
+        suggestion,
+        performedOn
     );
 }
 
@@ -209,7 +211,8 @@ export function buildAthleteRunExecutionPayload(
         effortValue?: number | null;
         durationSeconds?: number;
     },
-    suggestion?: AthleteRunSuggestion | null
+    suggestion?: AthleteRunSuggestion | null,
+    performedOn?: string | null
 ): AthleteRunExecutionCreate {
     const inputMode: AthleteRunInputMode = exercise.inputMode ?? "weight_reps";
     const resolved = resolveExecutionFieldsForInputMode(inputMode, {
@@ -235,6 +238,7 @@ export function buildAthleteRunExecutionPayload(
         reps: resolved.reps ?? null,
         duration_seconds: resolved.duration_seconds ?? null,
         source: "run_live",
+        ...(performedOn ? { performed_on: performedOn } : {}),
     };
     return attachSuggestionSnapshotToExecutionPayload(
         applyRunEffortToExecutionPayload(
