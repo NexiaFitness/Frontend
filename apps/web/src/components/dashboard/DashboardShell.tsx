@@ -25,6 +25,8 @@ import { OrgPortalNavView } from "@/components/organization/OrgPortalNavView";
 import { showsCompanyPortalChrome } from "@/components/organization/orgPortalAccess";
 import { AppNavbar } from "@/components/ui/layout/navbar/AppNavbar";
 import { AthleteBottomNav } from "@/components/athlete/AthleteBottomNav";
+import { AthletePortalSyncNotice } from "@/components/athlete/execution/AthletePortalSyncNotice";
+import { useAthletePortalSessionSync } from "@/hooks/athlete/useAthletePortalSessionSync";
 import {
     PlatformMobileBottomNav,
     PlatformMobileHeader,
@@ -53,6 +55,7 @@ export const DashboardShell: React.FC = () => {
     const orgRole = useSelector(selectOrgRole);
     const isLg = useIsLgViewport();
     const isAthleteMobile = user?.role === USER_ROLES.ATHLETE && !isLg;
+    useAthletePortalSessionSync(user?.role === USER_ROLES.ATHLETE);
     const isPlatformMobile = user?.role === USER_ROLES.TRAINER && !isLg;
     const managesCompany =
         user?.role === USER_ROLES.TRAINER && (orgRole === "org_owner" || orgRole === "org_manager");
@@ -172,6 +175,7 @@ export const DashboardShell: React.FC = () => {
     return (
         <>
             {authOverlay}
+            {user?.role === USER_ROLES.ATHLETE ? <AthletePortalSyncNotice /> : null}
             <DashboardFrame {...resolveFrame()} />
         </>
     );

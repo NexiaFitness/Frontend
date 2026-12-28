@@ -128,9 +128,9 @@ export function useAthleteSessionRun({
     const [updateBlockExercise] = useUpdateSessionBlockExerciseMutation();
     const [updateSessionExercise] = useUpdateSessionExerciseMutation();
     const [updateSession] = useUpdateTrainingSessionMutation();
-    const postRunExecution = useAthleteDropPendingExecutionPoster(sessionId);
-    const postTimedResult = useAthleteDropPendingTimedPoster(sessionId);
-    const putExerciseNote = useAthleteDropPendingNotePoster(sessionId);
+    const postRunExecution = useAthleteDropPendingExecutionPoster();
+    const postTimedResult = useAthleteDropPendingTimedPoster();
+    const putExerciseNote = useAthleteDropPendingNotePoster();
 
     const adapter = useMemo(
         () => ({

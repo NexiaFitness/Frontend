@@ -217,6 +217,9 @@ export {
 } from "./athleteSessionFlush";
 export type { FinishOnlineSessionResult, FlushResult } from "./athleteSessionFlush";
 
+export { flushAllPendingAthleteSessions } from "./athleteSessionPortalFlush";
+export type { PortalFlushResult } from "./athleteSessionPortalFlush";
+
 export {
     AthletePendingSyncError,
     ATHLETE_PENDING_SYNC_MESSAGE,

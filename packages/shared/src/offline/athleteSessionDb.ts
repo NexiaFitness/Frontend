@@ -279,6 +279,18 @@ export async function clearSessionOfflineData(sessionId: number): Promise<void> 
     await clearSessionTechnique(sessionId);
 }
 
+/** Sesiones con cola o cierre pendiente, para drenar al arrancar el portal. */
+export async function listSessionIdsWithPendingWork(): Promise<number[]> {
+    if (!isIndexedDbAvailable()) return [];
+    const ids = new Set<number>();
+    for (const row of await getPendingLogs()) ids.add(row.sessionId);
+    for (const row of await getPendingExecutions()) ids.add(row.sessionId);
+    for (const row of await getPendingTimedResults()) ids.add(row.sessionId);
+    for (const row of await getPendingExerciseNotes()) ids.add(row.sessionId);
+    for (const row of await getPendingCompletes()) ids.add(row.sessionId);
+    return [...ids].sort((a, b) => a - b);
+}
+
 export async function countPendingForSession(sessionId: number): Promise<number> {
     const logs = await getPendingLogs(sessionId);
     const executions = await getPendingExecutions(sessionId);

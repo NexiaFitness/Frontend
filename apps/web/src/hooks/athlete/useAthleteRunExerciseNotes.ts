@@ -32,7 +32,7 @@ export function useAthleteRunExerciseNotes({
 }: UseAthleteRunExerciseNotesOptions) {
     const savedMap = useMemo(() => exerciseNotesMapFromProgress(progress), [progress]);
     const [draftBySlot, setDraftBySlot] = useState<Map<number, string>>(() => new Map());
-    const putNote = useAthleteDropPendingNotePoster(sessionId);
+    const putNote = useAthleteDropPendingNotePoster();
 
     useEffect(() => {
         setDraftBySlot((prev) => {

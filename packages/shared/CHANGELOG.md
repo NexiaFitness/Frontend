@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 14.0.3 — 2026-12-28
+
+### Added
+
+- `flushAllPendingAthleteSessions` y `listSessionIdsWithPendingWork`: el portal drena la cola de todas las sesiones al arrancar y al recuperar la red.
+
 ## 14.0.2 — 2026-12-28
 
 ### Fixed

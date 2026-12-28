@@ -85,10 +85,10 @@ export function useAthleteSessionLog({
         setOptimisticBlockStatus(new Map());
     }, [sessionId]);
 
-    const postExecution = useAthleteDropPendingExecutionPoster(sessionId);
-    const postTimedResult = useAthleteDropPendingTimedPoster(sessionId);
+    const postExecution = useAthleteDropPendingExecutionPoster();
+    const postTimedResult = useAthleteDropPendingTimedPoster();
     const [postNotPerformed] = usePostAthleteRunNotPerformedMutation();
-    const putExerciseNote = useAthleteDropPendingNotePoster(sessionId);
+    const putExerciseNote = useAthleteDropPendingNotePoster();
     const [updateSession] = useUpdateTrainingSessionMutation();
 
     const runSteps = useMemo(() => buildAthleteRunSteps(view), [view]);
