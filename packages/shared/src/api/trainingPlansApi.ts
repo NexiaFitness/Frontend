@@ -217,8 +217,7 @@ export const trainingPlansApi = baseApi.injectEndpoints({
                 url: `/training-plans/${id}`,
                 method: "DELETE",
             }),
-            invalidatesTags: (result, error, { id, clientId }) => [
-                { type: "TrainingPlan", id },
+            invalidatesTags: (result, error, { clientId }) => [
                 { type: "TrainingPlan", id: "LIST" },
                 ...(clientId ? [
                     { type: "Client" as const, id: `PLANS-${clientId}` },
