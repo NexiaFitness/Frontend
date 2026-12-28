@@ -4,6 +4,7 @@ import {
     MAX_PERIOD_BLOCK_QUALITIES,
     getQualitiesSumStatusMessage,
     getQualitiesSumStatusParts,
+    evenQualitySplit,
     validateCanAddQuality,
     validateQualitiesStepAdvance,
 } from "../periodBlockQualitiesValidation";
@@ -78,6 +79,18 @@ describe("getQualitiesSumStatusMessage", () => {
 
     it("avisa cuando la suma es menor que 100", () => {
         expect(getQualitiesSumStatusMessage(85)).toMatch(/exactamente 100/i);
+    });
+});
+
+describe("evenQualitySplit", () => {
+    it("deja el 100 % al añadir la tercera cualidad", () => {
+        const split = evenQualitySplit([
+            { physical_quality_id: 1, percentage: 50 },
+            { physical_quality_id: 2, percentage: 50 },
+            { physical_quality_id: 3, percentage: 0 },
+        ]);
+        expect(split.map((row) => row.percentage)).toEqual([34, 33, 33]);
+        expect(split.reduce((sum, row) => sum + row.percentage, 0)).toBe(100);
     });
 });
 

@@ -127,3 +127,17 @@ export function qualitiesSumBadgeClass(sum: number): string {
     if (sum === 100) return "bg-success/20 text-success";
     return "bg-destructive/20 text-destructive";
 }
+
+/** Reparte el 100 % a partes iguales para que añadir o quitar no deje la suma rota. */
+export function evenQualitySplit<T extends { percentage: number }>(
+    qualities: readonly T[],
+): T[] {
+    const count = qualities.length;
+    if (count === 0) return [];
+    const base = Math.floor(100 / count);
+    const remainder = 100 - base * count;
+    return qualities.map((quality, index) => ({
+        ...quality,
+        percentage: base + (index < remainder ? 1 : 0),
+    }));
+}

@@ -2,12 +2,13 @@
  * AssignTemplateModal.tsx — Modal para asignar plantilla a cliente
  *
  * PR6: end_date solo desde assign-preview (BE autoridad). Sin cálculo en TS.
+ * Pasa de 400 líneas porque reúne búsqueda de cliente, fecha, aviso del día y el preview.
  */
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { NexiaPremiumModal } from "@/components/ui/modals";
 import { Button } from "@/components/ui/buttons";
-import { Input, FormCombobox, FormField } from "@/components/ui/forms";
+import { Input, FormCombobox, FormField, DatePickerButton } from "@/components/ui/forms";
 import { PLATFORM_FORM_FOOTER_BTN } from "@/components/ui/forms/platformFormPresentation";
 import { PlanOverlapModal } from "@/components/trainingPlans/modals";
 
@@ -16,6 +17,7 @@ import { Alert, useToast } from "@/components/ui/feedback";
 import { useAssignTemplate } from "@nexia/shared/hooks/training/useAssignTemplate";
 import {
     findOverlappingTrainingPlanInstance,
+    getClientSessionsOnDate,
     getMutationErrorMessage,
     overlapModalDisplayFromInstance,
     parseAssignmentOverlapApiDetail,
@@ -30,7 +32,12 @@ import {
     TEMPLATE_ASSIGN_MODAL_COPY,
 } from "@nexia/shared";
 import { usePreviewTemplateProgramAssignMutation } from "@nexia/shared/api/templateProgramApi";
-import { useGetTrainerClientsQuery, useGetClientQuery } from "@nexia/shared/api/clientsApi";
+import {
+    useGetTrainerClientsQuery,
+    useGetClientQuery,
+    useGetClientTrainingSessionsQuery,
+} from "@nexia/shared/api/clientsApi";
+import { useGetStandaloneSessionsByClientQuery } from "@nexia/shared/api/standaloneSessionsApi";
 import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
 import type { TemplateAssignPreviewOut } from "@nexia/shared/types/templateProgram";
 import type { SelectOption } from "@/components/ui/forms";
@@ -65,10 +72,11 @@ export const AssignTemplateModal: React.FC<AssignTemplateModalProps> = ({
         fixedClientName ??
         (clientData ? `${clientData.nombre} ${clientData.apellidos}` : null);
 
-    const { data: clientsData } = useGetTrainerClientsQuery(
+    const [clientSearch, setClientSearch] = useState("");
+    const { data: clientsData, isLoading: clientsLoading } = useGetTrainerClientsQuery(
         {
             trainerId: trainerId!,
-            filters: {},
+            filters: clientSearch.trim() ? { search: clientSearch.trim() } : {},
             page: 1,
             per_page: 50,
         },
@@ -78,6 +86,8 @@ export const AssignTemplateModal: React.FC<AssignTemplateModalProps> = ({
     );
 
     const clients = clientsData?.items ?? [];
+    const clientsPending =
+        fixedClientId == null && (trainerId == null || clientsLoading);
     const { assignTemplate, isAssigning, isError, error } = useAssignTemplate();
     const [previewAssign, { isLoading: isPreviewLoading }] =
         usePreviewTemplateProgramAssignMutation();
@@ -120,6 +130,7 @@ export const AssignTemplateModal: React.FC<AssignTemplateModalProps> = ({
             setPreview(null);
             setPreviewError(null);
             setErrors({});
+            setClientSearch("");
         }
     }, [open, templateName, fixedClientId]);
 
@@ -294,6 +305,25 @@ export const AssignTemplateModal: React.FC<AssignTemplateModalProps> = ({
     const previewSessionsSkippedPast = formatSessionsSkippedPastMessage(
         preview?.sessions_skipped_past,
     );
+    const { data: clientSessions } = useGetClientTrainingSessionsQuery(
+        { clientId: resolvedClientId ?? 0, skip: 0, limit: 1000 },
+        { skip: !open || !resolvedClientId },
+    );
+    const { data: standaloneSessions } = useGetStandaloneSessionsByClientQuery(
+        { clientId: resolvedClientId ?? 0 },
+        { skip: !open || !resolvedClientId },
+    );
+    const sessionsOnStart = useMemo(
+        () =>
+            formData.start_date
+                ? getClientSessionsOnDate(
+                      clientSessions ?? [],
+                      standaloneSessions ?? [],
+                      formData.start_date,
+                  )
+                : [],
+        [clientSessions, standaloneSessions, formData.start_date],
+    );
 
     return (
         <>
@@ -348,10 +378,23 @@ export const AssignTemplateModal: React.FC<AssignTemplateModalProps> = ({
                     </Alert>
                 ) : null}
 
-                {clients.length === 0 && fixedClientId == null ? (
+                {clientsPending ? (
+                    <p className="text-sm text-muted-foreground">
+                        {TEMPLATE_ASSIGN_MODAL_COPY.clientsLoading}
+                    </p>
+                ) : null}
+
+                {!clientsPending &&
+                clients.length === 0 &&
+                !clientSearch.trim() &&
+                fixedClientId == null ? (
                     <Alert variant="warning">
                         No tienes clientes disponibles. Crea un cliente primero.
                     </Alert>
+                ) : null}
+
+                {sessionsOnStart.length > 0 ? (
+                    <Alert variant="warning">{TEMPLATE_ASSIGN_MODAL_COPY.dayHasSession}</Alert>
                 ) : null}
 
                 <div className="space-y-4">
@@ -366,6 +409,27 @@ export const AssignTemplateModal: React.FC<AssignTemplateModalProps> = ({
                         </div>
                     ) : (
                         <FormField label="Cliente" required variant={FORM_VARIANT}>
+                            <Input
+                                variant={FORM_VARIANT}
+                                type="search"
+                                placeholder={TEMPLATE_ASSIGN_MODAL_COPY.clientSearch}
+                                value={clientSearch}
+                                onChange={(e) => setClientSearch(e.target.value)}
+                                disabled={isAssigning}
+                                aria-label={TEMPLATE_ASSIGN_MODAL_COPY.clientSearch}
+                            />
+                            {clientsData?.has_more ? (
+                                <p className="text-xs text-muted-foreground">
+                                    {TEMPLATE_ASSIGN_MODAL_COPY.clientsMore}
+                                </p>
+                            ) : null}
+                            {!clientsLoading &&
+                            clientSearch.trim() &&
+                            clients.length === 0 ? (
+                                <p className="text-xs text-muted-foreground">
+                                    {TEMPLATE_ASSIGN_MODAL_COPY.clientsNone}
+                                </p>
+                            ) : null}
                             <FormCombobox
                                 size="sm"
                                 variant={FORM_VARIANT}
@@ -378,7 +442,7 @@ export const AssignTemplateModal: React.FC<AssignTemplateModalProps> = ({
                                         setErrors((prev) => ({ ...prev, client_id: "" }));
                                     }
                                 }}
-                                disabled={clients.length === 0 || isAssigning}
+                                disabled={clientsPending || clients.length === 0 || isAssigning}
                                 ariaLabel="Cliente"
                             />
                             {errors.client_id ? (
@@ -401,20 +465,23 @@ export const AssignTemplateModal: React.FC<AssignTemplateModalProps> = ({
                     </FormField>
 
                     <FormField label="Fecha de inicio" required variant={FORM_VARIANT}>
-                        <Input
-                            variant={FORM_VARIANT}
-                            type="date"
+                        <DatePickerButton
+                            variant="form"
+                            controlVariant={FORM_VARIANT}
+                            label="Elegir fecha"
                             value={formData.start_date}
-                            onChange={(e) => {
-                                setFormData((prev) => ({ ...prev, start_date: e.target.value }));
+                            min={today}
+                            disabled={isAssigning}
+                            onChange={(next) => {
+                                setFormData((prev) => ({ ...prev, start_date: next }));
                                 if (errors.start_date) {
                                     setErrors((prev) => ({ ...prev, start_date: "" }));
                                 }
                             }}
-                            error={errors.start_date}
-                            min={today}
-                            disabled={isAssigning}
                         />
+                        {errors.start_date ? (
+                            <p className="text-sm text-destructive">{errors.start_date}</p>
+                        ) : null}
                     </FormField>
 
                     <div>

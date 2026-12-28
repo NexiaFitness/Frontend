@@ -25,19 +25,19 @@ interface InlineNumberInputProps extends Omit<React.InputHTMLAttributes<HTMLInpu
 }
 
 const sizeStyles: Record<InlineNumberSize, string> = {
-    compact: "h-7 px-1.5 py-1 pr-3.5 text-[11px] rounded-md border border-border/60 bg-surface",
-    xs: "h-8 px-2 py-1.5 pr-4 text-xs rounded-md border border-border/60 bg-surface",
-    sm: "h-9 px-2 py-1.5 pr-5 text-sm rounded-md border border-input bg-background",
-    md: "h-10 px-2.5 py-2 pr-6 text-sm rounded-md border border-input bg-background sm:text-base",
+    compact: "h-7 max-sm:h-11 max-sm:pr-11 px-1.5 py-1 pr-3.5 text-[11px] rounded-md border border-border/60 bg-surface",
+    xs: "h-8 max-sm:h-11 max-sm:pr-11 px-2 py-1.5 pr-4 text-xs rounded-md border border-border/60 bg-surface",
+    sm: "h-9 max-sm:h-11 max-sm:pr-11 px-2 py-1.5 pr-5 text-sm rounded-md border border-input bg-background",
+    md: "h-10 max-sm:h-11 max-sm:pr-11 px-2.5 py-2 pr-6 text-sm rounded-md border border-input bg-background sm:text-base",
     lg: "h-12 px-3 py-2.5 pr-7 text-base rounded-md border border-input bg-background",
 };
 
 const btnSizeStyles: Record<InlineNumberSize, string> = {
-    compact: "w-3",
-    xs: "w-3.5",
-    sm: "w-4",
-    md: "w-4",
-    lg: "w-5",
+    compact: "w-3 max-sm:w-11",
+    xs: "w-3.5 max-sm:w-11",
+    sm: "w-4 max-sm:w-11",
+    md: "w-4 max-sm:w-11",
+    lg: "w-5 max-sm:w-11",
 };
 
 const iconSizeStyles: Record<InlineNumberSize, string> = {

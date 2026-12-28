@@ -258,7 +258,7 @@ export const PeriodizationCalendar: React.FC<Props> = ({
               onDayRightClick(dateISO);
             }
           }}
-          className={`relative aspect-[4/3] flex flex-col items-center justify-center text-xs font-medium transition-all hover:bg-surface-2 ${bgClass} ${textClass} ${roundClass} ${ringTodayClass} ${ringFocusedClass}`}
+          className={`relative aspect-[4/3] min-h-11 flex flex-col items-center justify-center text-xs font-medium transition-all hover:bg-surface-2 ${bgClass} ${textClass} ${roundClass} ${ringTodayClass} ${ringFocusedClass}`}
           aria-label={`${dayOfMonth}${isException ? " (descanso)" : ""}${showHabitualInBlockIcon ? ", día habitual de entreno" : ""}${trainingCount >= 1 ? `, ${formatClientCalendarDaySessionCountAria(trainingCount)}` : ""}`}
           aria-pressed={inSel}
         >

@@ -12,6 +12,7 @@ import type { PlanPeriodBlock, PeriodBlockQualityInput } from "@nexia/shared/typ
 import type { WeeklyStructureWeekCreate } from "@nexia/shared/types/weeklyStructure";
 import { isWeeklyStructureDirty } from "@nexia/shared";
 import { hasOverlap, isWithinPlanBounds } from "@nexia/shared/utils/periodBlockOverlap";
+import { evenQualitySplit } from "./periodBlockQualitiesValidation";
 import {
   canPersistBlock,
   canActivatePhase,
@@ -97,28 +98,25 @@ export function usePeriodBlockForm(
     });
   }, []);
 
-  const addQuality = useCallback(
-    (qualityId: number, initialPct = 50) => {
-      setForm((prev) => {
-        if (prev.qualities.some((q) => q.physical_quality_id === qualityId))
-          return prev;
-        return {
-          ...prev,
-          qualities: [
-            ...prev.qualities,
-            { physical_quality_id: qualityId, percentage: initialPct },
-          ],
-        };
-      });
-    },
-    []
-  );
+  const addQuality = useCallback((qualityId: number) => {
+    setForm((prev) => {
+      if (prev.qualities.some((q) => q.physical_quality_id === qualityId))
+        return prev;
+      return {
+        ...prev,
+        qualities: evenQualitySplit([
+          ...prev.qualities,
+          { physical_quality_id: qualityId, percentage: 0 },
+        ]),
+      };
+    });
+  }, []);
 
   const removeQuality = useCallback((qualityId: number) => {
     setForm((prev) => ({
       ...prev,
-      qualities: prev.qualities.filter(
-        (q) => q.physical_quality_id !== qualityId
+      qualities: evenQualitySplit(
+        prev.qualities.filter((q) => q.physical_quality_id !== qualityId),
       ),
     }));
   }, []);

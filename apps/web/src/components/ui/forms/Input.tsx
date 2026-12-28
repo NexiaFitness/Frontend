@@ -56,19 +56,19 @@ const passwordPadStyles: Record<InputSize, string> = {
 };
 
 const numberPadStyles: Record<InputSize, string> = {
-    compact: "pr-3",
-    xs: "pr-3.5",
-    sm: "pr-4",
-    md: "pr-5",
-    lg: "pr-6",
+    compact: "pr-3 max-sm:pr-11",
+    xs: "pr-3.5 max-sm:pr-11",
+    sm: "pr-4 max-sm:pr-11",
+    md: "pr-5 max-sm:pr-11",
+    lg: "pr-6 max-sm:pr-11",
 };
 
 const numberBtnSizeStyles: Record<InputSize, string> = {
-    compact: "w-3.5",
-    xs: "w-3.5",
-    sm: "w-4",
-    md: "w-5",
-    lg: "w-5",
+    compact: "w-3.5 max-sm:w-11",
+    xs: "w-3.5 max-sm:w-11",
+    sm: "w-4 max-sm:w-11",
+    md: "w-5 max-sm:w-11",
+    lg: "w-5 max-sm:w-11",
 };
 
 const numberIconSizeStyles: Record<InputSize, string> = {
@@ -142,7 +142,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                                 : size === "xs" || size === "compact"
                                   ? stateStyles.defaultXs
                                   : stateStyles.default,
-                            isNumberType && "nexia-no-native-spinners",
+                            isNumberType && "nexia-no-native-spinners max-sm:h-11 max-sm:min-h-11",
                             platformFormControlClass(variant),
                             (readOnly || disabled) &&
                                 platformFormReadonlyControlClass(variant),

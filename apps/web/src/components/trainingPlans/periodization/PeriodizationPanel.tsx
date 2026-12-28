@@ -217,8 +217,7 @@ export const PeriodizationPanel: React.FC<Props> = ({
                     {isEditing ? "Editando bloque" : "Constructor de bloque"}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                    Haz clic en una fecha del calendario para iniciar la selección del
-                    rango.
+                    Toca una fecha del calendario para empezar a elegir el rango.
                 </p>
             </div>
         );
@@ -239,7 +238,7 @@ export const PeriodizationPanel: React.FC<Props> = ({
                     </span>
                 </div>
                 <p className="text-[11px] text-primary animate-pulse">
-                    Haz clic en el día final para cerrar el rango
+                    Toca el día final para cerrar el rango
                 </p>
             </div>
         );

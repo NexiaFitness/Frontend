@@ -85,14 +85,14 @@ export function DetailRepsCell({ children }: { children: React.ReactNode }) {
 export function DetailEffortCell({ children }: { children: React.ReactNode }) {
     return (
         <td className={cn(DETAIL_EFFORT_COL_CLASS, "px-3 py-2 text-right align-middle")}>
-            <span className="text-xs font-medium text-muted-foreground">{children}</span>
+            <span className="text-xs font-medium text-muted-foreground break-words">{children}</span>
         </td>
     );
 }
 
 export function DetailRestCell({ children }: { children: React.ReactNode }) {
     return (
-        <td className={cn(DETAIL_REST_COL_CLASS, "px-3 py-2 text-right align-middle")}>
+        <td className={cn(DETAIL_REST_COL_CLASS, "px-2 py-2 text-right align-middle sm:px-3")}>
             <span className="text-xs font-medium text-muted-foreground">{children}</span>
         </td>
     );

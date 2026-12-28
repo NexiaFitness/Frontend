@@ -14,13 +14,13 @@
 export const DETAIL_ROUND_COL_CLASS = "w-12";
 
 /** Ancho fijo Reps / Tiempo — alineado en todos los tipos de serie. */
-export const DETAIL_REPS_COL_CLASS = "w-[108px]";
+export const DETAIL_REPS_COL_CLASS = "w-[4.75rem] sm:w-[108px]";
 
 /** Ancho fijo Esfuerzo — alineado en todos los tipos de serie. */
-export const DETAIL_EFFORT_COL_CLASS = "w-[108px]";
+export const DETAIL_EFFORT_COL_CLASS = "w-[5.5rem] sm:w-[108px]";
 
 /** Descanso reservado a la derecha de Esfuerzo (vacío si no aplica por fila). */
-export const DETAIL_REST_COL_CLASS = "w-[72px]";
+export const DETAIL_REST_COL_CLASS = "w-12 sm:w-[72px]";
 
 export const DETAIL_TABLE_CLASS = "w-full table-fixed text-xs";
 

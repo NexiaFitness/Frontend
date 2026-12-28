@@ -6,12 +6,10 @@
  */
 
 import React from "react";
-import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/ui/forms";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import {
     SESSION_PROGRAMMING_COPY,
-    SESSION_PROGRAMMING_FIELD_LABEL,
     SESSION_PROGRAMMING_NOTES_SECTION,
     SESSION_PROGRAMMING_SECTION_TITLE,
 } from "@/components/sessionProgramming/sessionProgrammingPresentation";
@@ -23,9 +21,8 @@ export const SessionNotesSection: React.FC<{
 }> = ({ id, value, onChange }) => (
     <section className={SESSION_PROGRAMMING_NOTES_SECTION}>
         <NexiaGlassAccentRim />
-        <h2 className={SESSION_PROGRAMMING_SECTION_TITLE}>{SESSION_PROGRAMMING_COPY.sectionNotes}</h2>
-        <label htmlFor={id} className={cn(SESSION_PROGRAMMING_FIELD_LABEL, "sr-only")}>
-            Notas de la Sesión
+        <label htmlFor={id} className={SESSION_PROGRAMMING_SECTION_TITLE}>
+            {SESSION_PROGRAMMING_COPY.sectionNotes}
         </label>
         <Textarea
             id={id}

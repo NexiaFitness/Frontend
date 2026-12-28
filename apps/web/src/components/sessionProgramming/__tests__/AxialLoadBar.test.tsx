@@ -27,7 +27,7 @@ describe("AxialLoadBar", () => {
         const status = screen.getByRole("status");
         expect(status).toHaveAttribute("aria-label", expect.stringMatching(/Carga axial Baja/i));
         expect(status.textContent).toContain("Baja");
-        expect(status.innerHTML).toContain("text-emerald-500");
+        expect(status.innerHTML).toContain("text-success");
     });
 
     it("Media — ámbar cuando ratio ≥ 0,75 y aún no excede umbral", () => {
@@ -35,7 +35,7 @@ describe("AxialLoadBar", () => {
         const status = screen.getByRole("status");
         expect(status).toHaveAttribute("aria-label", expect.stringMatching(/Carga axial Media/i));
         expect(status.textContent).toContain("Media");
-        expect(status.innerHTML).toContain("text-amber-500");
+        expect(status.innerHTML).toContain("text-warning");
     });
 
     it("Alta — rojo cuando exceeds_threshold", () => {

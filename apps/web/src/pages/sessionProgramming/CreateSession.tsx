@@ -558,7 +558,7 @@ export const CreateSession: React.FC<CreateSessionProps> = ({ clientIdProp, back
                     <div className={SESSION_PROGRAMMING_FOOTER_ACTIONS}>
                         <Button
                             type="button"
-                            variant="outline-destructive"
+                            variant="outline"
                             size="sm"
                             className={SESSION_PROGRAMMING_FOOTER_CANCEL}
                             onClick={handleGoBack}

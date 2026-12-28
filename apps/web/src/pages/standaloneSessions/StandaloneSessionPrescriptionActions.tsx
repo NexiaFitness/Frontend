@@ -18,7 +18,8 @@ import { Alert } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/buttons";
 import { SessionPrescriptionEditAction } from "@/components/sessionProgramming/SessionPrescriptionEditAction";
 import {
-    SESSION_PRESCRIPTION_LOCKED_BODY,
+    sessionPrescriptionLockBody,
+    sessionStatusIsClosed,
     SESSION_PRESCRIPTION_LOCKED_TITLE,
 } from "@/components/sessionProgramming/sessionPrescriptionLockPresentation";
 
@@ -52,7 +53,10 @@ export const StandaloneSessionPrescriptionActions: React.FC<
             <Alert
                 variant="info"
                 title={SESSION_PRESCRIPTION_LOCKED_TITLE}
-                description={SESSION_PRESCRIPTION_LOCKED_BODY}
+                description={sessionPrescriptionLockBody(
+                    hasAthleteRecords,
+                    sessionStatusIsClosed(session.status),
+                )}
             />
         );
     }

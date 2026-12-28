@@ -2,7 +2,7 @@
  * SessionValidationContent.tsx — Contenido de validación de sesión (presentación pura)
  *
  * Contexto:
- * - Extraído de SessionValidationPanel para reutilizar en drawer y en página de review.
+ * - Lo usan la revisión y el detalle de validación. El cajón antiguo ya no existe.
  * - No contiene lógica de fetching ni contenedor SidePanel.
  * - Renderiza las 4 secciones de validación: Patrones, Volumen, Carga axial, Seguridad.
  * - Solo los patrones se juzgan. El volumen es un dato: cuántas series poner lo decide el entrenador.

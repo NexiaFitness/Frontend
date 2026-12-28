@@ -7,6 +7,7 @@
 
 import { describe, it, expect } from "vitest";
 import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { render } from "@/test-utils/render";
 import { SessionValidationContent } from "../SessionValidationContent";
 import type { SessionValidationOut } from "@nexia/shared/types/sessionValidation";
@@ -169,6 +170,16 @@ describe("SessionValidationContent", () => {
         );
         expect(screen.getByText("No se han podido calcular las series del día")).toBeInTheDocument();
         expect(screen.queryByText("4/4")).not.toBeInTheDocument();
+    });
+
+    it("al expandir carga axial y seguridad enseña el umbral y los avisos", async () => {
+        const user = userEvent.setup();
+        render(<SessionValidationContent data={basePayload} isLoading={false} error={null} />);
+        await user.click(screen.getByRole("button", { name: /^Carga axial/i }));
+        expect(await screen.findByText("Dentro del umbral")).toBeInTheDocument();
+        expect(screen.getByText("40 / 100")).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: /Seguridad/i }));
+        expect(screen.getByText("Contraindicación rodilla")).toBeInTheDocument();
     });
 
     it("not_applicable muestra panel neutro, no alerta de error", () => {

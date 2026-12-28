@@ -18,7 +18,11 @@ import type {
 import { render } from "@/test-utils/render";
 import { server } from "@/test-utils/utils/msw";
 import { SessionPrescriptionEditAction } from "../SessionPrescriptionEditAction";
-import { SESSION_PRESCRIPTION_LOCKED_BODY } from "../sessionPrescriptionLockPresentation";
+import {
+    SESSION_PRESCRIPTION_CLOSED_BODY,
+    SESSION_PRESCRIPTION_LOCKED_BODY,
+    SESSION_PRESCRIPTION_RECORDED_BODY,
+} from "../sessionPrescriptionLockPresentation";
 
 const SESSION_ID = 1909;
 
@@ -156,7 +160,28 @@ describe("SessionPrescriptionEditAction", () => {
         serveSummary(constructorPlannedSummary({ has_athlete_records: true }));
         render(<SessionPrescriptionEditAction sessionId={SESSION_ID} session={plannedSession} />);
 
-        expect(await screen.findByText(SESSION_PRESCRIPTION_LOCKED_BODY)).toBeInTheDocument();
+        expect(await screen.findByText(SESSION_PRESCRIPTION_RECORDED_BODY)).toBeInTheDocument();
+        expect(screen.queryByText(SESSION_PRESCRIPTION_LOCKED_BODY)).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: /Editar sesión/ })).not.toBeInTheDocument();
+    });
+
+    it("una completada sin series no dice que el atleta registró trabajo", async () => {
+        serveSummary(
+            constructorPlannedSummary({
+                session_status: "completed",
+                has_executions: false,
+                has_athlete_records: false,
+            }),
+        );
+        render(
+            <SessionPrescriptionEditAction
+                sessionId={SESSION_ID}
+                session={{ ...plannedSession, status: "completed" }}
+            />,
+        );
+
+        expect(await screen.findByText(SESSION_PRESCRIPTION_CLOSED_BODY)).toBeInTheDocument();
+        expect(screen.queryByText(SESSION_PRESCRIPTION_LOCKED_BODY)).not.toBeInTheDocument();
+        expect(screen.queryByText(/aún no ha registrado series/i)).not.toBeInTheDocument();
     });
 });

@@ -89,7 +89,7 @@ export const EmomGroup: React.FC<EmomGroupProps> = ({ blockTitle, group }) => {
             paramsBar={paramsBar}
             hint={hintForKind(group.kind, group.rounds)}
         >
-            <div className="overflow-hidden rounded-md border border-border/50">
+            <div className="overflow-x-auto rounded-md border border-border/50">
                 <table className={DETAIL_TABLE_CLASS}>
                     <DetailTableColGroup />
                     <thead className={DETAIL_TABLE_HEAD_CLASS}>

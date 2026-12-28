@@ -119,7 +119,7 @@ export const DayCell: React.FC<Props> = ({
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-8 gap-1.5"
+                    className="h-8 min-h-touch gap-1.5 lg:min-h-0"
                     onClick={onOpenPopover}
                     aria-expanded={isPopoverOpen}
                 >

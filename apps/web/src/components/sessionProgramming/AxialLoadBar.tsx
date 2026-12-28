@@ -1,7 +1,7 @@
 /**
  * AxialLoadBar.tsx — Indicador compacto de carga axial (constructor de sesiones).
  *
- * Misma línea que el título «Constructor de Sesión», alineado a la derecha.
+ * Misma línea que el título «Constructor de sesión», alineado a la derecha.
  * Semaforo: Baja (verde) / Media (ámbar, cerca del umbral) / Alta (rojo, supera umbral).
  * Sin fracción visible; el dato viene del mismo validate-draft que el panel de volumen (actualización con debounce).
  */
@@ -29,8 +29,8 @@ export const AxialLoadBar: React.FC<AxialLoadBarProps> = ({ axialScore }) => {
     const dotAndLabelClass = exceeds_threshold
         ? "text-destructive"
         : isWarning
-          ? "text-amber-500"
-          : "text-emerald-500";
+          ? "text-warning"
+          : "text-success";
 
     const ariaDetail =
         exceeds_threshold

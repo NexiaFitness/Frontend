@@ -22,7 +22,8 @@ import { Alert, LoadingSpinner } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/buttons";
 import { ResourceQueryState } from "@/components/ui/feedback/ResourceQueryState";
 import {
-    SESSION_PRESCRIPTION_LOCKED_BODY,
+    sessionPrescriptionLockBody,
+    sessionStatusIsClosed,
     SESSION_PRESCRIPTION_LOCKED_PAGE_STACK,
     SESSION_PRESCRIPTION_LOCKED_TITLE,
 } from "@/components/sessionProgramming/sessionPrescriptionLockPresentation";
@@ -93,7 +94,10 @@ export const EditSessionRoute: React.FC = () => {
                 <Alert
                     variant="info"
                     title={SESSION_PRESCRIPTION_LOCKED_TITLE}
-                    description={SESSION_PRESCRIPTION_LOCKED_BODY}
+                    description={sessionPrescriptionLockBody(
+                        summary?.has_executions === true,
+                        sessionStatusIsClosed(session.status),
+                    )}
                 />
                 <Button
                     variant="outline-primary"

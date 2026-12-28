@@ -77,8 +77,8 @@ export const BlockCalendarRangeHint: React.FC<Props> = ({
                     </div>
                     <h4 className={PLANNING_CREATE_BLOCK_TITLE}>Selecciona un rango</h4>
                     <p className={PLANNING_CREATE_BLOCK_DESCRIPTION}>
-                        Haz clic en un día del calendario para iniciar la selección, luego
-                        en el día final para configurar el bloque de entrenamiento.
+                        Toca un día del calendario para empezar, y luego el día final
+                        para configurar el bloque.
                     </p>
 
                     <div className={PLANNING_CREATE_BLOCK_HINTS}>
@@ -112,7 +112,7 @@ export const BlockCalendarRangeHint: React.FC<Props> = ({
                     </div>
 
                     <p className={cn(PLANNING_CREATE_BLOCK_ACTIVE_HINT, "mt-auto pt-6")}>
-                        Haz clic en el día final para cerrar el rango. Puedes cambiar el inicio
+                        Toca el día final para cerrar el rango. Puedes cambiar el inicio
                         eligiendo otro día en el calendario.
                     </p>
                 </div>
@@ -167,7 +167,7 @@ export const BlockCalendarRangeHint: React.FC<Props> = ({
                     {onContinue ? (
                         <div className={PLANNING_CREATE_BLOCK_FOOTER_STACK}>
                             <p className={cn(PLANNING_CREATE_BLOCK_ACTIVE_HINT, "text-left")}>
-                                Haz clic en cualquier día del calendario para cambiar las fechas.
+                                Toca cualquier día del calendario para cambiar las fechas.
                             </p>
                             <div className="flex justify-end">
                                 <Button

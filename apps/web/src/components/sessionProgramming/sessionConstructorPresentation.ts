@@ -5,7 +5,7 @@
 
 import type { ConstructorRow } from "./constructorTypes";
 
-export const SESSION_CONSTRUCTOR_TITLE = "Constructor de Sesión";
+export const SESSION_CONSTRUCTOR_TITLE = "Constructor de sesión";
 
 export const SESSION_CONSTRUCTOR_EMPTY =
     "Selecciona un bloque de entrenamiento para comenzar a construir tu sesión.";

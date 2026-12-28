@@ -192,7 +192,7 @@ export const SingleSetGroup: React.FC<SingleSetGroupProps> = ({ blockTitle, grou
             hint={hintForKind(group.kind, group.rounds)}
         >
             <p className="mb-2 text-sm font-semibold text-foreground">{slot.exerciseName}</p>
-            <div className="overflow-hidden rounded-md border border-border/50">
+            <div className="overflow-x-auto rounded-md border border-border/50">
                 <table className={DETAIL_TABLE_CLASS}>
                     <DetailTableColGroup trailingColumnCount={trailingColumnCount} />
                     <thead className={DETAIL_TABLE_HEAD_CLASS}>

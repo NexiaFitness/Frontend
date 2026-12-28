@@ -11,7 +11,7 @@ import {
 
 describe("sessionConstructorPresentation (B-20)", () => {
     it("usa Sesión con tilde en título y vacío", () => {
-        expect(SESSION_CONSTRUCTOR_TITLE).toBe("Constructor de Sesión");
+        expect(SESSION_CONSTRUCTOR_TITLE).toBe("Constructor de sesión");
         expect(SESSION_CONSTRUCTOR_EMPTY).toContain("tu sesión");
         expect(SESSION_CONSTRUCTOR_TITLE).not.toMatch(/Sesion\b/);
         expect(SESSION_CONSTRUCTOR_EMPTY).not.toMatch(/\bsesion\b/);

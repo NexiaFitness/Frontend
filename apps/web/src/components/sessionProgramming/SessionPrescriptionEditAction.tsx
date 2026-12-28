@@ -19,7 +19,8 @@ import { isSessionPrescriptionLocked } from "@nexia/shared";
 import { useGetSessionExecutionSummaryQuery } from "@nexia/shared/api/trainingSessionsApi";
 import { Button, type ButtonVariant } from "@/components/ui/buttons";
 import {
-    SESSION_PRESCRIPTION_LOCKED_BODY,
+    sessionPrescriptionLockBody,
+    sessionStatusIsClosed,
     SESSION_PRESCRIPTION_LOCKED_FOOTER_CLASS,
 } from "./sessionPrescriptionLockPresentation";
 
@@ -69,13 +70,8 @@ export const SessionPrescriptionEditAction: React.FC<
         actual_intensity: session.actual_intensity,
     };
 
-    const lockedWithoutSummary = isSessionPrescriptionLocked({
-        ...sessionFields,
-        hasAthleteRecords: hasAthleteRecords === true,
-    });
-
-    const needsSummaryGate =
-        !skipExecutionSummary && sessionId > 0 && !lockedWithoutSummary;
+    const needsSummary =
+        !skipExecutionSummary && sessionId > 0 && summary === undefined && !isError;
 
     const locked = isSessionPrescriptionLocked({
         ...sessionFields,
@@ -83,14 +79,17 @@ export const SessionPrescriptionEditAction: React.FC<
             hasAthleteRecords === true || summary?.has_athlete_records === true,
     });
 
-    if (needsSummaryGate && summary === undefined && !isError) {
+    if (needsSummary) {
         return null;
     }
 
     if (locked) {
         return (
             <p className={SESSION_PRESCRIPTION_LOCKED_FOOTER_CLASS} role="status">
-                {SESSION_PRESCRIPTION_LOCKED_BODY}
+                {sessionPrescriptionLockBody(
+                    summary?.has_executions === true,
+                    sessionStatusIsClosed(session.status),
+                )}
             </p>
         );
     }
