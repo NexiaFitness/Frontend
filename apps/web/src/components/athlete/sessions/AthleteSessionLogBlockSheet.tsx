@@ -23,6 +23,7 @@ import {
     applyLogSetWeightChange,
     type AthleteSessionLogBlockDraft,
     type AthleteSessionLogBlockModel,
+    type AthleteSessionLogBlockSaveTouch,
 } from "@nexia/shared/utils/athlete/athleteSessionLogUtils";
 import { useRef, useCallback, useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -49,7 +50,7 @@ export interface AthleteSessionLogBlockSheetProps {
     onRetryProgress?: () => void;
     onDraftChange: (draft: AthleteSessionLogBlockDraft) => void;
     onClose: () => void;
-    onSave: () => void;
+    onSave: (touch: AthleteSessionLogBlockSaveTouch) => void;
     onMarkNotPerformed: () => void;
     isSaving: boolean;
     errorMessage: string | null;
@@ -72,9 +73,28 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
 }) => {
     /** F5: series cuyo peso tocó el atleta en este bloque (no se autorrellenan). */
     const touchedWeightStepKeysRef = useRef<Set<string>>(new Set());
+    const touchedEffortStepKeysRef = useRef<Set<string>>(new Set());
+    const timedEffortTouchedRef = useRef(false);
     useEffect(() => {
         touchedWeightStepKeysRef.current = new Set();
+        touchedEffortStepKeysRef.current = new Set();
+        timedEffortTouchedRef.current = false;
     }, [block?.sessionBlockId]);
+
+    const markEffortTouched = useCallback((stepKey: string) => {
+        touchedEffortStepKeysRef.current.add(stepKey);
+    }, []);
+
+    const markTimedEffortTouched = useCallback(() => {
+        timedEffortTouchedRef.current = true;
+    }, []);
+
+    const handleSave = useCallback(() => {
+        onSave({
+            effortTouchedStepKeys: touchedEffortStepKeysRef.current,
+            timedEffortTouched: timedEffortTouchedRef.current,
+        });
+    }, [onSave]);
 
     const title = block?.blockTypeName ?? "Registrar bloque";
 
@@ -177,7 +197,7 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                     <Button
                         variant="primary"
                         className={ATHLETE_PRIMARY_CTA}
-                        onClick={() => void onSave()}
+                        onClick={() => void handleSave()}
                         isLoading={isSaving}
                         disabled={isSaving || !draft}
                     >
@@ -280,7 +300,8 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                     plannedLabel={step.plannedLabel}
                                     prescribedEffortCharacter={step.prescribedEffortCharacter}
                                     rpe={row.effortValue ?? null}
-                                    onRpeChange={(effortValue) =>
+                                    onRpeChange={(effortValue) => {
+                                        markEffortTouched(row.stepKey);
                                         onDraftChange({
                                             ...draft,
                                             singleSets: draft.singleSets.map((s) =>
@@ -288,8 +309,8 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                                     ? { ...s, effortValue }
                                                     : s
                                             ),
-                                        })
-                                    }
+                                        });
+                                    }}
                                 />
                             ) : (
                                 <p className="text-xs text-muted-foreground">Marcado como no realizado.</p>
@@ -333,7 +354,10 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                 <AthleteMultiSlotLogger
                                     slots={step.slots}
                                     slotLogs={slotLogs}
-                                    onSlotChange={(slotKey, patch) =>
+                                    onSlotChange={(slotKey, patch) => {
+                                        if ("effortValue" in patch) {
+                                            markEffortTouched(slotKey);
+                                        }
                                         onDraftChange({
                                             ...draft,
                                             groupRounds: draft.groupRounds.map((r) =>
@@ -350,8 +374,8 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                                       }
                                                     : r
                                             ),
-                                        })
-                                    }
+                                        });
+                                    }}
                                 />
                             ) : (
                                 <p className="text-xs text-muted-foreground">Ronda no realizada.</p>
@@ -394,7 +418,10 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                 <AthleteDropsetBatchLogger
                                     slots={step.slots}
                                     slotLogs={round.slotLogs as Record<string, SlotLogValues>}
-                                    onSlotChange={(slotKey, patch) =>
+                                    onSlotChange={(slotKey, patch) => {
+                                        if ("effortValue" in patch) {
+                                            markEffortTouched(slotKey);
+                                        }
                                         onDraftChange({
                                             ...draft,
                                             dropsetRounds: draft.dropsetRounds.map((r) =>
@@ -411,8 +438,8 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                                       }
                                                     : r
                                             ),
-                                        })
-                                    }
+                                        });
+                                    }}
                                 />
                             ) : (
                                 <p className="text-xs text-muted-foreground">Ronda no realizada.</p>
@@ -457,12 +484,13 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                     }
                                     surface="timed_block"
                                     value={draft.timed.roundRpe}
-                                    onChange={(value) =>
+                                    onChange={(value) => {
+                                        markTimedEffortTouched();
                                         onDraftChange({
                                             ...draft,
                                             timed: { ...draft.timed!, roundRpe: value },
-                                        })
-                                    }
+                                        });
+                                    }}
                                 />
                             </>
                         ) : null}
@@ -495,12 +523,13 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                         .character
                                 }
                                 roundRpe={draft.timed.roundRpe}
-                                onRoundRpeChange={(value) =>
+                                onRoundRpeChange={(value) => {
+                                    markTimedEffortTouched();
                                     onDraftChange({
                                         ...draft,
                                         timed: { ...draft.timed!, roundRpe: value },
-                                    })
-                                }
+                                    });
+                                }}
                             />
                         ) : null}
                         {draft.timed.groupKind === "for_time" ? (
@@ -522,12 +551,13 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                         ).character
                                     }
                                     roundRpe={draft.timed.roundRpe}
-                                    onRoundRpeChange={(value) =>
+                                    onRoundRpeChange={(value) => {
+                                        markTimedEffortTouched();
                                         onDraftChange({
                                             ...draft,
                                             timed: { ...draft.timed!, roundRpe: value },
-                                        })
-                                    }
+                                        });
+                                    }}
                                 />
                             </>
                         ) : null}

@@ -31,8 +31,9 @@ export function resolvePerformedOnForAthleteRegistration(args: {
     if (!args.sessionDate) {
         return undefined;
     }
-    if (isFutureSessionDate(args.sessionDate, args.deviceToday)) {
-        return toLocalDateKey(args.deviceToday);
+    const deviceToday = args.deviceToday ?? new Date();
+    if (isFutureSessionDate(args.sessionDate, deviceToday)) {
+        return toLocalDateKey(deviceToday);
     }
     return undefined;
 }

@@ -23,6 +23,11 @@ import {
     formatLoggedEffortLine,
 } from "./athleteRunEffortFields";
 import {
+    applyResolvedEffortToExecutionPayload,
+    resolveEffortForUpsert,
+    type LoggedEffortSnapshot,
+} from "./athleteRunProgressEffort";
+import {
     parsePrescribedEffortFromPlannedLabel,
     prescribedRirForReferenceQuery,
     prescribedRpeForReferenceQuery,
@@ -152,6 +157,12 @@ export function buildAthleteRunReferenceQueryFromSlot(
     return buildAthleteRunReferenceQuery(sessionId, buildSlotFlatExercise(runStep, slot));
 }
 
+export interface AthleteRunExecutionEffortUpsert {
+    touched: boolean;
+    uiValue: number | null;
+    preserved: LoggedEffortSnapshot;
+}
+
 export function buildAthleteRunExecutionPayloadFromSlot(
     sessionId: number,
     runStep: AthleteRunStep,
@@ -164,14 +175,16 @@ export function buildAthleteRunExecutionPayloadFromSlot(
         durationSeconds?: number;
     },
     suggestion?: AthleteRunSuggestion | null,
-    performedOn?: string | null
+    performedOn?: string | null,
+    effortUpsert?: AthleteRunExecutionEffortUpsert
 ): AthleteRunExecutionCreate {
     return buildAthleteRunExecutionPayload(
         sessionId,
         buildSlotFlatExercise(runStep, slot),
         values,
         suggestion,
-        performedOn
+        performedOn,
+        effortUpsert
     );
 }
 
@@ -212,7 +225,8 @@ export function buildAthleteRunExecutionPayload(
         durationSeconds?: number;
     },
     suggestion?: AthleteRunSuggestion | null,
-    performedOn?: string | null
+    performedOn?: string | null,
+    effortUpsert?: AthleteRunExecutionEffortUpsert
 ): AthleteRunExecutionCreate {
     const inputMode: AthleteRunInputMode = exercise.inputMode ?? "weight_reps";
     const resolved = resolveExecutionFieldsForInputMode(inputMode, {
@@ -240,16 +254,25 @@ export function buildAthleteRunExecutionPayload(
         source: "run_live",
         ...(performedOn ? { performed_on: performedOn } : {}),
     };
-    return attachSuggestionSnapshotToExecutionPayload(
-        applyRunEffortToExecutionPayload(
-            payload,
-            effortFromFlatExercise(
-                exercise,
-                values.effortValue ?? values.rpe ?? null
-            )
-        ),
-        suggestion
-    );
+    const withEffort = effortUpsert
+        ? applyResolvedEffortToExecutionPayload(
+              payload,
+              resolveEffortForUpsert({
+                  touched: effortUpsert.touched,
+                  uiValue: effortUpsert.uiValue,
+                  preserved: effortUpsert.preserved,
+                  exercise,
+                  surface: "set",
+              })
+          )
+        : applyRunEffortToExecutionPayload(
+              payload,
+              effortFromFlatExercise(
+                  exercise,
+                  values.effortValue ?? values.rpe ?? null
+              )
+          );
+    return attachSuggestionSnapshotToExecutionPayload(withEffort, suggestion);
 }
 
 /** Defaults al entrar en logging_rest (P-SIMPLE §10 — autofill silencioso, sin chips). */

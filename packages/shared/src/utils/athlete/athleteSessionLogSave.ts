@@ -30,7 +30,9 @@ import {
 import {
     buildAthleteRunExecutionPayload,
     buildAthleteRunExecutionPayloadFromSlot,
+    type AthleteRunExecutionEffortUpsert,
 } from "./runReferenceUtils";
+import type { LoggedEffortSnapshot } from "./athleteRunProgressEffort";
 import {
     buildAmrapTimedResultPayload,
     buildEmomTimedResultPayload,
@@ -68,6 +70,30 @@ export interface BlockSavePayloads {
     timed: AthleteRunTimedResultCreate | null;
     exerciseNotes: AthleteExerciseNoteUpsert[];
     notPerformedSteps: AthleteRunNotPerformedCreate[];
+}
+
+export interface AthleteSessionLogBlockSaveTouch {
+    effortTouchedStepKeys: ReadonlySet<string>;
+    timedEffortTouched: boolean;
+}
+
+export interface BuildBlockSavePayloadsOptions {
+    touch?: AthleteSessionLogBlockSaveTouch;
+}
+
+const EMPTY_LOGGED_EFFORT: LoggedEffortSnapshot = { scale: null, value: null };
+
+function effortUpsertForStep(
+    stepKey: string,
+    uiValue: number | null,
+    preserved: LoggedEffortSnapshot | undefined,
+    touch?: AthleteSessionLogBlockSaveTouch
+): AthleteRunExecutionEffortUpsert {
+    return {
+        touched: touch?.effortTouchedStepKeys.has(stepKey) ?? false,
+        uiValue,
+        preserved: preserved ?? EMPTY_LOGGED_EFFORT,
+    };
 }
 
 export function buildAthleteRunNotPerformedStepPayload(
@@ -110,8 +136,10 @@ export function buildAthleteRunNotPerformedStepPayload(
 export function buildBlockSavePayloads(
     sessionId: number,
     block: AthleteSessionLogBlockModel,
-    draft: AthleteSessionLogBlockDraft
+    draft: AthleteSessionLogBlockDraft,
+    options?: BuildBlockSavePayloadsOptions
 ): BlockSavePayloads {
+    const touch = options?.touch;
     const executions: AthleteRunExecutionCreate[] = [];
     const notPerformedSteps: AthleteRunNotPerformedCreate[] = [];
 
@@ -141,12 +169,24 @@ export function buildBlockSavePayloads(
         // Lo guardado es lo visible (D-LOG-TOUCH-01): el borrador ya parte de la
         // prescripción o del guardado; un 0 tecleado nunca se sustituye (F3).
         executions.push(
-            buildAthleteRunExecutionPayload(sessionId, flat, {
-                weight: setDraft.weight,
-                reps: setDraft.reps,
-                effortValue: setDraft.effortValue ?? null,
-                durationSeconds: setDraft.reps,
-            })
+            buildAthleteRunExecutionPayload(
+                sessionId,
+                flat,
+                {
+                    weight: setDraft.weight,
+                    reps: setDraft.reps,
+                    effortValue: setDraft.effortValue ?? null,
+                    durationSeconds: setDraft.reps,
+                },
+                null,
+                undefined,
+                effortUpsertForStep(
+                    setDraft.stepKey,
+                    setDraft.effortValue ?? null,
+                    setDraft.preservedEffort,
+                    touch
+                )
+            )
         );
     }
 
@@ -159,12 +199,25 @@ export function buildBlockSavePayloads(
             const log = round.slotLogs[slot.stepKey];
             if (!log) continue;
             executions.push(
-                buildAthleteRunExecutionPayloadFromSlot(sessionId, step, slot, {
-                    weight: log.weight,
-                    reps: log.reps,
-                    effortValue: log.effortValue ?? null,
-                    durationSeconds: log.durationSeconds ?? log.reps,
-                })
+                buildAthleteRunExecutionPayloadFromSlot(
+                    sessionId,
+                    step,
+                    slot,
+                    {
+                        weight: log.weight,
+                        reps: log.reps,
+                        effortValue: log.effortValue ?? null,
+                        durationSeconds: log.durationSeconds ?? log.reps,
+                    },
+                    null,
+                    undefined,
+                    effortUpsertForStep(
+                        slot.stepKey,
+                        log.effortValue ?? null,
+                        log.preservedEffort,
+                        touch
+                    )
+                )
             );
         }
     };
@@ -181,6 +234,13 @@ export function buildBlockSavePayloads(
     let timed: AthleteRunTimedResultCreate | null = null;
     if (draft.timed) {
         const step = block.steps.find((s) => s.stepKey === draft.timed?.stepKey);
+        const timedEffortUpsert = draft.timed
+            ? {
+                  touched: touch?.timedEffortTouched ?? false,
+                  uiValue: draft.timed.roundRpe,
+                  preserved: draft.timed.preservedEffort ?? EMPTY_LOGGED_EFFORT,
+              }
+            : undefined;
         if (draft.timed.skipped) {
             markNotPerformed(draft.timed.stepKey);
         } else if (step) {
@@ -193,6 +253,7 @@ export function buildBlockSavePayloads(
                     slots,
                     partialReps: draft.timed.amrapPartialReps,
                     blockEffortValue: draft.timed.roundRpe,
+                    blockEffortUpsert: timedEffortUpsert,
                 });
 
                 const amrapPlans = buildAmrapSavePayloads({
@@ -238,6 +299,7 @@ export function buildBlockSavePayloads(
                     failedCount,
                     athleteNote: draft.timed.emomAthleteNote,
                     blockEffortValue: draft.timed.roundRpe,
+                    blockEffortUpsert: timedEffortUpsert,
                 });
 
                 const emomPlans = buildEmomSavePayloads({
@@ -270,6 +332,7 @@ export function buildBlockSavePayloads(
                     totalSeconds: draft.timed.forTimeTotalSeconds,
                     cumulativeSplits: [],
                     blockEffortValue: draft.timed.roundRpe,
+                    blockEffortUpsert: timedEffortUpsert,
                 });
 
                 if (forTimeRounds.length > 0 && draft.timed.forTimeTotalSeconds > 0) {

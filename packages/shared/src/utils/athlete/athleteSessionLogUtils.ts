@@ -28,13 +28,18 @@ import {
     amrapPartialRepsFromDetail,
     amrapPartialTotalFromDetail,
 } from "../../types/timedBlockResultDetail";
-import { readLoggedEffortValue } from "./athleteRunProgressEffort";
+import {
+    readLoggedEffortSnapshot,
+    type LoggedEffortSnapshot,
+} from "./athleteRunProgressEffort";
 
 export interface AthleteSessionLogSlotValues {
     weight: number | null;
     reps: number;
     durationSeconds?: number;
     effortValue?: number | null;
+    /** Esfuerzo tal como vino del servidor (escala incluida). */
+    preservedEffort?: LoggedEffortSnapshot;
 }
 
 export interface AthleteSessionLogBlockModel {
@@ -55,6 +60,7 @@ export interface AthleteSessionLogSetDraft {
     weight: number | null;
     reps: number;
     effortValue?: number | null;
+    preservedEffort?: LoggedEffortSnapshot;
     skipped: boolean;
 }
 
@@ -72,6 +78,7 @@ export interface AthleteSessionLogTimedDraft {
     emomAsPlanned: boolean | null;
     emomAthleteNote: string;
     roundRpe: number | null;
+    preservedEffort?: LoggedEffortSnapshot;
     forTimeTotalSeconds: number;
     skipped: boolean;
 }
@@ -239,11 +246,13 @@ export function isSessionLogReadyToComplete(progress?: AthleteRunProgress | null
 }
 
 function defaultSetDraft(step: AthleteRunStep, saved?: AthleteRunProgressStep): AthleteSessionLogSetDraft {
+    const preservedEffort = readLoggedEffortSnapshot(saved);
     return {
         stepKey: step.stepKey,
         weight: resolveLogDraftSetWeight(step, saved),
         reps: saved?.reps ?? step.defaultReps ?? 8,
-        effortValue: readLoggedEffortValue(saved),
+        effortValue: preservedEffort.value,
+        preservedEffort,
         skipped: saved?.status === "not_performed",
     };
 }
@@ -256,11 +265,13 @@ function defaultRoundDraft(
     const slotLogs: Record<string, AthleteSessionLogSlotValues> = {};
     for (const slot of step.slots ?? []) {
         const slotSaved = progressByKey?.get(slot.stepKey);
+        const preservedEffort = readLoggedEffortSnapshot(slotSaved);
         slotLogs[slot.stepKey] = {
             weight: slotSaved?.weight_kg ?? resolveInitialSlotWeight(slot.defaultWeight),
             reps: slotSaved?.reps ?? slot.defaultReps,
             durationSeconds: slotSaved?.duration_seconds ?? slot.defaultReps,
-            effortValue: readLoggedEffortValue(slotSaved),
+            effortValue: preservedEffort.value,
+            preservedEffort,
         };
     }
     return {
@@ -284,6 +295,7 @@ function defaultTimedDraft(
     const slotKeys = (step.slots ?? []).map((slot) => slot.stepKey);
     const amrapPartialReps = amrapPartialRepsFromDetail(saved?.detail, slotKeys);
 
+    const preservedEffort = readLoggedEffortSnapshot(saved);
     return {
         stepKey: step.stepKey,
         groupKind: step.groupKind ?? "amrap",
@@ -291,7 +303,8 @@ function defaultTimedDraft(
         amrapPartialReps,
         emomAsPlanned,
         emomAthleteNote,
-        roundRpe: readLoggedEffortValue(saved),
+        roundRpe: preservedEffort.value,
+        preservedEffort,
         forTimeTotalSeconds: saved?.total_seconds ?? 0,
         skipped: saved?.status === "not_performed",
     };
@@ -382,6 +395,11 @@ export function buildInitialBlockDraft(
         exerciseNotes,
     };
 }
+
+export type {
+    AthleteSessionLogBlockSaveTouch,
+    BuildBlockSavePayloadsOptions,
+} from "./athleteSessionLogSave";
 
 export {
     buildAthleteRunNotPerformedStepPayload,

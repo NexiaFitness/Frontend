@@ -6,7 +6,7 @@
  * @since v8.3.0
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AthleteRunBlockStatus } from "@nexia/shared/types/athleteRunProgress";
 import {
     useGetAthleteRunProgressQuery,
@@ -34,7 +34,9 @@ import {
     validateBlockDraft,
     type AthleteSessionLogBlockDraft,
     type AthleteSessionLogBlockModel,
+    type AthleteSessionLogBlockSaveTouch,
 } from "@nexia/shared/utils/athlete/athleteSessionLogUtils";
+import { consumeRegistrationPerformedOnForPost } from "@nexia/shared/utils/athlete/athleteSessionPerformedOn";
 import { flattenRunStepsToFlatExercises, buildAthleteRunSteps } from "@nexia/shared/utils/athlete/buildAthleteRunSteps";
 import {
     resolveAthleteSessionRegistrationEditable,
@@ -47,7 +49,16 @@ export interface UseAthleteSessionLogOptions {
     view: SessionStructureView;
     sessionName: string;
     sessionDate?: string | null;
+    sessionPerformedOn?: string | null;
     enabled?: boolean;
+}
+
+function withRegistrationPerformedOn<T extends { performed_on?: string | null }>(
+    payload: T,
+    getPerformedOn: () => string | undefined
+): T {
+    const performedOn = getPerformedOn();
+    return performedOn ? { ...payload, performed_on: performedOn } : payload;
 }
 
 export function useAthleteSessionLog({
@@ -55,8 +66,10 @@ export function useAthleteSessionLog({
     view,
     sessionName,
     sessionDate = null,
+    sessionPerformedOn = null,
     enabled = true,
 }: UseAthleteSessionLogOptions) {
+    const performedOnFrozenRef = useRef<string | undefined>(undefined);
     const { clientId } = useAthleteContext();
     const [logMode, setLogMode] = useState(false);
     const [activeBlockId, setActiveBlockId] = useState<number | null>(null);
@@ -83,7 +96,18 @@ export function useAthleteSessionLog({
         setBlockDraft(null);
         setSaveError(null);
         setOptimisticBlockStatus(new Map());
+        performedOnFrozenRef.current = undefined;
     }, [sessionId]);
+
+    const getPerformedOnForPost = useCallback(
+        () =>
+            consumeRegistrationPerformedOnForPost({
+                frozenRef: performedOnFrozenRef,
+                sessionDate,
+                sessionPerformedOn,
+            }),
+        [sessionDate, sessionPerformedOn]
+    );
 
     const postExecution = useAthleteDropPendingExecutionPoster();
     const postTimedResult = useAthleteDropPendingTimedPoster();
@@ -278,7 +302,7 @@ export function useAthleteSessionLog({
         }
     }, [registrationEditable]);
 
-    const saveActiveBlock = useCallback(async () => {
+    const saveActiveBlock = useCallback(async (touch?: AthleteSessionLogBlockSaveTouch) => {
         if (!activeBlock) return;
         if (isProgressLoading || !progress) {
             setSaveError("Espera a que cargue tu registro guardado antes de guardar.");
@@ -301,7 +325,7 @@ export function useAthleteSessionLog({
         setSaveError(null);
         try {
             const { executions, timed, exerciseNotes, notPerformedSteps } =
-                buildBlockSavePayloads(sessionId, activeBlock, blockDraft);
+                buildBlockSavePayloads(sessionId, activeBlock, blockDraft, { touch });
 
             const needsNotPerformedOnline =
                 notPerformedSteps.length > 0 ||
@@ -315,10 +339,14 @@ export function useAthleteSessionLog({
             }
 
             for (const payload of executions) {
+                const body = withRegistrationPerformedOn(
+                    payload,
+                    getPerformedOnForPost
+                ) as AthleteRunExecutionCreate;
                 if (isOnline) {
-                    await postExecution(payload).unwrap();
+                    await postExecution(body).unwrap();
                 } else {
-                    await logExecution(payload);
+                    await logExecution(body);
                 }
             }
 
@@ -335,10 +363,14 @@ export function useAthleteSessionLog({
             }
 
             if (timed) {
+                const timedBody = withRegistrationPerformedOn(
+                    timed,
+                    getPerformedOnForPost
+                ) as AthleteRunTimedResultCreate;
                 if (isOnline) {
-                    await postTimedResult(timed).unwrap();
+                    await postTimedResult(timedBody).unwrap();
                 } else {
-                    await logTimedResult(timed);
+                    await logTimedResult(timedBody);
                 }
             }
 
@@ -404,6 +436,7 @@ export function useAthleteSessionLog({
         progress,
         registrationEditable,
         sessionId,
+        getPerformedOnForPost,
     ]);
 
     const markBlockNotPerformed = useCallback(async () => {

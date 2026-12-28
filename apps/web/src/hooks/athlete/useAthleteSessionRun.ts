@@ -712,6 +712,7 @@ export function useAthleteSessionRun({
                             slots: currentRunStep.slots,
                             partialReps: amrapPartialReps,
                             blockEffortValue: roundRpe,
+                            performedOn: getPerformedOnForPost(),
                         })
                     ).unwrap();
                 } else {
@@ -723,6 +724,7 @@ export function useAthleteSessionRun({
                             slots: currentRunStep.slots,
                             partialReps: amrapPartialReps,
                             blockEffortValue: roundRpe,
+                            performedOn: getPerformedOnForPost(),
                         })
                     );
                 }
@@ -792,6 +794,7 @@ export function useAthleteSessionRun({
                             totalSeconds,
                             cumulativeSplits: [],
                             blockEffortValue: roundRpe,
+                            performedOn: getPerformedOnForPost(),
                         })
                     ).unwrap();
                 } else {
@@ -802,6 +805,7 @@ export function useAthleteSessionRun({
                             totalSeconds,
                             cumulativeSplits: [],
                             blockEffortValue: roundRpe,
+                            performedOn: getPerformedOnForPost(),
                         })
                     );
                 }
@@ -1111,6 +1115,7 @@ export function useAthleteSessionRun({
         completedStepKeysRef,
         setSavedStepKeys,
         setSaving,
+        getPerformedOnForPost,
     });
     saveEmomBlockRef.current = emomPhase.saveEmomBlock;
 

@@ -128,6 +128,7 @@ export const AthleteSessionPreviewPage: React.FC = () => {
         view,
         sessionName: session?.session_name ?? "Sesión",
         sessionDate: session?.session_date ?? null,
+        sessionPerformedOn: session?.performed_on ?? null,
         enabled: shouldFetchAthleteSessionLogProgress(
             sessionId,
             session?.status,
@@ -520,7 +521,7 @@ export const AthleteSessionPreviewPage: React.FC = () => {
                 onRetryProgress={() => void sessionLog.refetchProgress()}
                 onDraftChange={sessionLog.setBlockDraft}
                 onClose={sessionLog.closeBlock}
-                onSave={() => void sessionLog.saveActiveBlock()}
+                onSave={(touch) => void sessionLog.saveActiveBlock(touch)}
                 onMarkNotPerformed={() => void sessionLog.markBlockNotPerformed()}
                 isSaving={sessionLog.isSavingBlock}
                 errorMessage={sessionLog.saveError}

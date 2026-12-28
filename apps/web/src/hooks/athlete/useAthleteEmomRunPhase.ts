@@ -79,6 +79,7 @@ export interface UseAthleteEmomRunPhaseOptions {
     completedStepKeysRef: MutableRefObject<Set<string>>;
     setSavedStepKeys: (keys: ReadonlySet<string>) => void;
     setSaving: (value: boolean) => void;
+    getPerformedOnForPost: () => string | undefined;
 }
 
 export function useAthleteEmomRunPhase({
@@ -110,6 +111,7 @@ export function useAthleteEmomRunPhase({
     completedStepKeysRef,
     setSavedStepKeys,
     setSaving,
+    getPerformedOnForPost,
 }: UseAthleteEmomRunPhaseOptions) {
     const emomTemplateSlots = useMemo(
         () =>
@@ -279,6 +281,7 @@ export function useAthleteEmomRunPhase({
             blockEffortValue: roundRpe,
             completedIntervalCount: completedCount,
             finishedEarly: emomFlow.finishedEarly,
+            performedOn: getPerformedOnForPost(),
         });
 
         let lastResult: "synced" | "queued" | "offline" = "synced";
@@ -312,7 +315,8 @@ export function useAthleteEmomRunPhase({
                             reps: Number.parseInt(payload.data.actual_reps, 10) || 0,
                             effortValue: null,
                         },
-                        slotReferences[slot.stepKey]?.suggestion
+                        slotReferences[slot.stepKey]?.suggestion,
+                        getPerformedOnForPost()
                     );
                     if (isOnline) {
                         await postRunExecution(executionPayload).unwrap();
