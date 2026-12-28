@@ -3,7 +3,6 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
     useUpdateTrainingSessionMutation,
     useUpdateSessionExerciseMutation,
@@ -75,6 +74,7 @@ import { useAthleteExercisePr } from "@/hooks/athlete/useAthleteExercisePr";
 import { useAthleteRunRestConfirm } from "@/hooks/athlete/useAthleteRunRestConfirm";
 import { useAthleteBlockTimer } from "@/hooks/athlete/useAthleteBlockTimer";
 import { useAthleteRunWakeLock } from "@/hooks/athlete/useAthleteRunWakeLock";
+import { useAthleteRunFinish } from "@/hooks/athlete/useAthleteRunFinish";
 import { useAthleteBlockWorkPhase } from "@/hooks/athlete/useAthleteBlockWorkPhase";
 import { useAthleteForTimeFlow } from "@/hooks/athlete/useAthleteForTimeFlow";
 import { useAthleteEmomRunPhase } from "@/hooks/athlete/useAthleteEmomRunPhase";
@@ -120,7 +120,6 @@ export function useAthleteSessionRun({
     onError,
     afterStepConfirm,
 }: UseAthleteSessionRunOptions) {
-    const navigate = useNavigate();
     const { clientId } = useAthleteContext();
 
     const { session, structureSource, runSteps, flatExercisesFromApi, ...sessionData } =
@@ -181,6 +180,12 @@ export function useAthleteSessionRun({
     const {
         isOnline,
         pendingCount,
+        registrationSyncBlocked,
+        syncRejected,
+        canSendWithoutEffort,
+        retrySync,
+        sendPendingWithoutEffort,
+        discardRejectedSync,
         cachedSnapshot,
         localExecutions,
         isUsingCache,
@@ -234,7 +239,6 @@ export function useAthleteSessionRun({
     const [emomAsPlanned, setEmomAsPlanned] = useState<boolean | null>(null);
     const [emomAthleteNote, setEmomAthleteNote] = useState("");
     const [saving, setSaving] = useState(false);
-    const [completing, setCompleting] = useState(false);
     const [prCelebration, setPrCelebration] = useState<AthletePrCelebration | null>(null);
 
     const loggedSetsRef = useRef<Map<number, number>>(new Map());
@@ -1239,22 +1243,12 @@ export function useAthleteSessionRun({
         return total === 1 ? "1 ronda (referencia)" : `${total} rondas (referencia)`;
     }, [forTimeFlow.roundTotal]);
 
-    const handleFinish = useCallback(async () => {
-        setCompleting(true);
-        try {
-            const result = await finishSession();
-            onSessionFinished?.(result);
-            if (result === "synced") {
-                navigate(`/dashboard/sessions/${sessionId}/feedback?from=finish`, { replace: true });
-            } else {
-                navigate("/dashboard/sessions", { replace: true });
-            }
-        } catch {
-            onError?.("No se pudo completar la sesión");
-        } finally {
-            setCompleting(false);
-        }
-    }, [finishSession, navigate, onError, onSessionFinished, sessionId]);
+    const { handleFinish, completing } = useAthleteRunFinish({
+        sessionId,
+        finishSession,
+        onSessionFinished,
+        onError,
+    });
 
     const loadingFromNetwork = sessionData.isLoading;
     const waitingForCache = !isOnline && loadingFromNetwork && !cachedSnapshot;
@@ -1279,6 +1273,12 @@ export function useAthleteSessionRun({
         session,
         isOnline,
         pendingCount,
+        registrationSyncBlocked,
+        syncRejected,
+        canSendWithoutEffort,
+        retrySync,
+        sendPendingWithoutEffort,
+        discardRejectedSync,
         runSteps,
         flatExercises,
         step,

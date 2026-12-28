@@ -18,10 +18,7 @@ import { useUpdateTrainingSessionMutation } from "@nexia/shared/api/trainingSess
 import type { AthleteRunExecutionCreate, AthleteRunTimedResultCreate } from "@nexia/shared/types/athleteRunReference";
 import type { SessionBlockExerciseUpdate } from "@nexia/shared/types/sessionProgramming";
 import { useAthleteContext } from "@nexia/shared/hooks/athlete/useAthleteContext";
-import {
-    REGISTRATION_WINDOW_SYNC_MESSAGE,
-    useOfflineSessionLog,
-} from "@nexia/shared/hooks/offline";
+import { useOfflineSessionLog } from "@nexia/shared/hooks/offline";
 import type { SessionStructureView } from "@nexia/shared/sessionProgramming/sessionBlockView";
 import {
     buildBlockSavePayloads,
@@ -125,6 +122,11 @@ export function useAthleteSessionLog({
         isOnline,
         pendingCount: syncPendingCount,
         registrationSyncBlocked,
+        syncRejected,
+        canSendWithoutEffort,
+        retrySync,
+        sendPendingWithoutEffort,
+        discardRejectedSync,
         logExecution,
         logTimedResult,
         finishSession,
@@ -140,12 +142,6 @@ export function useAthleteSessionLog({
             setOptimisticBlockStatus(new Map());
         },
     });
-
-    useEffect(() => {
-        if (registrationSyncBlocked) {
-            setSaveError(REGISTRATION_WINDOW_SYNC_MESSAGE);
-        }
-    }, [registrationSyncBlocked]);
 
     const registrationEditable = resolveAthleteSessionRegistrationEditable({
         sessionDate,
@@ -431,7 +427,7 @@ export function useAthleteSessionLog({
     const forceCompleteSession = useCallback(async () => {
         if (syncPendingCount > 0) {
             setSaveError(
-                "Hay datos guardados en el móvil sin enviar. Conéctate y espera la sincronización."
+                "Hay un registro que el servidor no ha aceptado. Corrígelo, envíalo sin esfuerzo o descártalo."
             );
             return false;
         }
@@ -492,6 +488,12 @@ export function useAthleteSessionLog({
         blockSheetState,
         isOnline,
         syncPendingCount,
+        syncRejected,
+        canSendWithoutEffort,
+        registrationSyncBlocked,
+        retrySync,
+        sendPendingWithoutEffort,
+        discardRejectedSync,
         activeBlock,
         blockDraft,
         setBlockDraft,

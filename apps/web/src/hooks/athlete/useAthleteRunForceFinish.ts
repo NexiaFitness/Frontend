@@ -26,7 +26,7 @@ export function useAthleteRunForceFinish({
     const forceFinishSession = useCallback(async (): Promise<boolean> => {
         if (syncPendingCount > 0) {
             onError?.(
-                "Hay datos guardados en el móvil sin enviar. Conéctate y espera la sincronización."
+                "Hay un registro que el servidor no ha aceptado. Corrígelo, reinténtalo o descártalo desde el aviso de la sesión."
             );
             return false;
         }

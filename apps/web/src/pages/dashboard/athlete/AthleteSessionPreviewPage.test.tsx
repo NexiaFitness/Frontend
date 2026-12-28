@@ -21,6 +21,9 @@ const sessionLogMock = vi.hoisted(() => ({
         hasRegisterableSteps: boolean;
     }[],
     registrationEditable: false,
+    registrationSyncBlocked: false,
+    syncRejected: false,
+    canSendWithoutEffort: false,
 }));
 
 vi.mock("react-router-dom", async () => {
@@ -142,6 +145,12 @@ vi.mock("@/hooks/athlete/useAthleteSessionLog", () => ({
         blockSheetState: null,
         isOnline: true,
         syncPendingCount: 0,
+        syncRejected: sessionLogMock.syncRejected,
+        canSendWithoutEffort: sessionLogMock.canSendWithoutEffort,
+        registrationSyncBlocked: sessionLogMock.registrationSyncBlocked,
+        retrySync: vi.fn(),
+        sendPendingWithoutEffort: vi.fn(),
+        discardRejectedSync: vi.fn(),
         activeBlock: null,
         blockDraft: null,
         setBlockDraft: vi.fn(),
@@ -176,6 +185,9 @@ beforeEach(() => {
     sessionLogMock.pendingBlockCount = 0;
     sessionLogMock.logBlocks = [];
     sessionLogMock.registrationEditable = true;
+    sessionLogMock.registrationSyncBlocked = false;
+    sessionLogMock.syncRejected = false;
+    sessionLogMock.canSendWithoutEffort = false;
 });
 
 describe("AthleteSessionPreviewPage wellbeing (B7)", () => {
@@ -265,6 +277,30 @@ describe("AthleteSessionPreviewPage registro FE-9", () => {
         expect(
             screen.queryByRole("button", { name: /Empezar entrenamiento/i })
         ).not.toBeInTheDocument();
+    });
+
+    it("si la cola fue rechazada, un solo aviso y sin enviar sin esfuerzo si no hay esfuerzo inválido", () => {
+        sessionLogMock.syncRejected = true;
+        sessionLogMock.canSendWithoutEffort = false;
+        renderPage();
+        expect(screen.getByText("Hay un registro que no se ha enviado")).toBeInTheDocument();
+        expect(screen.queryByText("Registro")).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole("button", { name: /Enviar sin esfuerzo/i })
+        ).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /Reintentar envío/i })).toBeInTheDocument();
+    });
+
+    it("si el plazo cerró y se tiró la cola, lo dice", () => {
+        sessionLogMock.registrationEditable = false;
+        sessionLogMock.registrationSyncBlocked = true;
+        renderPage();
+        expect(screen.getByText("El plazo de registro ha cerrado")).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                "Lo que estaba solo en el móvil se descartó. Esas series, tiempos o notas no están en el servidor."
+            )
+        ).toBeInTheDocument();
     });
 
     it("sesión completada con bloques pendientes muestra Completar registro, no solo feedback", () => {

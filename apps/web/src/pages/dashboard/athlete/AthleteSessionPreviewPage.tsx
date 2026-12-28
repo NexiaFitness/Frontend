@@ -45,6 +45,7 @@ import { AthleteSessionLogBlockSheet } from "@/components/athlete/sessions/Athle
 import { useAthleteSessionLog } from "@/hooks/athlete/useAthleteSessionLog";
 import { useAthleteSessionLogDeepLink } from "@/hooks/athlete/useAthleteSessionLogDeepLink";
 import { AthleteSessionRegistrationAlerts } from "@/components/athlete/sessions/AthleteSessionRegistrationAlerts";
+import { AthleteSessionLogSyncAlerts } from "@/components/athlete/sessions/AthleteSessionLogSyncAlerts";
 import { AthleteSessionLoadsPanel } from "@/components/athlete/sessions/AthleteSessionLoadsPanel";
 import { AthleteFixedFooter } from "@/components/athlete/layout/AthleteFixedFooter";
 import {
@@ -320,9 +321,7 @@ export const AthleteSessionPreviewPage: React.FC = () => {
                     onRetryProgress={() => void sessionLog.refetchProgress()}
                 />
 
-                {sessionLog.saveError && !sessionLog.activeBlock ? (
-                    <Alert variant="error" title="Registro" description={sessionLog.saveError} />
-                ) : null}
+                <AthleteSessionLogSyncAlerts sessionLog={sessionLog} />
 
                 {!loadingInjuries &&
                     (isDesktop ? (

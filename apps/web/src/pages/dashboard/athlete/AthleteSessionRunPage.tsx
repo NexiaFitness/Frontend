@@ -18,9 +18,9 @@ import { resolveAthleteSessionRunGate } from "@/components/athlete/execution/Ath
 import { AthleteExerciseTechniqueSheet } from "@/components/athlete/execution/AthleteExerciseTechniqueSheet";
 import { useAthleteTechniqueSheet } from "@/hooks/athlete/useAthleteTechniqueSheet";
 import { RestTimerOverlay } from "@/components/athlete/execution/RestTimerOverlay";
-import { Button } from "@/components/ui/buttons";
-import { BottomSheet } from "@/components/ui/layout/BottomSheet";
 import { useToast } from "@/components/ui/feedback";
+import { AthleteRunSyncAlerts } from "@/components/athlete/execution/AthleteRunSyncAlerts";
+import { AthleteRunSessionMenuSheets } from "@/components/athlete/execution/AthleteRunSessionMenuSheets";
 import { AthleteRunChromeHeader } from "@/components/athlete/execution/AthleteRunChromeHeader";
 import { useAthleteInjuries } from "@/hooks/athlete/useAthleteInjuries";
 import { useAthleteSessionInjuryAlerts } from "@/hooks/athlete/useAthleteSessionInjuryAlerts";
@@ -34,7 +34,6 @@ import { useDashboardScreenBack } from "@/hooks/useDashboardScreenBack";
 import { leaveAthleteRunToPreview } from "@/lib/athleteRunPreviewNavigation";
 import { useAthleteContext } from "@nexia/shared/hooks/athlete/useAthleteContext";
 import { useIsAthleteDesktopLayout } from "@/hooks/useMediaQuery";
-import { ATHLETE_PRIMARY_CTA } from "@/components/athlete/account/athleteSettingsPresentation";
 import {
     ATHLETE_PAGE_X,
     ATHLETE_RUN_STICKY_FOOTER_CONTENT_PB,
@@ -94,6 +93,12 @@ export const AthleteSessionRunPage: React.FC = () => {
     const {
         isOnline,
         pendingCount,
+        registrationSyncBlocked,
+        syncRejected,
+        canSendWithoutEffort,
+        retrySync,
+        sendPendingWithoutEffort,
+        discardRejectedSync,
         runSteps,
         step,
         currentRunStep,
@@ -351,6 +356,14 @@ export const AthleteSessionRunPage: React.FC = () => {
             {isDesktop ? (
                 <OfflineSessionBadge isOnline={isOnline} pendingCount={pendingCount} />
             ) : null}
+            <AthleteRunSyncAlerts
+                registrationWindowClosed={registrationSyncBlocked}
+                syncRejected={syncRejected}
+                canSendWithoutEffort={canSendWithoutEffort}
+                onRetry={() => void retrySync()}
+                onSendWithoutEffort={() => void sendPendingWithoutEffort()}
+                onDiscard={() => void discardRejectedSync()}
+            />
 
             {isDesktop && prCelebration && (
                 <AthletePrBanner
@@ -534,64 +547,20 @@ export const AthleteSessionRunPage: React.FC = () => {
 
             <AthleteExerciseTechniqueSheet {...technique.sheetProps} />
 
-            <BottomSheet
-                isOpen={runMenu.menuOpen}
-                onClose={() => runMenu.setMenuOpen(false)}
-                title="Opciones de sesión"
-            >
-                <div className="flex flex-col gap-2 px-1 pb-2">
-                    <Button
-                        variant="ghost-primary"
-                        className="min-h-touch-athlete w-full justify-start"
-                        onClick={runMenu.switchToManualLog}
-                    >
-                        Pasar a registro manual
-                    </Button>
-                    <Button
-                        variant="outline-destructive"
-                        className="min-h-touch-athlete w-full justify-start"
-                        onClick={runMenu.requestTerminateSession}
-                    >
-                        Terminar sesión
-                    </Button>
-                </div>
-            </BottomSheet>
-
-            <BottomSheet
-                isOpen={runMenu.terminateConfirmOpen}
-                onClose={() => runMenu.setTerminateConfirmOpen(false)}
-                title="¿Terminar igualmente?"
-                subtitleId={terminateSubtitleId}
-                subtitle={
-                    runMenu.pendingStepCount === 1
-                        ? "Queda 1 paso sin registrar en esta sesión."
-                        : `Quedan ${runMenu.pendingStepCount} pasos sin registrar en esta sesión.`
-                }
-                footer={
-                    <div className="flex flex-col gap-2">
-                        <Button
-                            variant="primary"
-                            className={ATHLETE_PRIMARY_CTA}
-                            disabled={runMenu.isFinishing}
-                            aria-describedby={terminateDescribedBy}
-                            onClick={() => void runMenu.confirmTerminateSession()}
-                        >
-                            {runMenu.isFinishing ? "Finalizando…" : "Terminar e ir al feedback"}
-                        </Button>
-                        <Button
-                            variant="ghost-primary"
-                            className="min-h-touch-athlete w-full"
-                            onClick={() => runMenu.setTerminateConfirmOpen(false)}
-                        >
-                            Seguir entrenando
-                        </Button>
-                    </div>
-                }
-            >
-                <p id={terminateBodyId} className="px-1 text-sm text-muted-foreground">
-                    Podrás completar lo pendiente desde la vista de la sesión en modo registrar.
-                </p>
-            </BottomSheet>
+            <AthleteRunSessionMenuSheets
+                menuOpen={runMenu.menuOpen}
+                terminateConfirmOpen={runMenu.terminateConfirmOpen}
+                pendingStepCount={runMenu.pendingStepCount}
+                isFinishing={runMenu.isFinishing}
+                terminateSubtitleId={terminateSubtitleId}
+                terminateBodyId={terminateBodyId}
+                terminateDescribedBy={terminateDescribedBy}
+                onCloseMenu={() => runMenu.setMenuOpen(false)}
+                onSwitchToManualLog={runMenu.switchToManualLog}
+                onRequestTerminate={runMenu.requestTerminateSession}
+                onCloseTerminate={() => runMenu.setTerminateConfirmOpen(false)}
+                onConfirmTerminate={() => void runMenu.confirmTerminateSession()}
+            />
         </div>
     );
 };

@@ -1,0 +1,123 @@
+/**
+ * AthleteRunSyncAlerts.tsx — Aviso visible si la cola no entra o el plazo cerró.
+ * Contexto: /run y registro manual. El atleta no puede quedar encerrado ni perder datos en silencio.
+ */
+
+import React, { useState } from "react";
+import { Alert } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/buttons";
+import { BottomSheet } from "@/components/ui/layout/BottomSheet";
+import {
+    ATHLETE_RUN_SYNC_ACTIONS,
+    ATHLETE_RUN_SYNC_ALERT_STACK,
+    ATHLETE_RUN_SYNC_DISCARD_CONFIRM_BODY,
+    ATHLETE_RUN_SYNC_DISCARD_CONFIRM_TITLE,
+    ATHLETE_RUN_SYNC_DISCARD_LABEL,
+    ATHLETE_RUN_SYNC_REJECTED_BODY,
+    ATHLETE_RUN_SYNC_REJECTED_BODY_WITH_EFFORT,
+    ATHLETE_RUN_SYNC_REJECTED_TITLE,
+    ATHLETE_RUN_SYNC_RETRY_LABEL,
+    ATHLETE_RUN_SYNC_STRIP_EFFORT_LABEL,
+    ATHLETE_RUN_SYNC_WINDOW_BODY,
+    ATHLETE_RUN_SYNC_WINDOW_TITLE,
+} from "./athleteRunSyncPresentation";
+
+export interface AthleteRunSyncAlertsProps {
+    registrationWindowClosed: boolean;
+    syncRejected: boolean;
+    canSendWithoutEffort: boolean;
+    onRetry: () => void;
+    onSendWithoutEffort: () => void;
+    onDiscard: () => void;
+}
+
+export const AthleteRunSyncAlerts: React.FC<AthleteRunSyncAlertsProps> = ({
+    registrationWindowClosed,
+    syncRejected,
+    canSendWithoutEffort,
+    onRetry,
+    onSendWithoutEffort,
+    onDiscard,
+}) => {
+    const [confirmDiscard, setConfirmDiscard] = useState(false);
+
+    if (!registrationWindowClosed && !syncRejected) return null;
+
+    return (
+        <div className={ATHLETE_RUN_SYNC_ALERT_STACK}>
+            {registrationWindowClosed ? (
+                <Alert
+                    variant="warning"
+                    title={ATHLETE_RUN_SYNC_WINDOW_TITLE}
+                    description={ATHLETE_RUN_SYNC_WINDOW_BODY}
+                />
+            ) : null}
+            {syncRejected ? (
+                <>
+                    <Alert
+                        variant="error"
+                        title={ATHLETE_RUN_SYNC_REJECTED_TITLE}
+                        description={
+                            canSendWithoutEffort
+                                ? ATHLETE_RUN_SYNC_REJECTED_BODY_WITH_EFFORT
+                                : ATHLETE_RUN_SYNC_REJECTED_BODY
+                        }
+                    />
+                    <div className={ATHLETE_RUN_SYNC_ACTIONS}>
+                        <Button
+                            variant="primary"
+                            className="min-h-touch-athlete w-full"
+                            onClick={onRetry}
+                        >
+                            {ATHLETE_RUN_SYNC_RETRY_LABEL}
+                        </Button>
+                        {canSendWithoutEffort ? (
+                            <Button
+                                variant="outline-primary"
+                                className="min-h-touch-athlete w-full"
+                                onClick={onSendWithoutEffort}
+                            >
+                                {ATHLETE_RUN_SYNC_STRIP_EFFORT_LABEL}
+                            </Button>
+                        ) : null}
+                        <Button
+                            variant="outline-destructive"
+                            className="min-h-touch-athlete w-full"
+                            onClick={() => setConfirmDiscard(true)}
+                        >
+                            {ATHLETE_RUN_SYNC_DISCARD_LABEL}
+                        </Button>
+                    </div>
+                    <BottomSheet
+                        isOpen={confirmDiscard}
+                        onClose={() => setConfirmDiscard(false)}
+                        title={ATHLETE_RUN_SYNC_DISCARD_CONFIRM_TITLE}
+                    >
+                        <p className="px-1 pb-3 text-sm text-muted-foreground">
+                            {ATHLETE_RUN_SYNC_DISCARD_CONFIRM_BODY}
+                        </p>
+                        <div className={ATHLETE_RUN_SYNC_ACTIONS}>
+                            <Button
+                                variant="outline-destructive"
+                                className="min-h-touch-athlete w-full"
+                                onClick={() => {
+                                    setConfirmDiscard(false);
+                                    onDiscard();
+                                }}
+                            >
+                                {ATHLETE_RUN_SYNC_DISCARD_LABEL}
+                            </Button>
+                            <Button
+                                variant="ghost-primary"
+                                className="min-h-touch-athlete w-full"
+                                onClick={() => setConfirmDiscard(false)}
+                            >
+                                Seguir con el registro
+                            </Button>
+                        </div>
+                    </BottomSheet>
+                </>
+            ) : null}
+        </div>
+    );
+};
