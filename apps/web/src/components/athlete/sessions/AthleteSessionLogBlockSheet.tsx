@@ -451,6 +451,7 @@ export const AthleteSessionLogBlockSheet: React.FC<AthleteSessionLogBlockSheetPr
                                             timedStep.plannedLabel
                                         ).character
                                     }
+                                    surface="timed_block"
                                     value={draft.timed.roundRpe}
                                     onChange={(value) =>
                                         onDraftChange({

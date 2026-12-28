@@ -109,6 +109,7 @@ export const AthleteEmomCompletionReview: React.FC<AthleteEmomCompletionReviewPr
 
             <AthleteRunEffortPicker
                 prescribedCharacter={blockEffortCharacter}
+                surface="timed_block"
                 value={roundRpe}
                 onChange={onRoundRpeChange}
             />

@@ -1,5 +1,6 @@
 /**
  * athleteRunEffortFields.ts — Construye el POST de esfuerzo y el copy de lectura (B-23).
+ * Una sola regla de escala: prescribedCharacter + surface (set | timed_block).
  */
 
 import type { EffortCharacter } from "../../types/sessionProgramming";
@@ -11,20 +12,39 @@ import { parsePrescribedEffortFromPlannedLabel } from "./athleteRunPrescribedEff
 
 export type RunLoggedEffortScale = "rir" | "rpe";
 
+export type RunEffortSurface = "set" | "timed_block";
+
 export interface RunLoggedEffortInput {
     scale: RunLoggedEffortScale | null;
     value: number | null;
 }
 
-export function resolveRunLoggedEffortScale(
-    prescribedCharacter: EffortCharacter | null | undefined,
-    legacyRpe: number | null
-): RunLoggedEffortScale | null {
-    if (prescribedCharacter === "rir" || prescribedCharacter === "rpe") {
-        return prescribedCharacter;
+/** Escala mostrada y persistida — no usa defaultRpe ni texto de pauta en el guardado. */
+export function resolveRunEffortScale(args: {
+    prescribedCharacter: EffortCharacter | null;
+    surface: RunEffortSurface;
+}): RunLoggedEffortScale {
+    if (args.prescribedCharacter === "rir" || args.prescribedCharacter === "rpe") {
+        return args.prescribedCharacter;
     }
-    if (legacyRpe != null) return "rpe";
-    return null;
+    return args.surface === "timed_block" ? "rpe" : "rir";
+}
+
+export function buildRunLoggedEffort(args: {
+    prescribedCharacter: EffortCharacter | null;
+    surface: RunEffortSurface;
+    value: number | null;
+}): RunLoggedEffortInput {
+    if (args.value == null) {
+        return { scale: null, value: null };
+    }
+    return {
+        scale: resolveRunEffortScale({
+            prescribedCharacter: args.prescribedCharacter,
+            surface: args.surface,
+        }),
+        value: args.value,
+    };
 }
 
 export function applyRunEffortToExecutionPayload(
@@ -57,26 +77,10 @@ export function applyRunEffortToExecutionPayload(
     };
 }
 
-export function effortFromPlannedLabel(
-    plannedLabel: string | null | undefined,
-    effortValue: number | null
-): RunLoggedEffortInput {
-    const prescribed = parsePrescribedEffortFromPlannedLabel(plannedLabel ?? "");
-    const scale =
-        resolveRunLoggedEffortScale(prescribed.character, null) ??
-        (effortValue != null ? "rir" : null);
-    return {
-        scale,
-        value: effortValue,
-    };
-}
-
 export function applyBlockEffortToTimedPayload(
     payload: AthleteRunTimedResultCreate,
-    plannedLabel: string,
-    effortValue: number | null
+    effort: RunLoggedEffortInput
 ): AthleteRunTimedResultCreate {
-    const effort = effortFromPlannedLabel(plannedLabel, effortValue);
     if (effort.value == null || effort.scale == null) {
         return {
             ...payload,
@@ -92,14 +96,28 @@ export function applyBlockEffortToTimedPayload(
 }
 
 export function effortFromFlatExercise(
-    exercise: { plannedLabel: string; defaultRpe?: number | null },
+    exercise: { plannedLabel: string },
     effortValue: number | null
 ): RunLoggedEffortInput {
     const prescribed = parsePrescribedEffortFromPlannedLabel(exercise.plannedLabel);
-    return {
-        scale: resolveRunLoggedEffortScale(prescribed.character, exercise.defaultRpe ?? null),
+    return buildRunLoggedEffort({
+        prescribedCharacter: prescribed.character,
+        surface: "set",
         value: effortValue,
-    };
+    });
+}
+
+export function effortFromPlannedLabel(
+    plannedLabel: string | null | undefined,
+    effortValue: number | null,
+    surface: RunEffortSurface = "timed_block"
+): RunLoggedEffortInput {
+    const prescribed = parsePrescribedEffortFromPlannedLabel(plannedLabel ?? "");
+    return buildRunLoggedEffort({
+        prescribedCharacter: prescribed.character,
+        surface,
+        value: effortValue,
+    });
 }
 
 export function formatLoggedEffortLine(input: {
@@ -108,19 +126,29 @@ export function formatLoggedEffortLine(input: {
     effort_source?: string | null;
     rpe?: number | null;
 }): string | null {
-  const character = input.effort_character;
-  const value = input.effort_value;
-  if (character === "rir" && value != null) {
-      return value >= 5 ? "dejó 5 o más en reserva" : `dejó ${value} en reserva`;
-  }
-  if (character === "rpe" && value != null) {
-      return `RPE ${value}`;
-  }
-  if (input.rpe != null) {
-      if (input.effort_source === "legacy_unlabeled") {
-          return `RPE ${input.rpe}. Puede que lo rellenara la app, no tú.`;
-      }
-      return `RPE ${input.rpe}`;
-  }
-  return null;
+    const character = input.effort_character;
+    const value = input.effort_value;
+    if (character === "rir" && value != null) {
+        return value >= 5 ? "dejó 5 o más en reserva" : `dejó ${value} en reserva`;
+    }
+    if (character === "rpe" && value != null) {
+        return `RPE ${value}`;
+    }
+    if (input.rpe != null) {
+        if (input.effort_source === "legacy_unlabeled") {
+            return `RPE ${input.rpe}. Puede que lo rellenara la app, no tú.`;
+        }
+        return `RPE ${input.rpe}`;
+    }
+    return null;
+}
+
+export function resolveRunEffortPickerView(args: {
+    prescribedCharacter: EffortCharacter | null;
+    surface: RunEffortSurface;
+}): { scale: RunLoggedEffortScale; folded: boolean } {
+    const scale = resolveRunEffortScale(args);
+    const folded =
+        args.prescribedCharacter !== "rir" && args.prescribedCharacter !== "rpe";
+    return { scale, folded };
 }

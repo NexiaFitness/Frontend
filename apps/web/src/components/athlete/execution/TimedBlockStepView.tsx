@@ -284,6 +284,7 @@ export const TimedBlockStepView: React.FC<TimedBlockStepViewProps> = ({
                             />
                             <AthleteRunEffortPicker
                                 prescribedCharacter={blockEffortCharacter}
+                                surface="timed_block"
                                 value={roundRpe}
                                 onChange={onRoundRpeChange}
                             />

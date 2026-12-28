@@ -1,11 +1,14 @@
 /**
  * AthleteRunEffortPicker.tsx — Esfuerzo por escala en el run (B-23 paso 5).
- * RIR 0–5, RPE 1–10. El campo nace vacío. Sin pauta o % RM: «Añadir esfuerzo» plegado.
  */
 
 import React, { useState } from "react";
 import { cn } from "@/lib/utils";
 import type { EffortCharacter } from "@nexia/shared/types/sessionProgramming";
+import {
+    resolveRunEffortPickerView,
+    type RunEffortSurface,
+} from "@nexia/shared/utils/athlete/athleteRunEffortFields";
 import { ATHLETE_RATING_ANCHOR, ATHLETE_RATING_TRACK } from "@/components/athlete/feedback/athleteRatingPresentation";
 import {
     ATHLETE_RUN_EFFORT_FOLD_BUTTON,
@@ -21,21 +24,12 @@ import {
 const RIR_OPTIONS = [0, 1, 2, 3, 4, 5] as const;
 const RPE_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 
-export type AthleteRunEffortScale = "rir" | "rpe";
-
 export interface AthleteRunEffortPickerProps {
     prescribedCharacter: EffortCharacter | null;
+    surface?: RunEffortSurface;
     value: number | null;
     onChange: (value: number | null) => void;
     hideHeader?: boolean;
-}
-
-export function resolveAthleteRunEffortScale(
-    prescribedCharacter: EffortCharacter | null | undefined
-): { scale: AthleteRunEffortScale; folded: boolean } {
-    if (prescribedCharacter === "rir") return { scale: "rir", folded: false };
-    if (prescribedCharacter === "rpe") return { scale: "rpe", folded: false };
-    return { scale: "rir", folded: true };
 }
 
 function rirLabel(value: number): string {
@@ -44,13 +38,28 @@ function rirLabel(value: number): string {
     return String(value);
 }
 
+function effortQuestion(scale: "rir" | "rpe", surface: RunEffortSurface): string {
+    if (surface === "timed_block") {
+        return scale === "rir"
+            ? "¿Cuántas repeticiones te quedaban en el bloque?"
+            : "¿Cómo de duro fue el bloque?";
+    }
+    return scale === "rir"
+        ? "¿Cuántas repeticiones te quedaban?"
+        : "¿Cómo de dura fue esta serie?";
+}
+
 export const AthleteRunEffortPicker: React.FC<AthleteRunEffortPickerProps> = ({
     prescribedCharacter,
+    surface = "set",
     value,
     onChange,
     hideHeader = false,
 }) => {
-    const { scale, folded } = resolveAthleteRunEffortScale(prescribedCharacter);
+    const { scale, folded } = resolveRunEffortPickerView({
+        prescribedCharacter,
+        surface,
+    });
     const [open, setOpen] = useState(!folded || value != null);
 
     if (folded && !open) {
@@ -65,10 +74,7 @@ export const AthleteRunEffortPicker: React.FC<AthleteRunEffortPickerProps> = ({
         );
     }
 
-    const question =
-        scale === "rir"
-            ? "¿Cuántas repeticiones te quedaban?"
-            : "¿Cómo de dura fue esta serie?";
+    const question = effortQuestion(scale, surface);
     const options = scale === "rir" ? RIR_OPTIONS : RPE_OPTIONS;
     const gridClass = scale === "rir" ? ATHLETE_RUN_EFFORT_RIR_ROW : ATHLETE_RUN_EFFORT_RPE_GRID;
 

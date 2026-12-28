@@ -9,7 +9,10 @@ import type {
     AthleteRunRoundSlot,
     AthleteRunStep,
 } from "./buildAthleteRunSteps";
-import { applyBlockEffortToTimedPayload } from "./athleteRunEffortFields";
+import {
+    applyBlockEffortToTimedPayload,
+    effortFromPlannedLabel,
+} from "./athleteRunEffortFields";
 import { computeAmrapPartialTotal, formatAmrapResultSummary } from "./amrapResult";
 import { formatForTimeDuration } from "./forTimeResult";
 
@@ -115,8 +118,11 @@ export function buildAmrapTimedResultPayload(input: {
                 partial_by_slot: input.partialReps,
             },
         },
-        input.runStep.plannedLabel,
-        input.blockEffortValue ?? null
+        effortFromPlannedLabel(
+            input.runStep.plannedLabel,
+            input.blockEffortValue ?? null,
+            "timed_block"
+        )
     );
 }
 
@@ -162,8 +168,11 @@ export function buildEmomTimedResultPayload(input: {
                 ...(note ? { athlete_note: note } : {}),
             },
         },
-        input.runStep.plannedLabel,
-        input.blockEffortValue ?? null
+        effortFromPlannedLabel(
+            input.runStep.plannedLabel,
+            input.blockEffortValue ?? null,
+            "timed_block"
+        )
     );
 }
 
@@ -187,7 +196,10 @@ export function buildForTimeTimedResultPayload(input: {
                 cumulative_splits: [...input.cumulativeSplits],
             },
         },
-        input.runStep.plannedLabel,
-        input.blockEffortValue ?? null
+        effortFromPlannedLabel(
+            input.runStep.plannedLabel,
+            input.blockEffortValue ?? null,
+            "timed_block"
+        )
     );
 }

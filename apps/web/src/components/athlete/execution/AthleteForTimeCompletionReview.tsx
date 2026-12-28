@@ -184,6 +184,7 @@ export const AthleteForTimeCompletionReview: React.FC<AthleteForTimeCompletionRe
 
             <AthleteRunEffortPicker
                 prescribedCharacter={blockEffortCharacter}
+                surface="timed_block"
                 value={roundRpe}
                 onChange={onRoundRpeChange}
             />
