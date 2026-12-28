@@ -46,4 +46,28 @@ describe("constructorLoadReady", () => {
     it("al editar, mientras la sesión no ha llegado al formulario, no calcula", () => {
         expect(constructorLoadReady({ ...base, sessionPending: true, formVolume: 7, formIntensity: 4 })).toBe(false);
     });
+
+    it("si al volver a la fecha el formulario sigue con la carga del otro día, espera", () => {
+        expect(
+            constructorLoadReady({
+                ...base,
+                formVolume: 4,
+                formIntensity: 8,
+                savedVolume: 7,
+                savedIntensity: 4,
+            }),
+        ).toBe(false);
+    });
+
+    it("si la sesión guardó solo el volumen, el 5 del campo vacío cuenta como foto", () => {
+        expect(
+            constructorLoadReady({
+                ...base,
+                formVolume: 6,
+                formIntensity: 5,
+                savedVolume: 6,
+                savedIntensity: 5,
+            }),
+        ).toBe(true);
+    });
 });

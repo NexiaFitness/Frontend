@@ -1,5 +1,12 @@
 # Changelog — @nexia/shared
 
+## 14.0.15 — 2026-12-28
+
+### Fixed
+
+- Al editar y volver a la fecha original, se repone la carga guardada.
+- Si solo hay volumen o solo intensidad guardados, el constructor usa esa foto y no se queda cargando.
+
 ## 14.0.14 — 2026-12-28
 
 ### Fixed

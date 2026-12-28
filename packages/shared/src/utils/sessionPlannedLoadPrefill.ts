@@ -6,7 +6,8 @@
  * sliders, se vuelven a rellenar con el contexto del nuevo día. Sin «recalcular».
  * Ver docs/planificacion/auditoria-propagacion-bloque-sesiones-2026-10/02_DECISIONES_PRODUCTO.md.
  *
- * Notas de mantenimiento: función pura; extraída de EditSession.tsx (Hito 2).
+ * Notas de mantenimiento: funciones puras; extraídas de EditSession.tsx (Hito 2).
+ * Al volver a la fecha original se repone la foto guardada, igual que el nombre.
  *
  * @author Frontend Team
  * @since v9.3.0
@@ -20,4 +21,15 @@ export function shouldReapplyPlannedLoadPrefill(
 ): boolean {
     if (slidersTouched || originalSessionDate == null) return false;
     return currentSessionDate !== originalSessionDate;
+}
+
+/** True cuando, en la fecha original y sin tocar la carga, hay que reponer lo guardado. */
+export function shouldRestoreSavedPlannedLoad(
+    slidersTouched: boolean,
+    originalSessionDate: string | null,
+    currentSessionDate: string,
+    hasSavedLoad: boolean,
+): boolean {
+    if (slidersTouched || !hasSavedLoad || originalSessionDate == null) return false;
+    return currentSessionDate === originalSessionDate;
 }

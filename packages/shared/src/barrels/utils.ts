@@ -139,7 +139,10 @@ export {
     formatPhaseNameWithStatus,
     type BlockRemovalVariant,
 } from "../utils/blockLifecycle";
-export { shouldReapplyPlannedLoadPrefill } from "../utils/sessionPlannedLoadPrefill";
+export {
+    shouldReapplyPlannedLoadPrefill,
+    shouldRestoreSavedPlannedLoad,
+} from "../utils/sessionPlannedLoadPrefill";
 export {
     getPhysicalQualityColor,
     resolvePhysicalQualitySlug,
