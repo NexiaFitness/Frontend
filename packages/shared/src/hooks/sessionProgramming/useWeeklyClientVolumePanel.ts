@@ -58,6 +58,11 @@ export interface UseWeeklyClientVolumePanelParams {
      * vacío pintaría 0 series de una sesión que sí las tiene.
      */
     draftPending?: boolean;
+    /**
+     * El volumen todavía no es el del bloque ni el que ha fijado el entrenador.
+     * Pedir el cálculo ahora usaría el 5 de arranque.
+     */
+    volumePending?: boolean;
     draftDebounceMs?: number;
     /**
      * create_session y edit_session con fecha: superficie de hoy (validate-draft),
@@ -186,7 +191,7 @@ export function useWeeklyClientVolumePanel(
     const [attempt, setAttempt] = useState(0);
     const [draftError, setDraftError] = useState(false);
     const reqId = useRef(0);
-    const draftPending = params.draftPending === true;
+    const draftPending = params.draftPending === true || params.volumePending === true;
 
     useEffect(() => {
         if (!clientId || !weekStart) {
@@ -255,6 +260,7 @@ export function useWeeklyClientVolumePanel(
         attempt,
         draftPending,
         debouncePending,
+        params.volumePending,
     ]);
 
     const usesDraftProjection = daySurface;

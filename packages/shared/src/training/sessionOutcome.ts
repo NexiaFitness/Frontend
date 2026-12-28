@@ -3,8 +3,9 @@
  *
  * Contexto: revisión de sesión del entrenador (D-RS-8). «Registrado: 0,8» mezclaba el plan con
  * lo hecho y no lo entendía nadie.
- * Notas de mantenimiento: el esfuerzo solo es el que dijo el atleta. Sin dato se dice «Sin
- * dato»; nunca se rellena con `actual_intensity`, que en filas antiguas es una copia del plan.
+ * Notas de mantenimiento: la columna «Hecho» ya dice qué fila es. El volumen se lee «3 de 3
+ * series» y la intensidad «Esfuerzo 6 de 10», como el dibujo aprobado. El esfuerzo solo es el
+ * que dijo el atleta. Sin dato se dice «Sin dato»; nunca se rellena con `actual_intensity`.
  *
  * @author Frontend Team
  * @since 13.1.0
@@ -35,10 +36,10 @@ export function resolveSessionOutcome(summary: OutcomeSource | undefined): Sessi
     const { completed_units: done, planned_units: planned, reported_effort: effort } = summary;
     const units = formatPostSessionCompletionUnitsLabel(summary.completion_units_label);
     return {
-        completed: planned ? `Completado: ${done ?? 0} de ${planned} ${units}` : "Completado: Sin dato",
+        completed: planned ? `${done ?? 0} de ${planned} ${units}` : "Sin dato",
         effort:
             effort == null
-                ? "Esfuerzo del atleta: Sin dato"
-                : `Esfuerzo del atleta: ${effort.toLocaleString("es-ES", { maximumFractionDigits: 1 })} de 10`,
+                ? "Sin dato"
+                : `Esfuerzo ${effort.toLocaleString("es-ES", { maximumFractionDigits: 1 })} de 10`,
     };
 }

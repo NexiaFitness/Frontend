@@ -1,5 +1,13 @@
 # Changelog — @nexia/shared
 
+## 14.0.14 — 2026-12-28
+
+### Fixed
+
+- El constructor no calcula las series hasta conocer el volumen del bloque.
+- Dentro del plan, la carga no se da por sabida mientras falta el entrenador: el 5 por defecto no dispara el cálculo.
+- En la revisión, lo hecho se lee «3 de 3 series» y «Esfuerzo 6 de 10».
+
 ## 14.0.13 — 2026-12-28
 
 ### Fixed

@@ -4,6 +4,9 @@
  * Contexto:
  * - Combina GET /training-sessions/recommendations y GET /training-plans/recommendations
  * - Expone valores resueltos para sliders en Create/Edit Session
+ * Notas de mantenimiento: dentro del plan no se da por cargado el 5 por defecto mientras
+ * falta el entrenador. Ese 5 coincide con el arranque del formulario y dispararía el cálculo
+ * antes de conocer el bloque.
  *
  * @author Frontend Team
  * @since Fase E volumen/intensidad unificado
@@ -79,10 +82,12 @@ export function useSessionVolumeIntensityPrefill({
     const hasTrainer = trainerId > 0;
 
     const skipSessionRec = !followsPlan || !hasClient || !hasDate || !hasTrainer;
+    const waitingForTrainer = followsPlan && hasClient && hasDate && !hasTrainer;
 
     const {
-        data: sessionRec,
+        currentData: sessionRec,
         isLoading: isLoadingSessionRec,
+        isFetching: isFetchingSessionRec,
     } = useGetSessionRecommendationsQuery(
         {
             client_id: clientId ?? 0,
@@ -93,8 +98,9 @@ export function useSessionVolumeIntensityPrefill({
     );
 
     const {
-        data: planRec,
+        currentData: planRec,
         isLoading: isLoadingPlanRec,
+        isFetching: isFetchingPlanRec,
     } = useGetTrainingPlanRecommendationsQuery(
         { clientId: clientId ?? 0 },
         { skip: !hasClient }
@@ -112,8 +118,9 @@ export function useSessionVolumeIntensityPrefill({
     }, [followsPlan, sessionRec, planRec]);
 
     const isLoading =
-        (!skipSessionRec && isLoadingSessionRec) ||
-        (hasClient && isLoadingPlanRec);
+        waitingForTrainer ||
+        (!skipSessionRec && (isLoadingSessionRec || (isFetchingSessionRec && sessionRec === undefined))) ||
+        (hasClient && (isLoadingPlanRec || (isFetchingPlanRec && planRec === undefined)));
 
     return {
         ...resolved,
