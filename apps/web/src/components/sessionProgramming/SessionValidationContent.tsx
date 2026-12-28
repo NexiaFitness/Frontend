@@ -11,6 +11,9 @@
  * - Mostrar estados de carga, error y datos de validación.
  * - Delegar fetching al consumidor (panel o página).
  *
+ * Notas de mantenimiento: pasa de 400 líneas porque reúne las cuatro secciones de la
+ * revisión y del panel; el volumen solo pinta las filas del constructor.
+ *
  * @author Frontend Team
  * @since v6.5.0 — Fase A review page
  */
@@ -20,7 +23,10 @@ import { Info } from "lucide-react";
 import { NexiaSemanticIcon } from "@/components/ui/feedback";
 import type { NexiaSemanticTone } from "@/components/ui/feedback/nexiaSemanticIconPresentation";
 
-import { buildPatternReviewSummary } from "./sessionValidationPresentation";
+import {
+    buildPatternReviewSummary,
+    SESSION_VALIDATION_VOLUME_COPY,
+} from "./sessionValidationPresentation";
 
 import type {
     SessionValidationOut,
@@ -28,7 +34,7 @@ import type {
     ValidationStatus,
 } from "@nexia/shared/types/sessionValidation";
 import type { AxialScoreResponse } from "@nexia/shared/types/engineSafety";
-import { volumeMuscleValidationToPanelRow, type WeeklyVolumePanelRowModel } from "@nexia/shared";
+import type { WeeklyVolumePanelRowModel } from "@nexia/shared";
 import { VOLUME_CONSTRUCTOR_DRAFT_TITLE } from "@nexia/shared/training/weeklyVolumePanelPresentation";
 import { ConstructorDayBody } from "./ConstructorDayBody";
 import {
@@ -45,6 +51,7 @@ import { VolumeNotesBlock } from "./VolumeNotesBlock";
 import { SessionPanelShell } from "./SessionPanelShell";
 
 import { LoadingSpinner, Alert } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/buttons";
 import { CollapsibleFormGroup } from "@/components/ui/forms/CollapsibleFormGroup";
 import { PatternBadge } from "@/components/trainingPlans/periodization/PatternBadge";
 import { cn } from "@/lib/utils";
@@ -235,17 +242,47 @@ const PatternsSection: React.FC<{
     );
 };
 
-/** Las filas del constructor. Si su cálculo falla, las de la validación: mismas cifras. */
+/** Una sola fuente: las filas de validate-draft, las mismas que el constructor. */
 const VolumeSection: React.FC<{
-    data: SessionValidationOut["volume"];
     muscleVolumeRows?: WeeklyVolumePanelRowModel[] | null;
+    muscleVolumeLoading?: boolean;
+    muscleVolumeError?: boolean;
+    onRetryMuscleVolume?: () => void;
     missingDayPatterns?: import("@nexia/shared").MissingDayPatternOut[];
-}> = ({ data, muscleVolumeRows, missingDayPatterns = [] }) => {
-    const rows = muscleVolumeRows?.length
-        ? muscleVolumeRows
-        : (data?.muscle_groups ?? []).map(volumeMuscleValidationToPanelRow);
+}> = ({
+    muscleVolumeRows,
+    muscleVolumeLoading = false,
+    muscleVolumeError = false,
+    onRetryMuscleVolume,
+    missingDayPatterns = [],
+}) => {
+    if (muscleVolumeLoading) {
+        return (
+            <div className="flex items-center gap-2 py-4" role="status">
+                <LoadingSpinner size="sm" />
+                <span className="text-sm text-muted-foreground">{SESSION_VALIDATION_VOLUME_COPY.loading}</span>
+            </div>
+        );
+    }
+    if (muscleVolumeError) {
+        return (
+            <Alert
+                variant="error"
+                title={SESSION_VALIDATION_VOLUME_COPY.error}
+                description={SESSION_VALIDATION_VOLUME_COPY.errorHint}
+                action={
+                    onRetryMuscleVolume ? (
+                        <Button type="button" variant="ghost-primary" size="sm" onClick={onRetryMuscleVolume}>
+                            {SESSION_VALIDATION_VOLUME_COPY.retry}
+                        </Button>
+                    ) : undefined
+                }
+            />
+        );
+    }
+    const rows = muscleVolumeRows ?? [];
     if (rows.length === 0 && missingDayPatterns.length === 0) {
-        return <p className="text-sm text-muted-foreground">Sin datos de volumen.</p>;
+        return <p className="text-sm text-muted-foreground">{SESSION_VALIDATION_VOLUME_COPY.empty}</p>;
     }
     return <ConstructorDayBody rows={rows} missingPatterns={missingDayPatterns} />;
 };
@@ -306,6 +343,9 @@ export interface SessionValidationContentProps {
     layout?: "stack" | "review";
     /** Filas validate-draft: las mismas que enseña el constructor. */
     muscleVolumeRows?: WeeklyVolumePanelRowModel[] | null;
+    muscleVolumeLoading?: boolean;
+    muscleVolumeError?: boolean;
+    onRetryMuscleVolume?: () => void;
     missingDayPatterns?: import("@nexia/shared").MissingDayPatternOut[];
     /** Etiqueta corta del día («mar 17») cuando la tarjeta muestra la superficie de hoy. */
     dayLabel?: string;
@@ -321,6 +361,9 @@ export const SessionValidationContent: React.FC<SessionValidationContentProps> =
     error,
     layout = "stack",
     muscleVolumeRows,
+    muscleVolumeLoading,
+    muscleVolumeError,
+    onRetryMuscleVolume,
     missingDayPatterns,
     dayLabel,
 }) => {
@@ -385,8 +428,10 @@ export const SessionValidationContent: React.FC<SessionValidationContentProps> =
                             }
                         >
                             <VolumeSection
-                                data={data.volume}
                                 muscleVolumeRows={muscleVolumeRows}
+                                muscleVolumeLoading={muscleVolumeLoading}
+                                muscleVolumeError={muscleVolumeError}
+                                onRetryMuscleVolume={onRetryMuscleVolume}
                                 missingDayPatterns={missingDayPatterns}
                             />
                             <VolumeNotesBlock notes={data.volume_notes} />
@@ -449,7 +494,13 @@ export const SessionValidationContent: React.FC<SessionValidationContentProps> =
                     </CollapsibleFormGroup>
 
                     <CollapsibleFormGroup title="Volumen" defaultOpen>
-                        <VolumeSection data={data.volume} muscleVolumeRows={muscleVolumeRows} />
+                        <VolumeSection
+                            muscleVolumeRows={muscleVolumeRows}
+                            muscleVolumeLoading={muscleVolumeLoading}
+                            muscleVolumeError={muscleVolumeError}
+                            onRetryMuscleVolume={onRetryMuscleVolume}
+                            missingDayPatterns={missingDayPatterns}
+                        />
                         <VolumeNotesBlock notes={data.volume_notes} />
                     </CollapsibleFormGroup>
 

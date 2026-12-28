@@ -41,6 +41,14 @@ export function getNotApplicableCopy(
     };
 }
 
+export const SESSION_VALIDATION_VOLUME_COPY = {
+    loading: "Calculando las series del día…",
+    error: "No se han podido calcular las series del día",
+    errorHint: "El resto de la revisión sigue aquí.",
+    retry: "Reintentar",
+    empty: "Sin datos de volumen.",
+} as const;
+
 /** Resumen legible para patrones de movimiento en review. */
 export function buildPatternReviewSummary(input: {
     status: string;

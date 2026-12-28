@@ -70,21 +70,70 @@ describe("SessionValidationContent", () => {
         expect(screen.getByText("Seguridad")).toBeInTheDocument();
     });
 
-    it("quedarse corto es un dato: ni desalineado ni porcentaje, aunque falle el borrador", () => {
-        const [pecho] = basePayload.volume!.muscle_groups;
+    it("la revisión enseña las filas del constructor, no las de la validación", () => {
         const { container } = render(
             <SessionValidationContent
-                data={{ ...basePayload, volume: { muscle_groups: [{ ...pecho, actual_sets: 2, direct_sets: 2 }] } }}
+                data={basePayload}
                 isLoading={false}
                 error={null}
                 layout="review"
-                muscleVolumeRows={[]}
+                muscleVolumeRows={[
+                    {
+                        muscleGroupId: 1,
+                        nameEs: "Pectorales",
+                        accumulated: 0,
+                        directSets: 0,
+                        indirectSets: 0,
+                        draftSets: 0,
+                        targetToday: null,
+                        todayCovered: "week_complete",
+                        targetCenter: null,
+                        status: "reached",
+                        weekShortfall: 0,
+                        weekTotal: 9,
+                        aboveUsualMax: null,
+                        dataScope: "session_draft",
+                    },
+                ]}
                 dayLabel="lun 28"
             />,
         );
         expect(screen.getByText("Hoy · lun 28")).toBeInTheDocument();
-        expect(screen.getByText("2/4")).toBeInTheDocument();
+        expect(screen.getByText("Semana completa")).toBeInTheDocument();
+        expect(screen.queryByText("4/4")).not.toBeInTheDocument();
         expect(container.textContent).not.toMatch(/desalineado|desviación|déficit|exceso|%/i);
+    });
+
+    it("mientras carga el borrador no pinta las cifras de la validación", () => {
+        render(
+            <SessionValidationContent
+                data={basePayload}
+                isLoading={false}
+                error={null}
+                layout="review"
+                muscleVolumeRows={[]}
+                muscleVolumeLoading
+                dayLabel="lun 28"
+            />,
+        );
+        expect(screen.getByText("Calculando las series del día…")).toBeInTheDocument();
+        expect(screen.queryByText("4/4")).not.toBeInTheDocument();
+    });
+
+    it("si falla el borrador no sustituye las filas por las de la validación", () => {
+        render(
+            <SessionValidationContent
+                data={basePayload}
+                isLoading={false}
+                error={null}
+                layout="review"
+                muscleVolumeRows={[]}
+                muscleVolumeError
+                dayLabel="lun 28"
+            />,
+        );
+        expect(screen.getByText("No se han podido calcular las series del día")).toBeInTheDocument();
+        expect(screen.queryByText("4/4")).not.toBeInTheDocument();
     });
 
     it("not_applicable muestra panel neutro, no alerta de error", () => {

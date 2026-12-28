@@ -38,6 +38,9 @@ export function SessionReviewValidationSection({
             error={validationError ?? null}
             layout="review"
             muscleVolumeRows={weekly.rows}
+            muscleVolumeLoading={weekly.isLoading}
+            muscleVolumeError={weekly.isError}
+            onRetryMuscleVolume={weekly.retry}
             missingDayPatterns={weekly.missingDayPatterns}
             dayLabel={weekly.dayLabel}
         />

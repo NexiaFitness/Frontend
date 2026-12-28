@@ -129,37 +129,6 @@ export function mapWeeklySavedRowToPanelInput(row: {
     };
 }
 
-/** Mapea fila de validación de sesión (V1) al modelo del panel de volumen. */
-export function volumeMuscleValidationToPanelRow(mg: {
-    muscle_group_id: number;
-    name_es: string;
-    weekly_target: number;
-    daily_expected: number;
-    actual_sets: number;
-    direct_sets?: number;
-    indirect_sets?: number;
-}): WeeklyVolumePanelRowModel {
-    const targetToday = mg.daily_expected > 0 ? mg.daily_expected : null;
-    const draftSets = mg.actual_sets;
-
-    return {
-        muscleGroupId: mg.muscle_group_id,
-        nameEs: mg.name_es?.trim() || "",
-        accumulated: draftSets,
-        directSets: mg.direct_sets ?? 0,
-        indirectSets: mg.indirect_sets ?? 0,
-        draftSets,
-        targetToday,
-        todayCovered: null,
-        targetCenter: mg.weekly_target > 0 ? mg.weekly_target : null,
-        status: resolveVolumeStatus(draftSets, targetToday),
-        weekShortfall: 0,
-        weekTotal: draftSets,
-        aboveUsualMax: null,
-        dataScope: "session_draft",
-    };
-}
-
 export interface WeeklyVolumePanelRowModel {
     muscleGroupId: number;
     nameEs: string;
