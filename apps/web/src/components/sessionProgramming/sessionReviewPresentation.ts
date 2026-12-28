@@ -81,6 +81,20 @@ export const SESSION_REVIEW_SUMMARY_SUBTITLE = SESSION_PROGRAMMING_PANEL_SUBTITL
 
 export const SESSION_REVIEW_SUMMARY_BODY = SESSION_PROGRAMMING_PANEL_BODY;
 
+export const SESSION_REVIEW_OUTCOME_LOADING = "Cargando lo hecho…";
+export const SESSION_REVIEW_OUTCOME_ERROR = "No se pudo cargar lo hecho";
+
+/** Hecho de volumen e intensidad: no se dice «Sin dato» mientras el resumen aún no ha llegado. */
+export function sessionReviewHechoCell(
+    value: string | undefined,
+    pending: boolean,
+    failed: boolean,
+): string {
+    if (pending) return SESSION_REVIEW_OUTCOME_LOADING;
+    if (failed) return SESSION_REVIEW_OUTCOME_ERROR;
+    return value ?? "Sin dato";
+}
+
 export const SESSION_REVIEW_META_CHIP = cn(
     "inline-flex items-center rounded-md border border-border/45 bg-surface-2/50 px-2.5 py-1 text-xs text-foreground",
 );

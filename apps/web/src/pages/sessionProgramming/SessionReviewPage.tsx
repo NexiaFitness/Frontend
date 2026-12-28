@@ -3,10 +3,11 @@
  *
  * Enfoque UX: lo previsto y lo hecho, lo que hay que revisar y los músculos.
  * Los ejercicios se consultan en el detalle de sesión (footer).
+ * Pasa de 400 líneas porque junta ficha, tabla, revisión, réplica y borrado.
  *
  * @author Frontend Team
  * @since v6.5.0
- * @updated 2026-12-28 — una tabla, qué revisar y músculos; se van los paneles que repetían lo mismo
+ * @updated 2026-12-28 — una tabla, qué revisar y músculos; Hecho espera al resumen de ejecución
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -160,7 +161,14 @@ export const SessionReviewPage: React.FC = () => {
     const blockScheduleComplete =
         !!session?.session_date && !!activeBlock && weeklyStructure != null && nextScheduleDate == null;
 
-    const { data: executionSummary } = useGetSessionExecutionSummaryQuery(sessionId, { skip: !sessionId });
+    const {
+        currentData: executionSummary,
+        isLoading: summaryLoading,
+        isFetching: summaryFetching,
+        isError: summaryError,
+    } = useGetSessionExecutionSummaryQuery(sessionId, { skip: !sessionId });
+    const outcomePending = executionSummary == null && (summaryLoading || summaryFetching);
+    const outcomeFailed = executionSummary == null && summaryError;
 
     const [validateSession, { isLoading: isValidating, data: validationData, error: validationError }] =
         useValidateSessionMutation();
@@ -300,6 +308,8 @@ export const SessionReviewPage: React.FC = () => {
                 <SessionReviewPlanTable
                     session={session}
                     outcome={resolveSessionOutcome(executionSummary)}
+                    outcomePending={outcomePending}
+                    outcomeFailed={outcomeFailed}
                     qualitiesLine={qualitiesLine}
                 />
 
@@ -345,7 +355,7 @@ export const SessionReviewPage: React.FC = () => {
                             label="Editar"
                             buttonVariant="ghost-primary"
                         />
-                        {session.status === "planned" && executionSummary?.has_athlete_records !== true ? (
+                        {session.status === "planned" && executionSummary != null && executionSummary.has_athlete_records !== true ? (
                             <Button
                                 variant="outline-destructive"
                                 size="sm"

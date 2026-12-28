@@ -18,6 +18,7 @@ import {
     SESSION_REVIEW_SUMMARY_HEADER,
     SESSION_REVIEW_SUMMARY_TITLE,
     SESSION_REVIEW_TYPE_CHIP,
+    sessionReviewHechoCell,
 } from "./sessionReviewPresentation";
 
 function levelLabel(value: number | null): string {
@@ -39,8 +40,10 @@ export const SessionReviewPlanTable: React.FC<{
         planned_volume: number | null;
     };
     outcome: SessionOutcomeCopy | null;
+    outcomePending?: boolean;
+    outcomeFailed?: boolean;
     qualitiesLine: string | null;
-}> = ({ session, outcome, qualitiesLine }) => (
+}> = ({ session, outcome, outcomePending = false, outcomeFailed = false, qualitiesLine }) => (
     <section className={SESSION_REVIEW_SUMMARY_CARD} aria-label="Lo previsto y lo hecho">
         <NexiaGlassAccentRim />
         <div className={SESSION_REVIEW_SUMMARY_HEADER}>
@@ -76,14 +79,14 @@ export const SessionReviewPlanTable: React.FC<{
                         <td className="py-2 text-muted-foreground">Volumen</td>
                         <td className="py-2">{levelLabel(session.planned_volume)}</td>
                         <td className="py-2 font-medium">
-                            {outcome?.completed ?? "Sin dato"}
+                            {sessionReviewHechoCell(outcome?.completed, outcomePending, outcomeFailed)}
                         </td>
                     </tr>
                     <tr className="border-t border-border/50">
                         <td className="py-2 text-muted-foreground">Intensidad</td>
                         <td className="py-2">{levelLabel(session.planned_intensity)}</td>
                         <td className="py-2 font-medium">
-                            {outcome?.effort ?? "Sin dato"}
+                            {sessionReviewHechoCell(outcome?.effort, outcomePending, outcomeFailed)}
                         </td>
                     </tr>
                     <tr className="border-t border-border/50">
