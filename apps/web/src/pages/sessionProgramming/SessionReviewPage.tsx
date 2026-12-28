@@ -345,7 +345,7 @@ export const SessionReviewPage: React.FC = () => {
                             label="Editar"
                             buttonVariant="ghost-primary"
                         />
-                        {executionSummary?.has_athlete_records ? null : (
+                        {session.status === "planned" && executionSummary?.has_athlete_records !== true ? (
                             <Button
                                 variant="outline-destructive"
                                 size="sm"
@@ -354,7 +354,7 @@ export const SessionReviewPage: React.FC = () => {
                                 <Trash2 className="size-3.5 shrink-0" aria-hidden />
                                 Eliminar
                             </Button>
-                        )}
+                        ) : null}
                     </div>
                 </div>
             </DashboardFixedFooter>

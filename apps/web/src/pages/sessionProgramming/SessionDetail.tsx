@@ -2,6 +2,8 @@
  * SessionDetail.tsx — Detalle de sesión con layout estilo dashboard.
  * Contexto: muestra estado, cliente, plan del día, lesiones y ejercicios.
  * Notas de mantenimiento: usa contratos de @nexia/shared sin lógica hardcodeada.
+ * Pasa de 400 líneas porque junta ficha, plan del día, lo hecho y las acciones.
+ * «Eliminar» solo sale si el servidor la va a aceptar: planificada y sin registro del atleta.
  * @author Frontend Team
  * @since v6.3.0
  */
@@ -198,6 +200,8 @@ export const SessionDetail: React.FC = () => {
         session.status === "completed" ||
         session.status === "in_progress" ||
         executionSummary?.has_executions === true;
+    const canDelete =
+        session.status === "planned" && executionSummary != null && executionSummary.has_athlete_records !== true;
 
     const embeddedCoherence = session.coherence ?? null;
     const legacyInjuryNote = client?.lesiones_relevantes?.trim() || null;
@@ -380,14 +384,16 @@ export const SessionDetail: React.FC = () => {
                             Replicar
                         </Button>
                     ) : null}
-                    <Button
-                        variant="outline-destructive"
-                        size="sm"
-                        onClick={() => setShowDeleteModal(true)}
-                    >
-                        <Trash2 className="size-3.5 shrink-0" aria-hidden />
-                        Eliminar
-                    </Button>
+                    {canDelete ? (
+                        <Button
+                            variant="outline-destructive"
+                            size="sm"
+                            onClick={() => setShowDeleteModal(true)}
+                        >
+                            <Trash2 className="size-3.5 shrink-0" aria-hidden />
+                            Eliminar
+                        </Button>
+                    ) : null}
                 </div>
             </DashboardFixedFooter>
 
