@@ -29,6 +29,44 @@ describe("sessionReviewFailures", () => {
             "Falta un patrón de este día: empuje horizontal.",
         ]);
     });
+
+    it("si el día no tiene patrones, no dice que la sesión va alineada", () => {
+        const failures = sessionReviewFailures({
+            validation: {
+                patterns: {
+                    status: "aligned",
+                    expected: [],
+                    actual: ["empuje horizontal"],
+                    missing: [],
+                    extra: ["empuje horizontal"],
+                },
+            } as never,
+            rows: [],
+            coherenceWarnings: [],
+        });
+        expect(failures).toEqual([
+            "Este día no tiene patrones en la semana, y la sesión trabaja empuje horizontal.",
+        ]);
+        expect(
+            sessionReviewOkLine({
+                validation: {
+                    patterns: {
+                        status: "aligned",
+                        expected: [],
+                        actual: ["empuje horizontal"],
+                        missing: [],
+                        extra: ["empuje horizontal"],
+                    },
+                    axial_score: {
+                        total_score: 0,
+                        threshold: 41,
+                        exceeds_threshold: false,
+                    },
+                } as never,
+                safetyFlags: [],
+            }),
+        ).toBe("Sin avisos en la carga axial (0 de 41) ni la seguridad.");
+    });
 });
 
 describe("sessionReviewOkLine", () => {

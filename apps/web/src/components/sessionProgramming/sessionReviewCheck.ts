@@ -21,7 +21,13 @@ export function sessionReviewFailures(input: {
         failures.push(`Falta un patrón de este día: ${patterns.missing.join(", ")}.`);
     }
     if (patterns && patterns.extra.length > 0) {
-        failures.push(`Hay patrones que hoy no tocaban: ${patterns.extra.join(", ")}.`);
+        if (patterns.expected.length === 0) {
+            failures.push(
+                `Este día no tiene patrones en la semana, y la sesión trabaja ${patterns.extra.join(", ")}.`,
+            );
+        } else {
+            failures.push(`Hay patrones que hoy no tocaban: ${patterns.extra.join(", ")}.`);
+        }
     }
     const shortfall = formatWeekShortfall([...input.rows]);
     if (shortfall) failures.push(shortfall);
@@ -40,7 +46,8 @@ export function sessionReviewOkLine(input: {
     safetyFlags: readonly ExerciseSafetyResponse[];
 }): string {
     const parts: string[] = [];
-    if (input.validation?.patterns?.status === "aligned") {
+    const patterns = input.validation?.patterns;
+    if (patterns && patterns.missing.length === 0 && patterns.extra.length === 0) {
         parts.push("los patrones");
     }
     if (input.validation?.axial_score && !input.validation.axial_score.exceeds_threshold) {
