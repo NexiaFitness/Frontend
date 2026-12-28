@@ -36,6 +36,7 @@ vi.mock("@nexia/shared/hooks/offline", () => ({
         retrySync: vi.fn(),
         sendPendingWithoutEffort: vi.fn(),
         discardRejectedSync: vi.fn(),
+        rejectedWorkLabels: [],
         logExecution: vi.fn(),
         logTimedResult: vi.fn(),
         finishSession: vi.fn(),

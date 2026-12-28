@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useAthleteRunSessionMenu } from "./useAthleteRunSessionMenu";
 
 const navigate = vi.fn();
+const forceFinishSession = vi.fn();
 
 vi.mock("react-router-dom", () => ({
     useNavigate: () => navigate,
@@ -16,7 +17,7 @@ vi.mock("react-router-dom", () => ({
 
 vi.mock("@/hooks/athlete/useAthleteRunForceFinish", () => ({
     useAthleteRunForceFinish: () => ({
-        forceFinishSession: vi.fn().mockResolvedValue(true),
+        forceFinishSession,
         isFinishing: false,
     }),
 }));
@@ -24,6 +25,8 @@ vi.mock("@/hooks/athlete/useAthleteRunForceFinish", () => ({
 describe("useAthleteRunSessionMenu navigation", () => {
     beforeEach(() => {
         navigate.mockClear();
+        forceFinishSession.mockReset();
+        forceFinishSession.mockResolvedValue("synced");
     });
 
     it("al salir con historial vuelve a la pantalla anterior", () => {
@@ -31,8 +34,6 @@ describe("useAthleteRunSessionMenu navigation", () => {
         const { result } = renderHook(() =>
             useAthleteRunSessionMenu({
                 sessionId: 42,
-                isOnline: true,
-                syncPendingCount: 0,
                 progressPendingStepCount: 0,
                 finishSession: vi.fn(),
             }),
@@ -50,8 +51,6 @@ describe("useAthleteRunSessionMenu navigation", () => {
         const { result } = renderHook(() =>
             useAthleteRunSessionMenu({
                 sessionId: 42,
-                isOnline: true,
-                syncPendingCount: 0,
                 progressPendingStepCount: 0,
                 finishSession: vi.fn(),
             }),
@@ -68,8 +67,6 @@ describe("useAthleteRunSessionMenu navigation", () => {
         const { result } = renderHook(() =>
             useAthleteRunSessionMenu({
                 sessionId: 42,
-                isOnline: true,
-                syncPendingCount: 0,
                 progressPendingStepCount: 0,
                 finishSession: vi.fn(),
             }),
@@ -90,8 +87,6 @@ describe("useAthleteRunSessionMenu navigation", () => {
         const { result } = renderHook(() =>
             useAthleteRunSessionMenu({
                 sessionId: 42,
-                isOnline: true,
-                syncPendingCount: 0,
                 progressPendingStepCount: 0,
                 finishSession: vi.fn(),
             }),
@@ -105,11 +100,10 @@ describe("useAthleteRunSessionMenu navigation", () => {
     });
 
     it("al terminar sin red sustituye el run por la lista", async () => {
+        forceFinishSession.mockResolvedValue("offline");
         const { result } = renderHook(() =>
             useAthleteRunSessionMenu({
                 sessionId: 42,
-                isOnline: false,
-                syncPendingCount: 0,
                 progressPendingStepCount: 0,
                 finishSession: vi.fn(),
             }),

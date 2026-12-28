@@ -17,8 +17,6 @@ import { navigateDashboardBack } from "@/lib/sessionDetailNavigation";
 
 export interface UseAthleteRunSessionMenuOptions {
     sessionId: number;
-    isOnline: boolean;
-    syncPendingCount: number;
     progressPendingStepCount: number;
     finishSession: () => Promise<"synced" | "queued" | "offline">;
     onFinishNavigate?: (result: "synced" | "offline" | "queued") => void;
@@ -27,8 +25,6 @@ export interface UseAthleteRunSessionMenuOptions {
 
 export function useAthleteRunSessionMenu({
     sessionId,
-    isOnline,
-    syncPendingCount,
     progressPendingStepCount,
     finishSession,
     onFinishNavigate,
@@ -40,9 +36,6 @@ export function useAthleteRunSessionMenu({
     const [terminateConfirmOpen, setTerminateConfirmOpen] = useState(false);
 
     const { forceFinishSession, isFinishing } = useAthleteRunForceFinish({
-        sessionId,
-        isOnline,
-        syncPendingCount,
         finishSession,
         onError,
     });
@@ -65,11 +58,10 @@ export function useAthleteRunSessionMenu({
     }, [location.state, navigate, sessionId]);
 
     const completeAndLeave = useCallback(async () => {
-        const ok = await forceFinishSession();
-        if (!ok) return false;
+        const result = await forceFinishSession();
+        if (!result) return false;
         setTerminateConfirmOpen(false);
         setMenuOpen(false);
-        const result = isOnline ? "synced" : "offline";
         onFinishNavigate?.(result);
         if (result === "synced") {
             navigate(`/dashboard/sessions/${sessionId}/feedback?from=finish`, {
@@ -79,7 +71,7 @@ export function useAthleteRunSessionMenu({
             navigate("/dashboard/sessions", { replace: true });
         }
         return true;
-    }, [forceFinishSession, isOnline, navigate, onFinishNavigate, sessionId]);
+    }, [forceFinishSession, navigate, onFinishNavigate, sessionId]);
 
     const requestTerminateSession = useCallback(() => {
         setMenuOpen(false);

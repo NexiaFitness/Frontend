@@ -99,6 +99,7 @@ export const AthleteSessionRunPage: React.FC = () => {
         retrySync,
         sendPendingWithoutEffort,
         discardRejectedSync,
+        rejectedWorkLabels,
         runSteps,
         step,
         currentRunStep,
@@ -241,8 +242,6 @@ export const AthleteSessionRunPage: React.FC = () => {
 
     const runMenu = useAthleteRunSessionMenu({
         sessionId,
-        isOnline,
-        syncPendingCount: pendingCount,
         progressPendingStepCount,
         finishSession,
         onFinishNavigate: (result) => {
@@ -359,7 +358,9 @@ export const AthleteSessionRunPage: React.FC = () => {
             <AthleteRunSyncAlerts
                 registrationWindowClosed={registrationSyncBlocked}
                 syncRejected={syncRejected}
+                pendingToSend={!syncRejected && pendingCount > 0}
                 canSendWithoutEffort={canSendWithoutEffort}
+                rejectedWorkLabels={rejectedWorkLabels}
                 onRetry={() => void retrySync()}
                 onSendWithoutEffort={() => void sendPendingWithoutEffort()}
                 onDiscard={() => void discardRejectedSync()}
@@ -449,7 +450,7 @@ export const AthleteSessionRunPage: React.FC = () => {
                         showLogger={restFlow.showLogger}
                         onViewTechnique={technique.open}
                         injuryConflicts={mobileInjuryConflicts}
-                        sessionReadyToFinish={showFinishSession}
+                        sessionReadyToFinish={showFinishSession && !syncRejected}
                         runReference={timedRunReference}
                         isRunReferenceLoading={isTimedRunReferenceLoading}
                         exerciseNoteSlotIds={noteSlotIds}
@@ -472,7 +473,7 @@ export const AthleteSessionRunPage: React.FC = () => {
                         showLogger={restFlow.showLogger}
                         onViewTechnique={technique.open}
                         injuryConflicts={mobileInjuryConflicts}
-                        sessionReadyToFinish={showFinishSession}
+                        sessionReadyToFinish={showFinishSession && !syncRejected}
                         slotReferences={slotReferences}
                         isSlotReferencesLoading={isSlotReferencesLoading}
                         exerciseNoteSlotIds={noteSlotIds}
@@ -509,7 +510,7 @@ export const AthleteSessionRunPage: React.FC = () => {
                         groupContext={groupContext}
                         showLogger={restFlow.showLogger}
                         onViewTechnique={technique.open}
-                        sessionReadyToFinish={showFinishSession}
+                        sessionReadyToFinish={showFinishSession && !syncRejected}
                         exerciseNote={
                             noteSlotIds[0] != null
                                 ? getDraftForSlot(noteSlotIds[0])

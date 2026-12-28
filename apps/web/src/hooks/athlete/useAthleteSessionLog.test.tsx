@@ -65,6 +65,7 @@ vi.mock("@nexia/shared/hooks/offline", () => ({
         retrySync: vi.fn(),
         sendPendingWithoutEffort: vi.fn(),
         discardRejectedSync: vi.fn(),
+        rejectedWorkLabels: [],
         logExecution,
         logTimedResult,
         finishSession,
@@ -186,10 +187,7 @@ describe("useAthleteSessionLog", () => {
             expect(ok).toBe(true);
         });
 
-        expect(updateSession).toHaveBeenCalledWith({
-            id: 99,
-            body: { status: "completed" },
-        });
+        expect(finishSession).toHaveBeenCalled();
     });
 
     it("offline: markBlockNotPerformed no llama API y muestra error claro", async () => {

@@ -10,7 +10,7 @@ import { BottomSheet } from "@/components/ui/layout/BottomSheet";
 import {
     ATHLETE_RUN_SYNC_ACTIONS,
     ATHLETE_RUN_SYNC_ALERT_STACK,
-    ATHLETE_RUN_SYNC_DISCARD_CONFIRM_BODY,
+    athleteRunDiscardConfirmBody,
     ATHLETE_RUN_SYNC_DISCARD_CONFIRM_TITLE,
     ATHLETE_RUN_SYNC_DISCARD_LABEL,
     ATHLETE_RUN_SYNC_REJECTED_BODY,
@@ -18,6 +18,8 @@ import {
     ATHLETE_RUN_SYNC_REJECTED_TITLE,
     ATHLETE_RUN_SYNC_RETRY_LABEL,
     ATHLETE_RUN_SYNC_STRIP_EFFORT_LABEL,
+    ATHLETE_RUN_SYNC_PENDING_BODY,
+    ATHLETE_RUN_SYNC_PENDING_TITLE,
     ATHLETE_RUN_SYNC_WINDOW_BODY,
     ATHLETE_RUN_SYNC_WINDOW_TITLE,
 } from "./athleteRunSyncPresentation";
@@ -25,7 +27,9 @@ import {
 export interface AthleteRunSyncAlertsProps {
     registrationWindowClosed: boolean;
     syncRejected: boolean;
+    pendingToSend?: boolean;
     canSendWithoutEffort: boolean;
+    rejectedWorkLabels?: readonly string[];
     onRetry: () => void;
     onSendWithoutEffort: () => void;
     onDiscard: () => void;
@@ -34,14 +38,16 @@ export interface AthleteRunSyncAlertsProps {
 export const AthleteRunSyncAlerts: React.FC<AthleteRunSyncAlertsProps> = ({
     registrationWindowClosed,
     syncRejected,
+    pendingToSend = false,
     canSendWithoutEffort,
+    rejectedWorkLabels = [],
     onRetry,
     onSendWithoutEffort,
     onDiscard,
 }) => {
     const [confirmDiscard, setConfirmDiscard] = useState(false);
 
-    if (!registrationWindowClosed && !syncRejected) return null;
+    if (!registrationWindowClosed && !syncRejected && !pendingToSend) return null;
 
     return (
         <div className={ATHLETE_RUN_SYNC_ALERT_STACK}>
@@ -50,6 +56,13 @@ export const AthleteRunSyncAlerts: React.FC<AthleteRunSyncAlertsProps> = ({
                     variant="warning"
                     title={ATHLETE_RUN_SYNC_WINDOW_TITLE}
                     description={ATHLETE_RUN_SYNC_WINDOW_BODY}
+                />
+            ) : null}
+            {pendingToSend && !syncRejected ? (
+                <Alert
+                    variant="warning"
+                    title={ATHLETE_RUN_SYNC_PENDING_TITLE}
+                    description={ATHLETE_RUN_SYNC_PENDING_BODY}
                 />
             ) : null}
             {syncRejected ? (
@@ -94,7 +107,7 @@ export const AthleteRunSyncAlerts: React.FC<AthleteRunSyncAlertsProps> = ({
                         title={ATHLETE_RUN_SYNC_DISCARD_CONFIRM_TITLE}
                     >
                         <p className="px-1 pb-3 text-sm text-muted-foreground">
-                            {ATHLETE_RUN_SYNC_DISCARD_CONFIRM_BODY}
+                            {athleteRunDiscardConfirmBody(rejectedWorkLabels)}
                         </p>
                         <div className={ATHLETE_RUN_SYNC_ACTIONS}>
                             <Button

@@ -2,30 +2,42 @@
  * athleteRunSyncPresentation.ts — Copy y clases del aviso de cola rechazada en /run.
  */
 
-export const ATHLETE_RUN_SYNC_REJECTED_TITLE = "Hay un registro que no se ha enviado";
+export const ATHLETE_RUN_SYNC_REJECTED_TITLE = "El servidor rechazó un registro";
 
 export const ATHLETE_RUN_SYNC_REJECTED_BODY =
-    "El servidor no lo aceptó. Lo registrado sigue en el móvil. La sesión no se cierra hasta que lo corrijas o lo reintentes. Si lo descartas, se pierde y la sesión sigue abierta.";
+    "Ese registro no se ha aceptado. Sigue en el móvil. La sesión no se cierra hasta que lo corrijas, lo reintentes o lo descartes.";
 
 export const ATHLETE_RUN_SYNC_REJECTED_BODY_WITH_EFFORT =
-    "El servidor no lo aceptó. Lo registrado sigue en el móvil. La sesión no se cierra hasta que lo corrijas o lo reintentes. Si el esfuerzo no es válido, puedes enviarlo sin esfuerzo. Si lo descartas, se pierde y la sesión sigue abierta.";
+    "Ese registro no se ha aceptado. Sigue en el móvil. La sesión no se cierra hasta que lo corrijas, lo reintentes o lo descartes. Si el esfuerzo no es válido, puedes enviarlo sin esfuerzo.";
+
+export const ATHLETE_RUN_SYNC_PENDING_TITLE = "Pendiente de enviar";
+
+export const ATHLETE_RUN_SYNC_PENDING_BODY =
+    "Hay registros guardados en el móvil que aún no han llegado al servidor. Se enviarán al recuperar la red. Esto no es un rechazo.";
 
 export const ATHLETE_RUN_SYNC_RETRY_LABEL = "Reintentar envío";
 
 export const ATHLETE_RUN_SYNC_STRIP_EFFORT_LABEL = "Enviar sin esfuerzo";
 
-export const ATHLETE_RUN_SYNC_DISCARD_LABEL = "Descartar lo no enviado";
+export const ATHLETE_RUN_SYNC_DISCARD_LABEL = "Descartar lo rechazado";
 
-export const ATHLETE_RUN_SYNC_DISCARD_CONFIRM_TITLE = "¿Descartar lo que no se envió?";
+export const ATHLETE_RUN_SYNC_DISCARD_CONFIRM_TITLE = "¿Descartar lo rechazado?";
 
-export const ATHLETE_RUN_SYNC_DISCARD_CONFIRM_BODY =
-    "Se perderán las series, tiempos, notas o registros manuales que siguen solo en el móvil. El entrenador no los verá. La sesión no se cierra: podrás registrar de nuevo o finalizar después.";
+export function athleteRunDiscardConfirmBody(labels: readonly string[]): string {
+    const named =
+        labels.length === 0
+            ? "Se perderá el registro que el servidor rechazó."
+            : labels.length === 1
+              ? `Se perderá: ${labels[0]}.`
+              : `Se perderán: ${labels.join("; ")}.`;
+    return `${named} Lo válido que sigue pendiente de enviar no se toca. El entrenador no verá lo descartado. La sesión no se cierra: podrás registrar de nuevo o finalizar después.`;
+}
 
 export const ATHLETE_RUN_SYNC_WINDOW_TITLE = "El plazo de registro ha cerrado";
 
 export const ATHLETE_RUN_SYNC_WINDOW_BODY =
     "Lo que estaba solo en el móvil se descartó. Esas series, tiempos o notas no están en el servidor.";
 
-export const ATHLETE_RUN_SYNC_ALERT_STACK = "mb-4 space-y-2";
+export const ATHLETE_RUN_SYNC_ALERT_STACK = "relative z-50 mb-4 space-y-2";
 
 export const ATHLETE_RUN_SYNC_ACTIONS = "flex flex-col gap-2";

@@ -151,6 +151,7 @@ vi.mock("@/hooks/athlete/useAthleteSessionLog", () => ({
         retrySync: vi.fn(),
         sendPendingWithoutEffort: vi.fn(),
         discardRejectedSync: vi.fn(),
+        rejectedWorkLabels: [],
         activeBlock: null,
         blockDraft: null,
         setBlockDraft: vi.fn(),
@@ -283,7 +284,7 @@ describe("AthleteSessionPreviewPage registro FE-9", () => {
         sessionLogMock.syncRejected = true;
         sessionLogMock.canSendWithoutEffort = false;
         renderPage();
-        expect(screen.getByText("Hay un registro que no se ha enviado")).toBeInTheDocument();
+        expect(screen.getByText("El servidor rechazó un registro")).toBeInTheDocument();
         expect(screen.queryByText("Registro")).not.toBeInTheDocument();
         expect(
             screen.queryByRole("button", { name: /Enviar sin esfuerzo/i })

@@ -87,6 +87,8 @@ export interface PendingExerciseLog {
     payload: SessionBlockExerciseUpdate;
     ts: number;
     retryCount: number;
+    /** El servidor devolvió 4xx. Distinto de pendiente de enviar. */
+    rejected?: boolean;
 }
 
 /** Cola F3e — POST run-context/executions por step_key. */
@@ -97,6 +99,7 @@ export interface PendingExecutionLog {
     payload: AthleteRunExecutionCreate;
     ts: number;
     retryCount: number;
+    rejected?: boolean;
 }
 
 /** Cola D6 — PUT run-context/exercise-notes por block_exercise_id. */
@@ -107,6 +110,7 @@ export interface PendingAthleteExerciseNoteLog {
     athleteNote: string | null;
     ts: number;
     retryCount: number;
+    rejected?: boolean;
 }
 
 /** Cola F4 — POST run-context/timed-results por group_id / step_key. */
@@ -117,6 +121,7 @@ export interface PendingTimedResultLog {
     payload: AthleteRunTimedResultCreate;
     ts: number;
     retryCount: number;
+    rejected?: boolean;
 }
 
 /** Sesión marcada como completada offline. */

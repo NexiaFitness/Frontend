@@ -2,10 +2,15 @@
  * athleteSessionPendingWork.ts — Trabajo local que el servidor aún no aceptó.
  * Contexto: el cierre de sesión no puede declarar hecho lo que sigue en el móvil.
  * Notas: pendingCompletes no cuenta como trabajo; es la intención de cerrar.
+ * Un ítem `rejected` es el que el servidor devolvió 4xx. El resto de la cola
+ * puede seguir pendiente de enviar y no se descarta con él.
  */
 
 import {
     addPendingExecution,
+    addPendingExerciseNote,
+    addPendingLog,
+    addPendingTimedResult,
     getPendingExecutions,
     getPendingExerciseNotes,
     getPendingLogs,
@@ -19,9 +24,19 @@ import {
     removePendingTimedResult,
     saveSessionSnapshot,
 } from "./athleteSessionDb";
+import type {
+    AthleteSessionSnapshot,
+    PendingAthleteExerciseNoteLog,
+    PendingExecutionLog,
+    PendingExerciseLog,
+    PendingTimedResultLog,
+} from "./athleteSessionTypes";
 
 export const ATHLETE_PENDING_SYNC_MESSAGE =
     "El servidor no aceptó un registro guardado en el móvil. Puedes corregirlo, reintentarlo o descartarlo sabiendo que se pierde.";
+
+export const ATHLETE_PENDING_TO_SEND_MESSAGE =
+    "Hay registros pendientes de enviar. Se sincronizarán al recuperar la red.";
 
 export class AthletePendingSyncError extends Error {
     readonly remaining: number;
@@ -91,30 +106,134 @@ export async function stripInvalidEffortFromPendingExecutions(
     return stripped;
 }
 
-/** Descarta series, tiempos, notas y registro manual pendientes de esta sesión.
- * También anula el cierre en cola: descartar no puede completar la sesión sin esas series.
+export async function markPendingExecutionRejected(
+    log: PendingExecutionLog
+): Promise<void> {
+    if (!isIndexedDbAvailable()) return;
+    await addPendingExecution({
+        ...log,
+        rejected: true,
+        retryCount: log.retryCount + 1,
+    });
+}
+
+export async function markPendingTimedResultRejected(
+    log: PendingTimedResultLog
+): Promise<void> {
+    if (!isIndexedDbAvailable()) return;
+    await addPendingTimedResult({
+        ...log,
+        rejected: true,
+        retryCount: log.retryCount + 1,
+    });
+}
+
+export async function markPendingExerciseNoteRejected(
+    log: PendingAthleteExerciseNoteLog
+): Promise<void> {
+    if (!isIndexedDbAvailable()) return;
+    await addPendingExerciseNote({
+        ...log,
+        rejected: true,
+        retryCount: log.retryCount + 1,
+    });
+}
+
+export async function markPendingLogRejected(log: PendingExerciseLog): Promise<void> {
+    if (!isIndexedDbAvailable()) return;
+    await addPendingLog({
+        ...log,
+        rejected: true,
+        retryCount: log.retryCount + 1,
+    });
+}
+
+function executionRejectLabel(
+    row: PendingExecutionLog,
+    snapshot: AthleteSessionSnapshot | null
+): string {
+    const flat = snapshot?.flatExercises.find((item) => item.stepKey === row.stepKey);
+    const name = flat?.name ?? "Serie";
+    const setIndex = row.payload.set_index ?? flat?.setIndex;
+    return setIndex != null ? `${name} · serie ${setIndex}` : name;
+}
+
+function timedRejectLabel(
+    row: PendingTimedResultLog,
+    snapshot: AthleteSessionSnapshot | null
+): string {
+    const flat = snapshot?.flatExercises.find((item) => item.stepKey === row.stepKey);
+    return flat?.name ? `${flat.name} · bloque por tiempo` : "Resultado por tiempo";
+}
+
+function noteRejectLabel(
+    row: PendingAthleteExerciseNoteLog,
+    snapshot: AthleteSessionSnapshot | null
+): string {
+    const flat = snapshot?.flatExercises.find(
+        (item) => item.blockExerciseId === row.blockExerciseId
+    );
+    return flat?.name ? `Nota de ${flat.name}` : "Nota del ejercicio";
+}
+
+function logRejectLabel(
+    row: PendingExerciseLog,
+    snapshot: AthleteSessionSnapshot | null
+): string {
+    const flat = snapshot?.flatExercises.find(
+        (item) => item.blockExerciseId === row.blockExerciseId
+    );
+    return flat?.name ? `Registro manual de ${flat.name}` : "Registro manual";
+}
+
+/** Nombres de lo que el servidor rechazó, para el aviso de descarte. */
+export async function listRejectedWorkLabels(sessionId: number): Promise<string[]> {
+    if (!isIndexedDbAvailable()) return [];
+    const snapshot = await getSessionSnapshot(sessionId);
+    const executions = (await getPendingExecutions(sessionId)).filter((row) => row.rejected);
+    const timed = (await getPendingTimedResults(sessionId)).filter((row) => row.rejected);
+    const notes = (await getPendingExerciseNotes(sessionId)).filter((row) => row.rejected);
+    const logs = (await getPendingLogs(sessionId)).filter((row) => row.rejected);
+    return [
+        ...executions.map((row) => executionRejectLabel(row, snapshot)),
+        ...timed.map((row) => timedRejectLabel(row, snapshot)),
+        ...notes.map((row) => noteRejectLabel(row, snapshot)),
+        ...logs.map((row) => logRejectLabel(row, snapshot)),
+    ];
+}
+
+/** Descarta solo lo rechazado. Lo válido pendiente de enviar se queda en el móvil.
+ * También anula el cierre en cola: descartar no puede completar la sesión.
  */
 export async function discardUnsyncedWork(sessionId: number): Promise<number> {
     if (!isIndexedDbAvailable()) return 0;
-    const logs = await getPendingLogs(sessionId);
-    const executions = await getPendingExecutions(sessionId);
-    const timed = await getPendingTimedResults(sessionId);
-    const notes = await getPendingExerciseNotes(sessionId);
+    const logs = (await getPendingLogs(sessionId)).filter((row) => row.rejected);
+    const executions = (await getPendingExecutions(sessionId)).filter((row) => row.rejected);
+    const timed = (await getPendingTimedResults(sessionId)).filter((row) => row.rejected);
+    const notes = (await getPendingExerciseNotes(sessionId)).filter((row) => row.rejected);
+    const discarded = logs.length + executions.length + timed.length + notes.length;
+    if (discarded === 0) return 0;
+
     const discardedStepKeys = new Set(executions.map((row) => row.stepKey));
     for (const row of executions) await removePendingExecution(row.id);
     for (const row of timed) await removePendingTimedResult(row.id);
     for (const row of notes) await removePendingExerciseNote(row.id);
     for (const row of logs) await removePendingLog(row.id);
     await removePendingComplete(sessionId);
+    const remainingStepKeys = new Set(
+        (await getPendingExecutions(sessionId)).map((row) => row.stepKey)
+    );
     const snapshot = await getSessionSnapshot(sessionId);
     if (snapshot && discardedStepKeys.size > 0) {
         await saveSessionSnapshot({
             ...snapshot,
             localExecutions: (snapshot.localExecutions ?? []).filter(
-                (row) => !discardedStepKeys.has(row.step_key)
+                (row) =>
+                    !discardedStepKeys.has(row.step_key) ||
+                    remainingStepKeys.has(row.step_key)
             ),
             savedAt: Date.now(),
         });
     }
-    return logs.length + executions.length + timed.length + notes.length;
+    return discarded;
 }

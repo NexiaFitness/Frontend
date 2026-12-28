@@ -23,6 +23,7 @@ import {
     AthletePendingSyncError,
     discardUnsyncedWork,
     hasInvalidEffortInPendingExecutions,
+    listRejectedWorkLabels,
     stripInvalidEffortFromPendingExecutions,
 } from "../../offline/athleteSessionPendingWork";
 import type {
@@ -61,6 +62,7 @@ export interface UseOfflineSessionLogResult {
     retrySync: () => Promise<void>;
     sendPendingWithoutEffort: () => Promise<void>;
     discardRejectedSync: () => Promise<void>;
+    rejectedWorkLabels: string[];
     cachedSnapshot: AthleteSessionSnapshot | null;
     localExecutions: LocalSetExecution[];
     isUsingCache: boolean;
@@ -96,6 +98,7 @@ export function useOfflineSessionLog(
     const [registrationSyncBlocked, setRegistrationSyncBlocked] = useState(false);
     const [syncRejected, setSyncRejected] = useState(false);
     const [canSendWithoutEffort, setCanSendWithoutEffort] = useState(false);
+    const [rejectedWorkLabels, setRejectedWorkLabels] = useState<string[]>([]);
     const [cachedSnapshot, setCachedSnapshot] = useState<AthleteSessionSnapshot | null>(null);
     const flushingRef = useRef(false);
     // Los llamadores pasan adapter/callbacks nuevos en cada render; si `flush` dependiera de ellos,
@@ -112,6 +115,9 @@ export function useOfflineSessionLog(
         const count = await countPendingForSession(sessionId);
         setPendingCount(count);
         setCanSendWithoutEffort(await hasInvalidEffortInPendingExecutions(sessionId));
+        const labels = await listRejectedWorkLabels(sessionId);
+        setRejectedWorkLabels(labels);
+        setSyncRejected(labels.length > 0);
     }, [sessionId]);
 
     const reloadSnapshot = useCallback(async () => {
@@ -155,7 +161,7 @@ export function useOfflineSessionLog(
             if (result.registrationWindowClosed) {
                 setRegistrationSyncBlocked(true);
             }
-            setSyncRejected(result.blocked);
+            setSyncRejected((await listRejectedWorkLabels(sessionId)).length > 0);
             if (result.conflict) {
                 onConflictRef.current?.();
                 return;
@@ -269,7 +275,7 @@ export function useOfflineSessionLog(
                 throw error;
             }
             if (error instanceof AthletePendingSyncError) {
-                setSyncRejected(true);
+                await refreshPendingCount();
                 throw error;
             }
             await queueSessionComplete(sessionId);
@@ -290,9 +296,10 @@ export function useOfflineSessionLog(
     const discardRejectedSync = useCallback(async () => {
         await discardUnsyncedWork(sessionId);
         setSyncRejected(false);
+        await reloadSnapshot();
         await flush();
         await refreshPendingCount();
-    }, [flush, refreshPendingCount, sessionId]);
+    }, [flush, refreshPendingCount, reloadSnapshot, sessionId]);
 
     const isUsingCache =
         !isOnline && flatExercises.length === 0 && cachedSnapshot != null;
@@ -308,6 +315,7 @@ export function useOfflineSessionLog(
         retrySync,
         sendPendingWithoutEffort,
         discardRejectedSync,
+        rejectedWorkLabels,
         cachedSnapshot,
         localExecutions,
         isUsingCache,

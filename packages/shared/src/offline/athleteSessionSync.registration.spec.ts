@@ -29,6 +29,10 @@ vi.mock("./athleteSessionDb", () => ({
     removePendingExerciseNote: vi.fn(),
     removePendingLog: vi.fn(),
     removePendingComplete: vi.fn(),
+    addPendingExecution: vi.fn(),
+    addPendingTimedResult: vi.fn(),
+    addPendingExerciseNote: vi.fn(),
+    addPendingLog: vi.fn(),
     getSessionSnapshot: async () => ({
         sessionId: 99,
         clientId: 1,

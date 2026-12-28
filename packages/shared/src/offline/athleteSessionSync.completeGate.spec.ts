@@ -4,6 +4,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { removePendingExecution } from "./athleteSessionDb";
 import { finishOnlineSession, flushPendingSessionSync } from "./athleteSessionSync";
 
 const pending = {
@@ -35,6 +36,18 @@ vi.mock("./athleteSessionDb", () => ({
     }),
     removePendingComplete: vi.fn(async (sessionId: number) => {
         pending.completes = pending.completes.filter((row) => row.sessionId !== sessionId);
+    }),
+    addPendingExecution: vi.fn(async (row: Record<string, unknown>) => {
+        pending.executions = pending.executions.filter((item) => item.id !== row.id).concat(row);
+    }),
+    addPendingTimedResult: vi.fn(async (row: Record<string, unknown>) => {
+        pending.timed = pending.timed.filter((item) => item.id !== row.id).concat(row);
+    }),
+    addPendingExerciseNote: vi.fn(async (row: Record<string, unknown>) => {
+        pending.notes = pending.notes.filter((item) => item.id !== row.id).concat(row);
+    }),
+    addPendingLog: vi.fn(async (row: Record<string, unknown>) => {
+        pending.logs = pending.logs.filter((item) => item.id !== row.id).concat(row);
     }),
     getSessionSnapshot: async () => null,
     saveSessionSnapshot: vi.fn(),
@@ -72,6 +85,9 @@ describe("flushPendingSessionSync no cierra con cola rechazada", () => {
         pending.notes = [];
         pending.logs = [];
         pending.completes = [{ sessionId: 77, ts: 1 }];
+        vi.mocked(removePendingExecution).mockImplementation(async (id: string) => {
+            pending.executions = pending.executions.filter((row) => row.id !== id);
+        });
     });
 
     it("un 422 de execution deja la serie y no completa la sesión", async () => {
@@ -100,6 +116,7 @@ describe("flushPendingSessionSync no cierra con cola rechazada", () => {
 
         expect(sync.postExecution).toHaveBeenCalledTimes(1);
         expect(pending.executions).toHaveLength(1);
+        expect(pending.executions[0]?.rejected).toBe(true);
         expect(sync.completeSession).not.toHaveBeenCalled();
         expect(result.syncedCompletes).toBe(0);
         expect(pending.completes).toHaveLength(1);
@@ -203,8 +220,39 @@ describe("finishOnlineSession no cierra con cola rechazada", () => {
             postExecution: vi.fn().mockRejectedValue({ status: 422 }),
         });
 
-        await expect(finishOnlineSession(77, sync)).rejects.toThrow();
+        await expect(finishOnlineSession(77, sync)).rejects.toThrow(
+            "El servidor no aceptó un registro guardado en el móvil"
+        );
         expect(sync.completeSession).not.toHaveBeenCalled();
         expect(pending.executions).toHaveLength(1);
+    });
+
+    it("si queda trabajo sin rechazo, el cierre dice pendiente de enviar", async () => {
+        pending.executions = [
+            {
+                id: "e1",
+                sessionId: 77,
+                stepKey: "k1",
+                payload: {
+                    training_session_id: 77,
+                    step_key: "k1",
+                    exercise_id: 1,
+                    weight_kg: 40,
+                    reps: 10,
+                },
+                ts: 1,
+                retryCount: 0,
+            },
+        ];
+        vi.mocked(removePendingExecution).mockImplementation(async () => undefined);
+        const sync = adapter({
+            postExecution: vi.fn().mockResolvedValue(undefined),
+        });
+
+        await expect(finishOnlineSession(77, sync)).rejects.toThrow(
+            "Hay registros pendientes de enviar. Se sincronizarán al recuperar la red."
+        );
+        expect(sync.completeSession).not.toHaveBeenCalled();
+        expect(pending.executions[0]?.rejected).toBeUndefined();
     });
 });

@@ -54,7 +54,14 @@ import { getSessionSyncPlatform } from "./sessionSyncPlatform";
 import {
     AthletePendingSyncError,
     countUnsyncedWork,
+    markPendingExecutionRejected,
+    markPendingExerciseNoteRejected,
+    markPendingLogRejected,
+    markPendingTimedResultRejected,
     markRegistrationWindowDiscarded,
+    ATHLETE_PENDING_SYNC_MESSAGE,
+    ATHLETE_PENDING_TO_SEND_MESSAGE,
+    listRejectedWorkLabels,
 } from "./athleteSessionPendingWork";
 
 const SNAPSHOT_TTL_MS = 24 * 60 * 60 * 1000;
@@ -345,7 +352,7 @@ async function flushPendingSessionSyncUnlocked(
                 conflict = true;
                 break;
             }
-            if (!isTransientSyncError(error)) continue;
+            if (!isTransientSyncError(error)) { await markPendingExecutionRejected(log); continue; }
             throw error;
         }
     }
@@ -382,7 +389,7 @@ async function flushPendingSessionSyncUnlocked(
                 conflict = true;
                 break;
             }
-            if (!isTransientSyncError(error)) continue;
+            if (!isTransientSyncError(error)) { await markPendingTimedResultRejected(log); continue; }
             throw error;
         }
     }
@@ -423,7 +430,7 @@ async function flushPendingSessionSyncUnlocked(
                 conflict = true;
                 break;
             }
-            if (!isTransientSyncError(error)) continue;
+            if (!isTransientSyncError(error)) { await markPendingExerciseNoteRejected(log); continue; }
             throw error;
         }
     }
@@ -461,7 +468,7 @@ async function flushPendingSessionSyncUnlocked(
                 conflict = true;
                 break;
             }
-            if (!isTransientSyncError(error)) continue;
+            if (!isTransientSyncError(error)) { await markPendingLogRejected(log); continue; }
             throw error;
         }
     }
@@ -568,7 +575,11 @@ export async function finishOnlineSession(
 
     const remaining = await countUnsyncedWork(sessionId);
     if (flushResult.blocked || remaining > 0) {
-        throw new AthletePendingSyncError(remaining);
+        const rejected = (await listRejectedWorkLabels(sessionId)).length > 0;
+        throw new AthletePendingSyncError(
+            remaining,
+            rejected ? ATHLETE_PENDING_SYNC_MESSAGE : ATHLETE_PENDING_TO_SEND_MESSAGE
+        );
     }
 
     await adapter.completeSession(sessionId);

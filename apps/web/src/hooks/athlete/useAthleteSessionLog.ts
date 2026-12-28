@@ -19,6 +19,7 @@ import type { AthleteRunExecutionCreate, AthleteRunTimedResultCreate } from "@ne
 import type { SessionBlockExerciseUpdate } from "@nexia/shared/types/sessionProgramming";
 import { useAthleteContext } from "@nexia/shared/hooks/athlete/useAthleteContext";
 import { useOfflineSessionLog } from "@nexia/shared/hooks/offline";
+import { AthletePendingSyncError } from "@nexia/shared/offline/athleteSessionPendingWork";
 import type { SessionStructureView } from "@nexia/shared/sessionProgramming/sessionBlockView";
 import {
     buildBlockSavePayloads,
@@ -127,6 +128,7 @@ export function useAthleteSessionLog({
         retrySync,
         sendPendingWithoutEffort,
         discardRejectedSync,
+        rejectedWorkLabels,
         logExecution,
         logTimedResult,
         finishSession,
@@ -425,25 +427,19 @@ export function useAthleteSessionLog({
     }, [activeBlock, closeBlock, isOnline, postNotPerformed, refetchProgress, sessionId]);
 
     const forceCompleteSession = useCallback(async () => {
-        if (syncPendingCount > 0) {
+        setSaveError(null);
+        try {
+            await finishSession();
+            return true;
+        } catch (error) {
             setSaveError(
-                "Hay un registro que el servidor no ha aceptado. Corrígelo, envíalo sin esfuerzo o descártalo."
+                error instanceof AthletePendingSyncError
+                    ? error.message
+                    : "No se pudo cerrar la sesión. Revisa la conexión e inténtalo de nuevo."
             );
             return false;
         }
-        setSaveError(null);
-        try {
-            if (isOnline) {
-                await updateSession({ id: sessionId, body: { status: "completed" } }).unwrap();
-            } else {
-                await finishSession();
-            }
-            return true;
-        } catch {
-            setSaveError("No se pudo cerrar la sesión. Revisa la conexión e inténtalo de nuevo.");
-            return false;
-        }
-    }, [finishSession, isOnline, sessionId, syncPendingCount, updateSession]);
+    }, [finishSession]);
 
     const completeSessionIfReady = useCallback(async () => {
         if (pendingBlockCount > 0 || syncPendingCount > 0) return false;
@@ -494,6 +490,7 @@ export function useAthleteSessionLog({
         retrySync,
         sendPendingWithoutEffort,
         discardRejectedSync,
+        rejectedWorkLabels,
         activeBlock,
         blockDraft,
         setBlockDraft,

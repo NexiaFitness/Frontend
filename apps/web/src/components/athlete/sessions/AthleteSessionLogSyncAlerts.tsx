@@ -12,10 +12,12 @@ export function AthleteSessionLogSyncAlerts(props: {
         activeBlock: unknown;
         registrationSyncBlocked: boolean;
         syncRejected: boolean;
+        syncPendingCount?: number;
         canSendWithoutEffort: boolean;
         retrySync: () => Promise<void>;
         sendPendingWithoutEffort: () => Promise<void>;
         discardRejectedSync: () => Promise<void>;
+        rejectedWorkLabels?: readonly string[];
     };
 }) {
     const {
@@ -23,10 +25,12 @@ export function AthleteSessionLogSyncAlerts(props: {
         activeBlock,
         registrationSyncBlocked,
         syncRejected,
+        syncPendingCount = 0,
         canSendWithoutEffort,
         retrySync,
         sendPendingWithoutEffort,
         discardRejectedSync,
+        rejectedWorkLabels,
     } = props.sessionLog;
     const sheetOpen = activeBlock != null;
 
@@ -38,9 +42,11 @@ export function AthleteSessionLogSyncAlerts(props: {
             <AthleteRunSyncAlerts
                 registrationWindowClosed={registrationSyncBlocked}
                 syncRejected={syncRejected}
+                pendingToSend={!syncRejected && syncPendingCount > 0}
                 canSendWithoutEffort={canSendWithoutEffort}
                 onRetry={() => void retrySync()}
                 onSendWithoutEffort={() => void sendPendingWithoutEffort()}
+                rejectedWorkLabels={rejectedWorkLabels}
                 onDiscard={() => void discardRejectedSync()}
             />
         </>
