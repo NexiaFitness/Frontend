@@ -65,7 +65,7 @@ function DropStepRow({
     return (
         <tr className="bg-card">
             <DetailRoundBodyCell />
-            <td className="px-3 py-2">
+            <td className="px-1 py-2 sm:px-3">
                 <div className="flex items-center gap-2.5">
                     {isMain ? (
                         <DetailSlotRing variant="dropset_main" label="MAIN" align="start" />

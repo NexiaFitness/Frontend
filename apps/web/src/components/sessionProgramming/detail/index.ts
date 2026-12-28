@@ -1,6 +1,5 @@
 export { DetailCardShell } from "./DetailCardShell";
 export { DetailSlotRing } from "./DetailSlotRing";
-export { DetailSeriesTable } from "./DetailSeriesTable";
 export { SessionBlockDetail } from "./SessionBlockDetail";
 export { SessionContextStrip } from "./brief/SessionContextStrip";
 export type { SessionContextStripProps } from "./brief/SessionContextStrip";

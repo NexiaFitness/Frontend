@@ -113,7 +113,7 @@ export const EmomGroup: React.FC<EmomGroupProps> = ({ blockTitle, group }) => {
                             return (
                                 <tr key={`${slot.slotLabel}-${slot.exerciseId}-${idx}`} className="bg-card">
                                     <DetailRoundBodyCell />
-                                    <td className="px-3 py-2">
+                                    <td className="px-1 py-2 sm:px-3">
                                         <div className="flex items-center gap-2.5 min-w-0">
                                             <DetailSlotRing
                                                 variant="emom_window"

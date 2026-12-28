@@ -11,12 +11,15 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 import {
+    DETAIL_CELL_PAD_CLASS,
     DETAIL_EFFORT_COL_CLASS,
     DETAIL_REST_COL_CLASS,
     DETAIL_REPS_COL_CLASS,
     DETAIL_ROUND_COL_CLASS,
     type DetailTableColGroupProps,
 } from "./detailTableLayout";
+
+const DETAIL_HEAD_WRAP = "whitespace-normal break-words leading-tight";
 
 export function DetailTableColGroup({
     includeRoundColumn = true,
@@ -32,7 +35,7 @@ export function DetailTableColGroup({
             {includeRestColumn && <col className={DETAIL_REST_COL_CLASS} />}
             {trailingColumnCount > 0 &&
                 Array.from({ length: trailingColumnCount }).map((_, i) => (
-                    <col key={i} className="w-[88px]" />
+                    <col key={i} className="w-0 sm:w-[88px]" />
                 ))}
         </colgroup>
     );
@@ -40,35 +43,39 @@ export function DetailTableColGroup({
 
 export function DetailRoundHeaderCell({ showLabel = false }: { showLabel?: boolean }) {
     return (
-        <th className={cn(DETAIL_ROUND_COL_CLASS, "px-2 py-2 text-center")}>
+        <th className={cn(DETAIL_ROUND_COL_CLASS, DETAIL_CELL_PAD_CLASS, "py-2 text-center")}>
             {showLabel ? "Ronda" : "\u00a0"}
         </th>
     );
 }
 
 export function DetailRoundBodyCell() {
-    return <td className={cn(DETAIL_ROUND_COL_CLASS, "px-2 py-2")} aria-hidden />;
+    return <td className={cn(DETAIL_ROUND_COL_CLASS, DETAIL_CELL_PAD_CLASS, "py-2")} aria-hidden />;
 }
 
 export function DetailLeadHeaderCell({ label }: { label: string }) {
-    return <th className="px-3 py-2 text-left">{label}</th>;
+    return <th className={cn(DETAIL_CELL_PAD_CLASS, "py-2 text-left")}>{label}</th>;
 }
 
 export function DetailRepsHeaderCell() {
     return (
-        <th className={cn(DETAIL_REPS_COL_CLASS, "px-3 py-2 text-right")}>Reps / Tiempo</th>
+        <th className={cn(DETAIL_REPS_COL_CLASS, DETAIL_CELL_PAD_CLASS, DETAIL_HEAD_WRAP, "py-2 text-right")}>
+            Reps / Tiempo
+        </th>
     );
 }
 
 export function DetailEffortHeaderCell() {
     return (
-        <th className={cn(DETAIL_EFFORT_COL_CLASS, "px-3 py-2 text-right")}>Esfuerzo</th>
+        <th className={cn(DETAIL_EFFORT_COL_CLASS, DETAIL_CELL_PAD_CLASS, DETAIL_HEAD_WRAP, "py-2 text-right")}>
+            Esfuerzo
+        </th>
     );
 }
 
 export function DetailRestHeaderCell({ showLabel = true }: { showLabel?: boolean }) {
     return (
-        <th className={cn(DETAIL_REST_COL_CLASS, "px-3 py-2 text-right")}>
+        <th className={cn(DETAIL_REST_COL_CLASS, DETAIL_CELL_PAD_CLASS, "whitespace-nowrap py-2 text-right")}>
             {showLabel ? "Descanso" : "\u00a0"}
         </th>
     );
@@ -76,7 +83,7 @@ export function DetailRestHeaderCell({ showLabel = true }: { showLabel?: boolean
 
 export function DetailRepsCell({ children }: { children: React.ReactNode }) {
     return (
-        <td className={cn(DETAIL_REPS_COL_CLASS, "px-3 py-2 text-right align-middle")}>
+        <td className={cn(DETAIL_REPS_COL_CLASS, DETAIL_CELL_PAD_CLASS, "py-2 text-right align-middle")}>
             <span className="text-sm font-semibold text-foreground tabular-nums">{children}</span>
         </td>
     );
@@ -84,7 +91,7 @@ export function DetailRepsCell({ children }: { children: React.ReactNode }) {
 
 export function DetailEffortCell({ children }: { children: React.ReactNode }) {
     return (
-        <td className={cn(DETAIL_EFFORT_COL_CLASS, "px-3 py-2 text-right align-middle")}>
+        <td className={cn(DETAIL_EFFORT_COL_CLASS, DETAIL_CELL_PAD_CLASS, "py-2 text-right align-middle")}>
             <span className="text-xs font-medium text-muted-foreground break-words">{children}</span>
         </td>
     );
@@ -92,7 +99,7 @@ export function DetailEffortCell({ children }: { children: React.ReactNode }) {
 
 export function DetailRestCell({ children }: { children: React.ReactNode }) {
     return (
-        <td className={cn(DETAIL_REST_COL_CLASS, "px-2 py-2 text-right align-middle sm:px-3")}>
+        <td className={cn(DETAIL_REST_COL_CLASS, DETAIL_CELL_PAD_CLASS, "py-2 text-right align-middle")}>
             <span className="text-xs font-medium text-muted-foreground">{children}</span>
         </td>
     );
@@ -100,7 +107,7 @@ export function DetailRestCell({ children }: { children: React.ReactNode }) {
 
 export function DetailRestEmptyCell() {
     return (
-        <td className={cn(DETAIL_REST_COL_CLASS, "px-3 py-2 text-right align-middle")} aria-hidden>
+        <td className={cn(DETAIL_REST_COL_CLASS, DETAIL_CELL_PAD_CLASS, "py-2 text-right align-middle")} aria-hidden>
             {"\u00a0"}
         </td>
     );
@@ -118,7 +125,7 @@ export function DetailRoundLabelCell({
             rowSpan={rowSpan}
             className={cn(
                 DETAIL_ROUND_COL_CLASS,
-                "border-r border-border/40 bg-surface/40 px-2 py-2 text-center align-middle"
+                "border-r border-border/40 bg-surface/40 px-1 py-2 text-center align-middle sm:px-2"
             )}
         >
             <span className="text-xs font-bold text-foreground">{label}</span>

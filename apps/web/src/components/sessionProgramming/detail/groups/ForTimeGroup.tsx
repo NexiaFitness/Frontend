@@ -63,7 +63,7 @@ function RoundRow({
             {slotCount > 0 && (
                 <DetailRoundLabelCell label={`R${roundIndex + 1}`} rowSpan={slotCount} />
             )}
-            <td className="px-3 py-2">
+            <td className="px-1 py-2 sm:px-3">
                 <div className="flex items-center gap-2.5">
                     <DetailSlotRing variant="for_time" label={slotLabel} />
                     <span className="text-sm font-medium text-foreground">{exerciseName}</span>

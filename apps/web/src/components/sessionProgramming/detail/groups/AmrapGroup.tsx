@@ -95,7 +95,7 @@ export const AmrapGroup: React.FC<AmrapGroupProps> = ({ blockTitle, group }) => 
                             return (
                                 <tr key={slot.slotLabel + idx} className="bg-card">
                                     <DetailRoundBodyCell />
-                                    <td className="px-3 py-2">
+                                    <td className="px-1 py-2 sm:px-3">
                                         <div className="flex items-center gap-2.5">
                                             <DetailSlotRing
                                                 variant="amrap"

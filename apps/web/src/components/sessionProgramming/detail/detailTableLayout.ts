@@ -11,21 +11,24 @@
  */
 
 /** Ancho reservado para columna Ronda (vacía en tipos sin ronda). */
-export const DETAIL_ROUND_COL_CLASS = "w-12";
+export const DETAIL_ROUND_COL_CLASS = "w-8 sm:w-12";
 
 /** Ancho fijo Reps / Tiempo — alineado en todos los tipos de serie. */
-export const DETAIL_REPS_COL_CLASS = "w-[4.75rem] sm:w-[108px]";
+export const DETAIL_REPS_COL_CLASS = "w-14 sm:w-[108px]";
 
 /** Ancho fijo Esfuerzo — alineado en todos los tipos de serie. */
-export const DETAIL_EFFORT_COL_CLASS = "w-[5.5rem] sm:w-[108px]";
+export const DETAIL_EFFORT_COL_CLASS = "w-[4.75rem] sm:w-[108px]";
 
 /** Descanso reservado a la derecha de Esfuerzo (vacío si no aplica por fila). */
-export const DETAIL_REST_COL_CLASS = "w-12 sm:w-[72px]";
+export const DETAIL_REST_COL_CLASS = "w-14 sm:w-[72px]";
 
-export const DETAIL_TABLE_CLASS = "w-full table-fixed text-xs";
+/** Padding de celda: a 375 el de escritorio empujaba la tabla fuera de la tarjeta. */
+export const DETAIL_CELL_PAD_CLASS = "px-1 sm:px-3";
+
+export const DETAIL_TABLE_CLASS = "w-full max-w-full table-fixed text-xs";
 
 export const DETAIL_TABLE_HEAD_CLASS =
-    "bg-surface/60 text-[10px] font-medium uppercase tracking-wider text-muted-foreground/80";
+    "bg-surface/60 text-[10px] font-medium uppercase tracking-normal text-muted-foreground/80 sm:tracking-wider";
 
 export const DETAIL_TABLE_BODY_CLASS = "divide-y divide-border/30";
 

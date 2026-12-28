@@ -22,6 +22,7 @@ import {
     DETAIL_TABLE_BODY_CLASS,
     DETAIL_TABLE_CLASS,
     DETAIL_TABLE_HEAD_CLASS,
+    detailTableColSpan,
 } from "../detailTableLayout";
 import { TrainerExerciseNote } from "../TrainerExerciseNote";
 import {
@@ -71,11 +72,23 @@ function SeriesRow({
     const repsText = formatReps(set) ?? "—";
     const effortText = formatEffort(set.effortCharacter, set.effortValue) ?? "—";
     const restText = formatRest(set.plannedRest) ?? "—";
+    const performedEffort = formatTrainerPerformedEffort({
+        effort_character: set.actualEffortCharacter,
+        effort_value: set.actualEffortValue,
+        effort_source: set.actualEffortSource,
+        rpe: set.actualEffortCharacter == null ? set.actualEffortValue : null,
+    });
+    const performedBits = [
+        showActualReps && set.actualReps ? `${set.actualReps} reps` : null,
+        showActualWeight && set.actualWeight != null ? `${set.actualWeight} kg` : null,
+        showActualEffort && performedEffort ? performedEffort : null,
+    ].filter((bit): bit is string => Boolean(bit));
 
     return (
+        <>
         <tr className="bg-card">
             <DetailRoundBodyCell />
-            <td className="px-3 py-2 align-middle">
+            <td className="px-1 py-2 align-middle sm:px-3">
                 <div className="flex items-center gap-2.5">
                     <DetailSlotRing variant="primary" label={set.label} align="start" />
                 </div>
@@ -88,30 +101,34 @@ function SeriesRow({
                 <DetailRestEmptyCell />
             )}
             {showActualReps && (
-                <td className="px-3 py-2 text-right">
+                <td className="hidden px-1 py-2 text-right sm:table-cell sm:px-3">
                     <span className="text-sm text-foreground">{set.actualReps ?? "—"}</span>
                 </td>
             )}
             {showActualWeight && (
-                <td className="px-3 py-2 text-right">
+                <td className="hidden px-1 py-2 text-right sm:table-cell sm:px-3">
                     <span className="text-sm text-foreground">
                         {set.actualWeight != null ? `${set.actualWeight} kg` : "—"}
                     </span>
                 </td>
             )}
             {showActualEffort && (
-                <td className="px-3 py-2 text-right">
-                    <span className="text-sm text-foreground">
-                        {formatTrainerPerformedEffort({
-                            effort_character: set.actualEffortCharacter,
-                            effort_value: set.actualEffortValue,
-                            effort_source: set.actualEffortSource,
-                            rpe: set.actualEffortCharacter == null ? set.actualEffortValue : null,
-                        }) ?? "—"}
-                    </span>
+                <td className="hidden px-1 py-2 text-right sm:table-cell sm:px-3">
+                    <span className="text-sm text-foreground">{performedEffort ?? "—"}</span>
                 </td>
             )}
         </tr>
+        {performedBits.length > 0 ? (
+            <tr className="bg-card sm:hidden">
+                <td
+                    colSpan={detailTableColSpan({ includeRestColumn: true })}
+                    className="px-1 pb-2 text-xs text-muted-foreground"
+                >
+                    Hecho: {performedBits.join(" · ")}
+                </td>
+            </tr>
+        ) : null}
+        </>
     );
 }
 
@@ -202,9 +219,15 @@ export const SingleSetGroup: React.FC<SingleSetGroupProps> = ({ blockTitle, grou
                             <DetailRepsHeaderCell />
                             <DetailEffortHeaderCell />
                             <DetailRestHeaderCell showLabel={showRest} />
-                            {showActualReps && <th className="px-3 py-2 text-right">Reps real</th>}
-                            {showActualWeight && <th className="px-3 py-2 text-right">Peso movido</th>}
-                            {showActualEffort && <th className="px-3 py-2 text-right">Esfuerzo hecho</th>}
+                            {showActualReps && (
+                                <th className="hidden px-1 py-2 text-right sm:table-cell sm:px-3">Reps real</th>
+                            )}
+                            {showActualWeight && (
+                                <th className="hidden px-1 py-2 text-right sm:table-cell sm:px-3">Peso movido</th>
+                            )}
+                            {showActualEffort && (
+                                <th className="hidden px-1 py-2 text-right sm:table-cell sm:px-3">Esfuerzo hecho</th>
+                            )}
                         </tr>
                     </thead>
                     <tbody className={DETAIL_TABLE_BODY_CLASS}>
