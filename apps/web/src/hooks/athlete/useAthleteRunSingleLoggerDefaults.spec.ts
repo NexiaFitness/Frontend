@@ -95,9 +95,9 @@ describe("useAthleteRunSingleLoggerDefaults", () => {
         });
 
         await waitFor(() => {
-            expect(setRpe).toHaveBeenCalledWith(7);
+            expect(setWeight).not.toHaveBeenCalled();
         });
-        expect(setWeight).not.toHaveBeenCalled();
+        expect(setRpe).not.toHaveBeenCalled();
         expect(setReps).not.toHaveBeenCalled();
     });
 

@@ -265,14 +265,8 @@ export function resolveRunLoggerDefaults(input: RunLoggerDefaultsInput): RunLogg
         input.defaultWeight != null && input.defaultWeight > 0 ? input.defaultWeight : 0;
     const weight = prescribedWeight ?? referenceWeight ?? fallbackWeight;
     const reps = input.prescribedReps > 0 ? input.prescribedReps : 8;
-    const refEffort =
-        ref?.effort_value != null
-            ? ref.effort_value
-            : ref?.rpe != null
-              ? ref.rpe
-              : null;
 
-    return { weight, reps, rpe: refEffort };
+    return { weight, reps, rpe: null };
 }
 
 export function formatRunReferenceValueLine(

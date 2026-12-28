@@ -7,13 +7,13 @@ import {
 describe("resolvePerformedOnForAthleteRegistration", () => {
     const wed = new Date(2026, 11, 28);
 
-    it("sesión del lunes registrada el miércoles: performed_on lunes, no hoy", () => {
+    it("sesión del lunes registrada el miércoles: no afirmamos día real", () => {
         expect(
             resolvePerformedOnForAthleteRegistration({
                 sessionDate: "2026-12-26",
                 deviceToday: wed,
             })
-        ).toBe("2026-12-26");
+        ).toBeUndefined();
     });
 
     it("sesión futura hecha hoy: performed_on hoy", () => {

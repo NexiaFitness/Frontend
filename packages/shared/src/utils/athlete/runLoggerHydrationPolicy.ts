@@ -171,7 +171,7 @@ export function mergeSingleLoggerWithDefaults(input: MergeSingleLoggerInput): Si
         nextReps = prev.reps;
     }
 
-    let nextRpe = defaults.rpe;
+    let nextRpe: number | null = null;
     if (isSingleFieldTouched(touched, stepKey, "rpe")) {
         nextRpe = prev.rpe;
     }
@@ -233,10 +233,10 @@ export function mergeSlotLogWithDefaults(input: MergeSlotLogInput): RunLoggerSlo
         next.durationSeconds = defaults.reps > 0 ? defaults.reps : prev.durationSeconds;
     }
 
-    if (!isSlotFieldTouched(touched, slotStepKey, "rpe")) {
-        next.effortValue = defaults.rpe;
-    } else {
+    if (isSlotFieldTouched(touched, slotStepKey, "rpe")) {
         next.effortValue = prev?.effortValue ?? null;
+    } else {
+        next.effortValue = null;
     }
 
     return next;

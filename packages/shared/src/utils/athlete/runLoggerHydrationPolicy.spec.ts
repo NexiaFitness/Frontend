@@ -43,6 +43,19 @@ describe("runLoggerHydrationPolicy (D-LOG-TOUCH-01)", () => {
         expect(result.weight).toBe(41);
     });
 
+    it("B-23: referencia con RPE no rellena effortValue del slot", () => {
+        const result = mergeSlotLogWithDefaults({
+            prev: { weight: null, reps: 12 },
+            defaults: { weight: 41, reps: 12, rpe: 9 },
+            touched: new Set(),
+            slotStepKey: slotKey,
+            prescribedDefaultWeight: 0,
+            prescribedDefaultReps: 12,
+        });
+        expect(result.weight).toBe(41);
+        expect(result.effortValue).toBeNull();
+    });
+
     it("R-LOG-03: staggered ref on slot B does not reset touched slot A", () => {
         const touched = new Set([
             buildRunLoggerFieldTouchKey("slot", "slot-a", "weight"),

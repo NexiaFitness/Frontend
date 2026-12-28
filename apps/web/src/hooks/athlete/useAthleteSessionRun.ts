@@ -88,6 +88,7 @@ import {
 } from "@nexia/shared/utils/athlete/runLoggerHydrationPolicy";
 import { shouldSkipSlotOnGroupRoundSave } from "@nexia/shared/utils/athlete/athleteRunGroupRoundPersist";
 import { persistGroupRoundStandardSlots } from "@/hooks/athlete/runAthleteGroupRoundSlotPersist";
+import { resolvePerformedOnForAthleteRegistration } from "@nexia/shared/utils/athlete/athleteSessionPerformedOn";
 export interface AthletePrCelebration {
     exerciseName: string;
     weight: number;
@@ -213,6 +214,24 @@ export function useAthleteSessionRun({
                   : [],
         [flatExercisesFromApi, isUsingCache, cachedSnapshot?.flatExercises]
     );
+
+    const registrationPerformedOnRef = useRef<string | undefined>(undefined);
+    const performedOnForPost = useMemo(() => {
+        if (session?.performed_on) {
+            return undefined;
+        }
+        if (registrationPerformedOnRef.current) {
+            return registrationPerformedOnRef.current;
+        }
+        const resolved = resolvePerformedOnForAthleteRegistration({
+            sessionDate: session?.session_date ?? undefined,
+            sessionPerformedOn: session?.performed_on,
+        });
+        if (resolved) {
+            registrationPerformedOnRef.current = resolved;
+        }
+        return resolved;
+    }, [session?.session_date, session?.performed_on]);
 
     const flatExercisesRef = useRef(flatExercises);
     flatExercisesRef.current = flatExercises;
@@ -562,7 +581,7 @@ export function useAthleteSessionRun({
                         reps: payloadReps,
                         rpe: payloadRpe,
                         durationSeconds: payloadReps,
-                    }, currentRunSuggestion)
+                    }, currentRunSuggestion, performedOnForPost)
                 ).unwrap();
                 loggedSetsRef.current.set(
                     current.blockExerciseId,
@@ -578,7 +597,7 @@ export function useAthleteSessionRun({
                         reps: payloadReps,
                         rpe: payloadRpe,
                         durationSeconds: payloadReps,
-                    }, currentRunSuggestion)
+                    }, currentRunSuggestion, performedOnForPost)
                 );
                 loggedSetsRef.current.set(
                     current.blockExerciseId,
@@ -744,7 +763,8 @@ export function useAthleteSessionRun({
                             reps: Number.parseInt(payload.data.actual_reps, 10) || 0,
                             effortValue: null,
                         },
-                        slotReferences[slot.stepKey]?.suggestion
+                        slotReferences[slot.stepKey]?.suggestion,
+                        performedOnForPost
                     );
 
                     if (isOnline) {
@@ -821,7 +841,8 @@ export function useAthleteSessionRun({
                                     reps: Number.parseInt(payload.data.actual_reps, 10) || 0,
                                     effortValue: null,
                                 },
-                                slotReferences[slot.stepKey]?.suggestion
+                                slotReferences[slot.stepKey]?.suggestion,
+                                performedOnForPost
                             ),
                             input_mode: "duration" as const,
                         };

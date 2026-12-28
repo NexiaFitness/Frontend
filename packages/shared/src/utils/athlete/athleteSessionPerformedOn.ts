@@ -16,9 +16,9 @@ export function isFutureSessionDate(
 }
 
 /**
- * Primera vez que el atleta registra: enviar performed_on explícito.
+ * Primera vez que el atleta registra: enviar performed_on solo cuando lo sabemos.
  * - Sesión futura hecha hoy → hoy (dispositivo).
- * - Sesión de hoy o pasada → session_date (no el día en que sincroniza tarde).
+ * - Sesión de hoy o pasada → no enviar (no inventar session_date ni día de sincronización).
  */
 export function resolvePerformedOnForAthleteRegistration(args: {
     sessionDate: string | null | undefined;
@@ -29,13 +29,12 @@ export function resolvePerformedOnForAthleteRegistration(args: {
         return undefined;
     }
     if (!args.sessionDate) {
+        return undefined;
+    }
+    if (isFutureSessionDate(args.sessionDate, args.deviceToday)) {
         return toLocalDateKey(args.deviceToday);
     }
-    const todayIso = toLocalDateKey(args.deviceToday);
-    if (isFutureSessionDate(args.sessionDate, args.deviceToday)) {
-        return todayIso;
-    }
-    return args.sessionDate;
+    return undefined;
 }
 
 export function futureSessionEarlyWarningCopy(sessionDate: string): string {
