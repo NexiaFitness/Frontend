@@ -8,7 +8,7 @@
 import type { SessionValidationOut } from "@nexia/shared/types/sessionValidation";
 import type { ExerciseSafetyResponse } from "@nexia/shared/types/engineSafety";
 import type { WeeklyVolumePanelRowModel } from "@nexia/shared";
-import { formatWeekShortfall } from "@nexia/shared/training/weekPhrases";
+import { formatWeekAboveUsual, formatWeekShortfall } from "@nexia/shared/training/weekPhrases";
 
 export function sessionReviewFailures(input: {
     validation: SessionValidationOut | null | undefined;
@@ -17,8 +17,10 @@ export function sessionReviewFailures(input: {
 }): string[] {
     const failures: string[] = [];
     const patterns = input.validation?.patterns;
-    if (patterns && patterns.missing.length > 0) {
-        failures.push(`Falta un patrón de este día: ${patterns.missing.join(", ")}.`);
+    if (patterns && patterns.missing.length === 1) {
+        failures.push(`Falta un patrón de este día: ${patterns.missing[0]}.`);
+    } else if (patterns && patterns.missing.length > 1) {
+        failures.push(`Faltan patrones de este día: ${patterns.missing.join(", ")}.`);
     }
     if (patterns && patterns.extra.length > 0) {
         if (patterns.expected.length === 0) {
@@ -41,9 +43,16 @@ export function sessionReviewFailures(input: {
     return failures;
 }
 
+export function sessionReviewWeekNote(
+    rows: readonly WeeklyVolumePanelRowModel[],
+): string | null {
+    return formatWeekAboveUsual([...rows]);
+}
+
 export function sessionReviewOkLine(input: {
     validation: SessionValidationOut | null | undefined;
     safetyFlags: readonly ExerciseSafetyResponse[];
+    safetyKnown: boolean;
 }): string {
     const parts: string[] = [];
     const patterns = input.validation?.patterns;
@@ -54,7 +63,7 @@ export function sessionReviewOkLine(input: {
         const axial = input.validation.axial_score;
         parts.push(`la carga axial (${axial.total_score} de ${axial.threshold})`);
     }
-    if (input.safetyFlags.length === 0) {
+    if (input.safetyKnown && input.safetyFlags.length === 0) {
         parts.push("la seguridad");
     }
     if (parts.length === 0) return "Nada más que revisar.";

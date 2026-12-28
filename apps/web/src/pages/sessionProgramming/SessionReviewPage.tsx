@@ -310,6 +310,9 @@ export const SessionReviewPage: React.FC = () => {
                     validationError={validationError}
                     coherenceWarnings={coherenceWarnings}
                     executionSummary={executionSummary}
+                    onRetryValidation={() => {
+                        if (sessionId > 0) validateSession({ trainingSessionId: sessionId });
+                    }}
                 />
                 </div>
             </div>

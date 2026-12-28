@@ -23,6 +23,7 @@ import {
     injuryReviewLines,
     sessionReviewFailures,
     sessionReviewOkLine,
+    sessionReviewWeekNote,
 } from "./sessionReviewCheck";
 import {
     SESSION_REVIEW_ALERT_PANEL,
@@ -41,6 +42,7 @@ export function SessionReviewAlignment({
     validationError,
     coherenceWarnings,
     executionSummary,
+    onRetryValidation,
 }: {
     session: TrainingSession;
     validationData: SessionValidationOut | null | undefined;
@@ -48,6 +50,7 @@ export function SessionReviewAlignment({
     validationError: unknown;
     coherenceWarnings: Array<{ message: string }>;
     executionSummary: SessionExecutionSummary | undefined;
+    onRetryValidation: () => void;
 }) {
     const [detailOpen, setDetailOpen] = useState(false);
     const structure = useSessionStructureView(session.id);
@@ -62,12 +65,23 @@ export function SessionReviewAlignment({
         intent: "edit_session",
     });
     const completed = session.status === "completed";
-    const injuries = injuryReviewLines(weekly.safetyFlags);
+    const safetyFailed = weekly.isError || structure.isError;
+    const safetyKnown = weekly.isReady && !weekly.isLoading && !safetyFailed;
+    const reviewPending =
+        (isValidating && validationData == null) || weekly.isLoading || structure.isLoading;
+    const injuries = safetyKnown ? injuryReviewLines(weekly.safetyFlags) : [];
     const failures = sessionReviewFailures({
         validation: validationData,
         rows: weekly.rows,
         coherenceWarnings,
     });
+    const weekNote = !reviewPending && safetyKnown ? sessionReviewWeekNote(weekly.rows) : null;
+    const reviewAnswered =
+        !reviewPending && validationError == null && validationData != null && safetyKnown;
+    const retrySafety = () => {
+        structure.refetch();
+        weekly.retry();
+    };
     const trainerNotes = stripLegacyCoherenceFromNotes(session.notes);
     const exerciseNotes = executionSummary?.exercise_notes ?? [];
 
@@ -95,7 +109,7 @@ export function SessionReviewAlignment({
                     <p className={SESSION_REVIEW_SUMMARY_TITLE}>Qué revisar</p>
                 </div>
                 <div className={SESSION_REVIEW_SUMMARY_BODY}>
-                    {isValidating && !validationData ? (
+                    {reviewPending ? (
                         <div className="flex items-center gap-2">
                             <LoadingSpinner size="sm" />
                             <span className="text-sm text-muted-foreground">
@@ -107,10 +121,27 @@ export function SessionReviewAlignment({
                         <Alert
                             variant="error"
                             title="No se pudo revisar la sesión"
-                            description="Inténtalo de nuevo en unos instantes."
+                            description="Inténtalo de nuevo."
+                            action={
+                                <Button type="button" variant="ghost-primary" size="sm" onClick={onRetryValidation}>
+                                    Reintentar
+                                </Button>
+                            }
                         />
                     ) : null}
-                    {failures.length > 0 ? (
+                    {safetyFailed ? (
+                        <Alert
+                            variant="error"
+                            title="No se pudo comprobar la seguridad"
+                            description="La lesión y las series del día no se han podido leer."
+                            action={
+                                <Button type="button" variant="ghost-primary" size="sm" onClick={retrySafety}>
+                                    Reintentar
+                                </Button>
+                            }
+                        />
+                    ) : null}
+                    {!reviewPending && validationError == null && failures.length > 0 ? (
                         <ul className="space-y-2">
                             {failures.map((line) => (
                                 <li key={line} className="text-sm text-foreground">
@@ -118,23 +149,30 @@ export function SessionReviewAlignment({
                                 </li>
                             ))}
                         </ul>
-                    ) : (
+                    ) : null}
+                    {reviewAnswered && failures.length === 0 ? (
                         <p className="text-sm text-muted-foreground">Nada que revisar.</p>
-                    )}
-                    <p className="text-sm text-muted-foreground">
-                        {sessionReviewOkLine({
-                            validation: validationData,
-                            safetyFlags: weekly.safetyFlags,
-                        })}{" "}
-                        <Button
-                            type="button"
-                            variant="ghost-primary"
-                            size="sm"
-                            onClick={() => setDetailOpen((open) => !open)}
-                        >
-                            {detailOpen ? "Ocultar detalle" : "Ver detalle"}
-                        </Button>
-                    </p>
+                    ) : null}
+                    {weekNote ? (
+                        <p className="text-sm text-muted-foreground">{weekNote}</p>
+                    ) : null}
+                    {!reviewPending && validationError == null ? (
+                        <p className="text-sm text-muted-foreground">
+                            {sessionReviewOkLine({
+                                validation: validationData,
+                                safetyFlags: weekly.safetyFlags,
+                                safetyKnown,
+                            })}{" "}
+                            <Button
+                                type="button"
+                                variant="ghost-primary"
+                                size="sm"
+                                onClick={() => setDetailOpen((open) => !open)}
+                            >
+                                {detailOpen ? "Ocultar detalle" : "Ver detalle"}
+                            </Button>
+                        </p>
+                    ) : null}
                     {detailOpen ? (
                         <SessionValidationContent
                             data={validationData ?? null}
