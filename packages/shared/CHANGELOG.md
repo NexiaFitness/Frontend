@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 14.0.11 — 2026-12-28
+
+### Added
+
+- El entrenador lee el objetivo y lo hecho con su escala. Lo antiguo sin escala queda marcado.
+
 ## 14.0.10 — 2026-12-28
 
 ### Added

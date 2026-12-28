@@ -21,7 +21,6 @@ import {
     SET_TYPE,
     SET_TYPE_LABELS,
     setTypeGroupBadge,
-    type EffortCharacter,
     type SessionBlock,
     type SessionBlockExercise,
     type SetType,
@@ -31,7 +30,10 @@ import { collapseDropsetBlockLines, inferDropsetRounds } from "./dropsetCollapse
 import { getEffectiveBlockRounds, timeCapSecondsToMinutes } from "./blockRounds";
 import { inferRoundSlotLayout } from "./parallelRoundCollapse";
 import { displayAmrapPlannedReps } from "./amrapPlannedReps";
+import type { SessionExerciseSetView } from "./sessionExerciseSetView";
 import { groupLinesIntoConstructorRowSegments } from "./constructorBlockInstance";
+
+export type { SessionExerciseSetView } from "./sessionExerciseSetView";
 
 // ============================================================================
 // TIPOS DE VISTA
@@ -45,27 +47,6 @@ export type SessionGroupKind =
     | "amrap"
     | "emom"
     | "for_time";
-
-/** Una serie individual (read-only) dentro de un slot. */
-export interface SessionExerciseSetView {
-    /** Etiqueta a mostrar (S1, R1, MAIN, DROP 1, V1, etc.). */
-    label: string;
-    /** Índice 1-based dentro del slot. */
-    index: number;
-    plannedReps: string | null;
-    plannedWeight: number | null;
-    plannedDuration: number | null;
-    plannedRest: number | null;
-    effortCharacter: EffortCharacter | null;
-    effortValue: number | null;
-    actualReps: string | null;
-    actualWeight: number | null;
-    actualEffortValue: number | null;
-    /** Series ya registradas en backend para la fila origen. */
-    rowLoggedSets: number;
-    /** ID de la fila origen `session_block_exercises`. */
-    sourceLineId: number;
-}
 
 /** Un slot dentro de un grupo (A1, A2, MAIN, V1...). */
 export interface SessionExerciseSlotView {

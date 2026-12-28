@@ -12,6 +12,7 @@ import {
     formatSetExecutionLabel,
     formatSetExecutionLine,
 } from "@nexia/shared/utils/trainer/formatSetExecutionDisplay";
+import { formatTrainerPrescribedEffort } from "@nexia/shared/utils/trainer/formatTrainerEffort";
 import { LoadingSpinner } from "@/components/ui/feedback";
 import { Badge } from "@/components/ui/Badge";
 import { formatLiftedKg } from "./detailFormatters";
@@ -71,7 +72,7 @@ export const SessionExecutionSummary: React.FC<SessionExecutionSummaryProps> = (
                     </Badge>
                     {data.rpe_adherence_pct != null && (
                         <Badge variant="outline">
-                            RPE en objetivo: {data.rpe_adherence_pct.toFixed(0)}%
+                            Esfuerzo en objetivo: {data.rpe_adherence_pct.toFixed(0)}%
                         </Badge>
                     )}
                 </div>
@@ -108,11 +109,19 @@ export const SessionExecutionSummary: React.FC<SessionExecutionSummaryProps> = (
                             <p className="text-sm font-semibold text-foreground">
                                 {exercise.exercise_name}
                             </p>
-                            {exercise.prescribed_rpe != null && (
+                            {formatTrainerPrescribedEffort(
+                                exercise.prescribed_effort_character,
+                                exercise.prescribed_effort_value ?? exercise.prescribed_rpe,
+                            ) ? (
                                 <span className="text-xs text-muted-foreground">
-                                    Objetivo RPE {exercise.prescribed_rpe}
+                                    Objetivo:{" "}
+                                    {formatTrainerPrescribedEffort(
+                                        exercise.prescribed_effort_character ??
+                                            (exercise.prescribed_rpe != null ? "rpe" : null),
+                                        exercise.prescribed_effort_value ?? exercise.prescribed_rpe,
+                                    )}
                                 </span>
-                            )}
+                            ) : null}
                         </div>
                         <ul className="divide-y divide-border/50 rounded-md border border-border/40 bg-card">
                             {exercise.executions.map((row, index) => (

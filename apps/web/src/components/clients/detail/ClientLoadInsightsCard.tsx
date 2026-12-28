@@ -17,6 +17,7 @@ import type {
     ClientLoadDataSource,
     ClientLoadSignal,
 } from "@nexia/shared/types/clientLoadInsights";
+import { formatTrainerPerformedEffort } from "@nexia/shared/utils/trainer/formatTrainerEffort";
 
 export interface ClientLoadInsightsCardProps {
     clientId: number;
@@ -39,7 +40,8 @@ function formatLoadLine(
     const parts: string[] = [];
     if (weightKg != null) parts.push(`${weightKg} kg`);
     if (reps != null) parts.push(`${reps} reps`);
-    if (rpe != null) parts.push(`RPE ${rpe}`);
+    const effort = formatTrainerPerformedEffort({ rpe });
+    if (effort) parts.push(effort);
     return parts.join(" · ");
 }
 

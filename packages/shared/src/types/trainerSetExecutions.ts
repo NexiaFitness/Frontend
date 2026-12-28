@@ -30,7 +30,12 @@ export interface ClientSetExecutionRow {
     assistance_kg: number | null;
     reps: number | null;
     rpe: number | null;
+    effort_character?: string | null;
+    effort_value?: number | null;
+    effort_source?: string | null;
     prescribed_rpe: number | null;
+    prescribed_effort_character?: string | null;
+    prescribed_effort_value?: number | null;
     failure_reason?: string | null;
     record_status?: "registered" | "not_performed" | "pending";
     performed_at: string | null;
@@ -79,6 +84,8 @@ export interface SessionExecutionExercise {
     exercise_name: string;
     group_kind: string | null;
     prescribed_rpe: number | null;
+    prescribed_effort_character?: string | null;
+    prescribed_effort_value?: number | null;
     executions: ClientSetExecutionRow[];
 }
 

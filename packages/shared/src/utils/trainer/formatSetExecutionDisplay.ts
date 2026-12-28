@@ -3,6 +3,7 @@
  */
 
 import type { ClientSetExecutionRow } from "../../types/trainerSetExecutions";
+import { formatTrainerPerformedEffort } from "./formatTrainerEffort";
 
 export function formatSetExecutionLabel(row: ClientSetExecutionRow): string {
     const kind = (row.group_kind ?? "").toLowerCase();
@@ -51,7 +52,8 @@ export function formatSetExecutionLine(row: ClientSetExecutionRow): string {
     } else if (row.reps != null) {
         parts.push(`${row.reps} reps`);
     }
-    if (row.rpe != null) parts.push(`RPE ${row.rpe}`);
+    const effort = formatTrainerPerformedEffort(row);
+    if (effort) parts.push(effort);
     if (parts.length > 0) {
         return parts.join("  ");
     }

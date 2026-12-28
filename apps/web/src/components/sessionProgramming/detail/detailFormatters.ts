@@ -32,7 +32,7 @@ export function formatEffort(
         case "velocity_loss":
             return `VL ${value}%`;
         case "pct_rm":
-            return `${value}% 1RM`;
+            return `${value} % del máximo`;
         default:
             return `${value}`;
     }

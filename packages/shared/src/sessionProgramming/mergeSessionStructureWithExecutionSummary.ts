@@ -35,7 +35,13 @@ function applyExecutionRow(
         ...set,
         actualWeight: row.weight_kg ?? null,
         actualReps: row.reps != null ? String(row.reps) : set.actualReps,
-        actualEffortValue: row.rpe ?? set.actualEffortValue,
+        actualEffortValue: row.effort_value ?? row.rpe ?? set.actualEffortValue,
+        actualEffortCharacter: row.effort_character ?? set.actualEffortCharacter ?? null,
+        actualEffortSource:
+            row.effort_source ??
+            (row.rpe != null && row.effort_character == null
+                ? "legacy_unlabeled"
+                : set.actualEffortSource ?? null),
     };
 }
 

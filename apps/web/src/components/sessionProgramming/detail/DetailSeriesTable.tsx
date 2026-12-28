@@ -21,6 +21,7 @@ import React, { useMemo } from "react";
 import type { SessionExerciseSetView } from "@nexia/shared";
 import { cn } from "@/lib/utils";
 import { formatReps, formatEffort, formatRest } from "./detailFormatters";
+import { formatTrainerPerformedEffort } from "@nexia/shared/utils/trainer/formatTrainerEffort";
 
 export interface DetailSeriesRow extends SessionExerciseSetView {
     /** Override opcional de la etiqueta (por ej. en EMOM mostramos V1). */
@@ -51,7 +52,16 @@ export const DetailSeriesTable: React.FC<DetailSeriesTableProps> = ({
         [rows]
     );
     const showActualEffort = useMemo(
-        () => rows.some((r) => r.actualEffortValue != null),
+        () =>
+            rows.some(
+                (r) =>
+                    formatTrainerPerformedEffort({
+                        effort_character: r.actualEffortCharacter,
+                        effort_value: r.actualEffortValue,
+                        effort_source: r.actualEffortSource,
+                        rpe: r.actualEffortCharacter == null ? r.actualEffortValue : null,
+                    }) != null,
+            ),
         [rows]
     );
 
@@ -73,7 +83,7 @@ export const DetailSeriesTable: React.FC<DetailSeriesTableProps> = ({
                             <th className="px-3 py-2 text-left">Peso movido</th>
                         )}
                         {showActualEffort && (
-                            <th className="px-3 py-2 text-left">RPE percibido</th>
+                            <th className="px-3 py-2 text-left">Esfuerzo hecho</th>
                         )}
                     </tr>
                 </thead>
@@ -84,7 +94,16 @@ export const DetailSeriesTable: React.FC<DetailSeriesTableProps> = ({
                         const restText = formatRest(row.plannedRest) ?? "—";
                         const actualRepsText = row.actualReps ?? "—";
                         const actualWeightText = row.actualWeight != null ? `${row.actualWeight} kg` : "—";
-                        const actualEffortText = row.actualEffortValue != null ? `${row.actualEffortValue}` : "—";
+                        const actualEffortText =
+                            formatTrainerPerformedEffort({
+                                effort_character: row.actualEffortCharacter,
+                                effort_value: row.actualEffortValue,
+                                effort_source: row.actualEffortSource,
+                                rpe:
+                                    row.actualEffortCharacter == null
+                                        ? row.actualEffortValue
+                                        : null,
+                            }) ?? "—";
 
                         return (
                             <tr key={`${row.sourceLineId}-${row.index}-${row.label}`} className="bg-card">

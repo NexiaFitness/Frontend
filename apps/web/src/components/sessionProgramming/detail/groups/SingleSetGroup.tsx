@@ -17,6 +17,7 @@ import { DetailSlotRing } from "../DetailSlotRing";
 import { DetailParamItem } from "./DetailParamItem";
 import { detailStyleForKind, hintForKind } from "../detailStyles";
 import { formatReps, formatEffort, formatRest } from "../detailFormatters";
+import { formatTrainerPerformedEffort } from "@nexia/shared/utils/trainer/formatTrainerEffort";
 import {
     DETAIL_TABLE_BODY_CLASS,
     DETAIL_TABLE_CLASS,
@@ -101,7 +102,12 @@ function SeriesRow({
             {showActualEffort && (
                 <td className="px-3 py-2 text-right">
                     <span className="text-sm text-foreground">
-                        {set.actualEffortValue != null ? `${set.actualEffortValue}` : "—"}
+                        {formatTrainerPerformedEffort({
+                            effort_character: set.actualEffortCharacter,
+                            effort_value: set.actualEffortValue,
+                            effort_source: set.actualEffortSource,
+                            rpe: set.actualEffortCharacter == null ? set.actualEffortValue : null,
+                        }) ?? "—"}
                     </span>
                 </td>
             )}
@@ -128,7 +134,16 @@ export const SingleSetGroup: React.FC<SingleSetGroupProps> = ({ blockTitle, grou
         [slot]
     );
     const showActualEffort = useMemo(
-        () => slot?.sets.some((s) => s.actualEffortValue != null) ?? false,
+        () =>
+            slot?.sets.some(
+                (s) =>
+                    formatTrainerPerformedEffort({
+                        effort_character: s.actualEffortCharacter,
+                        effort_value: s.actualEffortValue,
+                        effort_source: s.actualEffortSource,
+                        rpe: s.actualEffortCharacter == null ? s.actualEffortValue : null,
+                    }) != null,
+            ) ?? false,
         [slot]
     );
 
@@ -189,7 +204,7 @@ export const SingleSetGroup: React.FC<SingleSetGroupProps> = ({ blockTitle, grou
                             <DetailRestHeaderCell showLabel={showRest} />
                             {showActualReps && <th className="px-3 py-2 text-right">Reps real</th>}
                             {showActualWeight && <th className="px-3 py-2 text-right">Peso movido</th>}
-                            {showActualEffort && <th className="px-3 py-2 text-right">RPE percibido</th>}
+                            {showActualEffort && <th className="px-3 py-2 text-right">Esfuerzo hecho</th>}
                         </tr>
                     </thead>
                     <tbody className={DETAIL_TABLE_BODY_CLASS}>
