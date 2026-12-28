@@ -24,7 +24,9 @@ export async function persistDeletedWeeks(
     const kept = new Set(draft.map((week) => week.week_ordinal));
     let deleted = false;
     for (const week of existing?.weeks ?? []) {
-        if (week.week_ordinal === 1 || kept.has(week.week_ordinal)) continue;
+        if (week.week_ordinal === 1 || kept.has(week.week_ordinal) || week.id == null) {
+            continue;
+        }
         await deleteWeek({ planId, blockId, weekId: week.id }).unwrap();
         deleted = true;
     }
