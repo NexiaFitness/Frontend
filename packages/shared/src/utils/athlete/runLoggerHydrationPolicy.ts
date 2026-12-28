@@ -10,6 +10,7 @@
 
 import type { AthleteRunReferencePoint } from "../../types/athleteRunReference";
 import type { RunLoggerDefaults } from "./runReferenceUtils";
+import { ATHLETE_MAX_WEIGHT_KG } from "./athleteLoggingUtils";
 import { prevWeightForApplicableMerge, readSlotWeightForMerge } from "./runLoggerFieldState";
 
 export type RunLoggerTouchField =
@@ -255,5 +256,6 @@ export function isRunLoggerSlotConfirmValid(
     }
     if (log.reps <= 0) return false;
     if (log.weight != null && log.weight < 0) return false;
+    if (log.weight != null && log.weight > ATHLETE_MAX_WEIGHT_KG) return false;
     return true;
 }

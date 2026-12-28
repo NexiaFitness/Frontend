@@ -38,8 +38,18 @@ export const ATHLETE_MAX_WEIGHT_KG = 1000;
 
 export function clampWeightKg(value: number): number {
     if (!Number.isFinite(value)) return 0;
-    const rounded = Math.max(0, Math.round(value * 100) / 100);
-    return Math.min(rounded, ATHLETE_MAX_WEIGHT_KG);
+    return Math.max(0, Math.round(value * 100) / 100);
+}
+
+/** Peso atleta fuera de rango API (null / vacío permitido). */
+export function athleteWeightKgRangeError(value: number | null | undefined): string | null {
+    if (value == null) return null;
+    if (!Number.isFinite(value)) return "Introduce un peso válido.";
+    if (value < 0) return "El peso no puede ser negativo.";
+    if (value > ATHLETE_MAX_WEIGHT_KG) {
+        return `El peso máximo es ${ATHLETE_MAX_WEIGHT_KG} kg.`;
+    }
+    return null;
 }
 
 export interface SeriesWeightAutofillScope {

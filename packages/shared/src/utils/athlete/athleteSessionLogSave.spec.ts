@@ -230,6 +230,19 @@ describe("F3 · 0 tecleado con peso prescrito", () => {
     });
 });
 
+describe("peso fuera de rango API", () => {
+    it("validateBlockDraft bloquea sin truncar en silencio", () => {
+        const step = singleStep();
+        const draft: AthleteSessionLogBlockDraft = {
+            ...emptyDraft(),
+            singleSets: [
+                { stepKey: step.stepKey, weight: 1500, reps: 5, skipped: false },
+            ],
+        };
+        expect(validateBlockDraft(blockOf([step]), draft)).toMatch(/máximo es 1000 kg/);
+    });
+});
+
 describe("F5 · applyLogSetWeightChange (visible = guardado)", () => {
     const set1 = singleStep();
     const set2 = singleStep({

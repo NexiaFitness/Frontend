@@ -114,6 +114,9 @@ describe("runLoggerHydrationPolicy (D-LOG-TOUCH-01)", () => {
             isRunLoggerSlotConfirmValid({ weight: 40, reps: 10 })
         ).toBe(true);
         expect(isRunLoggerSlotConfirmValid({ weight: null, reps: 0 })).toBe(false);
+        expect(
+            isRunLoggerSlotConfirmValid({ weight: 1500, reps: 10 })
+        ).toBe(false);
     });
 
     it("initial weight uses prescription or null", () => {

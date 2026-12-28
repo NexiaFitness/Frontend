@@ -41,6 +41,7 @@ import {
 import { buildAmrapSavePayloads } from "./amrapResult";
 import { buildForTimeSavePayloads } from "./forTimeResult";
 import { buildEmomSavePayloads, getEmomTemplateSlots, resolveEmomFailureState } from "./emomResult";
+import { athleteWeightKgRangeError } from "./athleteLoggingUtils";
 import { isRunLoggerSlotConfirmValid } from "./runLoggerHydrationPolicy";
 import { formatAthleteLogExerciseSetHeading } from "./athleteRunLabelPresentation";
 import type {
@@ -444,6 +445,37 @@ function findIncompleteRoundSlot(
     return null;
 }
 
+function findInvalidWeightInDraft(
+    block: AthleteSessionLogBlockModel,
+    draft: AthleteSessionLogBlockDraft
+): string | null {
+    for (const set of draft.singleSets) {
+        if (set.skipped) continue;
+        const err = athleteWeightKgRangeError(set.weight);
+        if (!err) continue;
+        const step = block.steps.find((s) => s.stepKey === set.stepKey);
+        const heading = formatAthleteLogExerciseSetHeading(
+            step?.exerciseName || "Ejercicio",
+            step?.setLabel ?? ""
+        );
+        return `${err} Revisa el peso en ${heading}.`;
+    }
+
+    for (const round of [...draft.groupRounds, ...draft.dropsetRounds]) {
+        if (round.skipped) continue;
+        const step = block.steps.find((s) => s.stepKey === round.stepKey);
+        for (const slot of step?.slots ?? []) {
+            const log = round.slotLogs[slot.stepKey];
+            const err = athleteWeightKgRangeError(log?.weight ?? null);
+            if (!err) continue;
+            const name = slot.exerciseName || "un ejercicio";
+            return `${err} Revisa el peso en ${name}.`;
+        }
+    }
+
+    return null;
+}
+
 /** F1: first incomplete non-skipped single set, as a user-facing message. */
 function findIncompleteSingleSet(
     block: AthleteSessionLogBlockModel,
@@ -491,6 +523,9 @@ export function validateBlockDraft(
             return "Registra al menos una ronda o repeticiones parciales.";
         }
     }
+
+    const invalidWeight = findInvalidWeightInDraft(block, draft);
+    if (invalidWeight) return invalidWeight;
 
     const incompleteSingle = findIncompleteSingleSet(block, draft.singleSets);
     if (incompleteSingle) return incompleteSingle;

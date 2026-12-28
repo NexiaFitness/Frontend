@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import {
     ATHLETE_MAX_WEIGHT_KG,
+    athleteWeightKgRangeError,
     clampWeightKg,
     distributeAmrapPartialReps,
     formatAmrapIncompleteRoundBreakdown,
@@ -100,8 +101,18 @@ describe("resolveSeriesWeightAutofillKey", () => {
 });
 
 describe("clampWeightKg", () => {
-    it("no supera el máximo de la API", () => {
-        expect(clampWeightKg(2526)).toBe(ATHLETE_MAX_WEIGHT_KG);
+    it("redondea decimales y evita negativos sin truncar al máximo API", () => {
+        expect(clampWeightKg(2526)).toBe(2526);
+        expect(clampWeightKg(-3)).toBe(0);
+        expect(clampWeightKg(12.345)).toBe(12.35);
+    });
+});
+
+describe("athleteWeightKgRangeError", () => {
+    it("avisar cuando supera el máximo", () => {
+        expect(athleteWeightKgRangeError(1500)).toMatch(/1000/);
+        expect(athleteWeightKgRangeError(40)).toBeNull();
+        expect(athleteWeightKgRangeError(null)).toBeNull();
     });
 });
 

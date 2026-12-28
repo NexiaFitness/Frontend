@@ -5,7 +5,7 @@
  */
 
 import { useState } from "react";
-import { screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { render } from "@/test-utils/render";
 import { ATHLETE_MAX_WEIGHT_KG } from "@nexia/shared/utils/athlete/athleteLoggingUtils";
@@ -66,31 +66,42 @@ describe("AthleteLoggingNumericField", () => {
 
         const input = screen.getByLabelText("Peso");
         await user.click(input);
+        await act(async () => {
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+        });
         await user.keyboard("26");
 
         expect(onChange).toHaveBeenLastCalledWith(26);
         expect(onChange).not.toHaveBeenCalledWith(2526);
     });
 
-    it("respeta el máximo de peso al confirmar el borrador", async () => {
+    it("no trunca el peso al máximo; avisa en el campo", async () => {
         const user = userEvent.setup();
-        const onChange = vi.fn();
-        render(
-            <AthleteLoggingNumericField
-                label="Peso"
-                value={40}
-                onChange={onChange}
-                allowDecimal
-                inputMode="decimal"
-                max={ATHLETE_MAX_WEIGHT_KG}
-            />
-        );
+        function WeightField() {
+            const [kg, setKg] = useState<number | null>(null);
+            return (
+                <AthleteLoggingNumericField
+                    label="Peso"
+                    value={kg}
+                    onChange={setKg}
+                    onClearValue={() => setKg(null)}
+                    allowEmpty
+                    allowDecimal
+                    inputMode="decimal"
+                    max={ATHLETE_MAX_WEIGHT_KG}
+                    unit="kg"
+                />
+            );
+        }
+        render(<WeightField />);
 
         const input = screen.getByLabelText("Peso");
         await user.click(input);
-        await user.keyboard("1500");
+        fireEvent.change(input, { target: { value: "1500" } });
         await user.tab();
 
-        expect(onChange).toHaveBeenLastCalledWith(ATHLETE_MAX_WEIGHT_KG);
+        expect(input).toHaveValue("1500");
+        expect(screen.getByRole("alert")).toHaveTextContent(/máximo es 1000 kg/i);
+        expect(screen.queryByText(/máx\. 1000/)).not.toBeInTheDocument();
     });
 });

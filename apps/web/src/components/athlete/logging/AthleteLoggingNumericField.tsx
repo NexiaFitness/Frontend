@@ -6,15 +6,17 @@
  * @since v8.3.0
  */
 
-import React, { useCallback, useEffect, useId, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
+    athleteWeightKgRangeError,
     clampWeightKg,
     parseDecimalInput,
     shouldCommitNumericDraftOnChange,
 } from "@nexia/shared/utils/athlete/athleteLoggingUtils";
 import {
+    ATHLETE_RUN_AMRAP_VALIDATION_MESSAGE,
     ATHLETE_RUN_FIELD_LABEL,
     ATHLETE_RUN_STEPPER_BTN,
     ATHLETE_RUN_STEPPER_ROW,
@@ -32,6 +34,7 @@ export interface AthleteLoggingNumericFieldProps {
     unit?: string;
     step?: number;
     min?: number;
+    /** Límite API (solo peso): no trunca al teclear; aviso en campo y bloqueo de guardado. */
     max?: number;
     inputMode?: "decimal" | "numeric";
     allowDecimal?: boolean;
@@ -40,6 +43,20 @@ export interface AthleteLoggingNumericFieldProps {
 
 const INPUT_CLASS =
     "h-12 min-h-[44px] w-full min-w-0 rounded-lg border border-border bg-background px-3 text-center text-xl font-semibold tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+
+function selectAllOnNextFrame(el: HTMLInputElement) {
+    requestAnimationFrame(() => {
+        try {
+            el.setSelectionRange(0, el.value.length);
+        } catch {
+            try {
+                el.select();
+            } catch {
+                /* Safari / readonly */
+            }
+        }
+    });
+}
 
 export const AthleteLoggingNumericField: React.FC<AthleteLoggingNumericFieldProps> = ({
     label,
@@ -71,6 +88,20 @@ export const AthleteLoggingNumericField: React.FC<AthleteLoggingNumericFieldProp
         }
     }, [allowDecimal, focused, value]);
 
+    const rangeError = useMemo(() => {
+        if (max == null) return null;
+        let candidate: number | null | undefined = value;
+        if (focused && draft.trim() !== "") {
+            candidate = allowDecimal
+                ? parseDecimalInput(draft)
+                : Number.parseInt(draft, 10);
+            if (candidate != null && Number.isNaN(candidate)) {
+                candidate = value;
+            }
+        }
+        return athleteWeightKgRangeError(candidate);
+    }, [allowDecimal, draft, focused, max, value]);
+
     const commitDraft = useCallback(
         (raw: string) => {
             const parsed = allowDecimal ? parseDecimalInput(raw) : Number.parseInt(raw, 10);
@@ -80,10 +111,9 @@ export const AthleteLoggingNumericField: React.FC<AthleteLoggingNumericFieldProp
             }
             let next = allowDecimal ? clampWeightKg(parsed) : Math.round(parsed);
             if (next < min) next = min;
-            if (max != null && next > max) next = max;
             onChange(next);
         },
-        [allowDecimal, max, min, onChange]
+        [allowDecimal, min, onChange]
     );
 
     const adjust = (delta: number) => {
@@ -101,12 +131,8 @@ export const AthleteLoggingNumericField: React.FC<AthleteLoggingNumericFieldProp
                 <label htmlFor={inputId} className={ATHLETE_RUN_FIELD_LABEL}>
                     {label}
                 </label>
-                {unit || max != null ? (
-                    <span className="text-xs text-muted-foreground/70">
-                        {unit ?? ""}
-                        {unit && max != null ? " · " : ""}
-                        {max != null ? `máx. ${max}${unit ? ` ${unit}` : ""}` : ""}
-                    </span>
+                {unit ? (
+                    <span className="text-xs text-muted-foreground/70">{unit}</span>
                 ) : null}
             </div>
             <div className={ATHLETE_RUN_STEPPER_ROW}>
@@ -125,9 +151,16 @@ export const AthleteLoggingNumericField: React.FC<AthleteLoggingNumericFieldProp
                     inputMode={inputMode}
                     autoComplete="off"
                     enterKeyHint="done"
-                    className={cn(ATHLETE_RUN_VALUE_PILL, INPUT_CLASS, "flex-1")}
+                    className={cn(
+                        ATHLETE_RUN_VALUE_PILL,
+                        INPUT_CLASS,
+                        "flex-1",
+                        rangeError && "border-destructive/80 focus-visible:ring-destructive/30"
+                    )}
                     value={draft}
                     placeholder={placeholder}
+                    aria-invalid={rangeError ? true : undefined}
+                    aria-describedby={rangeError ? `${inputId}-error` : undefined}
                     onChange={(event) => {
                         const raw = event.target.value;
                         const normalized = allowDecimal
@@ -144,8 +177,12 @@ export const AthleteLoggingNumericField: React.FC<AthleteLoggingNumericFieldProp
                     }}
                     onFocus={(event) => {
                         setFocused(true);
-                        // Sustituir el valor al teclear (evita 25+26 → 2526 en móvil).
-                        event.currentTarget.select();
+                        selectAllOnNextFrame(event.currentTarget);
+                    }}
+                    onClick={(event) => {
+                        if (document.activeElement === event.currentTarget) {
+                            selectAllOnNextFrame(event.currentTarget);
+                        }
                     }}
                     onBlur={() => {
                         setFocused(false);
@@ -167,6 +204,11 @@ export const AthleteLoggingNumericField: React.FC<AthleteLoggingNumericFieldProp
                     <Plus className="size-5" aria-hidden />
                 </button>
             </div>
+            {rangeError ? (
+                <p id={`${inputId}-error`} className={ATHLETE_RUN_AMRAP_VALIDATION_MESSAGE} role="alert">
+                    {rangeError}
+                </p>
+            ) : null}
         </div>
     );
 };
