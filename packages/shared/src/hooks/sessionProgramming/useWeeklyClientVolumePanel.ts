@@ -53,6 +53,11 @@ export interface UseWeeklyClientVolumePanelParams {
     includeStandalone?: boolean;
     /** Borrador constructor; si hay líneas (tras debounce) se usa POST validate-draft y el FE calcula estado. */
     draftExercises?: SessionLoadDraftExerciseIn[];
+    /**
+     * La sesión guardada aún no ha entregado sus ejercicios. Calcular ahora con el borrador
+     * vacío pintaría 0 series de una sesión que sí las tiene.
+     */
+    draftPending?: boolean;
     draftDebounceMs?: number;
     /**
      * create_session y edit_session con fecha: superficie de hoy (validate-draft),
@@ -179,12 +184,23 @@ export function useWeeklyClientVolumePanel(
     const [draftError, setDraftError] = useState(false);
     const reqId = useRef(0);
     const daySurface = Boolean(params.sessionDateYmd) && Boolean(clientId) && Boolean(weekStart);
+    const draftPending = params.draftPending === true;
 
     useEffect(() => {
         if (!clientId || !weekStart) {
             reqId.current += 1;
             setProjection(null);
             setDraftError(false);
+            return;
+        }
+        if (draftPending) {
+            reqId.current += 1;
+            setProjection(null);
+            setDraftError(false);
+            return;
+        }
+        // El debounce aún no ha alcanzado al borrador vivo: no calcular con la clave anterior.
+        if (debouncePending) {
             return;
         }
         if (!hasDebouncedDraft && !params.sessionDateYmd) {
@@ -235,6 +251,8 @@ export function useWeeklyClientVolumePanel(
         followsPlan,
         contextKey,
         attempt,
+        draftPending,
+        debouncePending,
     ]);
 
     const usesDraftProjection = daySurface;
@@ -277,7 +295,10 @@ export function useWeeklyClientVolumePanel(
 
     const isLoading =
         (intent === "edit_session" && !daySurface && !hasLiveDraft && q.isLoading) ||
-        (daySurface && !draftProjection && !draftError);
+        (daySurface &&
+            (draftPending ||
+                (debouncePending && !draftProjection) ||
+                (!draftProjection && !draftError)));
 
     const showDraftSafety = daySurface && draftProjection != null;
 

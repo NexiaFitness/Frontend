@@ -6,6 +6,7 @@
  * Notas de mantenimiento: el plan del día vive en useSessionDayPlan; el formulario, en
  * useSessionEditorForm; el constructor, en useSessionConstructorEditor, y la carga de lo guardado,
  * en useSessionBlocksHydration. No devolver esa lógica aquí.
+ * Queda por encima de 400 líneas porque compone el formulario, el constructor y las notas.
  *
  * @author Frontend Team
  * @since v6.0.0
@@ -129,6 +130,7 @@ export const EditSession: React.FC = () => {
         });
     const editor = useSessionConstructorEditor(markEdited);
     const { loadRows } = editor;
+    const draftPending = useSessionBlocksHydration(sessionId, loadRows);
 
     const isStandaloneSession = !session?.training_plan_id;
     const [originalSessionDate, setOriginalSessionDate] = useState<string | null>(null);
@@ -144,6 +146,7 @@ export const EditSession: React.FC = () => {
         intent: "edit_session",
         sessionId: sessionId > 0 ? sessionId : undefined,
         periodBlockId: session?.period_block_id,
+        draftPending,
     });
 
     // D-BLQ-3: foto fija; solo se rellena si no hay carga guardada o si cambia la fecha sin haberla tocado.
@@ -190,8 +193,6 @@ export const EditSession: React.FC = () => {
         if (!sessionUsesAutoNameRef.current || nameTouchedRef.current) return;
         fillForm({ sessionName: autoName });
     }, [autoName, fillForm]);
-
-    useSessionBlocksHydration(sessionId, loadRows);
 
     // Prellenar formulario cuando se carga la sesión
     useEffect(() => {

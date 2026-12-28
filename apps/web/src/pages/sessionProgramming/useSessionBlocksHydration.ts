@@ -20,7 +20,7 @@ import { hydrateSessionBlocksToConstructorRows } from "./hydrateSessionBlocksToC
 export function useSessionBlocksHydration(
     sessionId: number,
     loadRows: SessionConstructorEditor["loadRows"],
-): void {
+): boolean {
     const dispatch = useDispatch<AppDispatch>();
     const { data: blocks = [], isLoading: isLoadingSessionBlocks } = useGetSessionBlocksQuery(
         sessionId,
@@ -31,6 +31,7 @@ export function useSessionBlocksHydration(
 
     /** Ids guardados en la sesión; lo que se añade con el selector ya trae su nombre. */
     const [savedExerciseIds, setSavedExerciseIds] = useState<number[]>([]);
+    const [hydrated, setHydrated] = useState(false);
     const { namesById: exerciseNameById } = useExerciseNamesByIds(savedExerciseIds);
 
     const exerciseNameByIdRef = useRef(exerciseNameById);
@@ -40,6 +41,7 @@ export function useSessionBlocksHydration(
     useEffect(() => {
         loadRows([]);
         setSavedExerciseIds([]);
+        setHydrated(false);
     }, [sessionId, loadRows]);
 
     /**
@@ -52,6 +54,7 @@ export function useSessionBlocksHydration(
 
         if (blocks.length === 0) {
             loadRows([]);
+            setHydrated(true);
             return;
         }
 
@@ -104,6 +107,7 @@ export function useSessionBlocksHydration(
             loadRows(
                 applyConstructorExerciseNames(rows, exerciseNameByIdRef.current),
             );
+            setHydrated(true);
         };
 
         void load();
@@ -120,4 +124,6 @@ export function useSessionBlocksHydration(
             applyConstructorExerciseNames(prev, exerciseNameById),
         );
     }, [exerciseNameById, loadRows]);
+
+    return !hydrated;
 }

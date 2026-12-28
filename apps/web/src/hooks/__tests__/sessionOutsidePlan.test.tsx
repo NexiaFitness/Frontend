@@ -69,6 +69,29 @@ describe("sesión fuera del plan", () => {
         });
     });
 
+    it("mientras la sesión guardada carga, no calcula con el borrador vacío", async () => {
+        const { result, rerender } = renderHook(
+            ({ pending }: { pending: boolean }) =>
+                useWeeklyClientVolumePanel({
+                    ...VOLUME_PARAMS,
+                    intent: "edit_session",
+                    draftPending: pending,
+                    draftExercises: pending
+                        ? []
+                        : [{ exercise_id: 1, planned_sets: 3, block_type_id: 1 }],
+                }),
+            { initialProps: { pending: true } },
+        );
+        expect(validateDraft).not.toHaveBeenCalled();
+        expect(result.current.isLoading).toBe(true);
+        rerender({ pending: false });
+        await waitFor(() => expect(validateDraft).toHaveBeenCalled());
+        expect(validateDraft.mock.calls.every((call) => call[0].draft_exercises.length > 0)).toBe(true);
+        expect(validateDraft.mock.calls.at(-1)?.[0].draft_exercises).toEqual([
+            { exercise_id: 1, planned_sets: 3, block_type_id: 1 },
+        ]);
+    });
+
     it("sin nivel propio no inventa uno: el servidor usa el del bloque", async () => {
         renderHook(() => useWeeklyClientVolumePanel({ ...VOLUME_PARAMS, plannedVolume1to10: null }));
         await waitFor(() => expect(validateDraft).toHaveBeenCalled());

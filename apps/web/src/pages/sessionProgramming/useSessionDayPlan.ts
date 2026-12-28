@@ -41,6 +41,8 @@ export interface UseSessionDayPlanParams {
     /** Sesión que se edita: no se suma a sí misma en la semana. */
     sessionId?: number;
     periodBlockId?: number | null;
+    /** El constructor aún no tiene los ejercicios guardados. */
+    draftPending?: boolean;
 }
 
 export function useSessionDayPlan({
@@ -54,6 +56,7 @@ export function useSessionDayPlan({
     intent,
     sessionId,
     periodBlockId,
+    draftPending,
 }: UseSessionDayPlanParams) {
     const hasClient = clientId != null && clientId > 0;
     const canAsk = followsPlan && hasClient && trainerId > 0 && Boolean(sessionDate);
@@ -110,6 +113,7 @@ export function useSessionDayPlan({
         excludeTrainingSessionId: sessionId,
         includeStandalone: true,
         draftExercises,
+        draftPending,
         intent,
         followsPlan: countsInPlan,
     });

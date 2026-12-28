@@ -28,6 +28,7 @@ export function SessionReviewValidationSection({
         excludeTrainingSessionId: session.id,
         includeStandalone: true,
         draftExercises: structure.loadDraft,
+        draftPending: structure.isLoading,
         intent: "edit_session",
     });
 
@@ -39,8 +40,11 @@ export function SessionReviewValidationSection({
             layout="review"
             muscleVolumeRows={weekly.rows}
             muscleVolumeLoading={weekly.isLoading}
-            muscleVolumeError={weekly.isError}
-            onRetryMuscleVolume={weekly.retry}
+            muscleVolumeError={weekly.isError || structure.isError}
+            onRetryMuscleVolume={() => {
+                structure.refetch();
+                weekly.retry();
+            }}
             missingDayPatterns={weekly.missingDayPatterns}
             dayLabel={weekly.dayLabel}
         />
