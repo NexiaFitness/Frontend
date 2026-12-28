@@ -119,6 +119,8 @@ export interface SessionExecutionSummary {
     reported_effort?: number | null;
     exercises: SessionExecutionExercise[];
     exercise_notes?: SessionExecutionExerciseNote[];
+    /** Motivos del aviso de desvío. Solo en completadas; vacío si no se aleja. */
+    plan_deviation_reasons?: string[];
 }
 
 export interface ClientTimedBlockResultRow {

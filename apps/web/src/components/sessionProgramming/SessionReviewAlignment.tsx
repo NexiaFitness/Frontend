@@ -28,6 +28,8 @@ import {
 import {
     SESSION_REVIEW_ALERT_PANEL,
     SESSION_REVIEW_NOTES_SHELL,
+    SESSION_REVIEW_MUSCLES_PLANNED,
+    SESSION_REVIEW_MUSCLES_WORKED,
     SESSION_REVIEW_SUMMARY_BODY,
     SESSION_REVIEW_SUMMARY_CARD,
     SESSION_REVIEW_SUMMARY_HEADER,
@@ -74,7 +76,9 @@ export function SessionReviewAlignment({
         validation: validationData,
         rows: weekly.rows,
         coherenceWarnings,
+        planDeviationReasons: completed ? (executionSummary?.plan_deviation_reasons ?? []) : [],
     });
+    const musclesTitle = completed ? SESSION_REVIEW_MUSCLES_PLANNED : SESSION_REVIEW_MUSCLES_WORKED;
     const weekNote = !reviewPending && safetyKnown ? sessionReviewWeekNote(weekly.rows) : null;
     const reviewAnswered =
         !reviewPending && validationError == null && validationData != null && safetyKnown;
@@ -193,10 +197,10 @@ export function SessionReviewAlignment({
                 </div>
             </section>
 
-            <section className={SESSION_REVIEW_SUMMARY_CARD} aria-label="Músculos que trabaja">
+            <section className={SESSION_REVIEW_SUMMARY_CARD} aria-label={musclesTitle}>
                 <NexiaGlassAccentRim />
                 <div className={SESSION_REVIEW_SUMMARY_HEADER}>
-                    <p className={SESSION_REVIEW_SUMMARY_TITLE}>Músculos que trabaja</p>
+                    <p className={SESSION_REVIEW_SUMMARY_TITLE}>{musclesTitle}</p>
                 </div>
                 <div className={SESSION_REVIEW_SUMMARY_BODY}>
                     {weekly.isLoading ? (

@@ -31,6 +31,40 @@ describe("sessionReviewFailures", () => {
         ]);
     });
 
+    it("nombra el desvío que manda el servidor, con mayúscula", () => {
+        const failures = sessionReviewFailures({
+            validation: null,
+            rows: [],
+            coherenceWarnings: [],
+            planDeviationReasons: [
+                "la intensidad se aleja 5 puntos (previsto 5, hecho 10)",
+            ],
+        });
+        expect(failures).toEqual([
+            "La intensidad se aleja 5 puntos (previsto 5, hecho 10).",
+        ]);
+    });
+
+    it("no confunde el desvío de lo hecho con el de coherencia del día", () => {
+        const failures = sessionReviewFailures({
+            validation: null,
+            rows: [],
+            coherenceWarnings: [
+                {
+                    message:
+                        "La intensidad de la sesión (5) se aleja 2 puntos de la planificada del día (7)",
+                },
+            ],
+            planDeviationReasons: [
+                "la intensidad se aleja 5 puntos (previsto 5, hecho 10)",
+            ],
+        });
+        expect(failures).toEqual([
+            "La intensidad se aleja 5 puntos (previsto 5, hecho 10).",
+            "La intensidad de la sesión (5) se aleja 2 puntos de la planificada del día (7)",
+        ]);
+    });
+
     it("nombra el patrón que falta y no repite lo que ya va bien", () => {
         const failures = sessionReviewFailures({
             validation: {

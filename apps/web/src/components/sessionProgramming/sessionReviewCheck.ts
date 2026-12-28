@@ -14,8 +14,15 @@ export function sessionReviewFailures(input: {
     validation: SessionValidationOut | null | undefined;
     rows: readonly WeeklyVolumePanelRowModel[];
     coherenceWarnings: readonly { message: string }[];
+    planDeviationReasons?: readonly string[];
 }): string[] {
     const failures: string[] = [];
+    for (const reason of input.planDeviationReasons ?? []) {
+        const text = reason.trim();
+        if (!text) continue;
+        const sentence = text.charAt(0).toUpperCase() + text.slice(1);
+        failures.push(sentence.endsWith(".") ? sentence : `${sentence}.`);
+    }
     const patterns = input.validation?.patterns;
     if (patterns && patterns.missing.length === 1) {
         failures.push(`Falta un patrón de este día: ${patterns.missing[0]}.`);

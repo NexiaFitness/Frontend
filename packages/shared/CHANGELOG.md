@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 14.0.16 — 2026-12-28
+
+### Fixed
+
+- El resumen de ejecución trae los motivos de desvío del servidor, sin recalcularlos en la web.
+
 ## 14.0.15 — 2026-12-28
 
 ### Fixed

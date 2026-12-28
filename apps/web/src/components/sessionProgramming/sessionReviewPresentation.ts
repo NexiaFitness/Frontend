@@ -81,6 +81,9 @@ export const SESSION_REVIEW_SUMMARY_SUBTITLE = SESSION_PROGRAMMING_PANEL_SUBTITL
 
 export const SESSION_REVIEW_SUMMARY_BODY = SESSION_PROGRAMMING_PANEL_BODY;
 
+export const SESSION_REVIEW_MUSCLES_PLANNED = "Músculos previstos";
+export const SESSION_REVIEW_MUSCLES_WORKED = "Músculos que trabaja";
+
 export const SESSION_REVIEW_OUTCOME_LOADING = "Cargando lo hecho…";
 export const SESSION_REVIEW_OUTCOME_ERROR = "No se pudo cargar lo hecho";
 
