@@ -28,7 +28,6 @@ import {
     NexiaSkeletonLine,
 } from "@/components/ui/skeleton";
 import { usePlatformPremiumAccount } from "@/hooks/account/usePlatformPremiumAccount";
-import { useChangePasswordForm } from "@/hooks/account/useChangePasswordForm";
 import { cn } from "@/lib/utils";
 import {
     PLATFORM_ACCOUNT_AVATAR,
@@ -74,6 +73,7 @@ export const PlatformPremiumAccountPage: React.FC = () => {
         initials,
         metaLine,
         profileForm,
+        changePasswordForm,
         isLoading,
         editSheetOpen,
         passwordSheetOpen,
@@ -91,7 +91,6 @@ export const PlatformPremiumAccountPage: React.FC = () => {
         handleLogout,
         handleDeleteSuccess,
     } = usePlatformPremiumAccount();
-    const changePasswordForm = useChangePasswordForm();
 
     if (isLoading) {
         return (

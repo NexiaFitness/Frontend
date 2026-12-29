@@ -1,7 +1,7 @@
 /**
  * usePlatformPremiumAccount.ts — Orquestación Mi cuenta premium (admin / trainer).
  * Contexto: PlatformPremiumAccountPage. Sin contexto de cliente.
- * Notas de mantenimiento: nombre y apellidos salen del usuario autenticado, sin recorte de saludo.
+ * Notas de mantenimiento: nombre y apellidos salen del usuario autenticado, sin recorte de saludo. Abrir o cerrar perfil y contraseña descarta el borrador.
  * @author Frontend Team
  * @since 2026-12-29
  */
@@ -14,6 +14,7 @@ import type { AppDispatch } from "@nexia/shared/store";
 import { USER_ROLES } from "@nexia/shared/utils/roles";
 import { getAthleteProfileInitials } from "@nexia/shared/utils/athlete/athleteProfileDisplay";
 import { useAccountProfileUpdate } from "@/hooks/account/useAccountProfileUpdate";
+import { useChangePasswordForm } from "@/hooks/account/useChangePasswordForm";
 import { PLATFORM_ACCOUNT_COPY } from "@/pages/account/platformAccountPresentation";
 
 const ROLE_META: Record<string, string> = {
@@ -26,6 +27,7 @@ export function usePlatformPremiumAccount() {
     const navigate = useNavigate();
     const user = useSelector(selectUser);
     const profileForm = useAccountProfileUpdate();
+    const changePasswordForm = useChangePasswordForm();
 
     const [editSheetOpen, setEditSheetOpen] = useState(false);
     const [passwordSheetOpen, setPasswordSheetOpen] = useState(false);
@@ -54,17 +56,25 @@ export function usePlatformPremiumAccount() {
         return ROLE_META[role] ?? null;
     }, [user?.role]);
 
-    const clearSuccess = profileForm.clearSuccess;
-    const dismissServerError = profileForm.dismissServerError;
+    const discardProfileDraft = profileForm.discardDraft;
+    const discardPasswordDraft = changePasswordForm.discardDraft;
 
     const openEditSheet = useCallback(() => {
-        clearSuccess();
-        dismissServerError();
+        discardProfileDraft();
         setEditSheetOpen(true);
-    }, [clearSuccess, dismissServerError]);
-    const closeEditSheet = useCallback(() => setEditSheetOpen(false), []);
-    const openPasswordSheet = useCallback(() => setPasswordSheetOpen(true), []);
-    const closePasswordSheet = useCallback(() => setPasswordSheetOpen(false), []);
+    }, [discardProfileDraft]);
+    const closeEditSheet = useCallback(() => {
+        discardProfileDraft();
+        setEditSheetOpen(false);
+    }, [discardProfileDraft]);
+    const openPasswordSheet = useCallback(() => {
+        discardPasswordDraft();
+        setPasswordSheetOpen(true);
+    }, [discardPasswordDraft]);
+    const closePasswordSheet = useCallback(() => {
+        discardPasswordDraft();
+        setPasswordSheetOpen(false);
+    }, [discardPasswordDraft]);
     const openDeleteModal = useCallback(() => setDeleteOpen(true), []);
     const closeDeleteModal = useCallback(() => setDeleteOpen(false), []);
     const openLogoutConfirm = useCallback(() => setLogoutConfirmOpen(true), []);
@@ -84,6 +94,7 @@ export function usePlatformPremiumAccount() {
         initials,
         metaLine,
         profileForm,
+        changePasswordForm,
         isLoading: !user,
         editSheetOpen,
         passwordSheetOpen,

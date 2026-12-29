@@ -1,8 +1,12 @@
 /**
  * useChangePasswordForm.ts — Lógica cambio contraseña (todos los roles).
+ * Contexto: AthleteAccountPage y PlatformPremiumAccountPage. El estado vive mientras la página está montada.
+ * Notas de mantenimiento: discardDraft vacía campos, errores y el mensaje de éxito al cerrar o reabrir el modal.
+ * @author Frontend Team
+ * @since v14.0.17
  */
 
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useState, type ChangeEvent, type FormEvent } from "react";
 import {
     useChangePasswordMutation,
     useAuthForm,
@@ -66,6 +70,11 @@ export function useChangePasswordForm() {
             handleInputChange(field)(e);
         };
 
+    const discardDraft = useCallback(() => {
+        resetForm();
+        setSuccessMessage(null);
+    }, [resetForm]);
+
     return {
         formData,
         errors,
@@ -75,5 +84,6 @@ export function useChangePasswordForm() {
         handleSubmit,
         clearErrors,
         onFieldChange,
+        discardDraft,
     };
 }

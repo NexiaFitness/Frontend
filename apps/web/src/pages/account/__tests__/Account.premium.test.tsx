@@ -63,6 +63,65 @@ describe("Account premium plataforma", () => {
         ).not.toBeInTheDocument();
     });
 
+    it("cancelar editar perfil descarta el borrador al reabrir", async () => {
+        const user = userEvent.setup();
+        setAuthenticatedUser(validTrainerUser);
+        render(<Account />);
+
+        await user.click(
+            screen.getByRole("button", { name: new RegExp(PLATFORM_ACCOUNT_COPY.editProfile) })
+        );
+        const firstName = await screen.findByLabelText(/Nombre/);
+        await user.clear(firstName);
+        await user.type(firstName, "NombreDescartado");
+        await user.click(screen.getByRole("button", { name: PLATFORM_ACCOUNT_COPY.cancel }));
+
+        await user.click(
+            screen.getByRole("button", { name: new RegExp(PLATFORM_ACCOUNT_COPY.editProfile) })
+        );
+
+        expect(await screen.findByLabelText(/Nombre/)).toHaveValue(validTrainerUser.nombre);
+        expect(screen.getByText(`${validTrainerUser.nombre} ${validTrainerUser.apellidos}`)).toBeInTheDocument();
+    });
+
+    it("el admin también recupera el perfil guardado al cancelar", async () => {
+        const user = userEvent.setup();
+        setAuthenticatedUser(validAdminUser);
+        render(<Account />);
+
+        await user.click(
+            screen.getByRole("button", { name: new RegExp(PLATFORM_ACCOUNT_COPY.editProfile) })
+        );
+        const firstName = await screen.findByLabelText(/Nombre/);
+        await user.clear(firstName);
+        await user.type(firstName, "AdminDescartado");
+        await user.click(screen.getByRole("button", { name: PLATFORM_ACCOUNT_COPY.cancel }));
+
+        await user.click(
+            screen.getByRole("button", { name: new RegExp(PLATFORM_ACCOUNT_COPY.editProfile) })
+        );
+
+        expect(await screen.findByLabelText(/Nombre/)).toHaveValue(validAdminUser.nombre);
+    });
+
+    it("cancelar cambiar contraseña vacía los campos al reabrir", async () => {
+        const user = userEvent.setup();
+        setAuthenticatedUser(validTrainerUser);
+        render(<Account />);
+
+        await user.click(
+            screen.getByRole("button", { name: new RegExp(PLATFORM_ACCOUNT_COPY.changePassword) })
+        );
+        await user.type(await screen.findByLabelText(/Contraseña actual/), "texto-descartado");
+        await user.click(screen.getByRole("button", { name: PLATFORM_ACCOUNT_COPY.cancel }));
+
+        await user.click(
+            screen.getByRole("button", { name: new RegExp(PLATFORM_ACCOUNT_COPY.changePassword) })
+        );
+
+        expect(await screen.findByLabelText(/Contraseña actual/)).toHaveValue("");
+    });
+
     it("pide confirmación antes de cerrar sesión", async () => {
         const user = userEvent.setup();
         setAuthenticatedUser(validTrainerUser);

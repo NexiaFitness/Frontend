@@ -1,6 +1,9 @@
 /**
  * useAccountProfileUpdate.ts — Actualización perfil cuenta (todos los roles).
  * Contexto: AthleteAccountPage V13 y PlatformPremiumAccountPage. Sin DOM.
+ * Notas de mantenimiento: discardDraft vuelve al usuario autenticado; cancelar o reabrir no debe conservar un borrador.
+ * @author Frontend Team
+ * @since v14.0.17
  */
 
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
@@ -29,6 +32,7 @@ export interface AccountProfileFormState {
     handleSubmit: (e: FormEvent) => Promise<void>;
     clearSuccess: () => void;
     dismissServerError: () => void;
+    discardDraft: () => void;
 }
 
 export function useAccountProfileUpdate(): AccountProfileFormState {
@@ -45,15 +49,26 @@ export function useAccountProfileUpdate(): AccountProfileFormState {
     const [serverError, setServerError] = useState<string | null>(null);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
+    const syncFormFromUser = useCallback(() => {
+        setFormData({
+            nombre: user?.nombre ?? "",
+            apellidos: user?.apellidos ?? "",
+            email: user?.email ?? "",
+        });
+    }, [user]);
+
     useEffect(() => {
         if (user) {
-            setFormData({
-                nombre: user.nombre,
-                apellidos: user.apellidos,
-                email: user.email,
-            });
+            syncFormFromUser();
         }
-    }, [user]);
+    }, [syncFormFromUser, user]);
+
+    const discardDraft = useCallback(() => {
+        syncFormFromUser();
+        setErrors({});
+        setServerError(null);
+        setSuccessMessage(null);
+    }, [syncFormFromUser]);
 
     const handleInputChange = useCallback(
         (field: keyof UpdateAccountPayload) =>
@@ -107,5 +122,6 @@ export function useAccountProfileUpdate(): AccountProfileFormState {
         handleSubmit,
         clearSuccess,
         dismissServerError,
+        discardDraft,
     };
 }

@@ -1,5 +1,9 @@
 /**
  * useAthleteAccount.ts — Orquestación V13 Mi cuenta atleta (F3b-FE-06).
+ * Contexto: AthleteAccountPage. Perfil y contraseña viven en sheets/modales.
+ * Notas de mantenimiento: abrir o cerrar perfil y contraseña descarta el borrador; no se persiste lo que el atleta canceló.
+ * @author Frontend Team
+ * @since F3b-FE-06
  */
 
 import { useCallback, useMemo, useState } from "react";
@@ -14,6 +18,7 @@ import {
     getAthleteProfileInitials,
 } from "@nexia/shared/utils/athlete/athleteProfileDisplay";
 import { useAccountProfileUpdate } from "@/hooks/account/useAccountProfileUpdate";
+import { useChangePasswordForm } from "@/hooks/account/useChangePasswordForm";
 
 export function useAthleteAccount() {
     const dispatch = useDispatch<AppDispatch>();
@@ -21,6 +26,7 @@ export function useAthleteAccount() {
     const user = useSelector(selectUser);
     const { profile, isLoading: profileLoading } = useAthleteContext();
     const profileForm = useAccountProfileUpdate();
+    const changePasswordForm = useChangePasswordForm();
 
     const [editSheetOpen, setEditSheetOpen] = useState(false);
     const [passwordSheetOpen, setPasswordSheetOpen] = useState(false);
@@ -52,10 +58,25 @@ export function useAthleteAccount() {
         [profile?.fecha_alta]
     );
 
-    const openEditSheet = useCallback(() => setEditSheetOpen(true), []);
-    const closeEditSheet = useCallback(() => setEditSheetOpen(false), []);
-    const openPasswordSheet = useCallback(() => setPasswordSheetOpen(true), []);
-    const closePasswordSheet = useCallback(() => setPasswordSheetOpen(false), []);
+    const discardProfileDraft = profileForm.discardDraft;
+    const discardPasswordDraft = changePasswordForm.discardDraft;
+
+    const openEditSheet = useCallback(() => {
+        discardProfileDraft();
+        setEditSheetOpen(true);
+    }, [discardProfileDraft]);
+    const closeEditSheet = useCallback(() => {
+        discardProfileDraft();
+        setEditSheetOpen(false);
+    }, [discardProfileDraft]);
+    const openPasswordSheet = useCallback(() => {
+        discardPasswordDraft();
+        setPasswordSheetOpen(true);
+    }, [discardPasswordDraft]);
+    const closePasswordSheet = useCallback(() => {
+        discardPasswordDraft();
+        setPasswordSheetOpen(false);
+    }, [discardPasswordDraft]);
     const openDeleteModal = useCallback(() => setDeleteOpen(true), []);
     const closeDeleteModal = useCallback(() => setDeleteOpen(false), []);
     const openLogoutConfirm = useCallback(() => setLogoutConfirmOpen(true), []);
@@ -74,6 +95,7 @@ export function useAthleteAccount() {
         initials,
         memberSince,
         profileForm,
+        changePasswordForm,
         isLoading: profileLoading && !user,
         editSheetOpen,
         passwordSheetOpen,

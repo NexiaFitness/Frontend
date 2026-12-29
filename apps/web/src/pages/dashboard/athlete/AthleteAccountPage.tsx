@@ -22,7 +22,6 @@ import { NexiaPremiumModal } from "@/components/ui/modals";
 import { LogoutConfirmationModal } from "@/components/auth/modals/LogoutConfirmationModal";
 import { Button } from "@/components/ui/buttons";
 import { useAthleteAccount } from "@/hooks/athlete/useAthleteAccount";
-import { useChangePasswordForm } from "@/hooks/account/useChangePasswordForm";
 import { useIsAthleteDesktopLayout } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 
@@ -37,6 +36,7 @@ export const AthleteAccountPage: React.FC = () => {
         initials,
         memberSince,
         profileForm,
+        changePasswordForm,
         isLoading,
         editSheetOpen,
         passwordSheetOpen,
@@ -54,7 +54,6 @@ export const AthleteAccountPage: React.FC = () => {
         handleLogout,
         handleDeleteSuccess,
     } = useAthleteAccount();
-    const changePasswordForm = useChangePasswordForm();
 
     if (isLoading) {
         return <AthletePageLoading variant="account" />;
