@@ -8,7 +8,7 @@
  *
  * Notas de mantenimiento:
  * - Solo incluir rutas existentes en App.tsx.
- * - Admin: Dashboard, Usuarios, Ejercicios, Taxonomías, Tests físicos, Operaciones, Organización, Mi cuenta (G1).
+ * - Admin: Inicio, Usuarios, Ejercicios, Taxonomías, Tests físicos, Operaciones, Organización, Mi cuenta (G1).
  * - Empresa: Inicio, Clientes, Equipo, Estadísticas y Ajustes. Solo dueño o gerente de una org que no es «Mi espacio».
  *
  * @author Frontend Team
@@ -50,10 +50,10 @@ export interface RoleNavigation {
 }
 
 const TRAINER_NAV: RoleNavigation = {
-    headerTitle: "Dashboard",
+    headerTitle: "Inicio",
     footerSubtitle: "Entrenador",
     menuItems: [
-        { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+        { label: "Inicio", path: "/dashboard", icon: LayoutDashboard },
         { label: "Clientes", path: "/dashboard/clients", icon: Users },
         { label: "Planificación", path: "/dashboard/training-plans", icon: ClipboardList },
         { label: "Agenda", path: "/dashboard/scheduling", icon: Calendar },
@@ -68,7 +68,7 @@ const ADMIN_NAV: RoleNavigation = {
     headerTitle: "Administración",
     footerSubtitle: "Administrador",
     menuItems: [
-        { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+        { label: "Inicio", path: "/dashboard", icon: LayoutDashboard },
         { label: "Usuarios", path: "/dashboard/admin/users", icon: Users },
         { label: "Ejercicios", path: "/dashboard/admin/catalog", icon: Dumbbell },
         { label: "Taxonomías", path: "/dashboard/admin/taxonomies", icon: Tags },

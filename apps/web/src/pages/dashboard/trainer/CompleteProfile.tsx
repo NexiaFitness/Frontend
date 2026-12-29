@@ -50,7 +50,7 @@ export const CompleteProfile: React.FC = () => {
                 <div className={PLATFORM_ONBOARDING_PROGRESS_DIVIDER} />
                 <StepBadge step={2} label="Perfil profesional" status="active" />
                 <div className={PLATFORM_ONBOARDING_PROGRESS_DIVIDER} />
-                <StepBadge step={3} label="Dashboard" status="pending" />
+                <StepBadge step={3} label="Inicio" status="pending" />
             </div>
 
             <CompleteProfileForm />

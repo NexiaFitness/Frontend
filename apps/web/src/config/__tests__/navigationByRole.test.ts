@@ -9,6 +9,11 @@ describe("getNavigationForRole", () => {
         expect(getNavigationForRole("admin").footerSubtitle).toBe("Administrador");
         expect(getNavigationForRole("admin").headerTitle).toBe("Administración");
     });
+
+    it.each(["trainer", "admin", "athlete"])("la portada de %s se llama Inicio, como en móvil", (role) => {
+        const [home] = getNavigationForRole(role).menuItems;
+        expect(home).toMatchObject({ label: "Inicio", path: "/dashboard" });
+    });
 });
 
 describe("resolveDashboardNavigation", () => {
@@ -94,6 +99,6 @@ describe("resolveDashboardNavigation", () => {
             orgRole: "org_owner",
             activeOrgIsCompany: false,
         });
-        expect(nav.headerTitle).toBe("Dashboard");
+        expect(nav.headerTitle).toBe("Inicio");
     });
 });
