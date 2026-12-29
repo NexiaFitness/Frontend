@@ -52,6 +52,7 @@ describe("clientListMetricsPresentation", () => {
 
     it("getClientAdherenceTooltip formats adherence", () => {
         expect(getClientAdherenceTooltip(58.6)).toContain("59%");
+        expect(getClientAdherenceTooltip(58.6)).toContain("28 días");
         expect(getClientAdherenceTooltip(null)).toContain("sin datos");
     });
 

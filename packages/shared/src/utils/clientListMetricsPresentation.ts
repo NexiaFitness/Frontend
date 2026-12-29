@@ -71,7 +71,7 @@ export function getClientAdherenceTooltip(adherence: number | null | undefined):
         return "Adherencia al plan: sin datos";
     }
     const pct = Math.round(Math.min(100, Math.max(0, adherence)));
-    return `Adherencia al plan: ${pct}% — sesiones completadas vs programadas (30 días)`;
+    return `Adherencia al plan: ${pct}% — sesiones completadas vs programadas (28 días)`;
 }
 
 /** Tendencia de satisfacción; null si aún no hay muestra suficiente (backend §8.1). */
