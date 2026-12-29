@@ -51,6 +51,32 @@ function singleStep(stepKey: string): AthleteRunStep {
     };
 }
 
+function groupRoundStep(
+    groupKind: "superset" | "giant_set" | "dropset",
+    roundKey: string,
+    slotKeys: string[]
+): AthleteRunStep {
+    return {
+        ...singleStep(roundKey),
+        kind: "group_round",
+        groupKind,
+        slots: slotKeys.map((stepKey, index) => ({
+            stepKey,
+            slotLabel: groupKind === "dropset" ? (index === 0 ? "MAIN" : `DROP ${index}`) : `A${index + 1}`,
+            exerciseId: 11 + index,
+            exerciseName: "Press",
+            setLabel: groupKind === "dropset" ? (index === 0 ? "MAIN" : `DROP ${index}`) : "R1",
+            plannedLabel: "8",
+            blockExerciseId: index + 1,
+            inputMode: "weight_reps",
+            defaultWeight: 0,
+            defaultReps: 8,
+            defaultRpe: null,
+            loggedSets: 0,
+        })),
+    };
+}
+
 function progressPartial(blockId: number, registered: string[], pending: string[]): AthleteRunProgress {
     return {
         training_session_id: 1,
@@ -185,6 +211,104 @@ describe("shouldOfferContinueAthleteRun", () => {
         const p = progressPartial(194, [key], []);
         p.blocks[0].status = "registered";
         expect(shouldOfferContinueAthleteRun(steps, p)).toBe(true);
+    });
+});
+
+describe("isRunStepResolved — rondas de grupo", () => {
+    const cases: Array<{
+        groupKind: "superset" | "giant_set" | "dropset";
+        roundKey: string;
+        slots: string[];
+    }> = [
+        {
+            groupKind: "superset",
+            roundKey: "block-1387-superset-1-round-1",
+            slots: [
+                "block-1387-superset-1-r1-A1-R1-1",
+                "block-1387-superset-1-r1-A2-R1-1",
+            ],
+        },
+        {
+            groupKind: "giant_set",
+            roundKey: "block-1400-giant_set-1-round-1",
+            slots: [
+                "block-1400-giant_set-1-r1-A1-R1-1",
+                "block-1400-giant_set-1-r1-A2-R1-1",
+                "block-1400-giant_set-1-r1-A3-R1-1",
+            ],
+        },
+        {
+            groupKind: "dropset",
+            roundKey: "block-1401-dropset-round-1",
+            slots: [
+                "block-1401-dropset-r1-A1-MAIN-1",
+                "block-1401-dropset-r1-A1-DROP 1-2",
+            ],
+        },
+    ];
+
+    it.each(cases)(
+        "$groupKind: la ronda está resuelta si el servidor tiene los huecos, aunque no exista la clave UI -round-n",
+        ({ groupKind, roundKey, slots }) => {
+            const step = groupRoundStep(groupKind, roundKey, slots);
+            const progress = progressPartial(1, slots, ["block-next"]);
+            expect(progress.steps.some((row) => row.step_key === roundKey)).toBe(false);
+            expect(isRunStepResolved(step, progress)).toBe(true);
+        }
+    );
+
+    it.each(cases)(
+        "$groupKind: un hueco pendiente deja la ronda sin resolver",
+        ({ groupKind, roundKey, slots }) => {
+            const step = groupRoundStep(groupKind, roundKey, slots);
+            const progress = progressPartial(1, slots.slice(0, -1), [slots[slots.length - 1]]);
+            expect(isRunStepResolved(step, progress)).toBe(false);
+        }
+    );
+
+    it("un bloque cronometrado se resuelve con la clave de catálogo, no con los huecos", () => {
+        const step = singleStep("block-1388-amrap-timed-1");
+        step.kind = "timed_block";
+        step.groupKind = "amrap";
+        step.slots = [
+            {
+                stepKey: "block-1388-amrap-r1-1-1-1",
+                slotLabel: "A1",
+                exerciseId: 11,
+                exerciseName: "Press",
+                setLabel: "R1",
+                plannedLabel: "8",
+                blockExerciseId: 1,
+                inputMode: "weight_reps",
+                defaultWeight: 0,
+                defaultReps: 8,
+                defaultRpe: null,
+                loggedSets: 0,
+            },
+        ];
+        const progress = progressPartial(1388, ["block-1388-amrap-timed-1"], []);
+        expect(isRunStepResolved(step, progress)).toBe(true);
+    });
+
+    it("tras una superserie guardada, el retome apunta al paso siguiente", () => {
+        const round = groupRoundStep("superset", "block-1387-superset-1-round-1", [
+            "block-1387-superset-1-r1-A1-R1-1",
+            "block-1387-superset-1-r1-A2-R1-1",
+        ]);
+        const next = singleStep("block-1388-amrap-timed-1");
+        next.kind = "timed_block";
+        next.groupKind = "amrap";
+        const progress = progressPartial(
+            1387,
+            [
+                "block-1387-superset-1-r1-A1-R1-1",
+                "block-1387-superset-1-r1-A2-R1-1",
+            ],
+            ["block-1388-amrap-timed-1"]
+        );
+        expect(findFirstPendingStepIndex([round, next], progress)).toBe(1);
+        expect(shouldOfferContinueAthleteRun([round, next], progress)).toBe(true);
+        expect(shouldSkipRunStepPersist(round, progress, new Set())).toBe(true);
     });
 });
 

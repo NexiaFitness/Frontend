@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 14.0.19 — 2026-12-29
+
+### Fixed
+
+- Al retomar el guiado, una superserie, giant set o dropset ya guardados cuentan como hechos. El servidor registra los huecos; la clave `-round-n` es solo de pantalla.
+
 ## 14.0.18 — 2026-12-29
 
 ### Changed

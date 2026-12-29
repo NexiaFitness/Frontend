@@ -4,6 +4,7 @@
  * Propósito: mapas de progress, skip M9 y estado UI de paso guardado vs editado.
  * Contexto: portal atleta guiado (FE-4/FE-5) y registro al final (FE-3).
  * Notas de mantenimiento: claves canónicas solo vía catálogo/fixture v1; no persistir `-round-*`.
+ * `isRunStepResolved` mira esas claves de catálogo, no la clave UI de la ronda.
  *
  * @author Frontend Team
  * @since v8.3.0
@@ -70,21 +71,29 @@ export function isProgressKeyResolved(
     return RESOLVED.includes(status);
 }
 
+/**
+ * Claves que el catálogo BE-1 guarda para este paso.
+ * La ronda (`-round-n`) es solo UI: el servidor registra los huecos.
+ */
+export function catalogProgressKeysForRunStep(step: AthleteRunStep): string[] {
+    if (step.kind === "group_round") {
+        return [...new Set((step.slots ?? []).map((slot) => slot.stepKey))];
+    }
+    if (step.kind === "timed_block") {
+        return [step.stepKey];
+    }
+    return [step.stepKey];
+}
+
 export function isRunStepResolved(
     step: AthleteRunStep,
     progress: AthleteRunProgress | null | undefined
 ): boolean {
     if (!progress) return false;
+    const keys = catalogProgressKeysForRunStep(step);
+    if (keys.length === 0) return false;
     const statusMap = buildProgressStatusMap(progress);
-    const keys = collectProgressKeysForRunStep(step);
-    const executionKeys = keys.filter((k) => k !== step.stepKey || step.kind !== "timed_block");
-    const keysToCheck =
-        step.kind === "timed_block"
-            ? keys
-            : executionKeys.length > 0
-              ? executionKeys
-              : keys;
-    return keysToCheck.every((k) => isProgressKeyResolved(k, statusMap));
+    return keys.every((k) => isProgressKeyResolved(k, statusMap));
 }
 
 /**
