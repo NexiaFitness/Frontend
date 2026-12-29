@@ -28,7 +28,14 @@ describe("Account premium plataforma", () => {
             screen.getByRole("heading", { name: PLATFORM_ACCOUNT_COPY.title })
         ).toBeInTheDocument();
         expect(screen.getByText(PLATFORM_ACCOUNT_COPY.subtitle)).toBeInTheDocument();
-        expect(screen.getAllByText(validTrainerUser.email).length).toBeGreaterThan(0);
+        expect(screen.getAllByText(validTrainerUser.email)).toHaveLength(1);
+        expect(
+            screen.getByText(`${validTrainerUser.nombre} ${validTrainerUser.apellidos}`)
+        ).toBeInTheDocument();
+        expect(screen.queryByText("NOMBRE")).not.toBeInTheDocument();
+        expect(screen.queryByText("APELLIDOS")).not.toBeInTheDocument();
+        expect(screen.queryByText("CORREO ELECTRÓNICO")).not.toBeInTheDocument();
+        expect(screen.queryByText(/Créditos/)).not.toBeInTheDocument();
         expect(screen.getByText(PLATFORM_ACCOUNT_COPY.roleTrainer)).toBeInTheDocument();
         expect(
             screen.getByRole("button", { name: new RegExp(PLATFORM_ACCOUNT_COPY.editProfile) })

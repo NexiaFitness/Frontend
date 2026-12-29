@@ -1,7 +1,7 @@
 /**
  * platformAccountPresentation.ts — Textos y clases de Mi cuenta (entrenador y admin).
  * Contexto: /dashboard/account en plataforma. Reutiliza glass, PLATFORM_* y NEXIA_PORTAL_*.
- * Notas de mantenimiento: el shell no lleva max-width; el padding lo pone DashboardShell.
+ * Notas de mantenimiento: la identidad se muestra una sola vez en la ficha; el detalle se edita en modal.
  * @author Frontend Team
  * @since 2026-12-29
  */
@@ -10,41 +10,31 @@ import { cn } from "@/lib/utils";
 import {
     NEXIA_PORTAL_CARD_DESCRIPTION,
     NEXIA_PORTAL_CARD_TITLE,
-    NEXIA_PORTAL_PAGE_EYEBROW,
 } from "@/components/athlete/account/athleteSettingsPresentation";
 import {
     NEXIA_GLASS_CARD,
     NEXIA_GLASS_CARD_DESKTOP,
 } from "@/components/ui/surface/glassSurfacePresentation";
 import {
-    PLATFORM_FIELD_VALUE,
     PLATFORM_PAGE_HEADING_STACK,
     PLATFORM_PAGE_SHELL,
     PLATFORM_PAGE_TITLE_H1,
-    PLATFORM_SECTION_LABEL,
 } from "@/components/ui/surface/platformPremiumPresentation";
 
 export const PLATFORM_ACCOUNT_COPY = {
     title: "Mi cuenta",
     subtitle: "Gestiona tu información personal y la seguridad de acceso",
-    identityEyebrow: "Perfil",
-    identityTitle: "Datos de perfil",
-    identityDescription: "Nombre, apellidos y correo de esta cuenta",
     editProfile: "Editar perfil",
     editProfileHint: "Nombre, apellidos y correo",
     changePassword: "Cambiar contraseña",
     changePasswordHint: "Actualiza tu acceso de forma segura",
     settingsSection: "Ajustes",
-    infoSection: "Información",
     sessionSection: "Sesión",
     logout: "Cerrar sesión",
     logoutHint: "Salir de este dispositivo",
     deleteAccount: "Eliminar cuenta",
     loading: "Cargando tu cuenta",
     loggingOut: "Cerrando sesión…",
-    fieldFirstName: "Nombre",
-    fieldLastName: "Apellidos",
-    fieldEmail: "Correo electrónico",
     editTitle: "Editar perfil",
     editDescription: "Nombre, apellidos y correo",
     passwordTitle: "Cambiar contraseña",
@@ -81,10 +71,10 @@ export const PLATFORM_ACCOUNT_COLUMN = "flex min-w-0 flex-col gap-6";
 export const PLATFORM_ACCOUNT_HERO = cn(
     NEXIA_GLASS_CARD,
     NEXIA_GLASS_CARD_DESKTOP,
-    "relative space-y-5 p-4 pt-5 sm:p-5 sm:pt-6",
+    "relative p-4 pt-5 sm:p-5 sm:pt-6",
 );
 
-export const PLATFORM_ACCOUNT_HERO_ROW = "flex items-start gap-4";
+export const PLATFORM_ACCOUNT_HERO_ROW = "flex items-center gap-4";
 
 export const PLATFORM_ACCOUNT_AVATAR = cn(
     "flex size-16 shrink-0 items-center justify-center rounded-2xl sm:size-20",
@@ -97,8 +87,6 @@ export const PLATFORM_ACCOUNT_AVATAR_TEXT =
 
 export const PLATFORM_ACCOUNT_HERO_BODY = "min-w-0 flex-1 space-y-1";
 
-export const PLATFORM_ACCOUNT_EYEBROW = NEXIA_PORTAL_PAGE_EYEBROW;
-
 export const PLATFORM_ACCOUNT_NAME = cn(NEXIA_PORTAL_CARD_TITLE, "truncate text-lg sm:text-xl");
 
 export const PLATFORM_ACCOUNT_EMAIL = cn(
@@ -107,14 +95,6 @@ export const PLATFORM_ACCOUNT_EMAIL = cn(
 );
 
 export const PLATFORM_ACCOUNT_META = "text-caption text-muted-foreground/80 sm:text-sm";
-
-export const PLATFORM_ACCOUNT_FIELDS = "grid grid-cols-1 gap-4 sm:grid-cols-2";
-
-export const PLATFORM_ACCOUNT_FIELD_SPAN = "sm:col-span-2";
-
-export const PLATFORM_ACCOUNT_FIELD_LABEL = PLATFORM_SECTION_LABEL;
-
-export const PLATFORM_ACCOUNT_FIELD_VALUE = PLATFORM_FIELD_VALUE;
 
 export const PLATFORM_ACCOUNT_DELETE_WRAP = "pt-1 text-center lg:text-left";
 
@@ -136,7 +116,6 @@ export const PLATFORM_ACCOUNT_SKELETON_TITLE = "h-8 w-40";
 
 export const PLATFORM_ACCOUNT_SKELETON_SUBTITLE = "h-4 w-72 max-w-full";
 
-export const PLATFORM_ACCOUNT_SKELETON_HERO = "min-h-[12rem]";
+export const PLATFORM_ACCOUNT_SKELETON_HERO = "min-h-[7.5rem]";
 
 export const PLATFORM_ACCOUNT_SKELETON_SECTION = "min-h-[8.5rem]";
-

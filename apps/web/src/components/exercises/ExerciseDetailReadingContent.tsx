@@ -2,8 +2,7 @@
  * ExerciseDetailReadingContent.tsx — Técnica del ejercicio en la ficha del entrenador.
  *
  * Solo entrenador y admin. Carga el texto y delega el render en ExerciseTechniqueText
- * (SPEC_H10 §6.2). Sin texto, no pinta nada. Sin atribución por ejercicio desde H8-A
- * (decisión de Nelson, 2026-11-06): vive solo en /creditos.
+ * (SPEC_H10 §6.2). Sin texto, no pinta nada. Sin atribución por ejercicio.
  */
 
 import React from "react";

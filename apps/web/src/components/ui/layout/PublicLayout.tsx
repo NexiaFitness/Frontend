@@ -21,7 +21,6 @@ import { ROUTES } from "@nexia/shared/config/constants";
 import { AppNavbar } from "./navbar/AppNavbar";
 import { useLandingNavbar } from "./navbar/useLandingNavbar";
 import { usePublicViewTransition } from "./usePublicViewTransition";
-import { PublicSiteFooter } from "./PublicSiteFooter";
 import { NEXIA_SCROLLBAR } from "./scrollPresentation";
 import { cn } from "@/lib/utils";
 import publicStyles from "./publicLayoutPresentation.module.css";
@@ -64,7 +63,6 @@ export const PublicLayout: React.FC = () => {
                         <Outlet />
                     </div>
                 ) : <Outlet />}
-                <PublicSiteFooter />
             </main>
         </div>
     );

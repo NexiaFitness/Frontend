@@ -234,7 +234,6 @@ const NotFound = lazyWithRetry(() =>
 // Layouts
 import { DashboardShell } from "./components/dashboard/DashboardShell";
 import { publicRoutes } from "./routes/publicRoutes";
-import { creditsRoutes } from "./routes/creditsRoutes";
 import { orgPortalRoutes } from "./routes/orgPortalRoutes";
 import { TrainerOrCompanyHome } from "./components/organization/TrainerOrCompanyHome";
 import { adminCatalogRoutes } from "./routes/adminCatalogRoutes";
@@ -315,7 +314,6 @@ function App() {
         <Suspense fallback={<AthleteMobileSuspenseFallback />}>
           <Routes>
             {publicRoutes(isAuthenticated)}
-            {creditsRoutes()}
 
         <Route
           path="/onboarding/athlete"

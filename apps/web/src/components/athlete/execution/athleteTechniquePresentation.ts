@@ -7,7 +7,7 @@
  * bloque 16:9 (RUN_TIPOS_DE_SERIE, «Vídeo demostrativo»).
  * Contratos: agent.md, DESIGN.md, DESIGN_MOBILE_FIRST_ATLETA.md.
  * Notas de mantenimiento: vive aparte porque `athleteRunPresentation.ts` supera el límite
- * de 600 líneas. Sin línea de procedencia: la atribución a RepDB vive en /creditos.
+ * de 600 líneas. Sin línea de procedencia.
  *
  * @author Frontend Team
  * @since v1.2.0
