@@ -8,14 +8,37 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../pages/clients/ClientList", () => {
-  throw new Error("Failed to fetch dynamically imported module: https://x/assets/ClientList.js");
+const clientListImport = vi.hoisted(() => {
+  let rejectLoad: ((reason: Error) => void) | undefined;
+  let loadPromise: Promise<never> | undefined;
+  return {
+    reset() {
+      loadPromise = new Promise<never>((_resolve, reject) => {
+        rejectLoad = reject;
+      });
+    },
+    fail(error: Error) {
+      if (!rejectLoad) {
+        throw new Error("import not armed");
+      }
+      rejectLoad(error);
+    },
+    load() {
+      if (!loadPromise) {
+        throw new Error("import not armed");
+      }
+      return loadPromise;
+    },
+  };
 });
+
+vi.mock("../../pages/clients/ClientList", () => clientListImport.load());
 
 describe("prefetchRoute", () => {
   beforeEach(() => {
     vi.resetModules();
     window.sessionStorage.clear();
+    clientListImport.reset();
   });
 
   afterEach(() => {
@@ -32,9 +55,16 @@ describe("prefetchRoute", () => {
     const unregister = registerPreloadErrorRecovery({ reload });
 
     prefetchRoute("/dashboard/clients");
-    await vi.waitFor(() => {
-      expect(reload).not.toHaveBeenCalled();
-    });
+    expect(reload).not.toHaveBeenCalled();
+
+    const chunkError = new Error(
+      "Failed to fetch dynamically imported module: https://x/assets/ClientList.js",
+    );
+    const failed = clientListImport.load();
+    clientListImport.fail(chunkError);
+    await expect(failed).rejects.toBe(chunkError);
+
+    expect(reload).not.toHaveBeenCalled();
 
     unregister();
   });
