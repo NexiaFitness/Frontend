@@ -8,7 +8,7 @@
  * @since v9.0.0
  */
 
-import { classifyWeeksWithBaseline, weeksStructureEqual } from "@nexia/shared";
+import { classifyWeeksWithBaseline, joinEs, weeksStructureEqual } from "@nexia/shared";
 import type { WeeklyStructureWeekCreate } from "@nexia/shared/types/weeklyStructure";
 
 const TEMPLATE_WEEK_ORDINAL = 1;
@@ -53,10 +53,6 @@ export function buildSyncRecurringConfirmMessage(ordinals: readonly number[]): s
     if (ordinals.length === 1) {
         return `Este cambio se aplicará a las demás semanas, excepto a la Semana ${ordinals[0]}, que ya modificaste a mano. ¿Guardamos?`;
     }
-    const labels = ordinals.map((ordinal) => `Semana ${ordinal}`);
-    const joined =
-        labels.length === 2
-            ? `${labels[0]} y ${labels[1]}`
-            : `${labels.slice(0, -1).join(", ")} y ${labels[labels.length - 1]}`;
+    const joined = joinEs(ordinals.map((ordinal) => `Semana ${ordinal}`));
     return `Este cambio se aplicará a las demás semanas, excepto a las ${joined}, que ya modificaste a mano. ¿Guardamos?`;
 }

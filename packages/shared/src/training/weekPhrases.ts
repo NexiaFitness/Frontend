@@ -11,15 +11,9 @@
  * @since 13.0.0
  */
 
+import { joinEs } from "../utils/text/joinEs";
 import { formatSetVolume } from "./volumeDisplay";
 import type { WeeklyVolumePanelRowModel } from "./weeklyVolumePanelModel";
-
-export function joinEs(items: readonly string[]): string {
-    if (items.length < 2) return items.join("");
-    const last = items[items.length - 1];
-    const and = /^h?i/i.test(last) ? "e" : "y";
-    return `${items.slice(0, -1).join(", ")} ${and} ${last}`;
-}
 
 function nameOf(row: Pick<WeeklyVolumePanelRowModel, "muscleGroupId" | "nameEs">): string {
     return row.nameEs || `Grupo ${row.muscleGroupId}`;

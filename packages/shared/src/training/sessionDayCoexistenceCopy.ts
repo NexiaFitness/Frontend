@@ -3,6 +3,8 @@
  * Aviso informativo, no bloqueo.
  */
 
+import { joinEs } from "../utils/text/joinEs";
+
 export type SessionDayCoexistenceKind = "program" | "standalone";
 
 export const SESSION_DAY_COEXISTENCE_COPY = {
@@ -55,11 +57,7 @@ export function buildSessionDayCoexistenceMessage(
 ): string | null {
     if (existingOnDay.length === 0) return null;
 
-    const labels = existingOnDay.map(labelForItem);
-    const listed =
-        labels.length === 1
-            ? labels[0]
-            : `${labels.slice(0, -1).join(", ")} y ${labels[labels.length - 1]}`;
+    const listed = joinEs(existingOnDay.map(labelForItem));
 
     if (creatingKind === "program") {
         return `Este día ya tiene ${listed}. Puedes crear además una sesión de programa; no sustituye la(s) existente(s).`;

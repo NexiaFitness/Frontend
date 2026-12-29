@@ -8,7 +8,7 @@
  */
 
 import { cn } from "@/lib/utils";
-import { formatSessionBlockWeekLabel } from "@nexia/shared";
+import { formatSessionBlockWeekLabel, joinEs } from "@nexia/shared";
 import { formatSetVolume } from "@nexia/shared/training/volumeDisplay";
 import { TODAY_COVERED_LABEL } from "@nexia/shared/training/weeklyVolumePanelModel";
 import type { SessionDayExtraMuscle, SessionDayMuscleGoal } from "@nexia/shared/training/sessionDayGoals";
@@ -235,8 +235,7 @@ export function injuriesText(injuries: readonly InjuryWithDetails[]): string | n
     const joints = injuries.map((injury) => (injury.joint_name_es || injury.joint_name || "").toLowerCase());
     const names = [...new Set(joints.filter(Boolean))];
     if (names.length === 0) return SESSION_EDITOR_COPY.injuriesUnknown;
-    const last = names.pop();
-    return names.length > 0 ? `${names.join(", ")} y ${last}` : `${last}`;
+    return joinEs(names);
 }
 
 /** «Usar la del bloque: 5 y 5» cuando la carga no es la que marca el bloque; si no, null. */

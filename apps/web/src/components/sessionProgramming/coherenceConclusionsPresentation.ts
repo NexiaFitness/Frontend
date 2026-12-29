@@ -15,6 +15,7 @@ import type {
     Evaluability,
 } from "@nexia/shared/types/coherenceReport";
 import type { SessionCoherence } from "@nexia/shared/types/trainingSessions";
+import { joinEs } from "@nexia/shared/utils/text/joinEs";
 import { cn } from "@/lib/utils";
 import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 
@@ -487,7 +488,7 @@ function buildPhaseContext(
     if (qualities.length < 2) return null;
 
     const labels = qualities.map((slug) => resolveQualityLabel(slug, catalog) ?? slug);
-    return `Bloque con prioridad compartida: ${labels.join(" y ")}.`;
+    return `Bloque con prioridad compartida: ${joinEs(labels)}.`;
 }
 
 /**

@@ -15,6 +15,7 @@ import {
     clientChangeNeedsBreakdown,
     formatSessionsPerClientValue,
     isStillAhead,
+    joinEs,
     recordCoversFrom,
     trainerRetentionFrom,
 } from "@nexia/shared";
@@ -268,14 +269,9 @@ function tableNotes(table: OrgCompare, changeSaid: boolean): string[] {
         (metric) => metric.id !== "retention" || (lacksRetention && table.subject === "centers"),
     );
     if (others.length > 0) {
-        notes.push(`Aún no hay datos suficientes de ${joinWords(others.map((metric) => metric.label.toLowerCase()))}.`);
+        notes.push(`Aún no hay datos suficientes de ${joinEs(others.map((metric) => metric.label.toLowerCase()))}.`);
     }
     return notes;
-}
-
-function joinWords(words: string[]): string {
-    if (words.length < 2) return words.join("");
-    return `${words.slice(0, -1).join(", ")} y ${words[words.length - 1]}`;
 }
 
 function scoreCaption(delta: string): string | null {

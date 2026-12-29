@@ -7,6 +7,7 @@
  */
 
 import type { ScheduledSession } from "../../types/scheduling";
+import { joinEs } from "../text/joinEs";
 
 type ClashingAppointment = Pick<ScheduledSession, "start_time" | "end_time" | "client_name">;
 
@@ -22,5 +23,5 @@ export function appointmentClashText(clashes: readonly ClashingAppointment[]): s
         return `Se solapa con ${client_name ? `la cita de ${client_name}` : "otra cita tuya"}, ${hoursOf(inOrder[0])}.`;
     }
     const listed = inOrder.map((clash) => (clash.client_name ? `${hoursOf(clash)} (${clash.client_name})` : hoursOf(clash)));
-    return `Se solapa con ${listed.length} citas: ${listed.slice(0, -1).join(", ")} y ${listed[listed.length - 1]}.`;
+    return `Se solapa con ${listed.length} citas: ${joinEs(listed)}.`;
 }

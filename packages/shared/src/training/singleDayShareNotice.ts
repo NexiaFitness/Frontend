@@ -8,7 +8,7 @@
  * @since 14.0.0
  */
 
-import { joinEs } from "./weekPhrases";
+import { joinEs } from "../utils/text/joinEs";
 
 export interface SingleDayShareMuscle {
     name_es: string;

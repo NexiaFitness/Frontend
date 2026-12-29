@@ -22,6 +22,7 @@ export * from "../utils/calculations";
 export * from "../utils/sessionProgramming";
 export { getMutationErrorMessage, isCompleteProfileRequired } from "../utils/errorMessage";
 export { formatCountNoun } from "../utils/formatCountNoun";
+export { joinEs } from "../utils/text/joinEs";
 export {
     displaySessionTitle,
     formatCalendarDate,

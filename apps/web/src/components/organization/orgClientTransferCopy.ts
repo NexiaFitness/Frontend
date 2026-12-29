@@ -6,7 +6,7 @@
  * @since 9.1.0
  */
 
-import type { TransferPerson, TransferPlan } from "@nexia/shared";
+import { joinEs, type TransferPerson, type TransferPlan } from "@nexia/shared";
 import { actionTitle } from "@/components/clients/clientLeavePresentation";
 
 export const ORG_TRANSFER_TITLE = "Cambiar de centro";
@@ -27,7 +27,6 @@ export const ORG_REACTIVATE_ASK =
 
 const PREVIOUS_TRAINER = "Su entrenador anterior";
 const NAMES_SHOWN = 3;
-const joiner = new Intl.ListFormat("es", { style: "long", type: "conjunction" });
 
 export interface TransferGroup {
     title: string;
@@ -36,8 +35,8 @@ export interface TransferGroup {
 
 /** Hasta cuatro nombres enteros: «y 1 más» ocupa lo mismo que el nombre. */
 export function namesLabel(names: readonly string[]): string {
-    if (names.length <= NAMES_SHOWN + 1) return joiner.format(names);
-    return joiner.format([...names.slice(0, NAMES_SHOWN), `${names.length - NAMES_SHOWN} más`]);
+    if (names.length <= NAMES_SHOWN + 1) return joinEs(names);
+    return joinEs([...names.slice(0, NAMES_SHOWN), `${names.length - NAMES_SHOWN} más`]);
 }
 
 function namesOf(people: readonly TransferPerson[]): string {
