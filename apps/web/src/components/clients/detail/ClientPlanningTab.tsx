@@ -11,7 +11,7 @@
  * @see docs/specs/CONSOLIDACION_VISTA_PLAN_EN_CLIENTE.md
  */
 
-import React, { useMemo, useCallback, Suspense, lazy, useState, useEffect } from "react";
+import React, { useMemo, useCallback, Suspense, useState, useEffect, type ComponentProps } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { BarChart3, Plus } from "lucide-react";
 import type { TrainingPlan } from "@nexia/shared/types/training";
@@ -68,8 +68,12 @@ import { structureCoverageIncomplete, firstStructureCoverageWeekOrdinal } from "
 import { buildWeeklyStructurePath } from "@/components/sessions/sessionDayContextPresentation";
 import { ClientPlansSection } from "./ClientPlansSection";
 import { ClientPlanningHubShell } from "./ClientPlanningHubShell";
+import { ErrorBoundary } from "@/components/errors/ErrorBoundary";
+import { lazyWithRetry } from "@/lib/lazyWithRetry";
 
-const ChartsTab = lazy(() =>
+type ChartsTabComponent = typeof import("@/components/trainingPlans").ChartsTab;
+
+const ChartsTab = lazyWithRetry<ComponentProps<ChartsTabComponent>, ChartsTabComponent>(() =>
     import("@/components/trainingPlans").then((module) => ({
         default: module.ChartsTab,
     })),
@@ -460,13 +464,15 @@ export const ClientPlanningTab: React.FC<ClientPlanningTabProps> = ({
                                     <LoadingSpinner size="lg" />
                                 </div>
                             ) : hasExecutionData ? (
-                                <Suspense fallback={<LoadingSpinner size="lg" />}>
-                                    <ChartsTab
-                                        planId={plan.id}
-                                        planStartDate={plan.start_date}
-                                        planEndDate={plan.end_date}
-                                    />
-                                </Suspense>
+                                <ErrorBoundary variant="nested" resetKey="planning-charts-tab">
+                                    <Suspense fallback={<LoadingSpinner size="lg" />}>
+                                        <ChartsTab
+                                            planId={plan.id}
+                                            planStartDate={plan.start_date}
+                                            planEndDate={plan.end_date}
+                                        />
+                                    </Suspense>
+                                </ErrorBoundary>
                             ) : (
                                 <div
                                     className="rounded-lg border border-dashed border-border/50 bg-muted/10"

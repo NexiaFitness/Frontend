@@ -14,7 +14,7 @@
  * @since v9.4.0
  */
 
-import React, { Suspense, lazy, useMemo } from "react";
+import React, { Suspense, useMemo, type ComponentProps } from "react";
 import { useParams } from "react-router-dom";
 import { useReturnToOrigin } from "@/hooks/useReturnToOrigin";
 import { useTabNavigation } from "@/hooks/useTabNavigation";
@@ -45,8 +45,16 @@ import {
     ADMIN_SUP_TAB_CONTENT,
     ADMIN_SUP_TITLE_WRAP,
 } from "@/components/admin/supervision/adminSupervisionPresentation";
+import { ErrorBoundary } from "@/components/errors/ErrorBoundary";
+import { lazyWithRetry } from "@/lib/lazyWithRetry";
 
-const ClientProgressTab = lazy(() =>
+type ClientProgressTabComponent =
+    typeof import("@/components/clients/detail/ClientProgressTab").ClientProgressTab;
+
+const ClientProgressTab = lazyWithRetry<
+    ComponentProps<ClientProgressTabComponent>,
+    ClientProgressTabComponent
+>(() =>
     import("@/components/clients/detail/ClientProgressTab").then((module) => ({
         default: module.ClientProgressTab,
     }))
@@ -169,9 +177,11 @@ export const AdminSupervisedClientPage: React.FC = () => {
                                 </>
                             ) : (
                                 <ClientViewScopeContext.Provider value={viewScope}>
-                                    <Suspense fallback={<LoadingSpinner size="lg" />}>
-                                        <ClientProgressTab clientId={clientId} client={client} />
-                                    </Suspense>
+                                    <ErrorBoundary variant="nested" resetKey="admin-supervised-progress-tab">
+                                        <Suspense fallback={<LoadingSpinner size="lg" />}>
+                                            <ClientProgressTab clientId={clientId} client={client} />
+                                        </Suspense>
+                                    </ErrorBoundary>
                                 </ClientViewScopeContext.Provider>
                             )}
                         </div>

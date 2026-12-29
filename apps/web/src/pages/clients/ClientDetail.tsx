@@ -19,7 +19,7 @@
  * Supera 400 líneas: orquesta las 7 pestañas, Volver y los modales de planificar.
  */
 
-import React, { Suspense, lazy, useState, useCallback } from "react";
+import React, { Suspense, useState, useCallback, type ComponentProps } from "react";
 import { useParams, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useTabNavigation } from "@/hooks/useTabNavigation";
 import { useClientQuickNote } from "@/hooks/clients/useClientQuickNote";
@@ -62,9 +62,17 @@ import { ClientViewScopeContext } from "@/components/clients/detail/clientViewSc
 import { SelectTemplateModal } from "@/components/clients/detail/modals/SelectTemplateModal";
 import { PlanificarClientChoiceModal } from "@/components/clients/detail/modals/PlanificarClientChoiceModal";
 import { AssignTemplateModal } from "@/components/trainingPlans/AssignTemplateModal";
+import { ErrorBoundary } from "@/components/errors/ErrorBoundary";
+import { lazyWithRetry } from "@/lib/lazyWithRetry";
 
-// Lazy loading para tabs pesados que usan Recharts (carga bajo demanda)
-const ClientProgressTab = lazy(() => 
+// Pestaña pesada (Recharts): misma recarga que las rutas; el aviso no tumba la ficha.
+type ClientProgressTabComponent =
+    typeof import("@/components/clients/detail/ClientProgressTab").ClientProgressTab;
+
+const ClientProgressTab = lazyWithRetry<
+    ComponentProps<ClientProgressTabComponent>,
+    ClientProgressTabComponent
+>(() =>
     import("@/components/clients/detail/ClientProgressTab").then(module => ({
         default: module.ClientProgressTab
     }))
@@ -297,12 +305,14 @@ export const ClientDetail: React.FC = () => {
                 return <ClientTestingTab clientId={clientId} />;
             case "progress":
                 return (
-                    <Suspense fallback={<LoadingSpinner size="lg" />}>
-                        <ClientProgressTab
-                            clientId={clientId}
-                            client={client}
-                        />
-                    </Suspense>
+                    <ErrorBoundary variant="nested" resetKey="client-progress-tab">
+                        <Suspense fallback={<LoadingSpinner size="lg" />}>
+                            <ClientProgressTab
+                                clientId={clientId}
+                                client={client}
+                            />
+                        </Suspense>
+                    </ErrorBoundary>
                 );
             case "planning":
                 return (

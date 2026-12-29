@@ -1,19 +1,17 @@
 /**
- * lazyWithRetry.ts — Carga diferida de rutas con recuperación ante chunks obsoletos.
- * Contexto: las rutas de App.tsx se cargan con import() dinámico. Tras un despliegue en Vercel,
- * una pestaña abierta con la versión anterior pide archivos con hash que ya no existen
- * (o que la PWA ya purgó) y el ErrorBoundary muestra el aviso de versión nueva. Este módulo
- * detecta ese caso concreto y recarga la página una sola vez para bajar la versión nueva.
- * Colabora con App.tsx (lazyWithRetry), main.tsx (registerPreloadErrorRecovery) y
- * components/errors/ErrorBoundary.tsx (fallback cuando la recarga no es posible).
- * Notas de mantenimiento: no se reintenta el import() en la misma página porque el navegador
- * cachea el fallo del módulo; la recuperación fiable tras un despliegue es recargar. Sin red
- * el mismo mensaje (`Failed to fetch dynamically imported module`) no es un chunk obsoleto:
- * recargar deja chrome-error y pierde lo que no estuviera persistido. En ese caso no se
- * recarga. React.lazy cachea el rechazo: si el fallo fue sin red, Reintentar o volver la
- * red recargan solo cuando ya hay conexión. La protección anti-bucle usa sessionStorage
- * con una ventana de tiempo; si sessionStorage no está disponible NO se recarga. Solo
- * aplica al navegador.
+ * lazyWithRetry.ts — Carga diferida con recuperación ante chunks obsoletos.
+ * Contexto: las rutas de App.tsx y las pestañas pesadas (Progreso, gráficos de
+ * Planificación) se cargan con import() dinámico. Tras un despliegue, una pestaña
+ * abierta pide archivos con hash que ya no existen y hay que recargar una vez.
+ * Colabora con App.tsx, ClientDetail, ClientPlanningTab, AdminSupervisedClientPage,
+ * main.tsx (registerPreloadErrorRecovery) y ErrorBoundary (aviso si no se recarga).
+ * Notas de mantenimiento: la recarga es una petición, no un hecho. Si la página
+ * sigue abierta (p. ej. el usuario cancela el aviso de cambios sin guardar), el
+ * error original llega al ErrorBoundary; no se deja una promesa colgada. En el
+ * build, Vite dispara vite:preloadError en cualquier import() fallido, también
+ * en la precarga del menú: el listener no recarga ni cancela el evento, para que
+ * Vite relance el error y decida quien llamó. Sin red no se recarga. La ventana
+ * anti-bucle usa sessionStorage; si no hay storage, no se recarga.
  * @author Frontend Team
  * @since v5.x
  */
@@ -22,6 +20,8 @@ import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 
 export const STALE_CHUNK_RELOAD_KEY = "nexia:stale-chunk-reload-at";
 export const STALE_CHUNK_RELOAD_WINDOW_MS = 30_000;
+/** Espera a que la recarga se lleve la página; si sigue aquí, se muestra el aviso. */
+export const STALE_CHUNK_RELOAD_SETTLE_MS = 2_500;
 
 const CHUNK_ERROR_PATTERNS: readonly RegExp[] = [
   /failed to fetch dynamically imported module/i,
@@ -40,6 +40,8 @@ export interface StaleChunkReloadOptions {
   onFallback?: (event: Event) => void;
   /** Estado de red. Por defecto navigator.onLine. Solo se inyecta en tests. */
   isOnline?: () => boolean;
+  /** Ms de espera tras pedir la recarga. Solo se inyecta en tests. */
+  settleMs?: number;
 }
 
 /** Indica si el navegador declara no tener red. */
@@ -91,15 +93,43 @@ export function reloadOnceForStaleChunk(options: StaleChunkReloadOptions = {}): 
 }
 
 /**
- * Escucha el evento vite:preloadError (fallo al precargar un chunk) y recarga una vez.
- * Devuelve la función que desregistra el listener.
+ * Espera a que la recarga descargue la página. Si el documento sigue vivo
+ * (recarga cancelada o que no llegó a irse), resuelve para mostrar el aviso.
+ */
+export function waitForStaleChunkReloadToSettle(
+  settleMs: number = STALE_CHUNK_RELOAD_SETTLE_MS,
+): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof window === "undefined") {
+      resolve();
+      return;
+    }
+    let settled = false;
+    const finish = (): void => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      window.removeEventListener("pagehide", onPageHide);
+      resolve();
+    };
+    const onPageHide = (): void => {
+      settled = true;
+      window.removeEventListener("pagehide", onPageHide);
+    };
+    window.addEventListener("pagehide", onPageHide);
+    window.setTimeout(finish, settleMs);
+  });
+}
+
+/**
+ * Escucha vite:preloadError. No recarga ni cancela el evento: en el build ese
+ * aviso también sale si falla la precarga del menú, y cancelarlo haría que el
+ * import() se resolviera vacío. Vite relanza el error; recarga quien pidió el
+ * chunk de verdad (lazyWithRetry). Devuelve la función que desregistra.
  */
 export function registerPreloadErrorRecovery(options: StaleChunkReloadOptions = {}): () => void {
   const handler = (event: Event): void => {
-    if (reloadOnceForStaleChunk(options)) {
-      event.preventDefault();
-      return;
-    }
     options.onFallback?.(event);
   };
   window.addEventListener("vite:preloadError", handler);
@@ -108,10 +138,10 @@ export function registerPreloadErrorRecovery(options: StaleChunkReloadOptions = 
 
 /**
  * Equivalente a React.lazy que, ante un chunk obsoleto, recarga la página una sola vez.
- * Si no hay red, o la recarga ya se hizo, el error llega al ErrorBoundary.
- * (El nombre conserva "Retry" por historial; con red la recuperación es recarga.)
+ * Si la recarga no se lleva la página, o no se puede recargar, el error original
+ * llega al ErrorBoundary. (El nombre conserva "Retry" por historial.)
  */
-export function lazyWithRetry<T extends ComponentType>(
+export function lazyWithRetry<P extends object, T extends ComponentType<P>>(
   factory: () => Promise<{ default: T }>,
   options: StaleChunkReloadOptions = {},
 ): LazyExoticComponent<T> {
@@ -120,8 +150,7 @@ export function lazyWithRetry<T extends ComponentType>(
       return await factory();
     } catch (error) {
       if (isChunkLoadError(error) && reloadOnceForStaleChunk(options)) {
-        // La página se está recargando: promesa pendiente para que Suspense mantenga su fallback.
-        return new Promise<{ default: T }>(() => undefined);
+        await waitForStaleChunkReloadToSettle(options.settleMs);
       }
       throw error;
     }

@@ -78,4 +78,50 @@ describe("ErrorBoundary route variant (B9)", () => {
         await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
         expect(reload).not.toHaveBeenCalled();
     });
+
+    it("con red, un chunk fallido muestra el aviso de versión nueva y Actualizar recarga", async () => {
+        const reload = vi.fn();
+        Object.defineProperty(window, "location", {
+            configurable: true,
+            value: { ...window.location, reload, assign: vi.fn() },
+        });
+        vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+
+        function ChunkThrowProbe(): JSX.Element {
+            throw new Error("Failed to fetch dynamically imported module: https://x/assets/Page.js");
+        }
+
+        render(
+            <ErrorBoundary variant="route" resetKey="/dashboard/sessions">
+                <ChunkThrowProbe />
+            </ErrorBoundary>
+        );
+
+        expect(screen.getByText("Hay una versión nueva de NEXIA")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Actualizar" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Ir al inicio" })).toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole("button", { name: "Actualizar" }));
+        expect(reload).toHaveBeenCalledTimes(1);
+    });
+
+    it("en una pestaña, el aviso de versión no quita el contenido de alrededor", () => {
+        vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+
+        function ChunkThrowProbe(): JSX.Element {
+            throw new Error("Failed to fetch dynamically imported module: https://x/assets/Tab.js");
+        }
+
+        render(
+            <div>
+                <p>Nota a medias</p>
+                <ErrorBoundary variant="nested" resetKey="client-progress-tab">
+                    <ChunkThrowProbe />
+                </ErrorBoundary>
+            </div>,
+        );
+
+        expect(screen.getByText("Nota a medias")).toBeInTheDocument();
+        expect(screen.getByText("Hay una versión nueva de NEXIA")).toBeInTheDocument();
+    });
 });

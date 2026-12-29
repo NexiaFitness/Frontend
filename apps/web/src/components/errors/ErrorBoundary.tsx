@@ -7,6 +7,7 @@
  * Notas: stale_chunk / PWA update banner NO se toca (patrón Nelson).
  * Un fallo de chunk sin red no es versión nueva: no recargar. React.lazy
  * cachea el rechazo; con red, Reintentar o el evento online recargan.
+ * variant nested: el aviso ocupa el hueco de la pestaña; no desmonta la ficha.
  *
  * @author Frontend Team
  * @since v5.x
@@ -25,7 +26,7 @@ import { isBrowserOffline, isChunkLoadError } from "@/lib/lazyWithRetry";
 import { reportReactBoundaryError } from "@/lib/clientErrorReporter";
 import { ERROR_BOUNDARY_COPY } from "./errorBoundaryPresentation";
 
-export type ErrorBoundaryVariant = "root" | "route";
+export type ErrorBoundaryVariant = "root" | "route" | "nested";
 
 interface ErrorBoundaryProps {
     children: ReactNode;
@@ -131,7 +132,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             if (this.props.fallback) {
                 return this.props.fallback;
             }
-            const isRoute = this.props.variant === "route";
+            const isRoute =
+                this.props.variant === "route" || this.props.variant === "nested";
             const staleChunk =
                 this.state.error != null && isChunkLoadError(this.state.error);
             const offlineChunk = staleChunk && isBrowserOffline();
@@ -181,12 +183,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             // PWA / chunk stale — patrón conservado (no ScreenStateCard unificado).
             if (staleChunk) {
                 const copy = ERROR_BOUNDARY_COPY.stale_chunk;
+                const nested = this.props.variant === "nested";
                 return (
-                    <div className={SCREEN_STATE_PAGE_CLASS}>
+                    <div className={nested ? SCREEN_STATE_INLINE_CLASS : SCREEN_STATE_PAGE_CLASS}>
                         <ScreenStateCard
                             title={copy.title}
                             body={copy.body}
-                            minHeight="root"
+                            minHeight={nested ? "route" : "root"}
                             role="alert"
                             aria-live="assertive"
                             showAccentRim={false}

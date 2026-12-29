@@ -1,9 +1,9 @@
 /**
  * lazyWithRetry.test.tsx — Tests de la recuperación ante chunks obsoletos.
  * Contexto: cubre lib/lazyWithRetry.ts: detección del error, recarga única con protección
- * anti-bucle, listener de vite:preloadError y el comportamiento dentro de Suspense.
+ * anti-bucle, vite:preloadError (también el camino de Vite en el build) y Suspense.
  * Notas de mantenimiento: la recarga se inyecta con un spy (jsdom no implementa
- * location.reload). Si cambia la ventana anti-bucle, ajustar los tests que dependen de ella.
+ * location.reload). settleMs corto evita esperar la ventana real de 2,5 s.
  * @author Frontend Team
  * @since v5.x
  */
@@ -22,6 +22,7 @@ import {
 } from "../lazyWithRetry";
 
 const CHUNK_MESSAGE = "Failed to fetch dynamically imported module: https://x/assets/Page-abc.js";
+const SETTLE_MS = 400;
 
 class TestBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
@@ -32,6 +33,21 @@ class TestBoundary extends Component<{ children: ReactNode }, { hasError: boolea
 
   render(): ReactNode {
     return this.state.hasError ? createElement("p", null, "boundary-error") : this.props.children;
+  }
+}
+
+/** Replica el helper de Vite 7: si nadie cancela, relanza; si se cancela, el import queda vacío. */
+async function importLikeViteBuild(load: () => Promise<unknown>): Promise<unknown> {
+  try {
+    return await load();
+  } catch (reason) {
+    const event = new Event("vite:preloadError", { cancelable: true });
+    (event as Event & { payload?: unknown }).payload = reason;
+    window.dispatchEvent(event);
+    if (!event.defaultPrevented) {
+      throw reason;
+    }
+    return undefined;
   }
 }
 
@@ -106,31 +122,28 @@ describe("reloadOnceForStaleChunk", () => {
 });
 
 describe("registerPreloadErrorRecovery", () => {
-  it("recarga una vez y cancela el evento; no repite dentro de la ventana", () => {
+  it("no recarga ni cancela vite:preloadError: Vite debe relanzar el error", () => {
     const reload = vi.fn();
-    const unregister = registerPreloadErrorRecovery({ reload });
+    const onFallback = vi.fn();
+    const unregister = registerPreloadErrorRecovery({ reload, onFallback });
 
-    const first = new Event("vite:preloadError", { cancelable: true });
-    window.dispatchEvent(first);
-    expect(reload).toHaveBeenCalledTimes(1);
-    expect(first.defaultPrevented).toBe(true);
-
-    const second = new Event("vite:preloadError", { cancelable: true });
-    window.dispatchEvent(second);
-    expect(reload).toHaveBeenCalledTimes(1);
-    expect(second.defaultPrevented).toBe(false);
+    const event = new Event("vite:preloadError", { cancelable: true });
+    window.dispatchEvent(event);
+    expect(reload).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+    expect(onFallback).toHaveBeenCalledTimes(1);
 
     unregister();
   });
 
   it("deja de escuchar al desregistrar", () => {
-    const reload = vi.fn();
-    registerPreloadErrorRecovery({ reload })();
+    const onFallback = vi.fn();
+    registerPreloadErrorRecovery({ onFallback })();
     window.dispatchEvent(new Event("vite:preloadError", { cancelable: true }));
-    expect(reload).not.toHaveBeenCalled();
+    expect(onFallback).not.toHaveBeenCalled();
   });
 
-  it("no recarga ante vite:preloadError si no hay red", () => {
+  it("ante vite:preloadError sin red tampoco recarga ni cancela", () => {
     const reload = vi.fn();
     const onFallback = vi.fn();
     const unregister = registerPreloadErrorRecovery({
@@ -166,13 +179,18 @@ describe("lazyWithRetry", () => {
     expect(await screen.findByText("ok")).toBeInTheDocument();
   });
 
-  it("recarga una vez ante un chunk obsoleto y mantiene el fallback de carga", async () => {
+  it("recarga una vez y, si la pagina sigue, entrega el error original al boundary", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const reload = vi.fn();
-    const Lazy = lazyWithRetry(() => Promise.reject(new Error(CHUNK_MESSAGE)), { reload });
+    const Lazy = lazyWithRetry(() => Promise.reject(new Error(CHUNK_MESSAGE)), {
+      reload,
+      settleMs: SETTLE_MS,
+    });
     renderLazy(Lazy);
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
     expect(screen.getByText("cargando")).toBeInTheDocument();
     expect(screen.queryByText("boundary-error")).not.toBeInTheDocument();
+    expect(await screen.findByText("boundary-error")).toBeInTheDocument();
   });
 
   it("propaga al ErrorBoundary un chunk obsoleto si ya se recargo hace poco", async () => {
@@ -208,13 +226,32 @@ describe("lazyWithRetry", () => {
   });
 
   it("con red, un chunk obsoleto sigue recargando una sola vez", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const reload = vi.fn();
     const Lazy = lazyWithRetry(() => Promise.reject(new Error(CHUNK_MESSAGE)), {
       reload,
       isOnline: () => true,
+      settleMs: SETTLE_MS,
     });
     renderLazy(Lazy);
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
     expect(screen.getByText("cargando")).toBeInTheDocument();
+  });
+
+  it("en el build, vite:preloadError sin cancelar deja que lazyWithRetry recargue", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const reload = vi.fn();
+    const unregister = registerPreloadErrorRecovery({ reload });
+    const Lazy = lazyWithRetry(
+      () =>
+        importLikeViteBuild(() => Promise.reject(new Error(CHUNK_MESSAGE))) as Promise<{
+          default: () => JSX.Element;
+        }>,
+      { reload, settleMs: SETTLE_MS },
+    );
+    renderLazy(Lazy);
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText("boundary-error")).toBeInTheDocument();
+    unregister();
   });
 });

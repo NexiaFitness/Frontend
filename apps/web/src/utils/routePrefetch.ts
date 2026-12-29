@@ -9,6 +9,8 @@
  * - El mapeo path -> import debe mantenerse sincronizado con App.tsx.
  * - Solo incluir rutas que usan React.lazy().
  * - /dashboard requiere role para prefetchear el dashboard correcto.
+ * - Un fallo aquí no recarga ni muestra aviso: el usuario aún no ha entrado.
+ *   El catch deja reintentar el prefetch; la recarga es de lazyWithRetry al navegar.
  *
  * @author Frontend Team
  * @since v5.x

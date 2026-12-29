@@ -33,12 +33,13 @@ registerClientErrorReporting();
 registerAuthRefreshPlatform();
 registerSessionSyncPlatform();
 installAthleteRunWakeLockVisibilityRecovery();
-// Recarga única si un chunk lazy ya no existe tras un despliegue (ver lib/lazyWithRetry.ts)
+// vite:preloadError también salta en la precarga del menú. No recargar aquí:
+// la decisión vive en lazyWithRetry, cuando alguien abre de verdad esa pantalla.
 registerPreloadErrorRecovery({
   onFallback: () => {
     reportClientError({
       kind: "chunk_load",
-      message: "vite:preloadError without reload recovery",
+      message: "vite:preloadError",
     });
   },
 });
