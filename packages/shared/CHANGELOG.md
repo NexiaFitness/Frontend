@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 14.0.20 — 2026-12-30
+
+### Fixed
+
+- Al guardar el perfil, el usuario actualizado queda en el aparato. Un reload ya no recupera el nombre anterior.
+
 ## 14.0.19 — 2026-12-29
 
 ### Fixed

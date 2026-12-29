@@ -224,12 +224,14 @@ export const authSlice: Slice<AuthState> = createSlice({
             state.isLoading = action.payload;
         },
 
-        // Acción para establecer usuario actual (ej. al iniciar app con token existente)
+        // Acción para establecer usuario actual (perfil guardado o hidratación).
+        // Persiste USER_KEY: si no, un reload recupera el nombre anterior.
         setCurrentUser: (state: AuthState, action: PayloadAction<User>) => {
             state.user = action.payload;
             state.isAuthenticated = true;
             state.isLoading = false;
             state.error = null;
+            storage.setItem(AUTH_CONFIG.USER_KEY, JSON.stringify(action.payload));
         },
 
         /** Access/refresh inválidos tras fallo de POST /auth/refresh — limpia sesión local. */
