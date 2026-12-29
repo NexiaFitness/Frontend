@@ -1,6 +1,6 @@
 /**
  * useAccountProfileUpdate.ts — Actualización perfil cuenta (todos los roles).
- * Contexto: ProfileForm plataforma + AthleteAccountPage V13. Sin DOM.
+ * Contexto: AthleteAccountPage V13 y PlatformPremiumAccountPage. Sin DOM.
  */
 
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";

@@ -1,6 +1,9 @@
 /**
  * usePlatformPremiumAccount.ts — Orquestación Mi cuenta premium (admin / trainer).
- * Reutiliza patrón V13 atleta sin contexto de cliente.
+ * Contexto: PlatformPremiumAccountPage. Sin contexto de cliente.
+ * Notas de mantenimiento: nombre y apellidos salen del usuario autenticado, sin recorte de saludo.
+ * @author Frontend Team
+ * @since 2026-12-29
  */
 
 import { useCallback, useMemo, useState } from "react";
@@ -9,15 +12,13 @@ import { useNavigate } from "react-router-dom";
 import { logout, selectUser, useLogout } from "@nexia/shared";
 import type { AppDispatch } from "@nexia/shared/store";
 import { USER_ROLES } from "@nexia/shared/utils/roles";
-import {
-    getAthleteDisplayFirstName,
-    getAthleteProfileInitials,
-} from "@nexia/shared/utils/athlete/athleteProfileDisplay";
+import { getAthleteProfileInitials } from "@nexia/shared/utils/athlete/athleteProfileDisplay";
 import { useAccountProfileUpdate } from "@/hooks/account/useAccountProfileUpdate";
+import { PLATFORM_ACCOUNT_COPY } from "@/pages/account/platformAccountPresentation";
 
 const ROLE_META: Record<string, string> = {
-    [USER_ROLES.ADMIN]: "Administrador NEXIA",
-    [USER_ROLES.TRAINER]: "Cuenta entrenador",
+    [USER_ROLES.ADMIN]: PLATFORM_ACCOUNT_COPY.roleAdmin,
+    [USER_ROLES.TRAINER]: PLATFORM_ACCOUNT_COPY.roleTrainer,
 };
 
 export function usePlatformPremiumAccount() {
@@ -35,20 +36,17 @@ export function usePlatformPremiumAccount() {
         onNavigate: (path) => navigate(path, { replace: true }),
     });
 
-    const firstName = useMemo(
-        () => getAthleteDisplayFirstName(user?.nombre ?? ""),
-        [user?.nombre]
-    );
+    const firstName = user?.nombre ?? "";
+    const lastName = user?.apellidos ?? "";
 
     const fullName = useMemo(
-        () => `${user?.nombre ?? ""} ${user?.apellidos ?? ""}`.trim(),
-        [user?.nombre, user?.apellidos]
+        () => `${firstName} ${lastName}`.trim(),
+        [firstName, lastName]
     );
 
     const initials = useMemo(
-        () =>
-            getAthleteProfileInitials(user?.nombre ?? "", user?.apellidos ?? ""),
-        [user?.nombre, user?.apellidos]
+        () => getAthleteProfileInitials(firstName, lastName),
+        [firstName, lastName]
     );
 
     const metaLine = useMemo(() => {
@@ -56,7 +54,14 @@ export function usePlatformPremiumAccount() {
         return ROLE_META[role] ?? null;
     }, [user?.role]);
 
-    const openEditSheet = useCallback(() => setEditSheetOpen(true), []);
+    const clearSuccess = profileForm.clearSuccess;
+    const dismissServerError = profileForm.dismissServerError;
+
+    const openEditSheet = useCallback(() => {
+        clearSuccess();
+        dismissServerError();
+        setEditSheetOpen(true);
+    }, [clearSuccess, dismissServerError]);
     const closeEditSheet = useCallback(() => setEditSheetOpen(false), []);
     const openPasswordSheet = useCallback(() => setPasswordSheetOpen(true), []);
     const closePasswordSheet = useCallback(() => setPasswordSheetOpen(false), []);
@@ -74,6 +79,7 @@ export function usePlatformPremiumAccount() {
         user,
         email: user?.email ?? "",
         firstName,
+        lastName,
         fullName,
         initials,
         metaLine,

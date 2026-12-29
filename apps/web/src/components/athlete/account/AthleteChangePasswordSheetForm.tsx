@@ -1,10 +1,14 @@
 /**
- * AthleteChangePasswordSheetForm.tsx — Campos contraseña para BottomSheet V13.
+ * AthleteChangePasswordSheetForm.tsx — Campos de contraseña (cuenta atleta y plataforma).
+ * Contexto: BottomSheet atleta y NexiaPremiumModal de entrenador/admin.
+ * Notas de mantenimiento: campos variant="premium"; el submit lo dispara el footer del contenedor.
+ * @author Frontend Team
+ * @since 2026-12-29
  */
 
 import React from "react";
 import { Input } from "@/components/ui/forms";
-import { ServerErrorBanner } from "@/components/ui/feedback";
+import { Alert, ServerErrorBanner } from "@/components/ui/feedback";
 import type { useChangePasswordForm } from "@/hooks/account/useChangePasswordForm";
 import { PASSWORD_REQUIREMENTS_HINT } from "@nexia/shared";
 
@@ -31,15 +35,12 @@ export const AthleteChangePasswordSheetForm: React.FC<
 
     return (
         <form id={formId} onSubmit={handleSubmit} className="space-y-4" noValidate>
-            {successMessage && (
-                <div className="rounded-lg border border-success/30 bg-success/10 p-3">
-                    <p className="text-sm font-medium text-success">{successMessage}</p>
-                </div>
-            )}
+            {successMessage ? <Alert variant="success" title={successMessage} /> : null}
 
             <ServerErrorBanner error={serverError} onDismiss={clearErrors} />
 
             <Input
+                variant="premium"
                 type="password"
                 label="Contraseña actual"
                 value={formData.currentPassword}
@@ -51,6 +52,7 @@ export const AthleteChangePasswordSheetForm: React.FC<
             />
 
             <Input
+                variant="premium"
                 type="password"
                 label="Nueva contraseña"
                 value={formData.newPassword}
@@ -62,6 +64,7 @@ export const AthleteChangePasswordSheetForm: React.FC<
             />
 
             <Input
+                variant="premium"
                 type="password"
                 label="Confirmar nueva contraseña"
                 value={formData.confirmPassword}

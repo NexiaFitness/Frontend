@@ -1,38 +1,75 @@
 /**
- * PlatformPremiumAccountPage.tsx — Mi cuenta premium V13 para admin/trainer (experimento UX).
- * Tokens: DESIGN_MOBILE §6.7, F3b_PREMIUM_DESIGN_SYSTEM.md
+ * PlatformPremiumAccountPage.tsx — Mi cuenta premium de entrenador y admin.
+ * Contexto: /dashboard/account. Tokens DESIGN_PREMIUM, filas V13 y NexiaPremiumModal.
+ * Notas de mantenimiento: edición y contraseña viven en modal; la página solo lee el perfil.
+ * @author Frontend Team
+ * @since 2026-12-29
  */
 
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { KeyRound, LogOut, ScrollText, UserRound } from "lucide-react";
 import { CREDITS_COPY, CREDITS_PATH } from "@/pages/creditsPresentation";
-import { AthleteAccountProfileHero } from "@/components/athlete/account/AthleteAccountProfileHero";
 import { AthleteProfileEditForm } from "@/components/athlete/account/AthleteProfileEditForm";
 import { AthleteSettingsRow } from "@/components/athlete/account/AthleteSettingsRow";
 import { AthleteSettingsSection } from "@/components/athlete/account/AthleteSettingsSection";
 import { AthleteChangePasswordSheetForm } from "@/components/athlete/account/AthleteChangePasswordSheetForm";
-import { AthleteSheetSubmitButton } from "@/components/athlete/account/AthleteSheetSubmitButton";
 import { DeleteAccountModal } from "@/components/account/modals/DeleteAccountModal";
-import { BottomSheet } from "@/components/ui/layout/BottomSheet";
-import { NexiaPremiumModal } from "@/components/ui/modals";
+import {
+    NexiaPremiumModal,
+    NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS,
+    NEXIA_PREMIUM_MODAL_PRIMARY_CTA_CLASS,
+} from "@/components/ui/modals";
 import { LogoutConfirmationModal } from "@/components/auth/modals/LogoutConfirmationModal";
 import { Button } from "@/components/ui/buttons";
-import { LoadingSpinner } from "@/components/ui/feedback";
+import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
+import {
+    NexiaSkeletonCard,
+    NexiaSkeletonLine,
+} from "@/components/ui/skeleton";
 import { usePlatformPremiumAccount } from "@/hooks/account/usePlatformPremiumAccount";
 import { useChangePasswordForm } from "@/hooks/account/useChangePasswordForm";
-import { useIsAthleteDesktopLayout } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
-
-const PLATFORM_ACCOUNT_PAGE = "px-4 pt-4 pb-12 lg:px-8 lg:pb-20";
+import {
+    PLATFORM_ACCOUNT_AVATAR,
+    PLATFORM_ACCOUNT_AVATAR_TEXT,
+    PLATFORM_ACCOUNT_COLUMN,
+    PLATFORM_ACCOUNT_COPY,
+    PLATFORM_ACCOUNT_DELETE_LINK,
+    PLATFORM_ACCOUNT_DELETE_WRAP,
+    PLATFORM_ACCOUNT_EMAIL,
+    PLATFORM_ACCOUNT_EYEBROW,
+    PLATFORM_ACCOUNT_FIELD_LABEL,
+    PLATFORM_ACCOUNT_FIELD_SPAN,
+    PLATFORM_ACCOUNT_FIELD_VALUE,
+    PLATFORM_ACCOUNT_FIELDS,
+    PLATFORM_ACCOUNT_GLOW,
+    PLATFORM_ACCOUNT_GRID,
+    PLATFORM_ACCOUNT_HEADING,
+    PLATFORM_ACCOUNT_HERO,
+    PLATFORM_ACCOUNT_HERO_BODY,
+    PLATFORM_ACCOUNT_HERO_ROW,
+    PLATFORM_ACCOUNT_LOADING,
+    PLATFORM_ACCOUNT_LOADING_STATUS,
+    PLATFORM_ACCOUNT_META,
+    PLATFORM_ACCOUNT_NAME,
+    PLATFORM_ACCOUNT_PAGE,
+    PLATFORM_ACCOUNT_SKELETON_HERO,
+    PLATFORM_ACCOUNT_SKELETON_SECTION,
+    PLATFORM_ACCOUNT_SKELETON_SUBTITLE,
+    PLATFORM_ACCOUNT_SKELETON_TITLE,
+    PLATFORM_ACCOUNT_STACK,
+    PLATFORM_ACCOUNT_SUBTITLE,
+    PLATFORM_ACCOUNT_TITLE,
+} from "./platformAccountPresentation";
 
 export const PlatformPremiumAccountPage: React.FC = () => {
     const navigate = useNavigate();
-    const isDesktop = useIsAthleteDesktopLayout();
     const {
         user,
         email,
         firstName,
+        lastName,
         fullName,
         initials,
         metaLine,
@@ -58,179 +95,200 @@ export const PlatformPremiumAccountPage: React.FC = () => {
 
     if (isLoading) {
         return (
-            <div className="flex min-h-[50vh] items-center justify-center px-4 pb-12 lg:px-8">
-                <LoadingSpinner size="lg" />
+            <div className={PLATFORM_ACCOUNT_LOADING} aria-busy="true">
+                <p className={PLATFORM_ACCOUNT_LOADING_STATUS}>{PLATFORM_ACCOUNT_COPY.loading}</p>
+                <NexiaSkeletonLine className={PLATFORM_ACCOUNT_SKELETON_TITLE} />
+                <NexiaSkeletonLine className={PLATFORM_ACCOUNT_SKELETON_SUBTITLE} />
+                <NexiaSkeletonCard className={PLATFORM_ACCOUNT_SKELETON_HERO} />
+                <NexiaSkeletonCard className={PLATFORM_ACCOUNT_SKELETON_SECTION} />
             </div>
         );
     }
 
     return (
         <>
-            <div
-                className={cn(
-                    "relative mx-auto max-w-2xl space-y-6 lg:max-w-3xl lg:space-y-8",
-                    PLATFORM_ACCOUNT_PAGE
-                )}
-            >
-                <div
-                    className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.12),transparent_70%)]"
-                    aria-hidden
-                />
+            <div className={PLATFORM_ACCOUNT_PAGE}>
+                <div className={PLATFORM_ACCOUNT_GLOW} aria-hidden />
 
-                <AthleteAccountProfileHero
-                    firstName={firstName}
-                    fullName={fullName}
-                    email={email}
-                    initials={initials}
-                    metaLine={metaLine}
-                />
+                <div className={PLATFORM_ACCOUNT_STACK}>
+                    <header className={PLATFORM_ACCOUNT_HEADING}>
+                        <h1 className={PLATFORM_ACCOUNT_TITLE}>{PLATFORM_ACCOUNT_COPY.title}</h1>
+                        <p className={PLATFORM_ACCOUNT_SUBTITLE}>{PLATFORM_ACCOUNT_COPY.subtitle}</p>
+                    </header>
 
-                <div className="relative space-y-6 lg:max-w-xl">
-                    <AthleteSettingsSection title="Ajustes">
-                        <AthleteSettingsRow
-                            icon={UserRound}
-                            label="Editar perfil"
-                            hint="Nombre, apellidos y correo"
-                            onClick={openEditSheet}
-                        />
-                        <AthleteSettingsRow
-                            icon={KeyRound}
-                            label="Cambiar contraseña"
-                            hint="Actualiza tu acceso de forma segura"
-                            onClick={openPasswordSheet}
-                            isLast
-                        />
-                    </AthleteSettingsSection>
+                    <div className={PLATFORM_ACCOUNT_GRID}>
+                        <div className={PLATFORM_ACCOUNT_COLUMN}>
+                            <article className={PLATFORM_ACCOUNT_HERO}>
+                                <NexiaGlassAccentRim />
+                                <div className={PLATFORM_ACCOUNT_HERO_ROW}>
+                                    <div className={PLATFORM_ACCOUNT_AVATAR} aria-hidden>
+                                        <span className={PLATFORM_ACCOUNT_AVATAR_TEXT}>{initials}</span>
+                                    </div>
+                                    <div className={PLATFORM_ACCOUNT_HERO_BODY}>
+                                        <p className={PLATFORM_ACCOUNT_EYEBROW}>
+                                            {PLATFORM_ACCOUNT_COPY.identityEyebrow}
+                                        </p>
+                                        <p className={PLATFORM_ACCOUNT_NAME}>{fullName}</p>
+                                        <p className={PLATFORM_ACCOUNT_EMAIL}>{email}</p>
+                                        {metaLine ? (
+                                            <p className={PLATFORM_ACCOUNT_META}>{metaLine}</p>
+                                        ) : null}
+                                    </div>
+                                </div>
 
-                    <AthleteSettingsSection title="Información">
-                        <AthleteSettingsRow
-                            icon={ScrollText}
-                            label={CREDITS_COPY.settingsLabel}
-                            hint={CREDITS_COPY.settingsHint}
-                            onClick={() => navigate(CREDITS_PATH)}
-                            isLast
-                        />
-                    </AthleteSettingsSection>
+                                <dl className={PLATFORM_ACCOUNT_FIELDS}>
+                                    <div>
+                                        <dt className={PLATFORM_ACCOUNT_FIELD_LABEL}>
+                                            {PLATFORM_ACCOUNT_COPY.fieldFirstName}
+                                        </dt>
+                                        <dd className={PLATFORM_ACCOUNT_FIELD_VALUE}>{firstName}</dd>
+                                    </div>
+                                    <div>
+                                        <dt className={PLATFORM_ACCOUNT_FIELD_LABEL}>
+                                            {PLATFORM_ACCOUNT_COPY.fieldLastName}
+                                        </dt>
+                                        <dd className={PLATFORM_ACCOUNT_FIELD_VALUE}>{lastName}</dd>
+                                    </div>
+                                    <div className={PLATFORM_ACCOUNT_FIELD_SPAN}>
+                                        <dt className={PLATFORM_ACCOUNT_FIELD_LABEL}>
+                                            {PLATFORM_ACCOUNT_COPY.fieldEmail}
+                                        </dt>
+                                        <dd className={PLATFORM_ACCOUNT_FIELD_VALUE}>{email}</dd>
+                                    </div>
+                                </dl>
+                            </article>
+                        </div>
 
-                    <AthleteSettingsSection title="Sesión">
-                        <AthleteSettingsRow
-                            icon={LogOut}
-                            label="Cerrar sesión"
-                            hint="Salir de este dispositivo"
-                            onClick={openLogoutConfirm}
-                            showChevron={false}
-                            variant="destructive"
-                            isLast
-                        />
-                    </AthleteSettingsSection>
-                </div>
+                        <div className={PLATFORM_ACCOUNT_COLUMN}>
+                            <AthleteSettingsSection title={PLATFORM_ACCOUNT_COPY.settingsSection}>
+                                <AthleteSettingsRow
+                                    icon={UserRound}
+                                    label={PLATFORM_ACCOUNT_COPY.editProfile}
+                                    hint={PLATFORM_ACCOUNT_COPY.editProfileHint}
+                                    onClick={openEditSheet}
+                                />
+                                <AthleteSettingsRow
+                                    icon={KeyRound}
+                                    label={PLATFORM_ACCOUNT_COPY.changePassword}
+                                    hint={PLATFORM_ACCOUNT_COPY.changePasswordHint}
+                                    onClick={openPasswordSheet}
+                                    isLast
+                                />
+                            </AthleteSettingsSection>
 
-                {user?.role !== "admin" && (
-                    <div className="relative pt-2 text-center">
-                        <button
-                            type="button"
-                            onClick={openDeleteModal}
-                            className="text-sm font-medium text-destructive/80 underline-offset-4 transition-colors hover:text-destructive hover:underline"
-                        >
-                            Eliminar cuenta
-                        </button>
+                            <AthleteSettingsSection title={PLATFORM_ACCOUNT_COPY.infoSection}>
+                                <AthleteSettingsRow
+                                    icon={ScrollText}
+                                    label={CREDITS_COPY.settingsLabel}
+                                    hint={CREDITS_COPY.settingsHint}
+                                    onClick={() => navigate(CREDITS_PATH)}
+                                    isLast
+                                />
+                            </AthleteSettingsSection>
+
+                            <AthleteSettingsSection title={PLATFORM_ACCOUNT_COPY.sessionSection}>
+                                <AthleteSettingsRow
+                                    icon={LogOut}
+                                    label={PLATFORM_ACCOUNT_COPY.logout}
+                                    hint={PLATFORM_ACCOUNT_COPY.logoutHint}
+                                    onClick={openLogoutConfirm}
+                                    showChevron={false}
+                                    variant="destructive"
+                                    isLast
+                                />
+                            </AthleteSettingsSection>
+                        </div>
                     </div>
-                )}
+
+                    {user?.role !== "admin" && (
+                        <div className={PLATFORM_ACCOUNT_DELETE_WRAP}>
+                            <button
+                                type="button"
+                                onClick={openDeleteModal}
+                                className={PLATFORM_ACCOUNT_DELETE_LINK}
+                            >
+                                {PLATFORM_ACCOUNT_COPY.deleteAccount}
+                            </button>
+                        </div>
+                    )}
+                </div>
             </div>
 
-            {isDesktop ? (
-                <>
-                    <NexiaPremiumModal
-                        isOpen={editSheetOpen}
-                        onClose={closeEditSheet}
-                        title="Editar perfil"
-                        description="Nombre, apellidos y correo"
-                        maxWidth="md"
-                    >
-                        <AthleteProfileEditForm profile={profileForm} />
-                        <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row">
-                            <Button
-                                variant="ghost"
-                                className="w-full sm:flex-1"
-                                onClick={closeEditSheet}
-                            >
-                                Cancelar
-                            </Button>
-                            <div className="w-full sm:flex-1">
-                                <AthleteSheetSubmitButton
-                                    form="athlete-profile-edit-form"
-                                    label="Guardar cambios"
-                                    loadingLabel="Guardando..."
-                                    isLoading={profileForm.isLoading}
-                                />
-                            </div>
-                        </div>
-                    </NexiaPremiumModal>
+            <NexiaPremiumModal
+                isOpen={editSheetOpen}
+                onClose={closeEditSheet}
+                isLoading={profileForm.isLoading}
+                title={PLATFORM_ACCOUNT_COPY.editTitle}
+                description={PLATFORM_ACCOUNT_COPY.editDescription}
+                maxWidth="md"
+                footer={
+                    <div className={NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS}>
+                        <Button
+                            type="button"
+                            variant="ghost-primary"
+                            onClick={closeEditSheet}
+                            disabled={profileForm.isLoading}
+                        >
+                            {PLATFORM_ACCOUNT_COPY.cancel}
+                        </Button>
+                        <Button
+                            type="submit"
+                            form={PLATFORM_ACCOUNT_COPY.profileFormId}
+                            variant="primary"
+                            isLoading={profileForm.isLoading}
+                            disabled={profileForm.isLoading}
+                            className={cn(NEXIA_PREMIUM_MODAL_PRIMARY_CTA_CLASS)}
+                        >
+                            {profileForm.isLoading
+                                ? PLATFORM_ACCOUNT_COPY.savingProfile
+                                : PLATFORM_ACCOUNT_COPY.saveProfile}
+                        </Button>
+                    </div>
+                }
+            >
+                <AthleteProfileEditForm
+                    profile={profileForm}
+                    formId={PLATFORM_ACCOUNT_COPY.profileFormId}
+                />
+            </NexiaPremiumModal>
 
-                    <NexiaPremiumModal
-                        isOpen={passwordSheetOpen}
-                        onClose={closePasswordSheet}
-                        title="Cambiar contraseña"
-                        description="Mantén tu acceso seguro"
-                        maxWidth="md"
-                    >
-                        <AthleteChangePasswordSheetForm form={changePasswordForm} />
-                        <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row">
-                            <Button
-                                variant="ghost"
-                                className="w-full sm:flex-1"
-                                onClick={closePasswordSheet}
-                            >
-                                Cancelar
-                            </Button>
-                            <div className="w-full sm:flex-1">
-                                <AthleteSheetSubmitButton
-                                    form="athlete-change-password-form"
-                                    label="Actualizar contraseña"
-                                    loadingLabel="Actualizando..."
-                                    isLoading={changePasswordForm.isLoading}
-                                />
-                            </div>
-                        </div>
-                    </NexiaPremiumModal>
-                </>
-            ) : (
-                <>
-                    <BottomSheet
-                        isOpen={editSheetOpen}
-                        onClose={closeEditSheet}
-                        title="Editar perfil"
-                        subtitle="Nombre, apellidos y correo"
-                        footer={
-                            <AthleteSheetSubmitButton
-                                form="athlete-profile-edit-form"
-                                label="Guardar cambios"
-                                loadingLabel="Guardando..."
-                                isLoading={profileForm.isLoading}
-                            />
-                        }
-                    >
-                        <AthleteProfileEditForm profile={profileForm} />
-                    </BottomSheet>
-
-                    <BottomSheet
-                        isOpen={passwordSheetOpen}
-                        onClose={closePasswordSheet}
-                        title="Cambiar contraseña"
-                        subtitle="Mantén tu acceso seguro"
-                        footer={
-                            <AthleteSheetSubmitButton
-                                form="athlete-change-password-form"
-                                label="Actualizar contraseña"
-                                loadingLabel="Actualizando..."
-                                isLoading={changePasswordForm.isLoading}
-                            />
-                        }
-                    >
-                        <AthleteChangePasswordSheetForm form={changePasswordForm} />
-                    </BottomSheet>
-                </>
-            )}
+            <NexiaPremiumModal
+                isOpen={passwordSheetOpen}
+                onClose={closePasswordSheet}
+                isLoading={changePasswordForm.isLoading}
+                title={PLATFORM_ACCOUNT_COPY.passwordTitle}
+                description={PLATFORM_ACCOUNT_COPY.passwordDescription}
+                maxWidth="md"
+                footer={
+                    <div className={NEXIA_PREMIUM_MODAL_FORM_FOOTER_ACTIONS_CLASS}>
+                        <Button
+                            type="button"
+                            variant="ghost-primary"
+                            onClick={closePasswordSheet}
+                            disabled={changePasswordForm.isLoading}
+                        >
+                            {PLATFORM_ACCOUNT_COPY.cancel}
+                        </Button>
+                        <Button
+                            type="submit"
+                            form={PLATFORM_ACCOUNT_COPY.passwordFormId}
+                            variant="primary"
+                            isLoading={changePasswordForm.isLoading}
+                            disabled={changePasswordForm.isLoading}
+                            className={cn(NEXIA_PREMIUM_MODAL_PRIMARY_CTA_CLASS)}
+                        >
+                            {changePasswordForm.isLoading
+                                ? PLATFORM_ACCOUNT_COPY.savingPassword
+                                : PLATFORM_ACCOUNT_COPY.savePassword}
+                        </Button>
+                    </div>
+                }
+            >
+                <AthleteChangePasswordSheetForm
+                    form={changePasswordForm}
+                    formId={PLATFORM_ACCOUNT_COPY.passwordFormId}
+                />
+            </NexiaPremiumModal>
 
             <DeleteAccountModal
                 isOpen={deleteOpen}
@@ -250,7 +308,7 @@ export const PlatformPremiumAccountPage: React.FC = () => {
 
             {isLoggingOut && (
                 <span className="sr-only" aria-live="polite">
-                    Cerrando sesión…
+                    {PLATFORM_ACCOUNT_COPY.loggingOut}
                 </span>
             )}
         </>
