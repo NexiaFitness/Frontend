@@ -33,6 +33,7 @@ import { useAthleteRunSessionMenu } from "@/hooks/athlete/useAthleteRunSessionMe
 import { useDashboardScreenBack } from "@/hooks/useDashboardScreenBack";
 import { leaveAthleteRunToPreview } from "@/lib/athleteRunPreviewNavigation";
 import { useAthleteContext } from "@nexia/shared/hooks/athlete/useAthleteContext";
+import { resolveAthleteSessionDisplayTitle } from "@nexia/shared/utils/athlete/athleteAgendaViewUtils";
 import { useIsAthleteDesktopLayout } from "@/hooks/useMediaQuery";
 import {
     ATHLETE_PAGE_X,
@@ -91,6 +92,7 @@ export const AthleteSessionRunPage: React.FC = () => {
     }, []);
 
     const {
+        session,
         isOnline,
         pendingCount,
         registrationSyncBlocked,
@@ -158,7 +160,6 @@ export const AthleteSessionRunPage: React.FC = () => {
         slotReferences,
         isSlotReferencesLoading,
         progressPendingStepCount,
-        sessionName,
         finishSession,
     } = useAthleteSessionRun({
         sessionId,
@@ -346,9 +347,14 @@ export const AthleteSessionRunPage: React.FC = () => {
     return (
         <div className={`flex min-h-full flex-col ${ATHLETE_PAGE_X} pt-4 ${pageBottomPadding}`}>
             <AthleteRunChromeHeader
-                sessionName={sessionName}
+                sessionName={
+                    session
+                        ? resolveAthleteSessionDisplayTitle(session)
+                        : "Entrenamiento"
+                }
                 step={step}
                 totalSteps={runSteps.length}
+                currentStepResolved={isCurrentStepSaved}
                 onExit={runMenu.exitToSessionPreview}
                 onOpenMenu={() => runMenu.setMenuOpen(true)}
             />

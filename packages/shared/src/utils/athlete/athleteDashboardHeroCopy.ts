@@ -18,6 +18,7 @@ import {
     formatWeekdayLong,
     getTrainingGoalLabel,
 } from "./athleteSessionUtils";
+import { resolveAthleteSessionDisplayTitle } from "./athleteAgendaViewUtils";
 
 export interface AthleteDashboardCopyContext {
     mode: AthleteDashboardMode;
@@ -102,7 +103,7 @@ function buildSessionDetailLine(
     daysUntil?: number
 ): string {
     const parts: string[] = [];
-    const name = session.session_name?.trim();
+    const name = resolveAthleteSessionDisplayTitle(session);
     if (name) parts.push(name);
 
     if (session.planned_duration != null) {
@@ -277,7 +278,7 @@ export function buildSessionHeroCopy(ctx: AthleteDashboardCopyContext): SessionH
     const todaySession = ctx.todaySession;
 
     if (ctx.mode === "train_today_done" && todaySession) {
-        const name = todaySession.session_name?.trim() || "Sesión de hoy";
+        const name = resolveAthleteSessionDisplayTitle(todaySession);
         const detailLine = buildSessionDetailLine(todaySession);
         return {
             badge: "Entrenamiento completado",
@@ -292,7 +293,7 @@ export function buildSessionHeroCopy(ctx: AthleteDashboardCopyContext): SessionH
     }
 
     if (ctx.mode === "train_today" && todaySession) {
-        const name = todaySession.session_name?.trim() || "Sesión de hoy";
+        const name = resolveAthleteSessionDisplayTitle(todaySession);
         const detailLine = buildSessionDetailLine(todaySession, 0);
         const progress = ctx.todaySessionLogProgress ?? undefined;
         const pendingBlocks = countPendingProgressBlocks(progress);

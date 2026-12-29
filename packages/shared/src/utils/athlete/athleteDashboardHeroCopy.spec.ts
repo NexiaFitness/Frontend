@@ -32,6 +32,21 @@ describe("buildSessionHeroCopy FE-2", () => {
         expect(hero.cta?.label).toBe("Ver sesión");
         expect(hero.cta?.action).toBe("preview");
         expect(hero.meta?.durationMin).toBe(45);
+        expect(hero.headline).toBe("Fuerza máxima");
+    });
+
+    it("train_today usa la calidad de agenda si el nombre guardado es otro", () => {
+        const hero = buildSessionHeroCopy({
+            mode: "train_today",
+            todaySession: session({
+                session_name: "QA RPE historial 27 dic",
+                agenda_quality_label: "Fuerza máxima",
+            }),
+            hasActivePlan: true,
+            today: new Date("2026-10-03T12:00:00"),
+            copySeed: "fixed",
+        });
+        expect(hero.headline).toBe("Fuerza máxima");
     });
 
     it("train_today sin duración → meta.durationMin null (D7)", () => {

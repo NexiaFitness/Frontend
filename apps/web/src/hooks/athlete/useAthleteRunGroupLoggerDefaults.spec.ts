@@ -224,20 +224,3 @@ describe("useAthleteRunGroupLoggerDefaults", () => {
 
 });
 
-function roundStep(roundIndex: 1 | 2): AthleteRunStep {
-  const r2 = round2Step();
-  const key = (k: string) => k.replace(/-r2-/, `-r${roundIndex}-`).replace(/R2-1$/, `R${roundIndex}-1`);
-  return {
-    ...r2,
-    stepKey: `block-7-superset-1-round-${roundIndex}`,
-    roundIndex,
-    setLabel: `R${roundIndex}`,
-    setIndex: roundIndex,
-    slots: r2.slots?.map((slot) => ({
-      ...slot,
-      stepKey: key(slot.stepKey),
-      setLabel: `R${roundIndex}`,
-    })),
-  };
-}
-

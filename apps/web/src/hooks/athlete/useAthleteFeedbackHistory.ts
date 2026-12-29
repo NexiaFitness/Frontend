@@ -12,6 +12,7 @@ import { useGetTrainingSessionsByClientQuery } from "@nexia/shared/api/trainingS
 import { useAthleteContext } from "@nexia/shared/hooks/athlete/useAthleteContext";
 import type { ClientFeedback } from "@nexia/shared/types/training";
 import { sortFeedbackNewestFirst } from "@nexia/shared/utils/athlete/athleteFeedbackUtils";
+import { resolveAthleteSessionDisplayTitle } from "@nexia/shared/utils/athlete/athleteAgendaViewUtils";
 
 export interface AthleteFeedbackHistoryData {
     clientId: number | undefined;
@@ -34,7 +35,7 @@ export function useAthleteFeedbackHistory(limit = 50): AthleteFeedbackHistoryDat
     const sessionNames = useMemo(() => {
         const map = new Map<number, string>();
         for (const s of sessions) {
-            map.set(s.id, s.session_name);
+            map.set(s.id, resolveAthleteSessionDisplayTitle(s));
         }
         return map;
     }, [sessions]);

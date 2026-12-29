@@ -9,6 +9,7 @@ import { useGetCurrentClientProfileQuery } from "@nexia/shared/api/clientsApi";
 import { USER_ROLES } from "@nexia/shared/utils/roles";
 import type { RootState } from "@nexia/shared/store";
 import { LoadingSpinner } from "@/components/ui/feedback";
+import { extractHttpStatus } from "@/components/ui/feedback/resourceQueryStateContract";
 
 interface AthleteOnboardingGateProps {
     children: React.ReactNode;
@@ -38,9 +39,15 @@ export const AthleteOnboardingGate: React.FC<AthleteOnboardingGateProps> = ({ ch
         );
     }
 
+    const profileMissing = extractHttpStatus(error) === 404;
+    if (error && !profileMissing) {
+        // Un fallo de red o 5xx no significa que el alta esté pendiente.
+        return <>{children}</>;
+    }
+
     const onboardingComplete = Boolean(profile?.onboarding_completed_at);
 
-    if (!onboardingComplete && !onOnboardingRoute) {
+    if ((!onboardingComplete || profileMissing) && !onOnboardingRoute) {
         return <Navigate to="/onboarding/athlete" replace />;
     }
 

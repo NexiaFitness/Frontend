@@ -3,6 +3,7 @@ import type { TrainingSession } from "../../types/trainingSessions";
 import {
     filterAgendaWeekSectionsForView,
     groupAgendaDaysByWeek,
+    resolveAthleteSessionDisplayTitle,
     type AgendaWeekSection,
 } from "./athleteAgendaViewUtils";
 
@@ -66,5 +67,26 @@ describe("filterAgendaWeekSectionsForView", () => {
 
         expect(filtered).toHaveLength(1);
         expect(filtered[0].days[0].dateKey).toBe("2026-10-14");
+    });
+});
+
+describe("resolveAthleteSessionDisplayTitle", () => {
+    it("prioriza la calidad de agenda sobre el nombre guardado", () => {
+        expect(
+            resolveAthleteSessionDisplayTitle({
+                session_name: "QA RPE historial 27 dic",
+                session_date: "2026-12-29",
+                agenda_quality_label: "Fuerza máxima",
+            } as TrainingSession)
+        ).toBe("Fuerza máxima");
+    });
+
+    it("cae al nombre guardado si no hay calidad de agenda", () => {
+        expect(
+            resolveAthleteSessionDisplayTitle({
+                session_name: "QA RPE historial 27 dic",
+                session_date: "2026-12-29",
+            } as TrainingSession)
+        ).toBe("QA RPE historial 27 dic");
     });
 });

@@ -50,6 +50,7 @@ import {
     EMPTY_ATHLETE_SESSION_FEEDBACK_TOUCHED,
     type AthleteSessionFeedbackTouched,
 } from "@/hooks/athlete/athleteSessionFeedbackPayload";
+import { resolveAthleteSessionDisplayTitle } from "@nexia/shared/utils/athlete/athleteAgendaViewUtils";
 
 // ---------------------------------------------------------------------------
 // Satisfaccion 1-5: etiquetas descriptivas por valor seleccionado.
@@ -244,7 +245,9 @@ export const AthleteSessionFeedbackPage: React.FC = () => {
         <div className={cn(ATHLETE_PAGE, "flex min-h-full flex-col")}>
             <AthleteSessionFeedbackHeader
                 onBack={() => (fromFinish ? goToSummary() : goBackToPreview())}
-                sessionName={session?.session_name}
+                sessionName={
+                    session ? resolveAthleteSessionDisplayTitle(session) : undefined
+                }
             />
 
             <div

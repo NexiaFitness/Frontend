@@ -4,20 +4,23 @@
 
 import React from "react";
 import { AthleteProgressBar } from "@/components/athlete/AthleteProgressBar";
+import { runSessionProgressPercent } from "@nexia/shared/utils/athlete/athleteRunProgressSteps";
 import { ATHLETE_RUN_STEP_CAPTION } from "./athleteRunPresentation";
 
 export interface AthleteRunProgressHeaderProps {
     step: number;
     totalSteps: number;
     blockName?: string | null;
+    currentStepResolved?: boolean;
 }
 
 export const AthleteRunProgressHeader: React.FC<AthleteRunProgressHeaderProps> = ({
     step,
     totalSteps,
     blockName,
+    currentStepResolved = false,
 }) => {
-    const progress = totalSteps > 0 ? ((step + 1) / totalSteps) * 100 : 0;
+    const progress = runSessionProgressPercent(step, totalSteps, currentStepResolved);
 
     return (
         <header className="space-y-2">

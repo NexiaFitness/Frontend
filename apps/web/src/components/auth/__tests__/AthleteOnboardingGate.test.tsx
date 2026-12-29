@@ -49,4 +49,23 @@ describe("AthleteOnboardingGate", () => {
         await waitFor(() => expect(screen.getByText("Perfil no disponible")).toBeInTheDocument());
         expect(requests).toBeLessThanOrEqual(2);
     });
+
+    it("con error de red en el perfil no manda al alta a un atleta ya dentro", async () => {
+        server.use(
+            http.get("*/clients/profile", () => {
+                return HttpResponse.json({ detail: "unavailable" }, { status: 503 });
+            })
+        );
+        setAuthenticatedUser(validAthleteUser);
+        setMockLocation("/dashboard");
+
+        render(
+            <AthleteOnboardingGate>
+                <p>Panel atleta</p>
+            </AthleteOnboardingGate>
+        );
+
+        expect(await screen.findByText("Panel atleta")).toBeInTheDocument();
+        expect(screen.queryByText("Perfil no disponible")).not.toBeInTheDocument();
+    });
 });

@@ -63,7 +63,10 @@ import {
     isPastSessionDate,
     shouldFetchAthleteSessionLogProgress,
 } from "@nexia/shared/utils/athlete/athleteSessionRegistrationPolicy";
-import { resolveAgendaTrainingHeadline } from "@nexia/shared/utils/athlete/athleteAgendaViewUtils";
+import {
+    resolveAgendaTrainingHeadline,
+    resolveAthleteSessionDisplayTitle,
+} from "@nexia/shared/utils/athlete/athleteAgendaViewUtils";
 import { useGetAthleteRunProgressQuery } from "@nexia/shared/api/athleteApi";
 import { buildAthleteRunSteps } from "@nexia/shared/utils/athlete/buildAthleteRunSteps";
 import { shouldOfferContinueAthleteRun } from "@nexia/shared/utils/athlete/athleteRunProgressSteps";
@@ -126,7 +129,7 @@ export const AthleteSessionPreviewPage: React.FC = () => {
     const sessionLog = useAthleteSessionLog({
         sessionId,
         view,
-        sessionName: session?.session_name ?? "Sesión",
+        sessionName: session ? resolveAthleteSessionDisplayTitle(session) : "Sesión",
         sessionDate: session?.session_date ?? null,
         sessionPerformedOn: session?.performed_on ?? null,
         enabled: shouldFetchAthleteSessionLogProgress(

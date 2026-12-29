@@ -34,6 +34,7 @@ import { useAthleteRunSlotReferences } from "@/hooks/athlete/useAthleteRunSlotRe
 import { useAthleteContext } from "@nexia/shared/hooks/athlete/useAthleteContext";
 import { useOfflineSessionLog } from "@nexia/shared/hooks/offline";
 import { useAthleteRunSessionData } from "@/hooks/athlete/useAthleteRunSessionData";
+import { resolveAthleteSessionDisplayTitle } from "@nexia/shared/utils/athlete/athleteAgendaViewUtils";
 import { resolveSeriesWeightAutofillKey } from "@nexia/shared/utils/athlete/athleteLoggingUtils";
 import {
     resolveRestAfterCompletingRunStep,
@@ -198,7 +199,7 @@ export function useAthleteSessionRun({
     } = useOfflineSessionLog({
         sessionId,
         clientId,
-        sessionName: session?.session_name ?? "Entrenamiento",
+        sessionName: session ? resolveAthleteSessionDisplayTitle(session) : "Entrenamiento",
         flatExercises: flatExercisesFromApi,
         adapter,
         onSynced: () => onSyncSuccess?.(),
@@ -644,6 +645,7 @@ export function useAthleteSessionRun({
         onSetSaved,
         currentRunStep,
         evaluatePr,
+        getPerformedOnForPost,
         postRunExecution,
         sessionId,
         skipPersistForCurrentStep,
@@ -896,6 +898,7 @@ export function useAthleteSessionRun({
         amrapRounds,
         currentRunStep,
         getNextActualSets,
+        getPerformedOnForPost,
         isGroupRound,
         isOnline,
         isTimedBlock,
@@ -1367,7 +1370,7 @@ export function useAthleteSessionRun({
         isSlotReferencesLoading,
         runProgress,
         progressPendingStepCount: runSteps.filter((runStep) => !isRunStepSavedForUi(runStep, runStep.stepKey, savedStepKeys, runProgress, touchedWeightStepKeysRef.current)).length,
-        sessionName: session?.session_name ?? "Entrenamiento",
+        sessionName: session ? resolveAthleteSessionDisplayTitle(session) : "Entrenamiento",
         finishSession,
     };
 }

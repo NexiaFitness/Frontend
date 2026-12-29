@@ -108,16 +108,32 @@ export function allRunStepsResolved(
     return findFirstPendingStepIndex(runSteps, progress) >= runSteps.length;
 }
 
-/** Preview / CTA: entrenamiento guiado empezado pero no terminado. */
+/**
+ * Preview / CTA: el guiado ya tiene algún paso resuelto.
+ * Si todos están resueltos y la sesión sigue abierta, también hay que continuar
+ * hasta Finalizar: no se puede volver a ofrecer «Empezar».
+ */
+/**
+ * Barra del guiado: un paso sin guardar no cuenta como hecho.
+ * En una sesión de un solo paso, el 100 % solo aparece al registrarlo.
+ */
+export function runSessionProgressPercent(
+    stepIndex: number,
+    totalSteps: number,
+    currentStepResolved: boolean
+): number {
+    if (totalSteps <= 0) return 0;
+    const completed = currentStepResolved ? stepIndex + 1 : stepIndex;
+    const clamped = Math.min(Math.max(completed, 0), totalSteps);
+    return (clamped / totalSteps) * 100;
+}
+
 export function shouldOfferContinueAthleteRun(
     runSteps: readonly AthleteRunStep[],
     progress: AthleteRunProgress | null | undefined
 ): boolean {
     if (!progress || runSteps.length === 0) return false;
-    const pendingIndex = findFirstPendingStepIndex(runSteps, progress);
-    if (pendingIndex >= runSteps.length) return false;
-    const hasRegistered = progress.steps.some((row) => row.status === "registered");
-    return pendingIndex > 0 || hasRegistered;
+    return runSteps.some((step) => isRunStepResolved(step, progress));
 }
 
 export function collectResolvedStepKeysFromProgress(

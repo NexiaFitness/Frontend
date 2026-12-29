@@ -355,6 +355,7 @@ export function useAthleteEmomRunPhase({
         emomFlow.finishedEarly,
         emomTemplateSlots,
         getNextActualSets,
+        getPerformedOnForPost,
         isOnline,
         logExecution,
         logSet,

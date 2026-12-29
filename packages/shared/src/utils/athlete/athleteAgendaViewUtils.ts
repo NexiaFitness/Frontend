@@ -13,6 +13,7 @@ import {
 import { formatAgendaMuscleGroupsLine } from "./athleteSessionPlannedLoad";
 import { madridTodayDateKey } from "./athleteCalendarUtils";
 import { formatAthleteDateLong } from "./athleteSessionUtils";
+import { displaySessionTitle } from "../formatCalendarDate";
 
 export type AthleteAgendaFilter = "all" | "training" | "appointments";
 
@@ -146,6 +147,14 @@ export function resolveAgendaTrainingHeadline(session: TrainingSession): string 
     const quality = session.agenda_quality_label?.trim();
     if (quality) return quality;
     return null;
+}
+
+/** Título visible de la sesión: calidad de agenda, si no el nombre guardado. */
+export function resolveAthleteSessionDisplayTitle(session: TrainingSession): string {
+    return (
+        resolveAgendaTrainingHeadline(session) ??
+        displaySessionTitle(session.session_name, session.session_date)
+    );
 }
 
 export function resolveAgendaTrainingSubline(session: TrainingSession): string | null {

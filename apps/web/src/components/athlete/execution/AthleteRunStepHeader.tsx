@@ -16,6 +16,7 @@ import {
     formatRunContextLine,
     resolveRunGroupBadge,
 } from "./athleteRunPresentation";
+import { runSessionProgressPercent } from "@nexia/shared/utils/athlete/athleteRunProgressSteps";
 import { formatRunPrescriptionLine } from "./athleteRunPrescriptionFormat";
 
 export interface AthleteRunStepHeaderProps {
@@ -25,6 +26,7 @@ export interface AthleteRunStepHeaderProps {
     hideInstruction?: boolean;
     /** Superset/giant/dropset: la card de grupo ya muestra badges y prescripción. */
     hideGroupMeta?: boolean;
+    currentStepResolved?: boolean;
 }
 
 export const AthleteRunStepHeader: React.FC<AthleteRunStepHeaderProps> = ({
@@ -33,8 +35,9 @@ export const AthleteRunStepHeader: React.FC<AthleteRunStepHeaderProps> = ({
     totalSteps,
     hideInstruction = false,
     hideGroupMeta = false,
+    currentStepResolved = false,
 }) => {
-    const progress = totalSteps > 0 ? ((step + 1) / totalSteps) * 100 : 0;
+    const progress = runSessionProgressPercent(step, totalSteps, currentStepResolved);
     const groupBadge = hideGroupMeta ? null : resolveRunGroupBadge(exercise);
     const contextLine = hideGroupMeta ? null : formatRunContextLine(exercise);
 

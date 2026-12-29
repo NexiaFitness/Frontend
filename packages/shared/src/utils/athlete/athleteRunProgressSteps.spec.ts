@@ -11,6 +11,8 @@ import {
     findFirstPendingStepIndex,
     isRunStepSavedForUi,
     isRunStepResolved,
+    runSessionProgressPercent,
+    shouldOfferContinueAthleteRun,
     releasePersistedRunStepTouch,
     shouldSkipRunStepPersist,
     touchRunStepKeysForPersist,
@@ -145,6 +147,44 @@ describe("findFirstPendingStepIndex", () => {
         const p = progressPartial(194, [k], []);
         p.blocks[0].status = "registered";
         expect(findFirstPendingStepIndex(steps, p)).toBe(1);
+    });
+});
+
+describe("runSessionProgressPercent", () => {
+    it("el único paso sin guardar no llena la barra", () => {
+        expect(runSessionProgressPercent(0, 1, false)).toBe(0);
+    });
+
+    it("el único paso guardado llena la barra", () => {
+        expect(runSessionProgressPercent(0, 1, true)).toBe(100);
+    });
+
+    it("cuenta solo los pasos anteriores si el actual sigue abierto", () => {
+        expect(runSessionProgressPercent(2, 5, false)).toBe(40);
+        expect(runSessionProgressPercent(2, 5, true)).toBe(60);
+    });
+});
+
+describe("shouldOfferContinueAthleteRun", () => {
+    const key = "block-194-single-0-r1-S1-S1-1";
+
+    it("no ofrece continuar si aún no hay ningún paso resuelto", () => {
+        const steps = [singleStep(key)];
+        const p = progressPartial(194, [], [key]);
+        expect(shouldOfferContinueAthleteRun(steps, p)).toBe(false);
+    });
+
+    it("ofrece continuar si hay un paso registrado y otro pendiente", () => {
+        const steps = [singleStep("a"), singleStep("b")];
+        const p = progressPartial(194, ["a"], ["b"]);
+        expect(shouldOfferContinueAthleteRun(steps, p)).toBe(true);
+    });
+
+    it("ofrece continuar si todos los pasos están resueltos y falta cerrar", () => {
+        const steps = [singleStep(key)];
+        const p = progressPartial(194, [key], []);
+        p.blocks[0].status = "registered";
+        expect(shouldOfferContinueAthleteRun(steps, p)).toBe(true);
     });
 });
 

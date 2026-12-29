@@ -10,7 +10,7 @@ import {
     ATHLETE_SETTINGS_CARD,
 } from "@/components/athlete/account/athleteSettingsPresentation";
 import type { SessionLoadRow } from "@nexia/shared/utils/athlete/athleteProgressUtils";
-import { displaySessionTitle } from "@nexia/shared";
+import { resolveAthleteSessionDisplayTitle } from "@nexia/shared/utils/athlete/athleteAgendaViewUtils";
 import { formatAthleteDateLong } from "@nexia/shared/utils/athlete/athleteSessionUtils";
 import type { TrainingSession } from "@nexia/shared/types/trainingSessions";
 import { cn } from "@/lib/utils";
@@ -29,8 +29,8 @@ export const AthleteSessionLoadsPanel: React.FC<AthleteSessionLoadsPanelProps> =
     const comparisonHint =
         previousSession?.session_date != null
             ? `Comparado con ${formatAthleteDateLong(previousSession.session_date)}${
-                  previousSession.session_name
-                      ? ` · ${displaySessionTitle(previousSession.session_name, previousSession.session_date)}`
+                  previousSession
+                      ? ` · ${resolveAthleteSessionDisplayTitle(previousSession)}`
                       : ""
               }`
             : undefined;

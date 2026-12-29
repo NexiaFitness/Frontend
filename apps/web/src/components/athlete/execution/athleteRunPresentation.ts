@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { NEXIA_GLASS_CARD } from "@/components/ui/surface/glassSurfacePresentation";
 import { ATHLETE_SECTION_LABEL } from "@/components/athlete/account/athleteSettingsPresentation";
 import type { AthleteFlatExercise } from "@nexia/shared/offline";
+import { formatRunReferenceValueLine } from "@nexia/shared/utils/athlete/runReferenceUtils";
 
 export const ATHLETE_RUN_LOGGER_CARD = cn(NEXIA_GLASS_CARD, "relative space-y-5 p-4 pt-5");
 
@@ -693,8 +694,6 @@ export function formatSingleSetHeroLabels(exercise: AthleteFlatExercise): {
         roundLabel,
     };
 }
-
-import { formatRunReferenceValueLine } from "@nexia/shared/utils/athlete/runReferenceUtils";
 
 export const formatRunReferenceLine = formatRunReferenceValueLine;
 

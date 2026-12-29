@@ -24,11 +24,10 @@ import {
     resolveAthleteSessionStatusBadge,
 } from "@/components/athlete/sessions/athleteSessionsPresentation";
 import type { AthleteRunSessionRegistrationMetaRow } from "@nexia/shared/types/athleteRunProgress";
-import { displaySessionTitle } from "@nexia/shared";
 import type { TrainingSession } from "@nexia/shared/types/trainingSessions";
 import {
-    resolveAgendaTrainingHeadline,
     resolveAgendaTrainingSubline,
+    resolveAthleteSessionDisplayTitle,
 } from "@nexia/shared/utils/athlete/athleteAgendaViewUtils";
 import {
     athleteSessionListRegistrationLabel,
@@ -71,9 +70,7 @@ export const AthleteSessionListItem: React.FC<AthleteSessionListItemProps> = ({
             ? resolveAthleteSessionCompletionTone(completion, isPartial)
             : null;
     const statusVariant = resolveAthleteSessionStatusBadge(session);
-    const title =
-        resolveAgendaTrainingHeadline(session) ??
-        displaySessionTitle(session.session_name, session.session_date);
+    const title = resolveAthleteSessionDisplayTitle(session);
     const muscles = resolveAgendaTrainingSubline(session);
     const showLoad = hasAthleteSessionPlannedLoad(session);
 

@@ -43,6 +43,7 @@ import {
     findNextUpcomingSession,
     findLatestCompletedSession,
 } from "@nexia/shared/utils/athlete/athleteSessionUtils";
+import { resolveAthleteSessionDisplayTitle } from "@nexia/shared/utils/athlete/athleteAgendaViewUtils";
 import {
     buildAthletePlanActiveBlockCopy,
 } from "@nexia/shared/utils/athlete/athletePlanViewUtils";
@@ -253,7 +254,9 @@ export function useAthleteProgress(period: AthleteProgressPeriodId) {
                 adherence,
                 previousAdherence,
                 lifetimeCompleted,
-                nextSessionName: nextSession?.session_name ?? nextSession?.agenda_quality_label ?? null,
+                nextSessionName: nextSession
+                    ? resolveAthleteSessionDisplayTitle(nextSession)
+                    : null,
                 hasActivePlan,
             }),
         [

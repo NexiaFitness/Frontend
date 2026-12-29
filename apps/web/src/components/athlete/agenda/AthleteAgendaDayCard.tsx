@@ -18,8 +18,8 @@ import {
     filterNormalizedAgendaRows,
     formatAgendaSessionCountLabel,
     normalizeAgendaDayRows,
-    resolveAgendaTrainingHeadline,
     resolveAgendaTrainingSubline,
+    resolveAthleteSessionDisplayTitle,
     trainingSessionOrdinalLabel,
     type AthleteAgendaFilter,
     type NormalizedAgendaRow,
@@ -68,7 +68,7 @@ function TrainingRow({
     registrationMetaBySessionId: Map<number, AthleteRunSessionRegistrationMetaRow>;
 }) {
     const { session, clock } = row;
-    const headline = resolveAgendaTrainingHeadline(session);
+    const headline = resolveAthleteSessionDisplayTitle(session);
     const subline = resolveAgendaTrainingSubline(session);
     const ordinal = trainingSessionOrdinalLabel(sessionIndex, totalTraining);
     const statusShort = agendaTrainingStatusShort(session, dateKey);

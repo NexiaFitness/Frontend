@@ -17,6 +17,7 @@ import {
     ATHLETE_CHROME_BAR_TOP_DIVIDER,
 } from "@/components/athlete/layout/athleteLayoutClasses";
 import { AthleteProgressBar } from "@/components/athlete/AthleteProgressBar";
+import { runSessionProgressPercent } from "@nexia/shared/utils/athlete/athleteRunProgressSteps";
 import { ATHLETE_RUN_STEP_CAPTION } from "./athleteRunPresentation";
 
 export interface AthleteRunChromeHeaderProps {
@@ -25,6 +26,7 @@ export interface AthleteRunChromeHeaderProps {
     totalSteps: number;
     onExit: () => void;
     onOpenMenu: () => void;
+    currentStepResolved?: boolean;
     className?: string;
 }
 
@@ -34,9 +36,10 @@ export const AthleteRunChromeHeader: React.FC<AthleteRunChromeHeaderProps> = ({
     totalSteps,
     onExit,
     onOpenMenu,
+    currentStepResolved = false,
     className,
 }) => {
-    const progress = totalSteps > 0 ? ((step + 1) / totalSteps) * 100 : 0;
+    const progress = runSessionProgressPercent(step, totalSteps, currentStepResolved);
 
     return (
         <header

@@ -3,9 +3,16 @@
  */
 
 import type { TrainingSession } from "../../types/trainingSessions";
-import type { WeekDayStripItem } from "./athleteSessionUtils";
+import {
+    isPartiallyClosedSession,
+    type WeekDayStripItem,
+} from "./athleteSessionUtils";
 
 export type WeekProgressDotState = "done" | "pending" | "empty";
+
+function isFullyCompletedSession(session: TrainingSession): boolean {
+    return session.status === "completed" && !isPartiallyClosedSession(session);
+}
 
 export function dotStateForDay(sessions: TrainingSession[]): WeekProgressDotState {
     if (sessions.length === 0) {
@@ -16,7 +23,7 @@ export function dotStateForDay(sessions: TrainingSession[]): WeekProgressDotStat
     if (active.length === 0) {
         return "empty";
     }
-    if (active.some((s) => s.status === "completed")) {
+    if (active.every(isFullyCompletedSession)) {
         return "done";
     }
     return "pending";
@@ -44,7 +51,7 @@ export function countWeekStripStats(days: WeekDayStripItem[]): {
         const active = day.sessions.filter((s) => s.status !== "cancelled");
         if (active.length === 0) continue;
         planned += active.length;
-        done += active.filter((s) => s.status === "completed").length;
+        done += active.filter(isFullyCompletedSession).length;
     }
     return { done, planned };
 }
