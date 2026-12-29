@@ -1,5 +1,18 @@
 # Changelog — @nexia/shared
 
+## 14.1.0 — 2026-12-30
+
+### Added
+
+- `joinEs`: une una lista en español y elige «y» o «e» («Fuerza máxima e Hipertrofia»).
+- `movementPatternName` y `movementPatternNames`: el nombre visible de un patrón, siempre con mayúscula inicial.
+- `TRAINING_PLAN_STATUS_OPTIONS`: los estados que se pueden elegir en un plan, con el texto de la etiqueta.
+
+### Changed
+
+- El nombre propuesto de una sesión y los objetivos del día usan `movementPatternName`.
+- El aviso de adherencia de la fila del cliente dice 28 días, como la regla del servidor.
+
 ## 14.0.19 — 2026-12-29
 
 ### Fixed
