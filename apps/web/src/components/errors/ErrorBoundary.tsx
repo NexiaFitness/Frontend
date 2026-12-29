@@ -5,6 +5,8 @@
  * Copy en errorBoundaryPresentation.ts; UI en ScreenStateCard (sin Alert duplicado).
  *
  * Notas: stale_chunk / PWA update banner NO se toca (patrón Nelson).
+ * Un fallo de chunk sin red no es versión nueva: no recargar. React.lazy
+ * cachea el rechazo; con red, Reintentar o el evento online recargan.
  *
  * @author Frontend Team
  * @since v5.x
@@ -19,7 +21,7 @@ import {
     SCREEN_STATE_INLINE_CLASS,
     SCREEN_STATE_PAGE_CLASS,
 } from "@/components/ui/feedback/screenStatePresentation";
-import { isChunkLoadError } from "@/lib/lazyWithRetry";
+import { isBrowserOffline, isChunkLoadError } from "@/lib/lazyWithRetry";
 import { reportReactBoundaryError } from "@/lib/clientErrorReporter";
 import { ERROR_BOUNDARY_COPY } from "./errorBoundaryPresentation";
 
@@ -71,6 +73,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             prevProps.resetKey !== this.props.resetKey &&
             this.props.resetKey != null
         ) {
+            this.clearOnlineRetry();
             this.setState({ hasError: false, error: null, retryFailed: false });
             this.retryPending = false;
         }
@@ -81,11 +84,34 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             this.retryPending = false;
             this.setState({ retryFailed: true });
         }
+        if (isChunkLoadError(error) && isBrowserOffline()) {
+            window.addEventListener("online", this.handleOnlineRetry);
+        }
         console.error("[ErrorBoundary] Caught error:", error, errorInfo);
         reportReactBoundaryError(error, errorInfo.componentStack ?? "");
     }
 
+    componentWillUnmount(): void {
+        this.clearOnlineRetry();
+    }
+
+    private clearOnlineRetry = (): void => {
+        window.removeEventListener("online", this.handleOnlineRetry);
+    };
+
+    private handleOnlineRetry = (): void => {
+        this.clearOnlineRetry();
+        window.location.reload();
+    };
+
     private handleRetry = (): void => {
+        this.clearOnlineRetry();
+        const chunkError =
+            this.state.error != null && isChunkLoadError(this.state.error);
+        if (chunkError && !isBrowserOffline()) {
+            window.location.reload();
+            return;
+        }
         this.retryPending = true;
         this.setState({ hasError: false, error: null });
     };
@@ -93,7 +119,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     private handleGoHome = (): void => {
         const staleChunk =
             this.state.error != null && isChunkLoadError(this.state.error);
-        if (staleChunk) {
+        if (staleChunk && !isBrowserOffline()) {
             window.location.reload();
             return;
         }
@@ -108,7 +134,49 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             const isRoute = this.props.variant === "route";
             const staleChunk =
                 this.state.error != null && isChunkLoadError(this.state.error);
+            const offlineChunk = staleChunk && isBrowserOffline();
             const { retryFailed } = this.state;
+
+            if (offlineChunk) {
+                const copy = ERROR_BOUNDARY_COPY.offline_chunk;
+                const shellClass = isRoute
+                    ? SCREEN_STATE_INLINE_CLASS
+                    : SCREEN_STATE_PAGE_CLASS;
+                return (
+                    <div className={shellClass}>
+                        <ScreenStateCard
+                            title={copy.title}
+                            body={copy.body}
+                            minHeight={isRoute ? "route" : "root"}
+                            role="alert"
+                            aria-live="assertive"
+                            showAccentRim={false}
+                            actions={
+                                <>
+                                    <Button
+                                        type="button"
+                                        variant="primary"
+                                        size="sm"
+                                        className="min-h-touch-athlete w-full"
+                                        onClick={this.handleRetry}
+                                    >
+                                        {copy.retry}
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="ghost-primary"
+                                        size="sm"
+                                        className="min-h-touch-athlete w-full"
+                                        onClick={this.handleGoHome}
+                                    >
+                                        {copy.homeLink}
+                                    </Button>
+                                </>
+                            }
+                        />
+                    </div>
+                );
+            }
 
             // PWA / chunk stale — patrón conservado (no ScreenStateCard unificado).
             if (staleChunk) {

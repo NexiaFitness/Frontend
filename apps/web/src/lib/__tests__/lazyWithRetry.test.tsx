@@ -94,6 +94,15 @@ describe("reloadOnceForStaleChunk", () => {
     expect(reloadOnceForStaleChunk({ now: 1_000, reload })).toBe(false);
     expect(reload).not.toHaveBeenCalled();
   });
+
+  it("no recarga ni marca sessionStorage si no hay red", () => {
+    const reload = vi.fn();
+    expect(
+      reloadOnceForStaleChunk({ now: 1_000, reload, isOnline: () => false }),
+    ).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+    expect(window.sessionStorage.getItem(STALE_CHUNK_RELOAD_KEY)).toBeNull();
+  });
 });
 
 describe("registerPreloadErrorRecovery", () => {
@@ -119,6 +128,24 @@ describe("registerPreloadErrorRecovery", () => {
     registerPreloadErrorRecovery({ reload })();
     window.dispatchEvent(new Event("vite:preloadError", { cancelable: true }));
     expect(reload).not.toHaveBeenCalled();
+  });
+
+  it("no recarga ante vite:preloadError si no hay red", () => {
+    const reload = vi.fn();
+    const onFallback = vi.fn();
+    const unregister = registerPreloadErrorRecovery({
+      reload,
+      onFallback,
+      isOnline: () => false,
+    });
+
+    const event = new Event("vite:preloadError", { cancelable: true });
+    window.dispatchEvent(event);
+    expect(reload).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+    expect(onFallback).toHaveBeenCalledTimes(1);
+
+    unregister();
   });
 });
 
@@ -165,5 +192,29 @@ describe("lazyWithRetry", () => {
     renderLazy(Lazy);
     expect(await screen.findByText("boundary-error")).toBeInTheDocument();
     expect(reload).not.toHaveBeenCalled();
+  });
+
+  it("no recarga un chunk que falla sin red y deja el error al boundary", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const reload = vi.fn();
+    const Lazy = lazyWithRetry(() => Promise.reject(new Error(CHUNK_MESSAGE)), {
+      reload,
+      isOnline: () => false,
+    });
+    renderLazy(Lazy);
+    expect(await screen.findByText("boundary-error")).toBeInTheDocument();
+    expect(reload).not.toHaveBeenCalled();
+    expect(screen.queryByText("cargando")).not.toBeInTheDocument();
+  });
+
+  it("con red, un chunk obsoleto sigue recargando una sola vez", async () => {
+    const reload = vi.fn();
+    const Lazy = lazyWithRetry(() => Promise.reject(new Error(CHUNK_MESSAGE)), {
+      reload,
+      isOnline: () => true,
+    });
+    renderLazy(Lazy);
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    expect(screen.getByText("cargando")).toBeInTheDocument();
   });
 });

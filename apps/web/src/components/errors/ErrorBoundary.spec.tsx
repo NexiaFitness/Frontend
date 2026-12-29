@@ -11,7 +11,7 @@
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ErrorBoundary } from "./ErrorBoundary";
 
 let allowProbeRender = false;
@@ -26,6 +26,10 @@ function ConditionalThrowProbe(): JSX.Element {
 vi.mock("@/lib/clientErrorReporter", () => ({
     reportReactBoundaryError: vi.fn(),
 }));
+
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 describe("ErrorBoundary route variant (B9)", () => {
     it("muestra Reintentar y recupera el hijo sin recargar la ventana", async () => {
@@ -46,5 +50,32 @@ describe("ErrorBoundary route variant (B9)", () => {
         await user.click(screen.getByRole("button", { name: "Reintentar" }));
 
         expect(screen.getByText("Contenido OK")).toBeInTheDocument();
+    });
+
+    it("sin red, un chunk fallido no pide actualizar ni recarga", async () => {
+        const reload = vi.fn();
+        Object.defineProperty(window, "location", {
+            configurable: true,
+            value: { ...window.location, reload, assign: vi.fn() },
+        });
+        vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+
+        function ChunkThrowProbe(): JSX.Element {
+            throw new Error("Failed to fetch dynamically imported module: https://x/assets/Page.js");
+        }
+
+        render(
+            <ErrorBoundary variant="route" resetKey="/dashboard/sessions">
+                <ChunkThrowProbe />
+            </ErrorBoundary>
+        );
+
+        expect(screen.getByText("Sin conexión")).toBeInTheDocument();
+        expect(screen.queryByText("Hay una versión nueva de NEXIA")).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
+        expect(reload).not.toHaveBeenCalled();
+
+        await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+        expect(reload).not.toHaveBeenCalled();
     });
 });

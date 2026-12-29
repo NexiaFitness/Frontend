@@ -12,7 +12,7 @@
  * @updated v9.2.2 — copy + ScreenStateCard
  */
 
-export type ErrorBoundaryUiMode = "route" | "root" | "stale_chunk";
+export type ErrorBoundaryUiMode = "route" | "root" | "stale_chunk" | "offline_chunk";
 
 export const ERROR_BOUNDARY_COPY = {
     route: {
@@ -37,6 +37,12 @@ export const ERROR_BOUNDARY_COPY = {
         title: "Hay una versión nueva de NEXIA",
         body: "Actualiza la app para continuar con la última versión.",
         primary: "Actualizar",
+        homeLink: "Ir al inicio",
+    },
+    offline_chunk: {
+        title: "Sin conexión",
+        body: "No hay red para abrir esta pantalla. El resto de la app sigue disponible.",
+        retry: "Reintentar",
         homeLink: "Ir al inicio",
     },
 } as const;

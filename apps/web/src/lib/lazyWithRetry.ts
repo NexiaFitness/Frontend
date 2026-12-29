@@ -1,15 +1,19 @@
 /**
- * lazyWithRetry.ts ? Carga diferida de rutas con recuperaci?n ante chunks obsoletos.
- * Contexto: las rutas de App.tsx se cargan con import() din?mico. Tras un despliegue en Vercel,
- * una pesta?a abierta con la versi?n anterior pide archivos con hash que ya no existen
- * (o que la PWA ya purg?) y el ErrorBoundary muestra "Error al cargar la p?gina". Este m?dulo
- * detecta ese caso concreto y recarga la p?gina una sola vez para bajar la versi?n nueva.
+ * lazyWithRetry.ts — Carga diferida de rutas con recuperación ante chunks obsoletos.
+ * Contexto: las rutas de App.tsx se cargan con import() dinámico. Tras un despliegue en Vercel,
+ * una pestaña abierta con la versión anterior pide archivos con hash que ya no existen
+ * (o que la PWA ya purgó) y el ErrorBoundary muestra el aviso de versión nueva. Este módulo
+ * detecta ese caso concreto y recarga la página una sola vez para bajar la versión nueva.
  * Colabora con App.tsx (lazyWithRetry), main.tsx (registerPreloadErrorRecovery) y
  * components/errors/ErrorBoundary.tsx (fallback cuando la recarga no es posible).
- * Notas de mantenimiento: no se reintenta el import() en la misma p?gina porque el navegador
- * cachea el fallo del m?dulo; la recuperaci?n fiable es recargar. La protecci?n anti-bucle usa
- * sessionStorage con una ventana de tiempo; si sessionStorage no est? disponible NO se recarga
- * (preferimos mostrar el fallback a entrar en un bucle de recargas). Solo aplica al navegador.
+ * Notas de mantenimiento: no se reintenta el import() en la misma página porque el navegador
+ * cachea el fallo del módulo; la recuperación fiable tras un despliegue es recargar. Sin red
+ * el mismo mensaje (`Failed to fetch dynamically imported module`) no es un chunk obsoleto:
+ * recargar deja chrome-error y pierde lo que no estuviera persistido. En ese caso no se
+ * recarga. React.lazy cachea el rechazo: si el fallo fue sin red, Reintentar o volver la
+ * red recargan solo cuando ya hay conexión. La protección anti-bucle usa sessionStorage
+ * con una ventana de tiempo; si sessionStorage no está disponible NO se recarga. Solo
+ * aplica al navegador.
  * @author Frontend Team
  * @since v5.x
  */
@@ -30,13 +34,23 @@ const CHUNK_ERROR_PATTERNS: readonly RegExp[] = [
 export interface StaleChunkReloadOptions {
   /** Marca de tiempo actual en ms. Solo se inyecta en tests. */
   now?: number;
-  /** Acci?n de recarga. Por defecto window.location.reload(). Solo se inyecta en tests. */
+  /** Acción de recarga. Por defecto window.location.reload(). Solo se inyecta en tests. */
   reload?: () => void;
-  /** Cuando no se puede recargar (anti-bucle o sin storage). */
+  /** Cuando no se puede recargar (anti-bucle, sin storage o sin red). */
   onFallback?: (event: Event) => void;
+  /** Estado de red. Por defecto navigator.onLine. Solo se inyecta en tests. */
+  isOnline?: () => boolean;
 }
 
-/** Indica si el error corresponde a un fallo al descargar un chunk o m?dulo din?mico. */
+/** Indica si el navegador declara no tener red. */
+export function isBrowserOffline(isOnline?: () => boolean): boolean {
+  if (isOnline) {
+    return !isOnline();
+  }
+  return typeof navigator !== "undefined" && navigator.onLine === false;
+}
+
+/** Indica si el error corresponde a un fallo al descargar un chunk o módulo dinámico. */
 export function isChunkLoadError(error: unknown): boolean {
   if (!(error instanceof Error)) {
     return false;
@@ -48,10 +62,15 @@ export function isChunkLoadError(error: unknown): boolean {
 }
 
 /**
- * Recarga la p?gina como m?ximo una vez por ventana de tiempo.
- * Devuelve true si dispar? la recarga y false si no (ya se recarg? hace poco o no hay storage).
+ * Recarga la página como máximo una vez por ventana de tiempo.
+ * Devuelve true si disparó la recarga y false si no (offline, ya se recargó hace poco
+ * o no hay storage).
  */
 export function reloadOnceForStaleChunk(options: StaleChunkReloadOptions = {}): boolean {
+  if (isBrowserOffline(options.isOnline)) {
+    return false;
+  }
+
   const now = options.now ?? Date.now();
   const reload = options.reload ?? ((): void => window.location.reload());
 
@@ -73,7 +92,7 @@ export function reloadOnceForStaleChunk(options: StaleChunkReloadOptions = {}): 
 
 /**
  * Escucha el evento vite:preloadError (fallo al precargar un chunk) y recarga una vez.
- * Devuelve la funci?n que desregistra el listener.
+ * Devuelve la función que desregistra el listener.
  */
 export function registerPreloadErrorRecovery(options: StaleChunkReloadOptions = {}): () => void {
   const handler = (event: Event): void => {
@@ -88,9 +107,9 @@ export function registerPreloadErrorRecovery(options: StaleChunkReloadOptions = 
 }
 
 /**
- * Equivalente a React.lazy que, ante un chunk obsoleto, recarga la p?gina una sola vez.
- * Si la recarga ya se hizo o no es posible, el error llega al ErrorBoundary como antes.
- * (El nombre conserva "Retry" por historial; la recuperaci?n es recarga, no re-import.)
+ * Equivalente a React.lazy que, ante un chunk obsoleto, recarga la página una sola vez.
+ * Si no hay red, o la recarga ya se hizo, el error llega al ErrorBoundary.
+ * (El nombre conserva "Retry" por historial; con red la recuperación es recarga.)
  */
 export function lazyWithRetry<T extends ComponentType>(
   factory: () => Promise<{ default: T }>,
@@ -101,7 +120,7 @@ export function lazyWithRetry<T extends ComponentType>(
       return await factory();
     } catch (error) {
       if (isChunkLoadError(error) && reloadOnceForStaleChunk(options)) {
-        // La p?gina se est? recargando: promesa pendiente para que Suspense mantenga su fallback.
+        // La página se está recargando: promesa pendiente para que Suspense mantenga su fallback.
         return new Promise<{ default: T }>(() => undefined);
       }
       throw error;
