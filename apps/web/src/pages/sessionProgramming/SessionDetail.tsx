@@ -36,7 +36,7 @@ import {
     useGetSessionExecutionSummaryQuery,
     useDeleteTrainingSessionMutation,
 } from "@nexia/shared/api/trainingSessionsApi";
-import { displaySessionTitle, formatCalendarDateLong, labelSessionType, mergeSessionStructureWithExecutionSummary } from "@nexia/shared";
+import { completedSessionPerformedOn, displaySessionTitle, formatCalendarDateLong, labelSessionType, mergeSessionStructureWithExecutionSummary } from "@nexia/shared";
 import { useGetTrainingPlanQuery } from "@nexia/shared/api/trainingPlansApi";
 import { useGetClientQuery } from "@nexia/shared/api/clientsApi";
 import { useSessionStructureView } from "@nexia/shared/hooks/sessionProgramming";
@@ -195,6 +195,7 @@ export const SessionDetail: React.FC = () => {
     const typeVariant: BadgeVariant = TYPE_BADGE_VARIANT[sessionTypeKey] ?? "subtle-secondary";
     const clientName = client ? `${client.nombre} ${client.apellidos}` : "Cliente";
     const sessionTitle = displaySessionTitle(session.session_name, session.session_date);
+    const performedOn = completedSessionPerformedOn(session);
 
     const showExecutionSummary =
         session.status === "completed" ||
@@ -239,9 +240,8 @@ export const SessionDetail: React.FC = () => {
                             <span className={SESSION_DETAIL_META_ITEM}>
                                 <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden />
                                 {formatCalendarDateLong(session.session_date)}
-                                {session.performed_on &&
-                                session.performed_on !== session.session_date
-                                    ? ` · Hecha el ${formatCalendarDateLong(session.performed_on)}`
+                                {performedOn
+                                    ? ` · Hecha el ${formatCalendarDateLong(performedOn)}`
                                     : ""}
                             </span>
                             <span className={SESSION_DETAIL_META_ITEM}>

@@ -60,6 +60,7 @@ export {
     suggestDefaultSessionDateForPlan,
     validateSessionDateWithinPlan,
 } from "./sessionPlanDateBounds";
+export { completedSessionPerformedOn } from "./completedSessionPerformedOn";
 export {
     extractQualitySlugsFromPeriodBlock,
     resolveSessionBlockQualitySlugs,
