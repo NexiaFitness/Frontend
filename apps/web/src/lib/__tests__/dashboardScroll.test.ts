@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
     dashboardRouteDefersScrollReset,
     hasPlanningSubJourneyParams,
     isClientPlanningIntraTabSearchChange,
     scrollDashboardMainToElement,
+    scrollDashboardMainToTopAfterPaint,
     shouldResetDashboardScrollOnNavigation,
 } from "../dashboardScroll";
 
@@ -114,5 +115,35 @@ describe("scrollDashboardMainToElement — entornos sin scrollIntoView (jsdom)",
         expect(() =>
             scrollDashboardMainToElement(target, { align: "start" }),
         ).not.toThrow();
+    });
+});
+
+describe("scrollDashboardMainToTopAfterPaint — cancelación", () => {
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+    });
+
+    it("sin cancelar, los reintentos vuelven a llamar a scrollTo", () => {
+        vi.useFakeTimers();
+        const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+
+        scrollDashboardMainToTopAfterPaint();
+        const afterImmediate = scrollTo.mock.calls.length;
+        vi.runAllTimers();
+
+        expect(scrollTo.mock.calls.length).toBeGreaterThan(afterImmediate);
+    });
+
+    it("cancelar impide los reintentos posteriores al desmontar", () => {
+        vi.useFakeTimers();
+        const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+
+        const cancel = scrollDashboardMainToTopAfterPaint();
+        const afterImmediate = scrollTo.mock.calls.length;
+        cancel();
+        vi.runAllTimers();
+
+        expect(scrollTo.mock.calls.length).toBe(afterImmediate);
     });
 });

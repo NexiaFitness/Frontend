@@ -168,7 +168,7 @@ export function useTabNavigation<T extends string>(
         if (isSessionsCalendarFocus(searchParams)) {
             return;
         }
-        scrollDashboardMainToTopAfterPaint();
+        return scrollDashboardMainToTopAfterPaint();
         // Solo al cambiar tab: incluir searchParams re-disparaba reset al limpiar sessionsFocus.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTab]);

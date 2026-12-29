@@ -1,5 +1,9 @@
 /**
- * Restablece el scroll del main del dashboard al cambiar de ruta o query (tabs en URL, etc.).
+ * useDashboardScrollOnNavigation.ts — Scroll del main al cambiar de ruta o query.
+ * Contexto: DashboardShell; tabs en URL y navegación entre vistas.
+ * Notas de mantenimiento: AfterPaint se cancela al cambiar de ubicación o al desmontar.
+ * @author Frontend Team
+ * @since v6.2.0
  */
 
 import { useLayoutEffect, useRef } from "react";
@@ -27,6 +31,6 @@ export function useDashboardScrollOnNavigation(): void {
         if (!shouldResetDashboardScrollOnNavigation(prev, next)) {
             return;
         }
-        scrollDashboardMainToTopAfterPaint();
+        return scrollDashboardMainToTopAfterPaint();
     }, [location.pathname, location.search, location.key]);
 }

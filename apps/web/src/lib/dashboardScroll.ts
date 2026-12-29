@@ -1,6 +1,9 @@
 /**
- * Scroll del área principal del dashboard (#dashboard-main-scroll en DashboardShell).
- * Las vistas no deben usar window.scrollTo: el documento no es el contenedor con overflow.
+ * dashboardScroll.ts — Scroll del main del dashboard (#dashboard-main-scroll).
+ * Contexto: las vistas no usan window.scrollTo; el overflow vive en el shell.
+ * Notas de mantenimiento: AfterPaint devuelve cancelación. Sin ella, timeouts y rAF siguen tras desmontar y en tests tocan document/window ya cerrados.
+ * @author Frontend Team
+ * @since v6.2.0
  */
 
 import {
@@ -27,44 +30,69 @@ export function getDashboardMainScrollElement(): HTMLElement | null {
     return document.getElementById(DASHBOARD_MAIN_SCROLL_ID);
 }
 
-export function scrollDashboardMainToTop(
-    behavior: ScrollBehavior = "auto",
-): void {
+function applyDashboardMainScrollToTop(behavior: ScrollBehavior): void {
+    const el = getDashboardMainScrollElement();
+    if (el) {
+        el.scrollTop = 0;
+        el.scrollLeft = 0;
+        el.scrollTo({ top: 0, left: 0, behavior });
+    }
+    // Fallback por si alguna vista aún desborda el viewport en window.
+    window.scrollTo({ top: 0, left: 0, behavior });
+    if (typeof document !== "undefined") {
+        if (document.documentElement) {
+            document.documentElement.scrollTop = 0;
+        }
+        if (document.body) {
+            document.body.scrollTop = 0;
+        }
+    }
+}
+
+function scheduleDashboardMainToTop(behavior: ScrollBehavior): () => void {
+    let cancelled = false;
+    const rafIds: number[] = [];
+
     const apply = () => {
-        const el = getDashboardMainScrollElement();
-        if (el) {
-            el.scrollTop = 0;
-            el.scrollLeft = 0;
-            el.scrollTo({ top: 0, left: 0, behavior });
-        }
-        // Fallback por si alguna vista aún desborda el viewport en window.
-        window.scrollTo({ top: 0, left: 0, behavior });
-        if (typeof document !== "undefined") {
-            if (document.documentElement) {
-                document.documentElement.scrollTop = 0;
-            }
-            if (document.body) {
-                document.body.scrollTop = 0;
-            }
-        }
+        if (cancelled) return;
+        applyDashboardMainScrollToTop(behavior);
     };
 
     apply();
-    requestAnimationFrame(() => {
-        apply();
-        requestAnimationFrame(apply);
-    });
+    rafIds.push(
+        requestAnimationFrame(() => {
+            apply();
+            rafIds.push(requestAnimationFrame(apply));
+        }),
+    );
+
+    return () => {
+        cancelled = true;
+        rafIds.forEach((id) => cancelAnimationFrame(id));
+    };
+}
+
+export function scrollDashboardMainToTop(
+    behavior: ScrollBehavior = "auto",
+): void {
+    scheduleDashboardMainToTop(behavior);
 }
 
 /** Reintenta tras lazy/Suspense y cambios de altura del layout (p. ej. editar plan). */
 export function scrollDashboardMainToTopAfterPaint(
     behavior: ScrollBehavior = "auto",
-): void {
-    scrollDashboardMainToTop(behavior);
-    window.setTimeout(() => scrollDashboardMainToTop(behavior), 0);
-    window.setTimeout(() => scrollDashboardMainToTop(behavior), 50);
-    window.setTimeout(() => scrollDashboardMainToTop(behavior), 150);
-    window.setTimeout(() => scrollDashboardMainToTop(behavior), 300);
+): () => void {
+    const cancels: Array<() => void> = [scheduleDashboardMainToTop(behavior)];
+    const timerIds = [0, 50, 150, 300].map((delayMs) =>
+        window.setTimeout(() => {
+            cancels.push(scheduleDashboardMainToTop(behavior));
+        }, delayMs),
+    );
+
+    return () => {
+        timerIds.forEach((id) => window.clearTimeout(id));
+        cancels.forEach((cancel) => cancel());
+    };
 }
 
 export interface ScrollDashboardElementOptions {

@@ -111,7 +111,7 @@ export function useSubTabNavigation<T extends string>(
     const [activeSubTab, setActiveSubTabState] = useState<T>(getInitialSubTab);
 
     useEffect(() => {
-        scrollDashboardMainToTopAfterPaint();
+        return scrollDashboardMainToTopAfterPaint();
     }, [activeSubTab]);
 
     // Sincronizar con cambios en URL (navegación del navegador)
