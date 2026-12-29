@@ -223,7 +223,7 @@ export const BlockWeeksManageSurface: React.FC<Props> = ({
                 return next;
             });
         },
-        [setDraftSynced, manage.resetWeekDaysFromDraft],
+        [setDraftSynced, manage],
     );
 
     const handleExit = useCallback(() => {
@@ -337,7 +337,7 @@ export const BlockWeeksManageSurface: React.FC<Props> = ({
         refetch,
         setDraftSynced,
         setBaselineSynced,
-        manage.resetWeekDaysFromDraft,
+        manage,
         showSuccess,
         showWarning,
         showError,

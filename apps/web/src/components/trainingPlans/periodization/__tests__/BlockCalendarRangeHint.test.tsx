@@ -16,7 +16,7 @@ describe("BlockCalendarRangeHint", () => {
         );
 
         expect(
-            screen.getByText(/haz clic en un día del calendario/i),
+            screen.getByText(/Toca un día del calendario/i),
         ).toBeInTheDocument();
     });
 
@@ -44,7 +44,7 @@ describe("BlockCalendarRangeHint", () => {
         );
 
         expect(
-            screen.getByText(/haz clic en cualquier día del calendario/i),
+            screen.getByText(/Toca cualquier día del calendario/i),
         ).toBeInTheDocument();
         await userEvent.click(screen.getByRole("button", { name: /continuar/i }));
         expect(onContinue).toHaveBeenCalledTimes(1);
