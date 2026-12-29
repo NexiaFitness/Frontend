@@ -1,6 +1,6 @@
 /**
  * AthleteSessionListItem.tsx — Fila sesión canónica (V02 + historial V10).
- * Contexto: misma card en Mis sesiones y Mi progreso; copy de V04 (cualidad / músculos).
+ * Contexto: misma card en Mis sesiones y Mi progreso; título = nombre del entrenador, cualidad debajo.
  * Notas: sin barra de cumplimiento a ancho; el % va en badge. VOL/INT decorativos (la fila es el hit).
  * @author Frontend Team
  * @since v6.1.0
@@ -28,6 +28,7 @@ import type { TrainingSession } from "@nexia/shared/types/trainingSessions";
 import {
     resolveAgendaTrainingSubline,
     resolveAthleteSessionDisplayTitle,
+    resolveAthleteSessionQualitySubtitle,
 } from "@nexia/shared/utils/athlete/athleteAgendaViewUtils";
 import {
     athleteSessionListRegistrationLabel,
@@ -71,6 +72,7 @@ export const AthleteSessionListItem: React.FC<AthleteSessionListItemProps> = ({
             : null;
     const statusVariant = resolveAthleteSessionStatusBadge(session);
     const title = resolveAthleteSessionDisplayTitle(session);
+    const quality = resolveAthleteSessionQualitySubtitle(session);
     const muscles = resolveAgendaTrainingSubline(session);
     const showLoad = hasAthleteSessionPlannedLoad(session);
 
@@ -87,6 +89,7 @@ export const AthleteSessionListItem: React.FC<AthleteSessionListItemProps> = ({
             aria-label={[
                 statusLabel,
                 title,
+                quality,
                 session.session_date ? formatAthleteDate(session.session_date) : null,
                 muscles,
                 completion != null ? `${Math.round(completion)} por ciento` : null,
@@ -119,6 +122,8 @@ export const AthleteSessionListItem: React.FC<AthleteSessionListItemProps> = ({
                 </div>
 
                 <p className={ATHLETE_SESSION_LIST_TITLE}>{title}</p>
+
+                {quality ? <p className={ATHLETE_SESSION_LIST_META}>{quality}</p> : null}
 
                 {muscles ? <p className={ATHLETE_SESSION_LIST_META}>{muscles}</p> : null}
 

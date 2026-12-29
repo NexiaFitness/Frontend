@@ -35,7 +35,7 @@ describe("buildSessionHeroCopy FE-2", () => {
         expect(hero.headline).toBe("Fuerza máxima");
     });
 
-    it("train_today usa la calidad de agenda si el nombre guardado es otro", () => {
+    it("train_today usa el nombre del entrenador aunque la cualidad sea otra", () => {
         const hero = buildSessionHeroCopy({
             mode: "train_today",
             todaySession: session({
@@ -46,7 +46,7 @@ describe("buildSessionHeroCopy FE-2", () => {
             today: new Date("2026-10-03T12:00:00"),
             copySeed: "fixed",
         });
-        expect(hero.headline).toBe("Fuerza máxima");
+        expect(hero.headline).toBe("QA RPE historial 27 dic");
     });
 
     it("train_today sin duración → meta.durationMin null (D7)", () => {

@@ -41,6 +41,7 @@ vi.mock("@nexia/shared/api/athleteApi", () => ({
 
 const trainingSession = {
     id: 99,
+    session_name: "Pierna A",
     session_date: "2026-10-07",
     planned_volume: 8,
     planned_intensity: 3,
@@ -104,6 +105,7 @@ describe("AthleteAgendaPage", () => {
         const user = userEvent.setup();
         render(<AthleteAgendaPage />);
         expect(screen.getByRole("heading", { name: /Mi agenda/i })).toBeInTheDocument();
+        expect(screen.getAllByText("Pierna A").length).toBeGreaterThanOrEqual(1);
         expect(screen.getAllByText("Fuerza máxima").length).toBeGreaterThanOrEqual(1);
         expect(screen.getAllByText(/Pecho · Tríceps/).length).toBeGreaterThanOrEqual(1);
         expect(screen.queryByRole("button", { name: /Carga alta/i })).not.toBeInTheDocument();
@@ -111,7 +113,7 @@ describe("AthleteAgendaPage", () => {
         await user.click(screen.getByRole("tab", { name: /Entrenos/i }));
         expect(screen.queryByText("Consulta")).not.toBeInTheDocument();
 
-        const todayTrainingLabel = `Fuerza máxima, Pecho · Tríceps, ${formatAthleteDateLong("2026-10-07")}`;
+        const todayTrainingLabel = `Pierna A, Fuerza máxima, Pecho · Tríceps, ${formatAthleteDateLong("2026-10-07")}`;
         await user.click(
             screen.getByRole("button", {
                 name: todayTrainingLabel,

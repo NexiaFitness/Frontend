@@ -9,7 +9,10 @@
 import React from "react";
 import { Clock, Dumbbell } from "lucide-react";
 import type { TrainingSession } from "@nexia/shared/types/trainingSessions";
-import { resolveAthleteSessionDisplayTitle } from "@nexia/shared/utils/athlete/athleteAgendaViewUtils";
+import {
+    resolveAthleteSessionDisplayTitle,
+    resolveAthleteSessionQualitySubtitle,
+} from "@nexia/shared/utils/athlete/athleteAgendaViewUtils";
 import {
     formatAthleteDateLong,
     getCompletedSessionCompletionPercent,
@@ -44,6 +47,7 @@ export const AthleteSessionPeekSheet: React.FC<AthleteSessionPeekSheetProps> = (
 
     const completion = getCompletedSessionCompletionPercent(session);
     const isPartial = isPartiallyClosedSession(session);
+    const quality = resolveAthleteSessionQualitySubtitle(session);
 
     return (
         <BottomSheet
@@ -96,6 +100,9 @@ export const AthleteSessionPeekSheet: React.FC<AthleteSessionPeekSheetProps> = (
                 <h3 className="text-lg font-semibold text-foreground">
                     {resolveAthleteSessionDisplayTitle(session)}
                 </h3>
+                {quality ? (
+                    <p className="text-sm text-muted-foreground">{quality}</p>
+                ) : null}
                 <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                     {session.planned_duration != null && (
                         <span className="inline-flex items-center gap-1.5">

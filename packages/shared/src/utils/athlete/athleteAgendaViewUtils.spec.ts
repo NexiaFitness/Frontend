@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { TrainingSession } from "../../types/trainingSessions";
 import {
+    buildAgendaTrainingRowAriaLabel,
     filterAgendaWeekSectionsForView,
     groupAgendaDaysByWeek,
     resolveAthleteSessionDisplayTitle,
+    resolveAthleteSessionQualitySubtitle,
     type AgendaWeekSection,
 } from "./athleteAgendaViewUtils";
 
@@ -71,22 +73,109 @@ describe("filterAgendaWeekSectionsForView", () => {
 });
 
 describe("resolveAthleteSessionDisplayTitle", () => {
-    it("prioriza la calidad de agenda sobre el nombre guardado", () => {
+    it("usa el nombre del entrenador aunque haya cualidad de agenda", () => {
         expect(
             resolveAthleteSessionDisplayTitle({
                 session_name: "QA RPE historial 27 dic",
                 session_date: "2026-12-29",
                 agenda_quality_label: "Fuerza máxima",
             } as TrainingSession)
+        ).toBe("QA RPE historial 27 dic");
+    });
+
+    it("quita el sufijo de fecha B15 aunque la sesión se haya movido", () => {
+        expect(
+            resolveAthleteSessionDisplayTitle({
+                session_name: "Fuerza máxima · sentadilla · mié 24 jun",
+                session_date: "2026-12-08",
+                agenda_quality_label: "Fuerza máxima",
+            } as TrainingSession)
+        ).toBe("Fuerza máxima · sentadilla");
+    });
+
+    it("también quita el sufijo si el entrenador lo escribió a mano", () => {
+        expect(
+            resolveAthleteSessionDisplayTitle({
+                session_name: "Pierna A · mar 8 dic",
+                session_date: "2026-12-08",
+            } as TrainingSession)
+        ).toBe("Pierna A");
+    });
+
+    it("deja intacto un nombre sin sufijo de fecha B15", () => {
+        expect(
+            resolveAthleteSessionDisplayTitle({
+                session_name: "Pierna A",
+                session_date: "2026-12-29",
+            } as TrainingSession)
+        ).toBe("Pierna A");
+    });
+
+    it("cae a la cualidad si no hay nombre", () => {
+        expect(
+            resolveAthleteSessionDisplayTitle({
+                session_name: "  ",
+                session_date: "2026-12-29",
+                agenda_quality_label: "Fuerza máxima",
+            } as TrainingSession)
         ).toBe("Fuerza máxima");
     });
 
-    it("cae al nombre guardado si no hay calidad de agenda", () => {
+    it("cae a la fecha si no hay nombre ni cualidad", () => {
         expect(
             resolveAthleteSessionDisplayTitle({
-                session_name: "QA RPE historial 27 dic",
+                session_name: "",
                 session_date: "2026-12-29",
             } as TrainingSession)
-        ).toBe("QA RPE historial 27 dic");
+        ).toBe("29 dic 2026");
+    });
+});
+
+describe("resolveAthleteSessionQualitySubtitle", () => {
+    it("muestra la cualidad si el título no la dice", () => {
+        expect(
+            resolveAthleteSessionQualitySubtitle({
+                session_name: "Pierna A",
+                session_date: "2026-12-29",
+                agenda_quality_label: "Fuerza máxima",
+            } as TrainingSession)
+        ).toBe("Fuerza máxima");
+    });
+
+    it("omite la cualidad si el título ya la dice", () => {
+        expect(
+            resolveAthleteSessionQualitySubtitle({
+                session_name: "Fuerza máxima · sentadilla · mié 24 jun",
+                session_date: "2026-06-24",
+                agenda_quality_label: "Fuerza máxima",
+            } as TrainingSession)
+        ).toBeNull();
+    });
+});
+
+describe("buildAgendaTrainingRowAriaLabel", () => {
+    it("incluye el nombre visible y la cualidad si el título no la dice", () => {
+        expect(
+            buildAgendaTrainingRowAriaLabel(
+                {
+                    session_name: "Pierna A",
+                    session_date: "2026-10-07",
+                    agenda_quality_label: "Fuerza máxima",
+                    agenda_muscle_groups: ["Pecho", "Tríceps"],
+                } as TrainingSession,
+                "2026-10-07"
+            )
+        ).toContain("Pierna A");
+        expect(
+            buildAgendaTrainingRowAriaLabel(
+                {
+                    session_name: "Pierna A",
+                    session_date: "2026-10-07",
+                    agenda_quality_label: "Fuerza máxima",
+                    agenda_muscle_groups: ["Pecho", "Tríceps"],
+                } as TrainingSession,
+                "2026-10-07"
+            )
+        ).toContain("Fuerza máxima");
     });
 });

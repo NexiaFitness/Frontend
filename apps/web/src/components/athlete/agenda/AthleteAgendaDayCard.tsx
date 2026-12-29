@@ -20,6 +20,7 @@ import {
     normalizeAgendaDayRows,
     resolveAgendaTrainingSubline,
     resolveAthleteSessionDisplayTitle,
+    resolveAthleteSessionQualitySubtitle,
     trainingSessionOrdinalLabel,
     type AthleteAgendaFilter,
     type NormalizedAgendaRow,
@@ -69,6 +70,7 @@ function TrainingRow({
 }) {
     const { session, clock } = row;
     const headline = resolveAthleteSessionDisplayTitle(session);
+    const quality = resolveAthleteSessionQualitySubtitle(session);
     const subline = resolveAgendaTrainingSubline(session);
     const ordinal = trainingSessionOrdinalLabel(sessionIndex, totalTraining);
     const statusShort = agendaTrainingStatusShort(session, dateKey);
@@ -77,7 +79,7 @@ function TrainingRow({
 
     const hasLoad = hasAthleteSessionPlannedLoad(session);
     const hasMeta = Boolean(clock || session.planned_duration != null || hasLoad);
-    if (!headline && !subline && !hasMeta) return null;
+    if (!headline && !quality && !subline && !hasMeta) return null;
 
     return (
         <li>
@@ -96,6 +98,9 @@ function TrainingRow({
                         ) : null}
                         {headline ? (
                             <p className="text-sm font-semibold text-foreground">{headline}</p>
+                        ) : null}
+                        {quality ? (
+                            <p className="text-xs text-muted-foreground">{quality}</p>
                         ) : null}
                         {subline ? (
                             <p className="text-xs text-muted-foreground">{subline}</p>

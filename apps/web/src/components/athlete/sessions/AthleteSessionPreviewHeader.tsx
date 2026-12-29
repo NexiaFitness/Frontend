@@ -24,6 +24,7 @@ import {
 } from "@nexia/shared/utils/athlete/athleteSessionUtils";
 import {
     resolveAthleteSessionDisplayTitle,
+    resolveAthleteSessionQualitySubtitle,
     resolveAgendaTrainingPatternsForPreview,
     resolveAgendaTrainingSublineForPreview,
 } from "@nexia/shared/utils/athlete/athleteAgendaViewUtils";
@@ -44,6 +45,7 @@ export const AthleteSessionPreviewHeader: React.FC<AthleteSessionPreviewHeaderPr
     const patternSubline = resolveAgendaTrainingPatternsForPreview(session);
     const muscleSubline = resolveAgendaTrainingSublineForPreview(session);
     const title = resolveAthleteSessionDisplayTitle(session);
+    const quality = resolveAthleteSessionQualitySubtitle(session);
 
     return (
         <header className="space-y-4">
@@ -54,6 +56,9 @@ export const AthleteSessionPreviewHeader: React.FC<AthleteSessionPreviewHeaderPr
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1">
                     <h1 className={ATHLETE_SESSION_PREVIEW_HEADLINE}>{title}</h1>
+                    {quality ? (
+                        <p className={ATHLETE_SESSION_PREVIEW_DATE}>{quality}</p>
+                    ) : null}
                     {session.session_date ? (
                         <p className={ATHLETE_SESSION_PREVIEW_DATE}>
                             {formatAthleteSessionPreviewDate(session.session_date)}

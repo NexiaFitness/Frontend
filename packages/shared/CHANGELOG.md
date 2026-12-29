@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 14.0.17 — 2026-12-29
+
+### Changed
+
+- En el portal del atleta, el título es el nombre que puso el entrenador. Si acaba en ` · ` más la fecha corta B15, se quita ese sufijo. La cualidad va debajo cuando el título no la dice ya.
+
 ## 14.0.16 — 2026-12-28
 
 ### Fixed
