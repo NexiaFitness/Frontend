@@ -66,7 +66,7 @@ export const TrainerDashboard: React.FC = () => {
     const planAdherence = usePlanAdherence();
 
     const [showCompleteProfileModal, setShowCompleteProfileModal] = useState(false);
-    const { isProfileComplete } = useCompleteProfileModal();
+    const { shouldBlock: isProfileIncomplete } = useCompleteProfileModal();
 
     useEffect(() => {
         if (!isAuthenticated) {
@@ -86,7 +86,7 @@ export const TrainerDashboard: React.FC = () => {
                 <GreetingHeader userName={user?.nombre} />
 
                 <EmailVerificationBanner user={user} />
-                <CompleteProfileBanner user={user} isProfileComplete={isProfileComplete} />
+                <CompleteProfileBanner user={user} isProfileComplete={!isProfileIncomplete} />
 
                 <div className={TRAINER_HOME}>
                     <div className={TRAINER_HOME_KPI_GRID}>
