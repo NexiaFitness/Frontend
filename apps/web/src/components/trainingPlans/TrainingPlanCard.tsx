@@ -29,6 +29,7 @@ import {
     PLANNING_LIBRARY_CARD_STATS,
     PLANNING_LIBRARY_GOAL_CHIP,
     PLANNING_LIBRARY_STATUS_BADGE,
+    planningLibraryStatusClass,
 } from "./templateLibraryPresentation";
 
 function endDatePassed(endIso: string): boolean {
@@ -106,8 +107,7 @@ export const TrainingPlanCard: React.FC<TrainingPlanCardProps> = ({
             );
         }
         const badge = resolveTrainingPlanDisplayBadge(plan);
-        const statusClass =
-            PLANNING_LIBRARY_STATUS_BADGE[badge.key] ?? PLANNING_LIBRARY_STATUS_BADGE.no_sessions;
+        const statusClass = planningLibraryStatusClass(badge.key);
         return (
             <span className={cn("inline-flex shrink-0 items-center text-xs font-medium", statusClass)}>
                 {badge.label}

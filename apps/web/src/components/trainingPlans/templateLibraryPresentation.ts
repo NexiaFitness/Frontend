@@ -334,3 +334,8 @@ export const PLANNING_LIBRARY_STATUS_BADGE: Record<string, string> = {
     complete: "text-success",
     no_sessions: "text-muted-foreground",
 };
+
+/** Color del estado de un plan según la clave de `resolveTrainingPlanDisplayBadge`. */
+export function planningLibraryStatusClass(statusKey: string): string {
+    return PLANNING_LIBRARY_STATUS_BADGE[statusKey] ?? PLANNING_LIBRARY_STATUS_BADGE.no_sessions;
+}

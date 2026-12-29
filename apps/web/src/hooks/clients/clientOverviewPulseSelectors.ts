@@ -3,6 +3,7 @@
  * Justificación >400 líneas: un único view-model del tab; partirlo duplicaría el contrato de entrada.
  */
 
+import { resolveTrainingPlanDisplayBadge } from "@nexia/shared";
 import type { Client } from "@nexia/shared/types/client";
 import type { ClientLoadInsights } from "@nexia/shared/types/clientLoadInsights";
 import type { CoherenceData } from "@nexia/shared/types/coherence";
@@ -152,12 +153,14 @@ export function buildPlanCompact(
         activePlan.start_date && activePlan.end_date
             ? formatPlanDateRange(activePlan.start_date, activePlan.end_date)
             : undefined;
+    const status = resolveTrainingPlanDisplayBadge(activePlan);
     if (planCount > 1) {
         return {
             kind: "multiple",
             activePlanName: name,
             activePlanDateRange: range,
             activePlanId: activePlan.id,
+            activePlanStatus: status,
             planCount,
         };
     }
@@ -166,6 +169,7 @@ export function buildPlanCompact(
         activePlanName: name,
         activePlanDateRange: range,
         activePlanId: activePlan.id,
+        activePlanStatus: status,
         planCount,
     };
 }

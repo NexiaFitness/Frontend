@@ -63,6 +63,11 @@ const STATUS_FALLBACK_BADGES: Record<string, TrainingPlanDisplayBadge> = {
     cancelled: { key: "cancelled", label: "Cancelado" },
 };
 
+/** Estados que el entrenador puede elegir en un plan, con el mismo texto que el badge. */
+export const TRAINING_PLAN_STATUS_OPTIONS = Object.values(STATUS_FALLBACK_BADGES).map(
+    ({ key, label }) => ({ value: key, label }),
+);
+
 export type TrainingPlanBadgeSource = Pick<TrainingPlan, "status" | "lifecycle_status"> & {
     start_date?: string | null;
 };

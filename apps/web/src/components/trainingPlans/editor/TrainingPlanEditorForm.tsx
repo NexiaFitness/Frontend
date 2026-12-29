@@ -18,18 +18,13 @@ import { Button } from "@/components/ui/buttons";
 import { Input, Textarea, DatePickerButton, Label, FormCombobox } from "@/components/ui/forms";
 import { ClientAvatar } from "@/components/ui/avatar";
 import { chipFromGoal } from "@/components/trainingPlans/goalLabels";
+import { planningLibraryStatusClass } from "@/components/trainingPlans/templateLibraryPresentation";
 import type { TrainingPlanInstance } from "@nexia/shared/types/training";
+import { resolveTrainingPlanDisplayBadge, TRAINING_PLAN_STATUS_OPTIONS } from "@nexia/shared";
 import type {
     TrainingPlanEditorDraft,
     TrainingPlanEditorValidationErrors,
 } from "@nexia/shared";
-
-const PLAN_STATUS_OPTIONS = [
-    { value: "active", label: "Activo" },
-    { value: "completed", label: "Completado" },
-    { value: "paused", label: "Pausado" },
-    { value: "cancelled", label: "Cancelado" },
-];
 
 export interface GoalOption {
     value: string;
@@ -109,25 +104,14 @@ export const TrainingPlanEditorForm: React.FC<TrainingPlanEditorFormProps> = ({
         return sortedInstances.filter((i) => i.id !== featuredActiveInstance.id);
     }, [sortedInstances, featuredActiveInstance]);
 
-    const getInstanceStatusBadge = (status: string) => {
-        switch (status) {
-            case "active":
-                return { label: "Activo", className: "text-success" };
-            case "completed":
-                return { label: "Completado", className: "text-warning" };
-            default:
-                return { label: status, className: "text-muted-foreground" };
-        }
-    };
-
     const renderInstanceBody = (instance: TrainingPlanInstance) => {
-        const statusBadge = getInstanceStatusBadge(instance.status);
+        const statusBadge = resolveTrainingPlanDisplayBadge(instance);
         return (
             <>
                 <div className="flex items-center justify-between gap-2">
                     <p className="truncate text-sm font-medium">{instance.name}</p>
                     <span
-                        className={`inline-flex shrink-0 items-center text-xs font-medium ${statusBadge.className}`}
+                        className={`inline-flex shrink-0 items-center text-xs font-medium ${planningLibraryStatusClass(statusBadge.key)}`}
                     >
                         {statusBadge.label}
                     </span>
@@ -329,7 +313,7 @@ export const TrainingPlanEditorForm: React.FC<TrainingPlanEditorFormProps> = ({
                                     onChange={(value) =>
                                         onDraftChange({ ...draft, status: value })
                                     }
-                                    options={PLAN_STATUS_OPTIONS}
+                                    options={TRAINING_PLAN_STATUS_OPTIONS}
                                     placeholder="Seleccionar"
                                 />
                             </div>

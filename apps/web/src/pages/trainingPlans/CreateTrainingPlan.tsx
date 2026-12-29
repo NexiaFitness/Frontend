@@ -32,6 +32,7 @@ import { useGetCurrentTrainerProfileQuery } from "@nexia/shared/api/trainerApi";
 import { useGetClientQuery } from "@nexia/shared/api/clientsApi";
 import { useReturnToOrigin } from "@/hooks/useReturnToOrigin";
 import { chipFromGoal } from "@/components/trainingPlans/goalLabels";
+import { planningLibraryStatusClass } from "@/components/trainingPlans/templateLibraryPresentation";
 import {
     TRAINING_PLAN_GOAL,
     type TrainingPlanGoal,
@@ -43,6 +44,7 @@ import {
     parseAssignmentOverlapApiDetail,
     formatLocalDateOnly,
     getMutationErrorMessage,
+    resolveTrainingPlanDisplayBadge,
     type OverlapModalPlanDisplay,
 } from "@nexia/shared";
 
@@ -375,20 +377,6 @@ export const CreateTrainingPlan: React.FC = () => {
     // ============================================================================
 
     /**
-     * Obtiene el badge de status para una instancia
-     */
-    const getInstanceStatusBadge = (status: string) => {
-        switch (status) {
-            case "active":
-                return { label: "Activo", className: "text-success" };
-            case "completed":
-                return { label: "Completado", className: "text-warning" };
-            default:
-                return { label: status, className: "text-muted-foreground" };
-        }
-    };
-
-    /**
      * Ordena instancias: activo primero, luego por fecha de inicio descendente (más reciente arriba)
      */
     const sortedInstances = useMemo(() => {
@@ -423,7 +411,7 @@ export const CreateTrainingPlan: React.FC = () => {
         return (
             <div className="space-y-2">
                 {sortedInstances.map((instance: TrainingPlanInstance) => {
-                    const statusBadge = getInstanceStatusBadge(instance.status);
+                    const statusBadge = resolveTrainingPlanDisplayBadge(instance);
                     return (
                         <div
                             key={instance.id}
@@ -432,7 +420,7 @@ export const CreateTrainingPlan: React.FC = () => {
                             {/* Nombre del plan + Estado */}
                             <div className="flex items-center justify-between gap-2">
                                 <p className="text-sm font-medium truncate">{instance.name}</p>
-                                <span className={`inline-flex shrink-0 items-center text-xs font-medium ${statusBadge.className}`}>
+                                <span className={`inline-flex shrink-0 items-center text-xs font-medium ${planningLibraryStatusClass(statusBadge.key)}`}>
                                     {statusBadge.label}
                                 </span>
                             </div>

@@ -3,7 +3,11 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { resolveTrainingPlanDisplayBadge, trainingPlanUpcomingStart } from "./trainingPlanLifecycle";
+import {
+    resolveTrainingPlanDisplayBadge,
+    TRAINING_PLAN_STATUS_OPTIONS,
+    trainingPlanUpcomingStart,
+} from "./trainingPlanLifecycle";
 
 const TODAY = "2026-12-27";
 
@@ -30,5 +34,19 @@ describe("resolveTrainingPlanDisplayBadge", () => {
         expect(
             resolveTrainingPlanDisplayBadge({ status: "cancelled", start_date }, TODAY).label,
         ).toBe("Cancelado");
+    });
+});
+
+describe("TRAINING_PLAN_STATUS_OPTIONS", () => {
+    it("ofrece los mismos textos que enseña el badge", () => {
+        expect(TRAINING_PLAN_STATUS_OPTIONS.map(({ label }) => label)).toEqual([
+            "Activo",
+            "Completado",
+            "Pausado",
+            "Cancelado",
+        ]);
+        for (const { value, label } of TRAINING_PLAN_STATUS_OPTIONS) {
+            expect(resolveTrainingPlanDisplayBadge({ status: value }).label).toBe(label);
+        }
     });
 });

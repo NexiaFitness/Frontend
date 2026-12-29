@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+    buildPlanCompact,
     buildPulseRows,
     buildRecommendationsMode,
     buildStatChips,
@@ -11,6 +12,7 @@ import {
     findUpcomingSession,
 } from "../clientOverviewPulseSelectors";
 import type { BuildOverviewViewModelInput } from "../clientOverviewPulseSelectors";
+import type { ActivePlanByClientOut } from "@nexia/shared/types/training";
 import { createMockTrainingSession } from "@/test-utils/fixtures/clients";
 
 const baseInput = (overrides: Partial<BuildOverviewViewModelInput> = {}): BuildOverviewViewModelInput => ({
@@ -23,7 +25,25 @@ const baseInput = (overrides: Partial<BuildOverviewViewModelInput> = {}): BuildO
     ...overrides,
 });
 
+const planStarting = (start_date: string): ActivePlanByClientOut =>
+    ({
+        id: 7,
+        status: "active",
+        display_name: "Fuerza base",
+        start_date,
+        end_date: "2099-12-31",
+    }) as ActivePlanByClientOut;
+
 describe("clientOverviewPulseSelectors", () => {
+    it("el plan en curso dice «Activo»", () => {
+        expect(buildPlanCompact(planStarting("2026-01-01"), []).activePlanStatus?.label).toBe("Activo");
+    });
+
+    it("el plan que aún no ha empezado dice cuándo empieza, no «Activo»", () => {
+        const status = buildPlanCompact(planStarting("2099-01-05"), []).activePlanStatus;
+        expect(status).toEqual({ key: "future", label: "Empieza el 5 ene" });
+    });
+
     it("findUpcomingSession returns nearest future session", () => {
         const tomorrow = new Date();
         tomorrow.setDate(tomorrow.getDate() + 1);

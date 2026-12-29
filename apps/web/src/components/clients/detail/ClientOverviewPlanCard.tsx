@@ -111,7 +111,17 @@ export const ClientOverviewPlanCard: React.FC<ClientOverviewPlanCardProps> = ({
                             <p className={TYPOGRAPHY.labelSmall}>
                                 {OVERVIEW_ZONE_TITLES.planActive}
                             </p>
-                            <Badge variant="subtle-success">Activo</Badge>
+                            {plan.activePlanStatus && (
+                                <Badge
+                                    variant={
+                                        plan.activePlanStatus.key === "future"
+                                            ? "subtle"
+                                            : "subtle-success"
+                                    }
+                                >
+                                    {plan.activePlanStatus.label}
+                                </Badge>
+                            )}
                             {planAlignedWithObjective && (
                                 <Badge variant="subtle-secondary">
                                     {OVERVIEW_ZONE_TITLES.planAlignedBadge}

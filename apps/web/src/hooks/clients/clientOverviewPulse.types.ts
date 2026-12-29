@@ -3,6 +3,7 @@
  * Contexto: contrato entre useClientOverviewPulse y componentes Zona A/B/C.
  */
 
+import type { TrainingPlanDisplayBadge } from "@nexia/shared";
 import type { ClientRatingOut } from "@nexia/shared/types/client";
 import type { ClientLoadInsights } from "@nexia/shared/types/clientLoadInsights";
 import type { HabitInsightsOut } from "@nexia/shared/types/habits";
@@ -52,6 +53,8 @@ export interface OverviewPlanCompact {
     activePlanName?: string;
     activePlanDateRange?: string;
     activePlanId?: number;
+    /** Estado real del plan: «Activo» o «Empieza el …» si aún no ha empezado. */
+    activePlanStatus?: TrainingPlanDisplayBadge;
     planCount?: number;
 }
 

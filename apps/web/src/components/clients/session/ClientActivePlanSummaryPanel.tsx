@@ -22,6 +22,7 @@ import type { ActivePlanByClientOut } from "@nexia/shared/types/training";
 import type { PlanPeriodBlock } from "@nexia/shared/types/planningCargas";
 import type { TrainingSession } from "@nexia/shared/types/trainingSessions";
 import type { ScheduledSession } from "@nexia/shared/types/scheduling";
+import { resolveTrainingPlanDisplayBadge, trainingPlanLifecycleBadgeClass } from "@nexia/shared";
 import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
 import { scheduledSessionTimeRange } from "@/components/scheduling/scheduledSessionPresentation";
 import { countPlanSessions } from "./clientPlanSessionCounters";
@@ -74,20 +75,6 @@ function daysBetween(start: string, end: string): number {
     ) + 1
   );
 }
-
-const STATUS_LABELS: Record<string, string> = {
-  active: "Activo",
-  completed: "Completado",
-  paused: "Pausado",
-  cancelled: "Cancelado",
-};
-
-const STATUS_STYLES: Record<string, string> = {
-  active: "bg-success/10 text-success border-success/30",
-  completed: "bg-primary/10 text-primary border-primary/30",
-  paused: "bg-warning/10 text-warning border-warning/30",
-  cancelled: "bg-destructive/10 text-destructive border-destructive/30",
-};
 
 const SESSION_TYPE_LABELS: Record<string, string> = {
   training: "Entrenamiento",
@@ -182,9 +169,9 @@ export const ClientActivePlanSummaryPanel: React.FC<
             </h4>
           </div>
           <span
-            className={`flex-shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${STATUS_STYLES[activePlan.status] ?? "bg-muted text-muted-foreground border-border"}`}
+            className={cn("shrink-0", trainingPlanLifecycleBadgeClass(activePlan))}
           >
-            {STATUS_LABELS[activePlan.status] ?? activePlan.status}
+            {resolveTrainingPlanDisplayBadge(activePlan).label}
           </span>
         </div>
 
