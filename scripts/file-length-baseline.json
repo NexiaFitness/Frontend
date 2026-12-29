@@ -2,7 +2,7 @@
   "defaultMaxLines": 600,
   "testMaxLines": 800,
   "files": {
-    "apps/web/src/hooks/athlete/useAthleteSessionRun.ts": 1345,
-    "packages/shared/src/utils/athlete/buildAthleteRunSteps.ts": 661
+    "apps/web/src/hooks/athlete/useAthleteSessionRun.ts": 1337,
+    "packages/shared/src/utils/athlete/buildAthleteRunSteps.ts": 594
   }
 }

@@ -1,5 +1,9 @@
 /**
- * useAthleteSessionRun.ts — Lógica de ejecución sesión atleta (F1 100%, V05 B.2).
+ * useAthleteSessionRun.ts — Orquestación del run guiado del atleta (F1, V05 B.2).
+ * Contexto: AthleteSessionRunPage; datos, persistencia, timers y logger.
+ * Notas de mantenimiento: supera 1000 líneas; no puede crecer. Tipos en useAthleteSessionRun.types; handlers de campo en useAthleteRunLoggerFieldHandlers.
+ * @author Frontend Team
+ * @since v8.5.0
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -67,7 +71,6 @@ import {
 import { isEmomCompletionValid } from "@nexia/shared/utils/athlete/emomResult";
 import {
     buildForTimeSavePayloads,
-    clampForTimeTotalSeconds,
     isForTimeCompletionValid,
 } from "@nexia/shared/utils/athlete/forTimeResult";
 import type { SlotLogValues } from "@/components/athlete/execution/AthleteMultiSlotLogger";
@@ -90,28 +93,17 @@ import {
 import { shouldSkipSlotOnGroupRoundSave } from "@nexia/shared/utils/athlete/athleteRunGroupRoundPersist";
 import { persistGroupRoundStandardSlots } from "@/hooks/athlete/runAthleteGroupRoundSlotPersist";
 import { consumeRegistrationPerformedOnForPost } from "@nexia/shared/utils/athlete/athleteSessionPerformedOn";
-export interface AthletePrCelebration {
-    exerciseName: string;
-    weight: number;
-    previousMaxWeight: number | null;
-}
+import { useAthleteRunLoggerFieldHandlers } from "@/hooks/athlete/useAthleteRunLoggerFieldHandlers";
+import type {
+    AthletePrCelebration,
+    UseAthleteSessionRunOptions,
+} from "@/hooks/athlete/useAthleteSessionRun.types";
 
-export interface AthleteSessionRunSaveContext {
-    isGroupRound: boolean;
-    isTimedBlock?: boolean;
-    groupKind?: AthleteRunStep["groupKind"];
-}
-
-export interface UseAthleteSessionRunOptions {
-    sessionId: number;
-    onSetSaved?: (result: "synced" | "queued" | "offline", context: AthleteSessionRunSaveContext) => void;
-    onSessionFinished?: (result: "synced" | "queued" | "offline") => void;
-    onSyncSuccess?: () => void;
-    onConflict?: () => void;
-    onError?: (message: string) => void;
-    /** D6 — tras guardar serie/ronda en confirm (notas por slot). */
-    afterStepConfirm?: () => Promise<void>;
-}
+export type {
+    AthletePrCelebration,
+    AthleteSessionRunSaveContext,
+    UseAthleteSessionRunOptions,
+} from "@/hooks/athlete/useAthleteSessionRun.types";
 
 export function useAthleteSessionRun({
     sessionId,
@@ -397,56 +389,37 @@ export function useAthleteSessionRun({
     const currentRunSuggestion =
         effectiveRunReference?.suggestion ?? runReference?.suggestion ?? null;
 
+    const forTimeDataRef = useRef<{ totalSeconds: number }>({
+        totalSeconds: 0,
+    });
+
     const touchRunStepForPersist = useCallback((step: AthleteRunStep | undefined) => {
         touchRunStepKeysForPersist(touchedWeightStepKeysRef.current, step);
         setPersistTouchEpoch((n) => n + 1);
     }, []);
 
-    const handleWeightChange = useCallback(
-        (value: number | null) => {
-            setWeight(value);
-            if (!current) return;
-            markSingleField(current.stepKey, "weight");
-            touchRunStepForPersist(currentRunStep ?? undefined);
-            touchedWeightStepKeysRef.current.add(current.stepKey);
-            if (value != null && value > 0) {
-                seriesAutofillWeightRef.current.set(
-                    resolveSeriesWeightAutofillKey(current),
-                    value
-                );
-            }
-        },
-        [current, currentRunStep, markSingleField, touchRunStepForPersist]
-    );
-
-    const handleRepsChange = useCallback(
-        (value: number) => {
-            setReps(value);
-            if (current) markSingleField(current.stepKey, "reps");
-            touchRunStepForPersist(currentRunStep ?? undefined);
-            if (current) touchedWeightStepKeysRef.current.add(current.stepKey);
-        },
-        [current, currentRunStep, markSingleField, touchRunStepForPersist]
-    );
-
-    const handleRpeChange = useCallback(
-        (value: number | null) => {
-            setRpe(value);
-            if (current) markSingleField(current.stepKey, "rpe");
-            touchRunStepForPersist(currentRunStep ?? undefined);
-            if (current) touchedWeightStepKeysRef.current.add(current.stepKey);
-        },
-        [current, currentRunStep, markSingleField, touchRunStepForPersist]
-    );
-
-    const handleRoundRpeChange = useCallback(
-        (value: number | null) => {
-            setRoundRpe(value);
-            if (currentStepKey) markRoundRpe(currentStepKey);
-            touchRunStepForPersist(currentRunStep ?? undefined);
-        },
-        [currentStepKey, currentRunStep, markRoundRpe, touchRunStepForPersist]
-    );
+    const {
+        handleWeightChange,
+        handleRepsChange,
+        handleRpeChange,
+        handleRoundRpeChange,
+        handleForTimeTotalSecondsChange,
+    } = useAthleteRunLoggerFieldHandlers({
+        current,
+        currentRunStep,
+        currentStepKey,
+        setWeight,
+        setReps,
+        setRpe,
+        setRoundRpe,
+        markSingleField,
+        markRoundRpe,
+        touchedWeightStepKeysRef,
+        seriesAutofillWeightRef,
+        touchRunStepForPersist,
+        setForTimeTotalSeconds,
+        forTimeDataRef,
+    });
 
     useEffect(() => {
         setPrCelebration(null);
@@ -465,9 +438,6 @@ export function useAthleteSessionRun({
     });
 
     const blockTimerRef = useRef(0);
-    const forTimeDataRef = useRef<{ totalSeconds: number }>({
-        totalSeconds: 0,
-    });
 
     const updateSlotLog = useCallback(
         (slotKey: string, patch: Partial<SlotLogValues>) => {
@@ -1012,16 +982,6 @@ export function useAthleteSessionRun({
         runProgress,
         touchedWeightStepKeysRef.current
     );
-    const handleForTimeTotalSecondsChange = useCallback(
-        (seconds: number) => {
-            const clamped = clampForTimeTotalSeconds(seconds);
-            setForTimeTotalSeconds(clamped);
-            forTimeDataRef.current.totalSeconds = clamped;
-            touchRunStepForPersist(currentRunStep ?? undefined);
-        },
-        [currentRunStep, touchRunStepForPersist]
-    );
-
     const { restFlow } = useAthleteRunRestConfirm({
         restAfterSeconds,
         confirmLabel,

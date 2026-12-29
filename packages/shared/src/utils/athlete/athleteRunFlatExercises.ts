@@ -1,12 +1,14 @@
 /**
  * athleteRunFlatExercises.ts — Pasos de run a filas planas (offline / logger F1).
- * Extraído de buildAthleteRunSteps para no crecer un archivo ya sobre el límite
- * (agent.md §7.1) al persistir sessionBlockId (B-25).
+ * Contexto: extraído de buildAthleteRunSteps al persistir sessionBlockId (B-25).
+ * Notas de mantenimiento: los tipos se importan de athleteRunStepTypes para no ciclar con el builder.
+ * @author Frontend Team
+ * @since v8.3.0
  */
 
 import type { AthleteFlatExercise } from "../../offline/athleteSessionTypes";
 import { shouldRestAfterCompletingStep } from "./athleteRunGroupContext";
-import type { AthleteRunStep } from "./buildAthleteRunSteps";
+import type { AthleteRunStep } from "./athleteRunStepTypes";
 
 /** Expande pasos UI a filas planas para offline / compat F1. */
 export function flattenRunStepsToFlatExercises(steps: AthleteRunStep[]): AthleteFlatExercise[] {

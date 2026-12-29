@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 14.0.18 — 2026-12-29
+
+### Changed
+
+- Los tipos del paso de ejecución atleta viven en `athleteRunStepTypes`. `buildAthleteRunSteps` los reexporta; la API pública no cambia.
+
 ## 14.0.17 — 2026-12-29
 
 ### Changed
