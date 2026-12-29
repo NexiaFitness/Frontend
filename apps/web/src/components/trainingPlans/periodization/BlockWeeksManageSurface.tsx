@@ -161,6 +161,7 @@ export const BlockWeeksManageSurface: React.FC<Props> = ({
         loaded,
         setDraft: setDraftSynced,
     });
+    const { resetWeekDaysFromDraft } = manage;
 
     const setBaselineSynced = useCallback(
         (value: WeeklyStructureWeekCreate[]) => {
@@ -219,11 +220,11 @@ export const BlockWeeksManageSurface: React.FC<Props> = ({
         (weekOrdinal: number) => {
             setDraftSynced((prev) => {
                 const next = restoreWeekFromTemplate(prev, weekOrdinal);
-                manage.resetWeekDaysFromDraft(next);
+                resetWeekDaysFromDraft(next);
                 return next;
             });
         },
-        [setDraftSynced, manage],
+        [setDraftSynced, resetWeekDaysFromDraft],
     );
 
     const handleExit = useCallback(() => {
@@ -307,7 +308,7 @@ export const BlockWeeksManageSurface: React.FC<Props> = ({
             const baselineSynced = cloneWeeklyStructureDraft(synced);
             setDraftSynced(draftSynced);
             setBaselineSynced(baselineSynced);
-            manage.resetWeekDaysFromDraft(draftSynced);
+            resetWeekDaysFromDraft(draftSynced);
             const skippedMsg = formatWeeksSkippedToast(
                 persistResult.weeksSkipped,
             );
@@ -337,7 +338,7 @@ export const BlockWeeksManageSurface: React.FC<Props> = ({
         refetch,
         setDraftSynced,
         setBaselineSynced,
-        manage,
+        resetWeekDaysFromDraft,
         showSuccess,
         showWarning,
         showError,
