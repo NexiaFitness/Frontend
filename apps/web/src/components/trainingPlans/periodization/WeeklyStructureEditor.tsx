@@ -43,6 +43,7 @@ import type {
     WeeklyStructureDayInput,
     WeeklyStructureDayPatternInput,
 } from "@nexia/shared/types/weeklyStructure";
+import { movementPatternName } from "@nexia/shared/exercises/movementPatternDisplay";
 import type { MovementPattern } from "@nexia/shared/types/exercise";
 import {
     formatCalendarDate,
@@ -256,7 +257,7 @@ const DayEditor: React.FC<DayEditorProps> = ({
                                 {group.patterns.map((pattern) => (
                                     <PatternBadge
                                         key={pattern.id}
-                                        name={pattern.name_es || pattern.name_en}
+                                        name={movementPatternName(pattern)}
                                         uiBucket={pattern.ui_bucket}
                                         selected={isSelected(pattern.id)}
                                         onClick={

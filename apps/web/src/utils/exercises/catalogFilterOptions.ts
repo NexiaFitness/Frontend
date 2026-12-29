@@ -2,6 +2,7 @@
  * Opciones de filtro desde tablas de referencia del catálogo (API).
  */
 
+import { sentenceCaseLabel } from "@nexia/shared/utils/text/searchText";
 import type { ExercisesLibraryCatalogOption } from "@/components/exercises/exercisesLibraryPresentation";
 
 interface CatalogNamed {
@@ -11,7 +12,7 @@ interface CatalogNamed {
 }
 
 function catalogDisplayLabel(item: CatalogNamed): string {
-    return (item.name_es?.trim() || item.name_en || "").trim();
+    return sentenceCaseLabel(item.name_es?.trim() || item.name_en || "");
 }
 
 /** Grupos / equipamiento / patrones ordenados en español; descarta entradas corruptas. */

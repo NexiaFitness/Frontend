@@ -27,7 +27,7 @@ describe("sessionReviewFailures", () => {
             coherenceWarnings: [],
         });
         expect(failures).toEqual([
-            "Faltan patrones de este día: sentadilla, tracción horizontal.",
+            "Faltan patrones de este día: Sentadilla, Tracción horizontal.",
         ]);
     });
 
@@ -80,7 +80,7 @@ describe("sessionReviewFailures", () => {
             coherenceWarnings: [],
         });
         expect(failures).toEqual([
-            "Falta un patrón de este día: empuje horizontal.",
+            "Falta un patrón de este día: Empuje horizontal.",
         ]);
     });
 
@@ -99,7 +99,7 @@ describe("sessionReviewFailures", () => {
             coherenceWarnings: [],
         });
         expect(failures).toEqual([
-            "Este día no tiene patrones en la semana, y la sesión trabaja empuje horizontal.",
+            "Este día no tiene patrones en la semana, y la sesión trabaja Empuje horizontal.",
         ]);
         expect(
             sessionReviewOkLine({

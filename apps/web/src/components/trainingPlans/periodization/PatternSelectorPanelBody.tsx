@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 
+import { movementPatternName } from "@nexia/shared/exercises/movementPatternDisplay";
 import type { MovementPattern } from "@nexia/shared/types/exercise";
 
 import { cn } from "@/lib/utils";
@@ -70,7 +71,7 @@ export const PatternSelectorPanelBody: React.FC<PatternSelectorPanelBodyProps> =
                                 return (
                                     <PatternBadge
                                         key={p.id}
-                                        name={p.name_es || p.name_en}
+                                        name={movementPatternName(p)}
                                         uiBucket={p.ui_bucket}
                                         selected={active}
                                         onClick={() => onToggle(p.id)}

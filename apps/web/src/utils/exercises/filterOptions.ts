@@ -3,6 +3,7 @@
  * Lógica de músculo prime_mover: @nexia/shared/exercises/muscleDisplay (DC-11).
  */
 
+import { movementPatternName } from "@nexia/shared/exercises/movementPatternDisplay";
 import type { Exercise } from "@nexia/shared/hooks/exercises";
 import {
     collectPrimeMoverFilterOptions,
@@ -94,7 +95,7 @@ export function exercisePatternLabels(ex: PatternLabelsInput): string[] {
     const mps = ex.movement_patterns || [];
     const out: string[] = [];
     for (const mp of mps) {
-        const label = (mp.name_es || mp.name_en || "").trim();
+        const label = movementPatternName(mp);
         if (label) out.push(label);
     }
     const leg = (ex.patron_movimiento || "").trim();

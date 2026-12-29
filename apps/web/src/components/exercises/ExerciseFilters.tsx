@@ -11,6 +11,7 @@
  */
 
 import React from "react";
+import { movementPatternName } from "@nexia/shared/exercises/movementPatternDisplay";
 import type { ExerciseFilters as ExerciseFiltersType } from "@nexia/shared/hooks/exercises";
 import {
     useGetMuscleGroupsQuery,
@@ -269,7 +270,7 @@ export const ExerciseFilters: React.FC<ExerciseFiltersProps> = ({ filters, onCha
                         </option>
                         {movementPatterns.map((mp) => (
                             <option key={mp.id} value={mp.id.toString()}>
-                                {mp.name_es || mp.name_en}
+                                {movementPatternName(mp)}
                             </option>
                         ))}
                     </select>

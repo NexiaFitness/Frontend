@@ -5,6 +5,7 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { Pencil } from "lucide-react";
 
+import { movementPatternName } from "@nexia/shared/exercises/movementPatternDisplay";
 import type { MovementPattern } from "@nexia/shared/types/exercise";
 import type { WeeklyStructureWeekCreate } from "@nexia/shared/types/weeklyStructure";
 
@@ -47,10 +48,6 @@ interface Props {
     catalogError?: boolean;
     periodUnit?: "fase" | "bloque";
     hideIntro?: boolean;
-}
-
-function patternDisplayName(pattern: MovementPattern): string {
-    return pattern.name_es?.trim() || pattern.name_en;
 }
 
 const WEEKDAY_FULL_ES = [
@@ -247,7 +244,7 @@ export const BlockAuthoringStepPatterns: React.FC<Props> = ({
                                                         key={
                                                             assignment.movement_pattern_id
                                                         }
-                                                        name={patternDisplayName(
+                                                        name={movementPatternName(
                                                             pattern,
                                                         )}
                                                         uiBucket={

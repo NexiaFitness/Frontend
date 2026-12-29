@@ -4,6 +4,7 @@
 
 import React, { useMemo } from "react";
 
+import { movementPatternName } from "@nexia/shared/exercises/movementPatternDisplay";
 import type { MovementPattern } from "@nexia/shared/types/exercise";
 
 import { LoadingSpinner } from "@/components/ui/feedback";
@@ -27,10 +28,6 @@ interface Props {
     selectedPatternIds: readonly number[];
     onToggle: (patternId: number) => void;
     className?: string;
-}
-
-function patternDisplayName(pattern: MovementPattern): string {
-    return pattern.name_es?.trim() || pattern.name_en;
 }
 
 export const PatternSelectorFlatPanel: React.FC<Props> = ({
@@ -103,7 +100,7 @@ export const PatternSelectorFlatPanel: React.FC<Props> = ({
                         {group.patterns.map((pattern) => (
                             <PatternBadge
                                 key={pattern.id}
-                                name={patternDisplayName(pattern)}
+                                name={movementPatternName(pattern)}
                                 uiBucket={pattern.ui_bucket}
                                 selected={selectedSet.has(pattern.id)}
                                 onClick={() => onToggle(pattern.id)}

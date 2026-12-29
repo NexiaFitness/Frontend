@@ -5,6 +5,7 @@
 import { useMemo } from "react";
 import { useGetSessionRecommendationsQuery } from "../../api/trainingSessionsApi";
 import { useGetPhysicalQualitiesQuery } from "../../api/catalogsApi";
+import { movementPatternName } from "../../exercises/movementPatternDisplay";
 import type { SessionRecommendationsWithValues } from "../../types/sessionRecommendations";
 import {
     buildDefaultSessionName,
@@ -75,7 +76,8 @@ export function useDefaultSessionName({
                 rec.physical_quality,
                 qualityCatalog,
             );
-            const primaryPatternLabel = rec.movement_patterns?.[0]?.name_es ?? null;
+            const primaryPattern = rec.movement_patterns?.[0];
+            const primaryPatternLabel = primaryPattern ? movementPatternName(primaryPattern) : null;
             return buildDefaultSessionName({
                 sessionDate,
                 qualityLabel,

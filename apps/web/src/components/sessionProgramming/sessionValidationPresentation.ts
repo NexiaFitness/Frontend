@@ -3,6 +3,8 @@
  * Contrato: doc 23 · no mostrar detail crudo del backend al entrenador.
  */
 
+import { movementPatternNames } from "@nexia/shared/exercises/movementPatternDisplay";
+
 export type BlockResolutionReason =
     | "missing_session_date"
     | "missing_plan"
@@ -64,10 +66,10 @@ export function buildPatternReviewSummary(input: {
     }
     const parts: string[] = [];
     if (input.missing.length > 0) {
-        parts.push(`Faltan: ${input.missing.join(", ")}.`);
+        parts.push(`Faltan: ${movementPatternNames(input.missing)}.`);
     }
     if (input.extra.length > 0) {
-        parts.push(`Hay patrones no previstos hoy: ${input.extra.join(", ")}.`);
+        parts.push(`Hay patrones no previstos hoy: ${movementPatternNames(input.extra)}.`);
     }
     return parts.join(" ") || null;
 }

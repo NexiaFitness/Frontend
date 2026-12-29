@@ -9,8 +9,8 @@ describe("buildCatalogFilterOptions", () => {
             { id: 99, name_en: "42", name_es: "42" },
         ]);
         expect(options).toEqual([
-            { id: 3, label: "dorsales" },
-            { id: 1, label: "pectorales" },
+            { id: 3, label: "Dorsales" },
+            { id: 1, label: "Pectorales" },
         ]);
     });
 
@@ -18,6 +18,6 @@ describe("buildCatalogFilterOptions", () => {
         const options = buildCatalogFilterOptions([
             { id: 2, name_en: "barbell", name_es: null },
         ]);
-        expect(options).toEqual([{ id: 2, label: "barbell" }]);
+        expect(options).toEqual([{ id: 2, label: "Barbell" }]);
     });
 });

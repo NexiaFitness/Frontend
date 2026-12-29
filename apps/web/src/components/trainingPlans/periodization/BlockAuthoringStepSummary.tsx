@@ -14,6 +14,7 @@ import React, { useMemo } from "react";
 import { Pencil } from "lucide-react";
 
 import type { PhysicalQuality, PeriodBlockQualityInput } from "@nexia/shared/types/planningCargas";
+import { movementPatternName } from "@nexia/shared/exercises/movementPatternDisplay";
 import type { MovementPattern } from "@nexia/shared/types/exercise";
 import type { WeeklyStructureWeekCreate } from "@nexia/shared/types/weeklyStructure";
 import { getPhysicalQualityColor } from "@nexia/shared/utils/physicalQualityColors";
@@ -85,10 +86,6 @@ const WEEKDAY_FULL_ES = [
     "Sábado",
     "Domingo",
 ] as const;
-
-function patternDisplayName(pattern: MovementPattern): string {
-    return pattern.name_es?.trim() || pattern.name_en;
-}
 
 interface SummarySectionProps {
     label: string;
@@ -330,7 +327,7 @@ export const BlockAuthoringStepSummary: React.FC<Props> = ({
                                                         key={
                                                             assignment.movement_pattern_id
                                                         }
-                                                        name={patternDisplayName(
+                                                        name={movementPatternName(
                                                             pattern,
                                                         )}
                                                         uiBucket={pattern.ui_bucket}

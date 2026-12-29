@@ -8,6 +8,7 @@
 import type { SessionValidationOut } from "@nexia/shared/types/sessionValidation";
 import type { ExerciseSafetyResponse } from "@nexia/shared/types/engineSafety";
 import type { WeeklyVolumePanelRowModel } from "@nexia/shared";
+import { movementPatternNames } from "@nexia/shared/exercises/movementPatternDisplay";
 import { formatWeekAboveUsual, formatWeekShortfall } from "@nexia/shared/training/weekPhrases";
 
 export function sessionReviewFailures(input: {
@@ -25,17 +26,17 @@ export function sessionReviewFailures(input: {
     }
     const patterns = input.validation?.patterns;
     if (patterns && patterns.missing.length === 1) {
-        failures.push(`Falta un patrón de este día: ${patterns.missing[0]}.`);
+        failures.push(`Falta un patrón de este día: ${movementPatternNames(patterns.missing)}.`);
     } else if (patterns && patterns.missing.length > 1) {
-        failures.push(`Faltan patrones de este día: ${patterns.missing.join(", ")}.`);
+        failures.push(`Faltan patrones de este día: ${movementPatternNames(patterns.missing)}.`);
     }
     if (patterns && patterns.extra.length > 0) {
         if (patterns.expected.length === 0) {
             failures.push(
-                `Este día no tiene patrones en la semana, y la sesión trabaja ${patterns.extra.join(", ")}.`,
+                `Este día no tiene patrones en la semana, y la sesión trabaja ${movementPatternNames(patterns.extra)}.`,
             );
         } else {
-            failures.push(`Hay patrones que hoy no tocaban: ${patterns.extra.join(", ")}.`);
+            failures.push(`Hay patrones que hoy no tocaban: ${movementPatternNames(patterns.extra)}.`);
         }
     }
     const shortfall = formatWeekShortfall([...input.rows]);

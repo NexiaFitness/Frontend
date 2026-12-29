@@ -33,6 +33,7 @@ import type {
     SessionValidationOverallStatus,
     ValidationStatus,
 } from "@nexia/shared/types/sessionValidation";
+import { movementPatternNames } from "@nexia/shared/exercises/movementPatternDisplay";
 import type { AxialScoreResponse } from "@nexia/shared/types/engineSafety";
 import type { WeeklyVolumePanelRowModel } from "@nexia/shared";
 import { VOLUME_CONSTRUCTOR_DRAFT_TITLE } from "@nexia/shared/training/weeklyVolumePanelPresentation";
@@ -166,7 +167,7 @@ const PatternsSection: React.FC<{
                                 </p>
                                 <div className="flex flex-wrap gap-1">
                                     {data.missing.map((p) => (
-                                        <PatternBadge key={p} name={p} uiBucket="accessory" />
+                                        <PatternBadge key={p} name={movementPatternNames([p])} uiBucket="accessory" />
                                     ))}
                                 </div>
                             </div>
@@ -178,7 +179,7 @@ const PatternsSection: React.FC<{
                                 </p>
                                 <div className="flex flex-wrap gap-1">
                                     {data.extra.map((p) => (
-                                        <PatternBadge key={p} name={p} uiBucket="accessory" />
+                                        <PatternBadge key={p} name={movementPatternNames([p])} uiBucket="accessory" />
                                     ))}
                                 </div>
                             </div>
@@ -189,11 +190,11 @@ const PatternsSection: React.FC<{
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs">
                         <div className={SESSION_VALIDATION_PATTERN_TILE}>
                             <p className={SESSION_VALIDATION_PATTERN_TILE_LABEL}>Esperados</p>
-                            <p className="text-foreground leading-snug">{data.expected.join(" · ")}</p>
+                            <p className="text-foreground leading-snug">{movementPatternNames(data.expected, " · ")}</p>
                         </div>
                         <div className={SESSION_VALIDATION_PATTERN_TILE}>
                             <p className={SESSION_VALIDATION_PATTERN_TILE_LABEL}>Actuales</p>
-                            <p className="text-foreground leading-snug">{data.actual.join(" · ")}</p>
+                            <p className="text-foreground leading-snug">{movementPatternNames(data.actual, " · ")}</p>
                         </div>
                     </div>
                 ) : null}
@@ -211,7 +212,7 @@ const PatternsSection: React.FC<{
                     <p className="text-xs font-medium text-muted-foreground mb-1">Patrones faltantes</p>
                     <div className="flex flex-wrap gap-1.5">
                         {data.missing.map((p) => (
-                            <PatternBadge key={p} name={p} uiBucket="accessory" />
+                            <PatternBadge key={p} name={movementPatternNames([p])} uiBucket="accessory" />
                         ))}
                     </div>
                 </div>
@@ -221,7 +222,7 @@ const PatternsSection: React.FC<{
                     <p className="text-xs font-medium text-muted-foreground mb-1">Patrones extra</p>
                     <div className="flex flex-wrap gap-1.5">
                         {data.extra.map((p) => (
-                            <PatternBadge key={p} name={p} uiBucket="accessory" />
+                            <PatternBadge key={p} name={movementPatternNames([p])} uiBucket="accessory" />
                         ))}
                     </div>
                 </div>
@@ -230,11 +231,11 @@ const PatternsSection: React.FC<{
                 <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="rounded-md bg-muted/50 p-2">
                         <p className="font-medium text-muted-foreground mb-1">Esperados</p>
-                        <p className="text-foreground">{data.expected.join(", ")}</p>
+                        <p className="text-foreground">{movementPatternNames(data.expected)}</p>
                     </div>
                     <div className="rounded-md bg-muted/50 p-2">
                         <p className="font-medium text-muted-foreground mb-1">Actuales</p>
-                        <p className="text-foreground">{data.actual.join(", ")}</p>
+                        <p className="text-foreground">{movementPatternNames(data.actual)}</p>
                     </div>
                 </div>
             )}

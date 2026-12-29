@@ -6,6 +6,7 @@ import React, { useMemo, useRef } from "react";
 import { Pencil } from "lucide-react";
 
 import { formatCalendarDate } from "@nexia/shared";
+import { movementPatternName } from "@nexia/shared/exercises/movementPatternDisplay";
 import type { MovementPattern } from "@nexia/shared/types/exercise";
 import type { WeeklyStructureDayPatternInput } from "@nexia/shared/types/weeklyStructure";
 
@@ -42,10 +43,6 @@ interface Props {
     onToggle: (patternId: number) => void;
     onRemoveDay?: () => void;
     className?: string;
-}
-
-function patternDisplayName(pattern: MovementPattern): string {
-    return pattern.name_es?.trim() || pattern.name_en;
 }
 
 export const DayCell: React.FC<Props> = ({
@@ -103,7 +100,7 @@ export const DayCell: React.FC<Props> = ({
                             return (
                                 <PatternBadge
                                     key={assignment.movement_pattern_id}
-                                    name={patternDisplayName(pattern)}
+                                    name={movementPatternName(pattern)}
                                     uiBucket={pattern.ui_bucket}
                                     selected
                                     size="sm"

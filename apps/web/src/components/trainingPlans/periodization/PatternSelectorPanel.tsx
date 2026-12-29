@@ -10,6 +10,7 @@ import {
     planningPatternOptions,
     uiBucketLabel,
 } from "@nexia/shared";
+import { movementPatternName } from "@nexia/shared/exercises/movementPatternDisplay";
 import type { MovementPattern } from "@nexia/shared/types/exercise";
 
 import { LoadingSpinner } from "@/components/ui/feedback";
@@ -24,10 +25,6 @@ interface Props {
     selectedPatternIds: readonly number[];
     onToggle: (patternId: number) => void;
     className?: string;
-}
-
-function patternDisplayName(pattern: MovementPattern): string {
-    return pattern.name_es?.trim() || pattern.name_en;
 }
 
 export const PatternSelectorPanel: React.FC<Props> = ({
@@ -52,7 +49,7 @@ export const PatternSelectorPanel: React.FC<Props> = ({
         }
         for (const patterns of byBucket.values()) {
             patterns.sort((a, b) =>
-                patternDisplayName(a).localeCompare(patternDisplayName(b), "es"),
+                movementPatternName(a).localeCompare(movementPatternName(b), "es"),
             );
         }
         const ordered: { bucket: string; label: string; patterns: MovementPattern[] }[] =
@@ -115,7 +112,7 @@ export const PatternSelectorPanel: React.FC<Props> = ({
                         {patterns.map((pattern) => (
                             <PatternBadge
                                 key={pattern.id}
-                                name={patternDisplayName(pattern)}
+                                name={movementPatternName(pattern)}
                                 uiBucket={pattern.ui_bucket}
                                 selected={selectedSet.has(pattern.id)}
                                 onClick={() => onToggle(pattern.id)}

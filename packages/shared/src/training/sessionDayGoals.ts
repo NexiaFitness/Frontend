@@ -11,6 +11,7 @@
  * @since 10.4.0
  */
 
+import { movementPatternName } from "../exercises/movementPatternDisplay";
 import type { MissingDayPatternOut, TodayCovered } from "../types/sessionLoad";
 import type { SessionDayMovementPattern } from "../types/sessionRecommendations";
 import { formatWeekAboveUsual, formatWeekShortfall } from "./weekPhrases";
@@ -106,7 +107,7 @@ export function buildSessionDayGoals({
     const missingIds = new Set(missingDayPatterns?.map((item) => item.movement_pattern_id));
     const patterns = dayPatterns.map((pattern) => ({
         id: pattern.id,
-        name: pattern.sub_pattern ? `${pattern.name_es} — ${pattern.sub_pattern}` : pattern.name_es,
+        name: movementPatternName(pattern),
         isCovered: missingDayPatterns != null && !missingIds.has(pattern.id),
     }));
 

@@ -6,6 +6,7 @@
 import React from "react";
 import { Zap } from "lucide-react";
 import { useGetSessionRecommendationsQuery } from "@nexia/shared/api/trainingSessionsApi";
+import { movementPatternName } from "@nexia/shared/exercises/movementPatternDisplay";
 import type { SessionRecommendationsResponse } from "@nexia/shared/types/sessionRecommendations";
 import { PatternBadge } from "@/components/trainingPlans/periodization/PatternBadge";
 import {
@@ -86,11 +87,7 @@ export const SessionMovementPatternsCard: React.FC<SessionMovementPatternsCardPr
                         patterns.map((p) => (
                             <PatternBadge
                                 key={p.id}
-                                name={
-                                    p.sub_pattern
-                                        ? `${p.name_es} — ${p.sub_pattern}`
-                                        : p.name_es
-                                }
+                                name={movementPatternName(p)}
                                 uiBucket={p.ui_bucket}
                             />
                         ))

@@ -7,6 +7,7 @@
 
 import React, { useMemo } from "react";
 import { Activity, Dumbbell, Move } from "lucide-react";
+import { movementPatternName } from "@nexia/shared/exercises/movementPatternDisplay";
 import type { Exercise } from "@nexia/shared/hooks/exercises";
 import {
     EXERCISE_DETAIL_EMPTY_VALUE,
@@ -89,7 +90,7 @@ export const ExerciseDetailTrainerEssentials: React.FC<ExerciseDetailTrainerEsse
             return exercisePatternLabels(exercise).map((name) => ({ name, role: null as string | null }));
         }
         return patterns.map((p) => ({
-            name: (p.name_es?.trim() || p.name_en || "").trim(),
+            name: movementPatternName(p),
             role: formatPatternRole(p.role),
         }));
     }, [exercise]);

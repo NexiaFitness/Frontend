@@ -27,6 +27,7 @@ import {
     useGetSessionRecommendationsQuery,
     useGetSessionCoherenceQuery,
 } from "@nexia/shared/api/trainingSessionsApi";
+import { movementPatternName } from "@nexia/shared/exercises/movementPatternDisplay";
 import { useClientFatigue } from "@nexia/shared/hooks/clients/useClientFatigue";
 import { useOptionalWellbeingCheckIn } from "@/hooks/trainer/useOptionalWellbeingCheckIn";
 import { wellbeingCheckInTrainerStatusCopy } from "@nexia/shared/utils/athlete/wellbeingCheckInLabels";
@@ -428,7 +429,7 @@ export const SessionContextStrip: React.FC<SessionContextStripProps> = ({
                         {movementPatterns.map((p) => (
                             <PatternBadge
                                 key={p.id}
-                                name={p.name_es}
+                                name={movementPatternName(p)}
                                 uiBucket={p.ui_bucket}
                                 bucketTintedIdle
                             />

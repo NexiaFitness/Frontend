@@ -15,6 +15,7 @@ import {
     VOLUME_DAY_MISSING_LABEL,
     VOLUME_DAY_SUPPORT_LABEL,
 } from "@nexia/shared";
+import { movementPatternName } from "@nexia/shared/exercises/movementPatternDisplay";
 import { orderDayMuscles } from "@nexia/shared/training/sessionDayGoals";
 import { formatWeekAboveUsual, formatWeekShortfall } from "@nexia/shared/training/weekPhrases";
 import { PatternBadge } from "@/components/trainingPlans/periodization/PatternBadge";
@@ -88,7 +89,7 @@ export const ConstructorDayBody: React.FC<{
                     {missingPatterns.map((pattern) => (
                         <PatternBadge
                             key={pattern.movement_pattern_id}
-                            name={pattern.name_es}
+                            name={movementPatternName(pattern)}
                             uiBucket={pattern.ui_bucket}
                             size="sm"
                         />
