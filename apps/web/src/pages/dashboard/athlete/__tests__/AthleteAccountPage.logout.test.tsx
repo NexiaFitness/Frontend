@@ -20,6 +20,13 @@ describe("AthleteAccountPage logout", () => {
         setAuthenticatedUser(validAthleteUser);
     });
 
+    it("no muestra Créditos", async () => {
+        render(<AthleteAccountPage />);
+
+        expect(await screen.findByRole("button", { name: /Editar perfil/ })).toBeInTheDocument();
+        expect(screen.queryByText(/Créditos/)).not.toBeInTheDocument();
+    });
+
     it("pide confirmación y Cancelar deja la sesión abierta", async () => {
         const user = userEvent.setup();
         render(<AthleteAccountPage />);

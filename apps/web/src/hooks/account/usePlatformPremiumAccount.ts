@@ -88,8 +88,6 @@ export function usePlatformPremiumAccount() {
     return {
         user,
         email: user?.email ?? "",
-        firstName,
-        lastName,
         fullName,
         initials,
         metaLine,

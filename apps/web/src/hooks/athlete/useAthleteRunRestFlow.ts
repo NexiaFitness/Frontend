@@ -8,6 +8,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { setAthleteRunRestHold } from "@/hooks/athlete/athleteRunRestHold";
 import {
+    draftResumeMatchesStep,
+    useAthleteRunDraftResume,
+} from "@/hooks/athlete/athleteRunDraftResume";
+import {
     remainingSecondsUntil,
     useAthleteWallClockTick,
 } from "@/hooks/athlete/athleteWallClock";
@@ -60,6 +64,7 @@ export function useAthleteRunRestFlow({
     const [remainingSeconds, setRemainingSeconds] = useState(0);
     const [confirmLoading, setConfirmLoading] = useState(false);
     const restDeadlineMsRef = useRef<number | null>(null);
+    const draftResume = useAthleteRunDraftResume();
 
     const onRestCompleteRef = useRef(onRestComplete);
     onRestCompleteRef.current = onRestComplete;
@@ -68,11 +73,21 @@ export function useAthleteRunRestFlow({
         restAfterSeconds != null && restAfterSeconds > 0;
 
     useEffect(() => {
+        if (
+            draftResumeMatchesStep(draftResume, stepKey) &&
+            draftResume.loggingRest
+        ) {
+            setPhase("logging_rest");
+            setRemainingSeconds(0);
+            setConfirmLoading(false);
+            restDeadlineMsRef.current = null;
+            return;
+        }
         setPhase("doing");
         setRemainingSeconds(0);
         setConfirmLoading(false);
         restDeadlineMsRef.current = null;
-    }, [stepKey]);
+    }, [stepKey, draftResume]);
 
     useEffect(() => {
         setAthleteRunRestHold(phase === "logging_rest" || phase === "rest_overlay");

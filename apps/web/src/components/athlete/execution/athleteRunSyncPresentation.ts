@@ -62,6 +62,11 @@ export const ATHLETE_RUN_SYNC_WINDOW_TITLE = "El plazo de registro ha cerrado";
 export const ATHLETE_RUN_SYNC_WINDOW_BODY =
     "Lo que estaba solo en el móvil se descartó. Esas series, tiempos o notas no están en el servidor.";
 
+export const ATHLETE_RUN_LOGGER_DRAFT_TITLE = "Sin guardar todavía";
+
+export const ATHLETE_RUN_LOGGER_DRAFT_BODY =
+    "Lo que escribiste sigue aquí. Confírmalo en este paso para registrarlo. Hasta entonces no cuenta como hecho.";
+
 export const ATHLETE_RUN_SYNC_ALERT_STACK = "relative z-50 mb-4 space-y-2";
 
 export const ATHLETE_RUN_SYNC_ACTIONS = "flex flex-col gap-2";

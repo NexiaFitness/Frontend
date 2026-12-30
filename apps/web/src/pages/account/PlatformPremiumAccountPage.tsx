@@ -7,9 +7,7 @@
  */
 
 import React from "react";
-import { useNavigate } from "react-router-dom";
-import { KeyRound, LogOut, ScrollText, UserRound } from "lucide-react";
-import { CREDITS_COPY, CREDITS_PATH } from "@/pages/creditsPresentation";
+import { KeyRound, LogOut, UserRound } from "lucide-react";
 import { AthleteProfileEditForm } from "@/components/athlete/account/AthleteProfileEditForm";
 import { AthleteSettingsRow } from "@/components/athlete/account/AthleteSettingsRow";
 import { AthleteSettingsSection } from "@/components/athlete/account/AthleteSettingsSection";
@@ -37,11 +35,6 @@ import {
     PLATFORM_ACCOUNT_DELETE_LINK,
     PLATFORM_ACCOUNT_DELETE_WRAP,
     PLATFORM_ACCOUNT_EMAIL,
-    PLATFORM_ACCOUNT_EYEBROW,
-    PLATFORM_ACCOUNT_FIELD_LABEL,
-    PLATFORM_ACCOUNT_FIELD_SPAN,
-    PLATFORM_ACCOUNT_FIELD_VALUE,
-    PLATFORM_ACCOUNT_FIELDS,
     PLATFORM_ACCOUNT_GLOW,
     PLATFORM_ACCOUNT_GRID,
     PLATFORM_ACCOUNT_HEADING,
@@ -63,12 +56,9 @@ import {
 } from "./platformAccountPresentation";
 
 export const PlatformPremiumAccountPage: React.FC = () => {
-    const navigate = useNavigate();
     const {
         user,
         email,
-        firstName,
-        lastName,
         fullName,
         initials,
         metaLine,
@@ -124,9 +114,6 @@ export const PlatformPremiumAccountPage: React.FC = () => {
                                         <span className={PLATFORM_ACCOUNT_AVATAR_TEXT}>{initials}</span>
                                     </div>
                                     <div className={PLATFORM_ACCOUNT_HERO_BODY}>
-                                        <p className={PLATFORM_ACCOUNT_EYEBROW}>
-                                            {PLATFORM_ACCOUNT_COPY.identityEyebrow}
-                                        </p>
                                         <p className={PLATFORM_ACCOUNT_NAME}>{fullName}</p>
                                         <p className={PLATFORM_ACCOUNT_EMAIL}>{email}</p>
                                         {metaLine ? (
@@ -134,27 +121,6 @@ export const PlatformPremiumAccountPage: React.FC = () => {
                                         ) : null}
                                     </div>
                                 </div>
-
-                                <dl className={PLATFORM_ACCOUNT_FIELDS}>
-                                    <div>
-                                        <dt className={PLATFORM_ACCOUNT_FIELD_LABEL}>
-                                            {PLATFORM_ACCOUNT_COPY.fieldFirstName}
-                                        </dt>
-                                        <dd className={PLATFORM_ACCOUNT_FIELD_VALUE}>{firstName}</dd>
-                                    </div>
-                                    <div>
-                                        <dt className={PLATFORM_ACCOUNT_FIELD_LABEL}>
-                                            {PLATFORM_ACCOUNT_COPY.fieldLastName}
-                                        </dt>
-                                        <dd className={PLATFORM_ACCOUNT_FIELD_VALUE}>{lastName}</dd>
-                                    </div>
-                                    <div className={PLATFORM_ACCOUNT_FIELD_SPAN}>
-                                        <dt className={PLATFORM_ACCOUNT_FIELD_LABEL}>
-                                            {PLATFORM_ACCOUNT_COPY.fieldEmail}
-                                        </dt>
-                                        <dd className={PLATFORM_ACCOUNT_FIELD_VALUE}>{email}</dd>
-                                    </div>
-                                </dl>
                             </article>
                         </div>
 
@@ -171,16 +137,6 @@ export const PlatformPremiumAccountPage: React.FC = () => {
                                     label={PLATFORM_ACCOUNT_COPY.changePassword}
                                     hint={PLATFORM_ACCOUNT_COPY.changePasswordHint}
                                     onClick={openPasswordSheet}
-                                    isLast
-                                />
-                            </AthleteSettingsSection>
-
-                            <AthleteSettingsSection title={PLATFORM_ACCOUNT_COPY.infoSection}>
-                                <AthleteSettingsRow
-                                    icon={ScrollText}
-                                    label={CREDITS_COPY.settingsLabel}
-                                    hint={CREDITS_COPY.settingsHint}
-                                    onClick={() => navigate(CREDITS_PATH)}
                                     isLast
                                 />
                             </AthleteSettingsSection>

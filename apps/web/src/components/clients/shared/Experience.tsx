@@ -9,6 +9,8 @@
  * @author Frontend
  * @since v2.4.0
  * @updated v2.4.1 - Props renombradas (data→formData, onChange→updateField)
+ * @updated v2.4.2 - Labels con FormField premium
+ * @updated v2.4.3 - Duración de sesión en columna bajo sm para que el copy no se parta
  */
 
 import React from "react";
@@ -21,7 +23,10 @@ import {
     type TrainingDayValue,
 } from "@nexia/shared";
 import { SegmentButton } from "@/components/ui/buttons";
-import { labelClass, errorClass } from "./formFieldStyles";
+import { FormField } from "@/components/ui/forms";
+import { errorClass } from "./formFieldStyles";
+
+const FORM_VARIANT = "premium" as const;
 
 export const Experience: React.FC<ExperienceStepProps> = ({
     formData,
@@ -31,9 +36,8 @@ export const Experience: React.FC<ExperienceStepProps> = ({
     return (
         <div className="space-y-8">
             {/* Nivel de experiencia con botones segmentados */}
-            <div>
-                <label className={labelClass}>Nivel de Experiencia <span className="text-destructive">*</span></label>
-                <div className="flex gap-2 mt-2">
+            <FormField label="Nivel de Experiencia" required variant={FORM_VARIANT}>
+                <div className="flex gap-2">
                     <SegmentButton
                         selected={formData.experiencia === EXPERIENCE_ENUM.BAJA}
                         onClick={() => updateField("experiencia", EXPERIENCE_ENUM.BAJA)}
@@ -57,12 +61,11 @@ export const Experience: React.FC<ExperienceStepProps> = ({
                     </SegmentButton>
                 </div>
                 {errors.experiencia && <p className={errorClass}>{errors.experiencia}</p>}
-            </div>
+            </FormField>
 
             {/* Duración de sesión con botones segmentados */}
-            <div>
-                <label className={labelClass}>Duración de Sesiones <span className="text-destructive">*</span></label>
-                <div className="flex gap-2 mt-2">
+            <FormField label="Duración de Sesiones" required variant={FORM_VARIANT}>
+                <div className="flex flex-col gap-2 sm:flex-row">
                     <SegmentButton
                         selected={formData.session_duration === SESSION_DURATION_ENUM.SHORT_LT_1H}
                         onClick={() => updateField("session_duration", SESSION_DURATION_ENUM.SHORT_LT_1H)}
@@ -86,12 +89,11 @@ export const Experience: React.FC<ExperienceStepProps> = ({
                     </SegmentButton>
                 </div>
                 {errors.session_duration && <p className={errorClass}>{errors.session_duration}</p>}
-            </div>
+            </FormField>
 
             {/* Días de entrenamiento (L-D) — alineado con backend training_days */}
-            <div>
-                <label className={labelClass}>Días de entrenamiento <span className="text-destructive">*</span></label>
-                <div className="flex flex-wrap gap-2 mt-2">
+            <FormField label="Días de entrenamiento" required variant={FORM_VARIANT}>
+                <div className="flex flex-wrap gap-2">
                     {TRAINING_DAY_VALUES.map((day) => {
                         const current = formData.training_days ?? [];
                         const isSelected = current.includes(day);
@@ -118,7 +120,7 @@ export const Experience: React.FC<ExperienceStepProps> = ({
                     })}
                 </div>
                 {errors.training_days && <p className={errorClass}>{errors.training_days}</p>}
-            </div>
+            </FormField>
         </div>
     );
 };

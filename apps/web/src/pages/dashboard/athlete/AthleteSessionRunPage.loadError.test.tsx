@@ -72,6 +72,24 @@ vi.mock("@/hooks/athlete/useAthleteRunExerciseNotes", () => ({
     }),
 }));
 
+vi.mock("@/hooks/athlete/useAthleteRunLoggerDraft", () => ({
+    useAthleteRunLoggerDraft: (options: Record<string, unknown>) => ({
+        unsavedVisible: false,
+        setWeight: options.setWeight,
+        setReps: options.setReps,
+        setRpe: options.setRpe,
+        updateSlotLog: options.updateSlotLog,
+        setRoundRpe: options.setRoundRpe,
+        setAmrapRounds: options.setAmrapRounds,
+        updateAmrapPartialReps: options.updateAmrapPartialReps,
+        convertAmrapPartialToFullRound: options.convertAmrapPartialToFullRound,
+        setEmomAsPlanned: options.setEmomAsPlanned,
+        setEmomAthleteNote: options.setEmomAthleteNote,
+        onForTimeTotalSecondsChange: options.onForTimeTotalSecondsChange,
+        setDraftForSlot: options.setDraftForSlot,
+    }),
+}));
+
 vi.mock("@/hooks/athlete/useAthleteSessionRun", () => ({
     useAthleteSessionRun: () => ({
         isOnline: true,
@@ -86,6 +104,7 @@ vi.mock("@/hooks/athlete/useAthleteSessionRun", () => ({
         retryLoad,
         runProgress: null,
         flatExercises: [],
+        restFlow: { phase: "doing" },
     }),
 }));
 

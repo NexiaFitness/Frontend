@@ -65,6 +65,18 @@ describe("LogoutButton", () => {
             
             expect(screen.getByRole("button", { name: "Custom Logout" })).toBeInTheDocument()
         })
+
+        it("no fuerza ancho completo: el caller decide el ancho", () => {
+            render(<LogoutButton>Salir</LogoutButton>)
+
+            expect(screen.getByRole("button", { name: "Salir" }).className).not.toMatch(/\bw-full\b/)
+        })
+
+        it("respeta w-full cuando el caller lo pide", () => {
+            render(<LogoutButton className="w-full">Cerrar sesión</LogoutButton>)
+
+            expect(screen.getByRole("button", { name: "Cerrar sesión" }).className).toMatch(/\bw-full\b/)
+        })
     })
 
     describe("Modal Flow", () => {

@@ -2,7 +2,7 @@
  * publicRoutes.tsx — Rutas del layout público.
  *
  * Extraídas de App.tsx (H5, agent.md §7.1): ese archivo ya pasaba de 600 líneas
- * y no puede crecer. Créditos no va aquí; elige el shell según haya sesión.
+ * y no puede crecer.
  */
 
 import React from "react";

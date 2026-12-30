@@ -3,10 +3,14 @@
  *
  * El texto de «Ver técnica» (H8-A) vive en otra base (athleteTechniqueDb) para no subir
  * la versión de esta: la cola de series no depende de él.
+ * v4 añade loggerDrafts. El upgrade solo crea almacenes que falten: no borra la cola.
+ * Pasa de 400 líneas: la cola, la copia de sesión y el borrador local comparten esta base.
  */
 
+import { athleteLoggerDraftId } from "./athleteLoggerDraft";
 import { clearSessionTechnique } from "./athleteTechniqueDb";
 import type {
+    AthleteLoggerDraft,
     AthleteSessionSnapshot,
     PendingAthleteExerciseNoteLog,
     PendingExecutionLog,
@@ -16,7 +20,7 @@ import type {
 } from "./athleteSessionTypes";
 
 const DB_NAME = "nexia-athlete-offline";
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 const STORE_SNAPSHOTS = "sessionSnapshots";
 const STORE_PENDING_LOGS = "pendingLogs";
@@ -24,6 +28,7 @@ const STORE_PENDING_EXECUTIONS = "pendingExecutions";
 const STORE_PENDING_TIMED = "pendingTimedResults";
 const STORE_PENDING_EXERCISE_NOTES = "pendingExerciseNotes";
 const STORE_PENDING_COMPLETES = "pendingCompletes";
+const STORE_LOGGER_DRAFTS = "loggerDrafts";
 
 export function isIndexedDbAvailable(): boolean {
     return typeof indexedDB !== "undefined";
@@ -70,6 +75,12 @@ function openDb(): Promise<IDBDatabase> {
                 store.createIndex("sessionSlot", ["sessionId", "blockExerciseId"], {
                     unique: false,
                 });
+            }
+            if (!db.objectStoreNames.contains(STORE_LOGGER_DRAFTS)) {
+                const store = db.createObjectStore(STORE_LOGGER_DRAFTS, { keyPath: "id" });
+                store.createIndex("sessionId", "sessionId", { unique: false });
+                store.createIndex("userId", "userId", { unique: false });
+                store.createIndex("userSession", ["userId", "sessionId"], { unique: false });
             }
         };
     });
@@ -241,6 +252,7 @@ export async function clearSessionOfflineData(sessionId: number): Promise<void> 
             STORE_PENDING_TIMED,
             STORE_PENDING_EXERCISE_NOTES,
             STORE_PENDING_COMPLETES,
+            STORE_LOGGER_DRAFTS,
         ],
         "readwrite"
     );
@@ -252,6 +264,7 @@ export async function clearSessionOfflineData(sessionId: number): Promise<void> 
         STORE_PENDING_EXECUTIONS,
         STORE_PENDING_TIMED,
         STORE_PENDING_EXERCISE_NOTES,
+        STORE_LOGGER_DRAFTS,
     ]) {
         const logStore = tx.objectStore(storeName);
         const index = logStore.index("sessionId");
@@ -326,4 +339,93 @@ export async function countPendingForSession(sessionId: number): Promise<number>
     const completes = await getPendingCompletes();
     const hasComplete = completes.some((c) => c.sessionId === sessionId);
     return logs.length + executions.length + timed.length + notes.length + (hasComplete ? 1 : 0);
+}
+
+async function withDraftStore<T>(
+    mode: IDBTransactionMode,
+    run: (store: IDBObjectStore) => Promise<T>
+): Promise<T | null> {
+    try {
+        const db = await openDb();
+        try {
+            const tx = db.transaction(STORE_LOGGER_DRAFTS, mode);
+            return await run(tx.objectStore(STORE_LOGGER_DRAFTS));
+        } finally {
+            db.close();
+        }
+    } catch {
+        return null;
+    }
+}
+
+/** Guarda el borrador. false si IndexedDB no está o falla; nunca lanza. */
+export async function saveAthleteLoggerDraft(draft: AthleteLoggerDraft): Promise<boolean> {
+    const saved = await withDraftStore("readwrite", async (store) => {
+        await requestToPromise(store.put(draft));
+        return true;
+    });
+    return saved === true;
+}
+
+/** Borrador de este usuario, sesión y paso. null si no hay, es de otro usuario o falló. */
+export async function getAthleteLoggerDraft(
+    userId: number,
+    sessionId: number,
+    stepKey: string
+): Promise<AthleteLoggerDraft | null> {
+    const found = await withDraftStore("readonly", async (store) => {
+        const result = await requestToPromise(
+            store.get(athleteLoggerDraftId(userId, sessionId, stepKey))
+        );
+        return (result as AthleteLoggerDraft | undefined) ?? null;
+    });
+    if (!found || found.userId !== userId) return null;
+    return found;
+}
+
+export async function removeAthleteLoggerDraft(
+    userId: number,
+    sessionId: number,
+    stepKey: string
+): Promise<boolean> {
+    const removed = await withDraftStore("readwrite", async (store) => {
+        await requestToPromise(
+            store.delete(athleteLoggerDraftId(userId, sessionId, stepKey))
+        );
+        return true;
+    });
+    return removed === true;
+}
+
+/** Borra los borradores de un usuario. El logout a propósito lo llama; la sesión caducada no. */
+export async function clearAthleteLoggerDraftsForUser(userId: number): Promise<boolean> {
+    try {
+        const db = await openDb();
+        try {
+            const tx = db.transaction(STORE_LOGGER_DRAFTS, "readwrite");
+            const index = tx.objectStore(STORE_LOGGER_DRAFTS).index("userId");
+            await new Promise<void>((resolve, reject) => {
+                const req = index.openCursor(IDBKeyRange.only(userId));
+                req.onsuccess = () => {
+                    const cursor = req.result;
+                    if (cursor) {
+                        cursor.delete();
+                        cursor.continue();
+                    } else {
+                        resolve();
+                    }
+                };
+                req.onerror = () => reject(req.error ?? new Error("IDB cursor failed"));
+            });
+            await new Promise<void>((resolve, reject) => {
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error ?? new Error("IDB clear failed"));
+            });
+            return true;
+        } finally {
+            db.close();
+        }
+    } catch {
+        return false;
+    }
 }

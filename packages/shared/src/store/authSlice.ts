@@ -14,6 +14,7 @@ import type { OrgRole } from "@nexia/shared/types/organization";
 import { AUTH_CONFIG } from "@nexia/shared/config/constants";
 import { storage } from '@nexia/shared/storage/IStorage';
 import { authApi } from '@nexia/shared/api/authApi';
+import { clearAthleteLoggerDraftsForUser } from "../offline/athleteSessionDb";
 import {
     readAccessTokenOrgClaims,
     SESSION_ORG_SYNCED,
@@ -132,6 +133,20 @@ export const logout = createAsyncThunk(
             }
         }
         
+        // Logout a propósito: el borrador de este usuario no debe quedar para otra persona.
+        // La sesión caducada (sessionExpired) no pasa por aquí y conserva el borrador.
+        try {
+            const userRaw = await storage.getItem(AUTH_CONFIG.USER_KEY);
+            if (userRaw) {
+                const parsed = JSON.parse(userRaw) as { id?: unknown };
+                if (typeof parsed.id === "number") {
+                    await clearAthleteLoggerDraftsForUser(parsed.id);
+                }
+            }
+        } catch {
+            // El logout sigue: el borrador queda ligado al usuario y otro login no lo ve.
+        }
+
         // Limpieza async de storage (siempre ejecutar, incluso si falla el backend)
         // Esto es lo más importante - garantizar que las credenciales se eliminen localmente
         try {
@@ -224,12 +239,14 @@ export const authSlice: Slice<AuthState> = createSlice({
             state.isLoading = action.payload;
         },
 
-        // Acción para establecer usuario actual (ej. al iniciar app con token existente)
+        // Acción para establecer usuario actual (perfil guardado o hidratación).
+        // Persiste USER_KEY: si no, un reload recupera el nombre anterior.
         setCurrentUser: (state: AuthState, action: PayloadAction<User>) => {
             state.user = action.payload;
             state.isAuthenticated = true;
             state.isLoading = false;
             state.error = null;
+            storage.setItem(AUTH_CONFIG.USER_KEY, JSON.stringify(action.payload));
         },
 
         /** Access/refresh inválidos tras fallo de POST /auth/refresh — limpia sesión local. */

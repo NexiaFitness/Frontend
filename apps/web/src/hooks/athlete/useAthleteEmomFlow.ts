@@ -10,6 +10,11 @@ import {
     elapsedSecondsSince,
     useAthleteWallClockTick,
 } from "@/hooks/athlete/athleteWallClock";
+import {
+    draftResumeMatchesStep,
+    setAthleteRunLiveEmomClose,
+    useAthleteRunDraftResume,
+} from "@/hooks/athlete/athleteRunDraftResume";
 
 function emomFlowHaptic(ms: number) {
     if (typeof navigator === "undefined") return;
@@ -44,15 +49,28 @@ export function useAthleteEmomFlow(
     const [finishedEarly, setFinishedEarly] = useState(false);
     const intervalStartedAtRef = useRef<number | null>(null);
     const handledExpiryKeyRef = useRef<string | null>(null);
+    const draftResume = useAthleteRunDraftResume();
 
     useEffect(() => {
+        if (
+            draftResumeMatchesStep(draftResume, stepKey) &&
+            draftResume.timedClose
+        ) {
+            setIntervalIndex(draftResume.emomIntervalIndex);
+            setElapsedSeconds(0);
+            setAllIntervalsComplete(true);
+            setFinishedEarly(draftResume.emomFinishedEarly);
+            intervalStartedAtRef.current = null;
+            handledExpiryKeyRef.current = null;
+            return;
+        }
         setIntervalIndex(0);
         setElapsedSeconds(0);
         setAllIntervalsComplete(false);
         setFinishedEarly(false);
         intervalStartedAtRef.current = null;
         handledExpiryKeyRef.current = null;
-    }, [stepKey]);
+    }, [stepKey, draftResume]);
 
     const finishEarly = useCallback(() => {
         if (allIntervalsComplete || intervals.length === 0) return;
@@ -124,6 +142,10 @@ export function useAthleteEmomFlow(
             ? Math.min(intervalIndex, intervals.length)
             : intervals.length
         : intervalIndex;
+
+    useEffect(() => {
+        setAthleteRunLiveEmomClose({ finishedEarly, intervalIndex });
+    }, [finishedEarly, intervalIndex]);
 
     return {
         currentInterval,

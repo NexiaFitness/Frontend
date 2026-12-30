@@ -4,8 +4,7 @@
  * Contexto: copiado de los esquemas del backend `app/schemas/exercise_content.py`.
  * El entrenador y el admin lo leen en GET /exercises/{exercise_id}/content (H5); el
  * atleta, por sesión, en GET /athlete/sessions/{id}/exercise-content (H8-A, SPEC_H8 §7).
- * Notas de mantenimiento: sin atribución por ejercicio desde H8-A (decisión de Nelson,
- * 2026-11-06): la atribución a RepDB vive solo en /creditos.
+ * Notas de mantenimiento: sin atribución por ejercicio.
  *
  * @author Frontend Team
  * @since v5.0.0

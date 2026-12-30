@@ -20,6 +20,18 @@
 - El nombre propuesto de una sesión y los objetivos del día usan `movementPatternName`.
 - El aviso de adherencia de la fila del cliente dice 28 días, como la regla del servidor.
 
+## 14.0.21 — 2026-12-29
+
+### Added
+
+- El guiado guarda en el aparato lo que el atleta escribió y aún no guardó. El borrador va ligado al usuario, no cuenta como serie hecha y un fallo de IndexedDB no corta el entrenamiento. Subir la base a v4 no borra la cola de series pendientes.
+
+## 14.0.20 — 2026-12-30
+
+### Fixed
+
+- Al guardar el perfil, el usuario actualizado queda en el aparato. Un reload ya no recupera el nombre anterior.
+
 ## 14.0.19 — 2026-12-29
 
 ### Fixed

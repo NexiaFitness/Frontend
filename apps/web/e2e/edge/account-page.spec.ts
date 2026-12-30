@@ -2,7 +2,7 @@
  * E2E Edge: Account page
  *
  * Flujo: Login → Sidebar "Mi cuenta" → página Account con secciones visibles.
- * Assertions: heading "Mi cuenta", datos de perfil o Cambiar contraseña / Eliminar cuenta.
+ * Assertions: heading "Mi cuenta", Cambiar contraseña / Eliminar cuenta.
  * No ejecuta eliminación de cuenta (requiere cuenta dedicada según auditoría).
  *
  * Requisitos: usuario trainer o admin con sesión válida.
@@ -25,7 +25,7 @@ test.describe("Edge — Account page", () => {
 
     await expect(
       page
-        .getByText(/datos de perfil|cambiar contraseña|eliminar cuenta|cerrar sesión/i)
+        .getByText(/cambiar contraseña|eliminar cuenta|cerrar sesión/i)
         .first()
     ).toBeVisible({ timeout: 8_000 });
   });

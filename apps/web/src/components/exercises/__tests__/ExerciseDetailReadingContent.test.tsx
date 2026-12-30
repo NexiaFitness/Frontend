@@ -60,7 +60,6 @@ describe("ExerciseDetailReadingContent", () => {
         expect(screen.getByRole("heading", { name: "Ejecución" })).toBeInTheDocument();
         expect(screen.getByRole("heading", { name: "Consejos" })).toBeInTheDocument();
         expect(screen.queryByText("(en inglés)")).not.toBeInTheDocument();
-        // H8-A: la atribución a RepDB vive solo en /creditos.
         expect(screen.queryByRole("link")).not.toBeInTheDocument();
         expect(screen.queryByText(/RepDB/)).not.toBeInTheDocument();
     });
