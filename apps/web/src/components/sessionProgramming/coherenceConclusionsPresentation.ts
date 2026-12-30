@@ -15,7 +15,6 @@ import type {
     Evaluability,
 } from "@nexia/shared/types/coherenceReport";
 import type { SessionCoherence } from "@nexia/shared/types/trainingSessions";
-import { joinEs } from "@nexia/shared/utils/text/joinEs";
 import { cn } from "@/lib/utils";
 import { WARNING_NOTICE_SURFACE_CLASS } from "@/components/ui/feedback/alertPresentation";
 
@@ -50,7 +49,6 @@ export interface CoherenceConclusionsViewModel {
     heroStatus: CoherenceHeroStatus;
     heroLabel: string;
     heroDescription: string;
-    phaseContext: string | null;
     visibleConclusions: CoherenceConclusionViewModel[];
     hiddenConclusions: CoherenceConclusionViewModel[];
     hiddenCount: number;
@@ -480,17 +478,6 @@ export function isCoachFacingCriterion(criterion: CriterionResult): boolean {
     return true;
 }
 
-function buildPhaseContext(
-    report: CoherenceReport,
-    catalog?: ReadonlyArray<{ slug: string; name: string }>,
-): string | null {
-    const qualities = report.phase_intent.primary_qualities.filter(Boolean);
-    if (qualities.length < 2) return null;
-
-    const labels = qualities.map((slug) => resolveQualityLabel(slug, catalog) ?? slug);
-    return `Bloque con prioridad compartida: ${joinEs(labels)}.`;
-}
-
 /**
  * Solo criterios que el entrenador debe ver en review post-guardado.
  * Oculta PASS informativos y UNKNOWN sin incidencia (ruido L1 / sin señal).
@@ -614,7 +601,6 @@ export function buildCoherenceConclusionsViewModel(
         heroDescription: showAllClearMessage
             ? COHERENCE_CONCLUSIONS_COPY.allClearBody
             : HERO_DESCRIPTIONS[heroStatus],
-        phaseContext: buildPhaseContext(report, catalog),
         visibleConclusions,
         hiddenConclusions,
         hiddenCount: hiddenConclusions.length,

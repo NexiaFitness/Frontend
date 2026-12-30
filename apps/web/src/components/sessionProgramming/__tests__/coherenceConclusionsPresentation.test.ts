@@ -375,29 +375,6 @@ describe("buildCoherenceConclusionsViewModel", () => {
         expect(vm!.heroLabel).toBe("Datos limitados");
     });
 
-    it("genera contexto de co-primarias con catálogo", () => {
-        const vm = buildCoherenceConclusionsViewModel(makeReport([makeCriterion({})]), [
-            { slug: "fuerza_maxima", name: "Fuerza máxima" },
-            { slug: "resistencia_anaerobica", name: "Resistencia anaeróbica" },
-        ]);
-
-        expect(vm!.phaseContext).toContain("Fuerza máxima");
-        expect(vm!.phaseContext).toContain("Resistencia anaeróbica");
-        expect(vm!.phaseContext).toContain("prioridad compartida");
-    });
-
-    it("escribe «e Hipertrofia», no «y Hipertrofia»", () => {
-        const report = makeReport([makeCriterion({})]);
-        report.phase_intent.primary_qualities = ["fuerza_maxima", "hipertrofia"];
-
-        const vm = buildCoherenceConclusionsViewModel(report, [
-            { slug: "fuerza_maxima", name: "Fuerza máxima" },
-            { slug: "hipertrofia", name: "Hipertrofia" },
-        ]);
-
-        expect(vm!.phaseContext).toBe("Bloque con prioridad compartida: Fuerza máxima e Hipertrofia.");
-    });
-
     it("traduce esfuerzo documentado PASS sin proximidad al fallo", () => {
         const body = formatCoherenceConclusionBody(
             makeCriterion({
