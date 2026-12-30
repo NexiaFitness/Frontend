@@ -204,6 +204,8 @@ describe("ClientPlanningTab", () => {
             expect(
                 screen.queryByTestId("client-planning-planificar"),
             ).not.toBeInTheDocument();
+            // jsdom responde como un móvil: lo demás está en la hoja.
+            await userEvent.click(screen.getByRole("button", { name: "Más opciones" }));
             expect(screen.getByTestId("client-planning-convert-template")).toBeInTheDocument();
             expect(screen.getByRole("button", { name: /eliminar plan/i })).toBeInTheDocument();
         });
