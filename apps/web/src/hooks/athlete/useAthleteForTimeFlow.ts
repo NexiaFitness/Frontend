@@ -14,6 +14,10 @@ import {
     useAthleteWallClockTick,
     wallClockElapsedSeconds,
 } from "@/hooks/athlete/athleteWallClock";
+import {
+    draftResumeMatchesStep,
+    useAthleteRunDraftResume,
+} from "@/hooks/athlete/athleteRunDraftResume";
 
 function forTimeFlowHaptic(ms: number) {
     if (typeof navigator === "undefined") return;
@@ -42,15 +46,29 @@ export function useAthleteForTimeFlow(
     const segmentStartedAtRef = useRef<number | null>(null);
     const frozenElapsedRef = useRef<number | null>(null);
     const elapsedRef = useRef(0);
+    const draftResume = useAthleteRunDraftResume();
 
     useEffect(() => {
+        if (
+            draftResumeMatchesStep(draftResume, stepKey) &&
+            draftResume.timedClose
+        ) {
+            const frozen = Math.max(0, draftResume.forTimeElapsedSeconds ?? 0);
+            setElapsedSeconds(frozen);
+            setAllRoundsComplete(true);
+            accumulatedMsRef.current = frozen * 1000;
+            segmentStartedAtRef.current = null;
+            frozenElapsedRef.current = frozen;
+            elapsedRef.current = frozen;
+            return;
+        }
         setElapsedSeconds(0);
         setAllRoundsComplete(false);
         accumulatedMsRef.current = 0;
         segmentStartedAtRef.current = null;
         frozenElapsedRef.current = null;
         elapsedRef.current = 0;
-    }, [stepKey]);
+    }, [stepKey, draftResume]);
 
     useEffect(() => {
         elapsedRef.current = elapsedSeconds;

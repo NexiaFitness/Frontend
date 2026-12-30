@@ -1,5 +1,11 @@
 # Changelog — @nexia/shared
 
+## 14.0.21 — 2026-12-29
+
+### Added
+
+- El guiado guarda en el aparato lo que el atleta escribió y aún no guardó. El borrador va ligado al usuario, no cuenta como serie hecha y un fallo de IndexedDB no corta el entrenamiento. Subir la base a v4 no borra la cola de series pendientes.
+
 ## 14.0.20 — 2026-12-30
 
 ### Fixed

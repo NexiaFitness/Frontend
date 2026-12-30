@@ -4,6 +4,10 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import {
+    draftResumeMatchesStep,
+    useAthleteRunDraftResume,
+} from "@/hooks/athlete/athleteRunDraftResume";
 
 export type AthleteBlockWorkPhase = "ready" | "running";
 
@@ -25,10 +29,19 @@ export function useAthleteBlockWorkPhase(
     enabled: boolean
 ): UseAthleteBlockWorkPhaseResult {
     const [phase, setPhase] = useState<AthleteBlockWorkPhase>("ready");
+    const draftResume = useAthleteRunDraftResume();
 
     useEffect(() => {
+        if (
+            enabled &&
+            draftResumeMatchesStep(draftResume, stepKey) &&
+            draftResume.timedClose
+        ) {
+            setPhase("running");
+            return;
+        }
         setPhase("ready");
-    }, [stepKey, enabled]);
+    }, [stepKey, enabled, draftResume]);
 
     const start = useCallback(() => {
         if (!enabled) return;

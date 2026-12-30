@@ -121,6 +121,38 @@ describe("useAthleteRunRestFlow (B6 wall clock)", () => {
         expect(result.current.remainingSeconds).toBe(70);
     });
 
+    it("un borrador en logging_rest repone el logger sin reiniciar el descanso", async () => {
+        const { setAthleteRunDraftResume } = await import("./athleteRunDraftResume");
+        setAthleteRunDraftResume({
+            stepKey: "single-1",
+            loggingRest: true,
+            timedClose: false,
+            emomFinishedEarly: false,
+            emomIntervalIndex: 0,
+            forTimeElapsedSeconds: null,
+        });
+
+        const { result } = renderHook(() =>
+            useAthleteRunRestFlow({
+                restAfterSeconds: 90,
+                confirmLabel: "Serie completada",
+                stepKey: "single-1",
+                onConfirm: vi.fn(async () => true),
+                onRestComplete: vi.fn(),
+                requireStartBeforeLog: true,
+            })
+        );
+
+        await act(async () => {
+            await Promise.resolve();
+        });
+        expect(result.current.phase).toBe("logging_rest");
+        expect(result.current.showLogger).toBe(true);
+        act(() => {
+            setAthleteRunDraftResume(null);
+        });
+    });
+
     it("requireStartBeforeLog oculta logger en doing hasta Empezar descanso (D-REST-01)", () => {
         const { result } = renderHook(() =>
             useAthleteRunRestFlow({

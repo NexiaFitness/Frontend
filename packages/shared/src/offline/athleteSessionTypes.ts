@@ -136,6 +136,45 @@ export interface PendingSessionComplete {
     ts: number;
 }
 
+/** Campos de logger tocados; solo aparecen las claves que el atleta cambió. */
+export interface AthleteLoggerDraftSlotFields {
+    weight?: number | null;
+    reps?: number;
+    durationSeconds?: number;
+    effortValue?: number | null;
+}
+
+export interface AthleteLoggerDraftSingleFields {
+    weight?: number | null;
+    reps?: number;
+    rpe?: number | null;
+}
+
+/**
+ * Borrador local del guiado. No es un registro: no entra en la cola ni cuenta como hecho.
+ * La clave incluye userId para que otra persona en el mismo aparato no lo vea.
+ */
+export interface AthleteLoggerDraft {
+    id: string;
+    userId: number;
+    sessionId: number;
+    stepKey: string;
+    updatedAt: number;
+    loggingRest?: boolean;
+    timedClose?: boolean;
+    single?: AthleteLoggerDraftSingleFields;
+    slots?: Record<string, AthleteLoggerDraftSlotFields>;
+    roundRpe?: number | null;
+    amrapRounds?: number;
+    amrapPartialReps?: Record<string, number>;
+    emomAsPlanned?: boolean | null;
+    emomAthleteNote?: string;
+    emomFinishedEarly?: boolean;
+    emomIntervalIndex?: number;
+    forTimeTotalSeconds?: number;
+    notes?: Record<string, string>;
+}
+
 export interface AthleteSessionSyncAdapter {
     updateExercise: (
         blockExerciseId: number,

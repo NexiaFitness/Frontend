@@ -34,12 +34,15 @@ import {
     ATHLETE_RUN_SYNC_PENDING_TITLE,
     ATHLETE_RUN_SYNC_WINDOW_BODY,
     ATHLETE_RUN_SYNC_WINDOW_TITLE,
+    ATHLETE_RUN_LOGGER_DRAFT_BODY,
+    ATHLETE_RUN_LOGGER_DRAFT_TITLE,
 } from "./athleteRunSyncPresentation";
 
 export interface AthleteRunSyncAlertsProps {
     registrationWindowClosed: boolean;
     syncRejected: boolean;
     pendingToSend?: boolean;
+    unsavedDraft?: boolean;
     canSendWithoutEffort: boolean;
     rejectedWorkLabels?: readonly string[];
     onRetry: () => void;
@@ -51,6 +54,7 @@ export const AthleteRunSyncAlerts: React.FC<AthleteRunSyncAlertsProps> = ({
     registrationWindowClosed,
     syncRejected,
     pendingToSend = false,
+    unsavedDraft = false,
     canSendWithoutEffort,
     rejectedWorkLabels = [],
     onRetry,
@@ -69,6 +73,7 @@ export const AthleteRunSyncAlerts: React.FC<AthleteRunSyncAlertsProps> = ({
         !registrationWindowClosed &&
         !syncRejected &&
         !pendingToSend &&
+        !unsavedDraft &&
         !syncNotice.auth &&
         !syncNotice.forbidden &&
         !syncNotice.sessionClosed
@@ -122,6 +127,13 @@ export const AthleteRunSyncAlerts: React.FC<AthleteRunSyncAlertsProps> = ({
                     variant="warning"
                     title={ATHLETE_RUN_SYNC_PENDING_TITLE}
                     description={ATHLETE_RUN_SYNC_PENDING_BODY}
+                />
+            ) : null}
+            {unsavedDraft ? (
+                <Alert
+                    variant="warning"
+                    title={ATHLETE_RUN_LOGGER_DRAFT_TITLE}
+                    description={ATHLETE_RUN_LOGGER_DRAFT_BODY}
                 />
             ) : null}
             {syncRejected ? (

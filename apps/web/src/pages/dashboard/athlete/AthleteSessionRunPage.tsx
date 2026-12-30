@@ -10,9 +10,7 @@ import { AthleteExerciseInjuryAlert } from "@/components/athlete/AthleteExercise
 import { AthleteInjuryConsultSheet } from "@/components/athlete/AthleteInjuryConsultSheet";
 import { AthletePrBanner } from "@/components/athlete/AthletePrBanner";
 import { OfflineSessionBadge } from "@/components/athlete/OfflineSessionBadge";
-import { ExerciseStepView } from "@/components/athlete/execution/ExerciseStepView";
-import { GroupRoundStepView } from "@/components/athlete/execution/GroupRoundStepView";
-import { TimedBlockStepView } from "@/components/athlete/execution/TimedBlockStepView";
+import { AthleteRunActiveStep } from "@/components/athlete/execution/AthleteRunActiveStep";
 import { AthleteRunStepShell } from "@/components/athlete/execution/AthleteRunStepShell";
 import { resolveAthleteSessionRunGate } from "@/components/athlete/execution/AthleteSessionRunGate";
 import { AthleteExerciseTechniqueSheet } from "@/components/athlete/execution/AthleteExerciseTechniqueSheet";
@@ -26,6 +24,7 @@ import { useAthleteInjuries } from "@/hooks/athlete/useAthleteInjuries";
 import { useAthleteSessionInjuryAlerts } from "@/hooks/athlete/useAthleteSessionInjuryAlerts";
 import { useAthleteSessionRun } from "@/hooks/athlete/useAthleteSessionRun";
 import { useAthleteRunExerciseNotes } from "@/hooks/athlete/useAthleteRunExerciseNotes";
+import { useAthleteRunLoggerDraft } from "@/hooks/athlete/useAthleteRunLoggerDraft";
 import { useGetAthleteRunProgressQuery } from "@nexia/shared/api/athleteApi";
 import { useOnlineStatus } from "@nexia/shared/hooks/offline/useOnlineStatus";
 import { blockExerciseIdsForRunStep } from "@nexia/shared/utils/athlete/resolveRunStepBlockExerciseIds";
@@ -240,6 +239,14 @@ export const AthleteSessionRunPage: React.FC = () => {
         [currentRunStep, current]
     );
     const exerciseNoteDisabled = !exerciseNoteEditable;
+    const loggerDraft = useAthleteRunLoggerDraft({
+        sessionId, stepKey: currentRunStep?.stepKey ?? null, isTimedBlock, isCurrentStepSaved,
+        restPhase: restFlow.phase, weight, reps, rpe, slotLogs, roundRpe, amrapRounds,
+        amrapPartialReps, emomAsPlanned, emomAthleteNote, forTimeTotalSeconds, noteSlotIds,
+        getDraftForSlot, setWeight, setReps, setRpe, updateSlotLog, setRoundRpe, setAmrapRounds,
+        updateAmrapPartialReps, convertAmrapPartialToFullRound, setEmomAsPlanned, setEmomAthleteNote,
+        onForTimeTotalSecondsChange, setDraftForSlot,
+    });
 
     const runMenu = useAthleteRunSessionMenu({
         sessionId,
@@ -365,6 +372,7 @@ export const AthleteSessionRunPage: React.FC = () => {
                 registrationWindowClosed={registrationSyncBlocked}
                 syncRejected={syncRejected}
                 pendingToSend={!syncRejected && pendingCount > 0}
+                unsavedDraft={loggerDraft.unsavedVisible}
                 canSendWithoutEffort={canSendWithoutEffort}
                 rejectedWorkLabels={rejectedWorkLabels}
                 onRetry={() => void retrySync()}
@@ -421,114 +429,64 @@ export const AthleteSessionRunPage: React.FC = () => {
                 secondaryLoading={completing}
                 onSecondary={showFinishSession ? handleFinish : undefined}
             >
-                {isTimedBlock && groupContext ? (
-                    <TimedBlockStepView
-                        runStep={currentRunStep}
-                        step={step}
-                        totalSteps={runSteps.length}
-                        groupContext={groupContext}
-                        slotLogs={slotLogs}
-                        onSlotChange={updateSlotLog}
-                        roundRpe={roundRpe}
-                        onRoundRpeChange={setRoundRpe}
-                        amrapRounds={amrapRounds}
-                        onAmrapRoundsChange={setAmrapRounds}
-                        amrapPartialReps={amrapPartialReps}
-                        onAmrapPartialRepsChange={updateAmrapPartialReps}
-                        amrapValidationVisible={amrapValidationVisible}
-                        onAmrapValidationReset={resetAmrapValidation}
-                        onAmrapConvertPartialToFullRound={convertAmrapPartialToFullRound}
-                        emomAsPlanned={emomAsPlanned}
-                        onEmomAsPlannedChange={setEmomAsPlanned}
-                        emomAthleteNote={emomAthleteNote}
-                        onEmomAthleteNoteChange={setEmomAthleteNote}
-                        emomTemplateSlots={emomTemplateSlots}
-                        emomIntervalLabel={emomIntervalLabel}
-                        emomTechniqueSlots={emomTechniqueSlots}
-                        forTimeRoundLabel={forTimeRoundLabel}
-                        forTimeRoundTotal={forTimeRoundTotal}
-                        forTimeTotalSeconds={forTimeTotalSeconds}
-                        onForTimeTotalSecondsChange={onForTimeTotalSecondsChange}
-                        forTimeTechniqueSlots={forTimeTechniqueSlots}
-                        blockTimer={blockTimer}
-                        blockWorkIsReady={blockWorkIsReady}
-                        restPhase={restFlow.phase}
-                        showLogger={restFlow.showLogger}
-                        onViewTechnique={technique.open}
-                        injuryConflicts={mobileInjuryConflicts}
-                        sessionReadyToFinish={showFinishSession && !syncRejected}
-                        runReference={timedRunReference}
-                        isRunReferenceLoading={isTimedRunReferenceLoading}
-                        exerciseNoteSlotIds={noteSlotIds}
-                        getExerciseNote={getDraftForSlot}
-                        onExerciseNoteChange={setDraftForSlot}
-                        exerciseNoteDisabled={exerciseNoteDisabled}
-                        hideSessionProgressHeader
-                    />
-                ) : isGroupRound && groupContext ? (
-                    <GroupRoundStepView
-                        runStep={currentRunStep}
-                        step={step}
-                        totalSteps={runSteps.length}
-                        groupContext={groupContext}
-                        slotLogs={slotLogs}
-                        onSlotChange={updateSlotLog}
-                        restPhase={restFlow.phase}
-                        showLogger={restFlow.showLogger}
-                        onViewTechnique={technique.open}
-                        injuryConflicts={mobileInjuryConflicts}
-                        sessionReadyToFinish={showFinishSession && !syncRejected}
-                        slotReferences={slotReferences}
-                        isSlotReferencesLoading={isSlotReferencesLoading}
-                        exerciseNoteSlotIds={noteSlotIds}
-                        getExerciseNote={getDraftForSlot}
-                        onExerciseNoteChange={setDraftForSlot}
-                        exerciseNoteDisabled={exerciseNoteDisabled}
-                        hideSessionProgressHeader
-                    />
-                ) : current ? (
-                    <ExerciseStepView
-                        exercise={current}
-                        step={step}
-                        totalSteps={runSteps.length}
-                        weight={weight}
-                        reps={reps}
-                        rpe={rpe}
-                        onWeightChange={setWeight}
-                        onRepsChange={setReps}
-                        onRpeChange={setRpe}
-                        inputMode={current.inputMode}
-                        plannedWeight={current.plannedWeight}
-                        referenceWeightKg={runReference?.reference?.weight_kg ?? null}
-                        restPhase={restFlow.phase}
-                        injuryConflict={
-                            !isDesktop && desktopInjuryConflict
-                                ? {
-                                      alert: desktopInjuryConflict.alert,
-                                      onConsultTrainer: handleConsultTrainer,
-                                  }
-                                : undefined
-                        }
-                        runReference={runReference}
-                        isRunReferenceLoading={isRunReferenceLoading}
-                        groupContext={groupContext}
-                        showLogger={restFlow.showLogger}
-                        onViewTechnique={technique.open}
-                        sessionReadyToFinish={showFinishSession && !syncRejected}
-                        exerciseNote={
-                            noteSlotIds[0] != null
-                                ? getDraftForSlot(noteSlotIds[0])
-                                : ""
-                        }
-                        onExerciseNoteChange={
-                            noteSlotIds[0] != null
-                                ? (value) => setDraftForSlot(noteSlotIds[0], value)
-                                : undefined
-                        }
-                        exerciseNoteDisabled={exerciseNoteDisabled}
-                        hideSessionProgressHeader
-                    />
-                ) : null}
+                <AthleteRunActiveStep
+                    isTimedBlock={isTimedBlock}
+                    isGroupRound={isGroupRound}
+                    currentRunStep={currentRunStep}
+                    current={current}
+                    groupContext={groupContext}
+                    step={step}
+                    totalSteps={runSteps.length}
+                    slotLogs={slotLogs}
+                    onSlotChange={loggerDraft.updateSlotLog}
+                    roundRpe={roundRpe}
+                    onRoundRpeChange={loggerDraft.setRoundRpe}
+                    amrapRounds={amrapRounds}
+                    onAmrapRoundsChange={loggerDraft.setAmrapRounds}
+                    amrapPartialReps={amrapPartialReps}
+                    onAmrapPartialRepsChange={loggerDraft.updateAmrapPartialReps}
+                    amrapValidationVisible={amrapValidationVisible}
+                    onAmrapValidationReset={resetAmrapValidation}
+                    onAmrapConvertPartialToFullRound={loggerDraft.convertAmrapPartialToFullRound}
+                    emomAsPlanned={emomAsPlanned}
+                    onEmomAsPlannedChange={loggerDraft.setEmomAsPlanned}
+                    emomAthleteNote={emomAthleteNote}
+                    onEmomAthleteNoteChange={loggerDraft.setEmomAthleteNote}
+                    emomTemplateSlots={emomTemplateSlots}
+                    emomIntervalLabel={emomIntervalLabel}
+                    emomTechniqueSlots={emomTechniqueSlots}
+                    forTimeRoundLabel={forTimeRoundLabel}
+                    forTimeRoundTotal={forTimeRoundTotal}
+                    forTimeTotalSeconds={forTimeTotalSeconds}
+                    onForTimeTotalSecondsChange={loggerDraft.onForTimeTotalSecondsChange}
+                    forTimeTechniqueSlots={forTimeTechniqueSlots}
+                    blockTimer={blockTimer}
+                    blockWorkIsReady={blockWorkIsReady}
+                    restPhase={restFlow.phase}
+                    showLogger={restFlow.showLogger}
+                    onViewTechnique={technique.open}
+                    injuryConflicts={mobileInjuryConflicts}
+                    sessionReadyToFinish={showFinishSession && !syncRejected}
+                    timedRunReference={timedRunReference}
+                    isTimedRunReferenceLoading={isTimedRunReferenceLoading}
+                    slotReferences={slotReferences}
+                    isSlotReferencesLoading={isSlotReferencesLoading}
+                    noteSlotIds={noteSlotIds}
+                    getExerciseNote={getDraftForSlot}
+                    onExerciseNoteChange={loggerDraft.setDraftForSlot}
+                    exerciseNoteDisabled={exerciseNoteDisabled}
+                    weight={weight}
+                    reps={reps}
+                    rpe={rpe}
+                    onWeightChange={loggerDraft.setWeight}
+                    onRepsChange={loggerDraft.setReps}
+                    onRpeChange={loggerDraft.setRpe}
+                    runReference={runReference}
+                    isRunReferenceLoading={isRunReferenceLoading}
+                    isDesktop={isDesktop}
+                    desktopInjuryConflict={desktopInjuryConflict}
+                    onConsultTrainer={handleConsultTrainer}
+                />
             </AthleteRunStepShell>
 
             {restFlow.showRestOverlay ? (
