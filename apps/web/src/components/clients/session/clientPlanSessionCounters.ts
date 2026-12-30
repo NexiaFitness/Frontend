@@ -1,57 +1,37 @@
 /**
  * clientPlanSessionCounters.ts — Recuento de sesiones del plan activo.
- * Contexto: el panel de Sesiones muestra total, hechas, pendientes y las que no cuadraban.
- * Notas de mantenimiento: skipped y modified cuentan; si no, el total no cierra.
+ * Contexto: el panel de Sesiones muestra el total y cuántas hay en cada estado.
+ * Notas de mantenimiento: cuenta el estado que enseña la etiqueta de cada sesión; así la
+ * casilla, el filtro y la etiqueta dicen lo mismo y las casillas suman el total.
  * @author Frontend Team
  * @since 2026-12-25
  */
 
-import type { TrainingSession } from "@nexia/shared/types/trainingSessions";
+import {
+    resolveTrainingSessionStatus,
+    type SessionPrescriptionLockInput,
+    type TrainingSessionDisplayStatus,
+} from "@nexia/shared";
 
-export interface PlanSessionCounters {
+export interface PlanSessionCounters extends Record<TrainingSessionDisplayStatus, number> {
     total: number;
-    planned: number;
-    completed: number;
-    cancelled: number;
-    skipped: number;
-    modified: number;
 }
 
 export function countPlanSessions(
-    sessions: readonly Pick<TrainingSession, "status">[],
+    sessions: readonly SessionPrescriptionLockInput[],
 ): PlanSessionCounters {
-    let planned = 0;
-    let completed = 0;
-    let cancelled = 0;
-    let skipped = 0;
-    let modified = 0;
-    for (const session of sessions) {
-        switch (session.status) {
-            case "planned":
-                planned += 1;
-                break;
-            case "completed":
-                completed += 1;
-                break;
-            case "cancelled":
-                cancelled += 1;
-                break;
-            case "skipped":
-                skipped += 1;
-                break;
-            case "modified":
-                modified += 1;
-                break;
-            default:
-                break;
-        }
-    }
-    return {
+    const counters: PlanSessionCounters = {
         total: sessions.length,
-        planned,
-        completed,
-        cancelled,
-        skipped,
-        modified,
+        planned: 0,
+        started: 0,
+        completed: 0,
+        skipped: 0,
+        modified: 0,
+        cancelled: 0,
+        archived: 0,
     };
+    for (const session of sessions) {
+        counters[resolveTrainingSessionStatus(session)] += 1;
+    }
+    return counters;
 }

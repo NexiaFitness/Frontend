@@ -37,7 +37,7 @@ import {
 import type { TrainingSession } from "@nexia/shared/types/training";
 import type { ScheduledSession } from "@nexia/shared/types/scheduling";
 import type { SessionListItem } from "@nexia/shared/types/standaloneSessions";
-import { displaySessionTitle, type PlanTrainingSession } from "@nexia/shared";
+import { displaySessionTitle, resolveTrainingSessionStatus, type PlanTrainingSession } from "@nexia/shared";
 import { ClientActivePlanScheduleLayout } from "@/components/clients/session/ClientActivePlanScheduleLayout";
 import { ClientActivePlanSummaryPanel } from "@/components/clients/session/ClientActivePlanSummaryPanel";
 import { ClientSessionAppointmentCard } from "@/components/clients/session/ClientSessionAppointmentCard";
@@ -85,7 +85,7 @@ interface ClientSessionsTabProps {
     readOnly?: boolean;
 }
 
-type ListFilter = "all" | "planned" | "completed" | "cancelled" | "appointment";
+type ListFilter = "all" | "planned" | "started" | "completed" | "cancelled" | "appointment";
 
 const LIST_PAGE_SIZE = 9;
 
@@ -94,6 +94,7 @@ const EMPTY_EXCEPTION_DATES = new Set<string>();
 const LIST_FILTER_OPTIONS: { value: ListFilter; label: string }[] = [
     { value: "all", label: "Todo" },
     { value: "planned", label: "Planificadas" },
+    { value: "started", label: "Empezadas" },
     { value: "completed", label: "Completadas" },
     { value: "cancelled", label: "Canceladas" },
     { value: "appointment", label: "Citas" },
@@ -423,7 +424,7 @@ export const ClientSessionsTab: React.FC<ClientSessionsTabProps> = ({
         if (listFilter === "all") return mergedList;
         if (listFilter === "appointment") return mergedList.filter((e) => e.type === "appointment");
         return mergedList.filter(
-            (e) => e.type === "session" && (e.item as PlanTrainingSession | TrainingSession).status === listFilter,
+            (e) => e.type === "session" && resolveTrainingSessionStatus(e.item) === listFilter,
         );
     }, [mergedList, listFilter]);
 

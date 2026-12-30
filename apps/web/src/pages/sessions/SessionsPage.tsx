@@ -58,6 +58,15 @@ function resolveSessionsEmptyState(
             showCreateAction: false,
         };
     }
+    if (statusFilter === "started") {
+        return {
+            title: "Sin sesiones empezadas",
+            description: hasSecondaryFilters
+                ? "Prueba a cambiar el tipo, las fechas o la búsqueda."
+                : undefined,
+            showCreateAction: false,
+        };
+    }
     if (statusFilter === "completed") {
         return {
             title: "Sin sesiones completadas",
@@ -192,6 +201,10 @@ export const SessionsPage: React.FC = () => {
         { ...sessionsCountBase, status: "planned" },
         { skip: skipSessionsQueries }
     );
+    const { data: countStartedData } = useGetSessionsQuery(
+        { ...sessionsCountBase, status: "started" },
+        { skip: skipSessionsQueries }
+    );
     const { data: countCompletedData } = useGetSessionsQuery(
         { ...sessionsCountBase, status: "completed" },
         { skip: skipSessionsQueries }
@@ -204,6 +217,7 @@ export const SessionsPage: React.FC = () => {
     const statusCounts: Record<(typeof STATUS_FILTER_OPTIONS)[number]["value"], number> = {
         all: countAllData?.total ?? 0,
         planned: countPlannedData?.total ?? 0,
+        started: countStartedData?.total ?? 0,
         completed: countCompletedData?.total ?? 0,
         cancelled: countCancelledData?.total ?? 0,
     };

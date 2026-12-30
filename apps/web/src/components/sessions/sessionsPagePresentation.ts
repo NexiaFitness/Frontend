@@ -144,6 +144,7 @@ export const SESSIONS_PAGE_TEMPLATE_META = NEXIA_PORTAL_CARD_DESCRIPTION;
 export const STATUS_FILTER_OPTIONS = [
     { value: "all", label: "Todas" },
     { value: "planned", label: "Planificadas" },
+    { value: "started", label: "Empezadas" },
     { value: "completed", label: "Completadas" },
     { value: "cancelled", label: "Canceladas" },
 ] as const;
