@@ -18,6 +18,7 @@ import { Alert, LoadingSpinner } from "@/components/ui/feedback";
 import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 
 import { ConstructorDayBody } from "./ConstructorDayBody";
+import { SessionReviewMuscleWork } from "./SessionReviewMuscleWork";
 import { SessionValidationContent } from "./SessionValidationContent";
 import {
     injuryReviewLines,
@@ -28,8 +29,11 @@ import {
 import {
     SESSION_REVIEW_ALERT_PANEL,
     SESSION_REVIEW_NOTES_SHELL,
+    SESSION_REVIEW_MUSCLES_DONE,
     SESSION_REVIEW_MUSCLES_PLANNED,
     SESSION_REVIEW_MUSCLES_WORKED,
+    SESSION_REVIEW_OUTCOME_ERROR,
+    SESSION_REVIEW_OUTCOME_LOADING,
     SESSION_REVIEW_SUMMARY_BODY,
     SESSION_REVIEW_SUMMARY_CARD,
     SESSION_REVIEW_SUMMARY_HEADER,
@@ -44,6 +48,8 @@ export function SessionReviewAlignment({
     validationError,
     coherenceWarnings,
     executionSummary,
+    outcomePending,
+    outcomeFailed,
     onRetryValidation,
 }: {
     session: TrainingSession;
@@ -52,6 +58,8 @@ export function SessionReviewAlignment({
     validationError: unknown;
     coherenceWarnings: Array<{ message: string }>;
     executionSummary: SessionExecutionSummary | undefined;
+    outcomePending: boolean;
+    outcomeFailed: boolean;
     onRetryValidation: () => void;
 }) {
     const [detailOpen, setDetailOpen] = useState(false);
@@ -78,7 +86,10 @@ export function SessionReviewAlignment({
         coherenceWarnings,
         planDeviationReasons: completed ? (executionSummary?.plan_deviation_reasons ?? []) : [],
     });
-    const musclesTitle = completed ? SESSION_REVIEW_MUSCLES_PLANNED : SESSION_REVIEW_MUSCLES_WORKED;
+    // Con algo registrado manda lo hecho; sin registros se enseña lo previsto.
+    const muscleWork = executionSummary?.muscle_work ?? null;
+    const plannedTitle = completed ? SESSION_REVIEW_MUSCLES_PLANNED : SESSION_REVIEW_MUSCLES_WORKED;
+    const musclesTitle = muscleWork ? SESSION_REVIEW_MUSCLES_DONE : plannedTitle;
     const weekNote = !reviewPending && safetyKnown ? sessionReviewWeekNote(weekly.rows) : null;
     const reviewAnswered =
         !reviewPending && validationError == null && validationData != null && safetyKnown;
@@ -203,7 +214,16 @@ export function SessionReviewAlignment({
                     <p className={SESSION_REVIEW_SUMMARY_TITLE}>{musclesTitle}</p>
                 </div>
                 <div className={SESSION_REVIEW_SUMMARY_BODY}>
-                    {weekly.isLoading ? (
+                    {outcomePending ? (
+                        <p className="text-sm text-muted-foreground">
+                            {SESSION_REVIEW_OUTCOME_LOADING}
+                        </p>
+                    ) : muscleWork ? (
+                        <SessionReviewMuscleWork
+                            muscles={muscleWork}
+                            unknownBlocks={executionSummary?.muscle_work_unknown_blocks ?? []}
+                        />
+                    ) : weekly.isLoading ? (
                         <p className="text-sm text-muted-foreground">
                             Calculando las series del día…
                         </p>
@@ -220,6 +240,11 @@ export function SessionReviewAlignment({
                             hideWeekPhrases
                         />
                     )}
+                    {outcomeFailed ? (
+                        <p className="text-sm text-muted-foreground">
+                            {SESSION_REVIEW_OUTCOME_ERROR}
+                        </p>
+                    ) : null}
                 </div>
             </section>
 
