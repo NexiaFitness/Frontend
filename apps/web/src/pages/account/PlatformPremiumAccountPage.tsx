@@ -233,8 +233,8 @@ export const PlatformPremiumAccountPage: React.FC = () => {
                             className={cn(NEXIA_PREMIUM_MODAL_PRIMARY_CTA_CLASS)}
                         >
                             {changePasswordForm.isLoading
-                                ? PLATFORM_ACCOUNT_COPY.savingPassword
-                                : PLATFORM_ACCOUNT_COPY.savePassword}
+                                ? PLATFORM_ACCOUNT_COPY.passwordSaving
+                                : PLATFORM_ACCOUNT_COPY.passwordSave}
                         </Button>
                     </div>
                 }
