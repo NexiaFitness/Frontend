@@ -66,6 +66,21 @@ describe("AthleteOnboardingIdentityStep", () => {
         expect(updateField).toHaveBeenCalledWith("sexo", GENDER_ENUM.MASCULINO);
     });
 
+    it("asocia las etiquetas de peso y altura con sus campos", () => {
+        render(
+            <AthleteOnboardingIdentityStep
+                formData={formData}
+                errors={{}}
+                updateField={() => undefined}
+            />,
+        );
+
+        expect(screen.getByLabelText(/Peso/)).toBeInTheDocument();
+        expect(screen.getByLabelText(/Altura/)).toBeInTheDocument();
+        expect(screen.getByLabelText(/Fecha de nacimiento/)).toBeInTheDocument();
+        expect(screen.getByLabelText(/Sexo/)).toBeInTheDocument();
+    });
+
     it("no deja avanzar el calendario más allá de hoy", async () => {
         const user = userEvent.setup();
         render(

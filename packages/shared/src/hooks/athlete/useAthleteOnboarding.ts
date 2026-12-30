@@ -54,8 +54,14 @@ function getFetchErrorDetail(error: unknown): string {
 }
 
 export function useAthleteOnboarding() {
-    const { data: profile, isLoading: isProfileLoading, isError: isProfileError } =
-        useGetCurrentClientProfileQuery();
+    const {
+        data: profile,
+        isLoading: isProfileLoading,
+        isFetching: isProfileFetching,
+        isError: isProfileError,
+        error: profileError,
+        refetch: refetchProfile,
+    } = useGetCurrentClientProfileQuery();
     const [completeOnboarding, { isLoading: isSubmitting }] =
         useCompleteAthleteOnboardingMutation();
 
@@ -117,7 +123,10 @@ export function useAthleteOnboarding() {
     return {
         profile,
         isProfileLoading,
+        isProfileFetching,
         isProfileError,
+        profileError,
+        refetchProfile,
         formData,
         errors,
         serverError,

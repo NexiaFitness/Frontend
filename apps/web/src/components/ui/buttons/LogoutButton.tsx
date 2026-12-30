@@ -7,12 +7,14 @@
  * - Overlay global con spinner durante el proceso de logout.
  *
  * Decisiones:
- * - Se reemplazan clases manuales por presets de buttonStyles.
- * - Responsive: md en móvil/tablet, lg en pantallas grandes (heredado de formPrimary).
+ * - El ancho lo decide el caller (`className`). No se fuerza `w-full`:
+ *   en cabeceras compactas (alta de atleta) un botón a todo el ancho
+ *   aplasta el título de al lado.
  *
  * @author Frontend Team
  * @since v2.0.0
  * @updated v4.3.3 - Integración final con BUTTON_PRESETS
+ * @updated 2026-12-30 - Sin preset formPrimary; el caller pide el ancho
  */
 
 import React, { useState } from "react";
@@ -20,7 +22,6 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "./Button";
 import { LogoutConfirmationModal } from "@/components/auth/modals/LogoutConfirmationModal";
 import { useLogout } from "@nexia/shared";
-import { BUTTON_PRESETS } from "@/utils/buttonStyles";
 import { TYPOGRAPHY } from "@/utils/typography";
 import type { ButtonVariant, ButtonSize } from "./Button";
 
@@ -92,7 +93,7 @@ export const LogoutButton: React.FC<LogoutButtonProps> = ({
                 size={size}
                 onClick={handleButtonClick}
                 disabled={disabled || isLoading}
-                className={`${BUTTON_PRESETS.formPrimary} ${className}`}
+                className={className}
             >
                 <span className={TYPOGRAPHY.buttonText}>
                     {isLoading ? "Cerrando..." : children}

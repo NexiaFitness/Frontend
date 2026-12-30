@@ -58,11 +58,12 @@ export const PhysicalMetrics: React.FC<PhysicalMetricsProps> = ({
                 <div className="space-y-4">
                     <div className={metricsGridClass}>
                         <div>
-                            <label className={labelClass}>
+                            <label className={labelClass} htmlFor="physical-metrics-peso">
                                 Peso <span className="text-destructive">*</span>
                             </label>
                             <div className="relative">
                                 <Input
+                                    id="physical-metrics-peso"
                                     type="number"
                                     size="sm"
                                     step="0.1"
@@ -78,11 +79,12 @@ export const PhysicalMetrics: React.FC<PhysicalMetricsProps> = ({
                             {errors.peso && <p className={errorClass}>{errors.peso}</p>}
                         </div>
                         <div>
-                            <label className={labelClass}>
+                            <label className={labelClass} htmlFor="physical-metrics-altura">
                                 Altura <span className="text-destructive">*</span>
                             </label>
                             <div className="relative">
                                 <Input
+                                    id="physical-metrics-altura"
                                     type="number"
                                     size="sm"
                                     step="0.1"
@@ -99,7 +101,7 @@ export const PhysicalMetrics: React.FC<PhysicalMetricsProps> = ({
                         </div>
                     </div>
                     <div>
-                        <label className={labelClass}>IMC</label>
+                        <p className={labelClass}>IMC</p>
                         <div
                             className={cn(
                                 displayFieldClass,

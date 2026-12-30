@@ -1,5 +1,16 @@
+/**
+ * athleteOnboardingPresentation.ts — Copy y clases del alta de atleta.
+ * Contexto: wizard `/onboarding/athlete` y su estado de carga/error.
+ * Contratos: DESIGN_PREMIUM.md §5.2 (pantalla vs Alert), agent.md §11.
+ *
+ * @author Frontend Team
+ * @since v10.4.1
+ */
+
 import { cn } from "@/lib/utils";
 import { ATHLETE_CHROME_BAR, ATHLETE_PAGE_X } from "@/components/athlete/layout/athleteLayoutClasses";
+
+export const ATHLETE_ONBOARDING_SHELL = "min-h-screen bg-background";
 
 export const ATHLETE_ONBOARDING_PAGE = cn(
     ATHLETE_PAGE_X,
@@ -13,9 +24,28 @@ export const ATHLETE_ONBOARDING_FOOTER = cn(
 );
 
 export const ATHLETE_ONBOARDING_STEP_ROW =
-    "flex items-start justify-between gap-3 text-xs font-medium uppercase tracking-wider text-muted-foreground";
+    "flex items-center justify-between gap-3 text-xs font-medium uppercase tracking-wider text-muted-foreground";
+
+export const ATHLETE_ONBOARDING_STEP_LABEL = "min-w-0 flex-1";
+
+export const ATHLETE_ONBOARDING_EXIT_BUTTON =
+    "min-h-touch-athlete w-fit shrink-0 px-2 normal-case tracking-normal";
 
 export const ATHLETE_ONBOARDING_PROGRESS_TRACK = "h-1.5 w-full overflow-hidden rounded-full bg-muted";
+
+export const ATHLETE_ONBOARDING_EXIT_LABEL = "Salir";
+export const ATHLETE_ONBOARDING_RETRY_LABEL = "Reintentar";
+
+export const ATHLETE_ONBOARDING_PROFILE_ERROR = {
+    notFound: {
+        title: "No encontramos tu ficha",
+        body: "Tu acceso está creado, pero todavía no hay un perfil de atleta. Pide a tu centro que revise el alta e inténtalo de nuevo.",
+    },
+    loadFailed: {
+        title: "No pudimos cargar tu perfil",
+        body: "Comprueba tu conexión e inténtalo de nuevo.",
+    },
+} as const;
 
 export function athleteOnboardingProgressWidth(step: number, total: number): string {
     const pct = Math.round(((step + 1) / total) * 100);

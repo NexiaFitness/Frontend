@@ -66,10 +66,11 @@ export const AthleteOnboardingIdentityStep: React.FC<PhysicalMetricsStepProps> =
                         {errors.sexo ? <p className={errorClass}>{errors.sexo}</p> : null}
                     </div>
                     <div>
-                        <label className={labelClass}>
+                        <label className={labelClass} htmlFor="athlete-onboarding-birthdate">
                             Fecha de nacimiento <span className="text-destructive">*</span>
                         </label>
                         <DatePickerButton
+                            id="athlete-onboarding-birthdate"
                             label="dd/mm/aaaa"
                             aria-label="Fecha de nacimiento"
                             value={formData.birthdate || ""}
