@@ -6,6 +6,7 @@
  *
  * @author Frontend Team
  * @since v10.4.1
+ * @updated v10.4.2 - Card del wizard con PLATFORM_FORM_SHELL y rim premium
  */
 
 import React from "react";
@@ -29,11 +30,17 @@ import { TrainingGoals } from "@/components/clients/shared/TrainingGoals";
 import { Experience } from "@/components/clients/shared/Experience";
 import { AthleteOnboardingIdentityStep } from "@/components/athlete/onboarding/AthleteOnboardingIdentityStep";
 import { AthleteOnboardingHealthStep } from "@/components/athlete/onboarding/AthleteOnboardingHealthStep";
+import { NexiaGlassAccentRim } from "@/components/ui/surface/NexiaGlassAccentRim";
 import {
     ATHLETE_ONBOARDING_EXIT_BUTTON,
     ATHLETE_ONBOARDING_EXIT_LABEL,
     ATHLETE_ONBOARDING_FOOTER,
+    ATHLETE_ONBOARDING_FORM_BODY,
+    ATHLETE_ONBOARDING_FORM_CARD,
+    ATHLETE_ONBOARDING_FORM_DIVIDER,
     ATHLETE_ONBOARDING_PAGE,
+    ATHLETE_ONBOARDING_PAGE_SUBTITLE_CLASS,
+    ATHLETE_ONBOARDING_PAGE_TITLE_CLASS,
     ATHLETE_ONBOARDING_PROFILE_ERROR,
     ATHLETE_ONBOARDING_PROGRESS_TRACK,
     ATHLETE_ONBOARDING_RETRY_LABEL,
@@ -179,10 +186,10 @@ export const AthleteOnboardingPage: React.FC = () => {
                         </p>
                         <AthleteOnboardingExitControl />
                     </div>
-                    <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+                    <h1 className={ATHLETE_ONBOARDING_PAGE_TITLE_CLASS}>
                         Completa tu perfil
                     </h1>
-                    <p className="text-sm text-muted-foreground">
+                    <p className={ATHLETE_ONBOARDING_PAGE_SUBTITLE_CLASS}>
                         {ATHLETE_ONBOARDING_STEP_LABELS[currentStep]}
                     </p>
                     <div className={ATHLETE_ONBOARDING_PROGRESS_TRACK} aria-hidden>
@@ -199,7 +206,11 @@ export const AthleteOnboardingPage: React.FC = () => {
                     </div>
                 ) : null}
 
-                <div className="rounded-lg bg-surface p-4 sm:p-6">{renderStep()}</div>
+                <div className={ATHLETE_ONBOARDING_FORM_CARD}>
+                    <NexiaGlassAccentRim />
+                    <div className={ATHLETE_ONBOARDING_FORM_DIVIDER} aria-hidden />
+                    <div className={ATHLETE_ONBOARDING_FORM_BODY}>{renderStep()}</div>
+                </div>
             </div>
 
             <div className={ATHLETE_ONBOARDING_FOOTER}>
@@ -207,7 +218,7 @@ export const AthleteOnboardingPage: React.FC = () => {
                     {currentStep > 0 ? (
                         <Button
                             type="button"
-                            variant="outline"
+                            variant="ghost-primary"
                             onClick={goBack}
                             disabled={isSubmitting}
                             className="min-h-touch flex-1 lg:min-h-0"

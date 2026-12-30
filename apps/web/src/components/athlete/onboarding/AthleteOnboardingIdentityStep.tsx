@@ -11,12 +11,18 @@ import type { PhysicalMetricsStepProps } from "@nexia/shared/types/clientOnboard
 import { GENDER_ENUM, type Gender } from "@nexia/shared";
 import { PhysicalMetrics } from "@/components/clients/shared/PhysicalMetrics";
 import {
-    labelClass,
     errorClass,
     sectionHeadingClass,
     sectionDividerClass,
 } from "@/components/clients/shared/formFieldStyles";
-import { DatePickerButton, FormCombobox, type ComboboxOption } from "@/components/ui/forms";
+import {
+    DatePickerButton,
+    FormCombobox,
+    FormField,
+    type ComboboxOption,
+} from "@/components/ui/forms";
+
+const FORM_VARIANT = "premium" as const;
 
 const SEXO_OPTIONS: ComboboxOption[] = [
     { value: GENDER_ENUM.MASCULINO, label: "Masculino" },
@@ -46,14 +52,16 @@ export const AthleteOnboardingIdentityStep: React.FC<PhysicalMetricsStepProps> =
                     <div className={sectionDividerClass} />
                 </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                        <label className={labelClass} htmlFor="athlete-onboarding-sexo">
-                            Sexo <span className="text-destructive">*</span>
-                        </label>
+                    <FormField
+                        label="Sexo"
+                        htmlFor="athlete-onboarding-sexo"
+                        required
+                        variant={FORM_VARIANT}
+                    >
                         <FormCombobox
                             id="athlete-onboarding-sexo"
                             size="sm"
-                            variant="premium"
+                            variant={FORM_VARIANT}
                             value={formData.sexo || ""}
                             onChange={(value) => {
                                 if (isGender(value)) updateField("sexo", value);
@@ -64,11 +72,13 @@ export const AthleteOnboardingIdentityStep: React.FC<PhysicalMetricsStepProps> =
                             invalid={Boolean(errors.sexo)}
                         />
                         {errors.sexo ? <p className={errorClass}>{errors.sexo}</p> : null}
-                    </div>
-                    <div>
-                        <label className={labelClass} htmlFor="athlete-onboarding-birthdate">
-                            Fecha de nacimiento <span className="text-destructive">*</span>
-                        </label>
+                    </FormField>
+                    <FormField
+                        label="Fecha de nacimiento"
+                        htmlFor="athlete-onboarding-birthdate"
+                        required
+                        variant={FORM_VARIANT}
+                    >
                         <DatePickerButton
                             id="athlete-onboarding-birthdate"
                             label="dd/mm/aaaa"
@@ -76,12 +86,14 @@ export const AthleteOnboardingIdentityStep: React.FC<PhysicalMetricsStepProps> =
                             value={formData.birthdate || ""}
                             onChange={(value) => updateField("birthdate", value)}
                             variant="form"
-                            controlVariant="premium"
+                            controlVariant={FORM_VARIANT}
                             max={todayIsoDate()}
                             className={errors.birthdate ? "border-destructive" : undefined}
                         />
-                        {errors.birthdate ? <p className={errorClass}>{errors.birthdate}</p> : null}
-                    </div>
+                        {errors.birthdate ? (
+                            <p className={errorClass}>{errors.birthdate}</p>
+                        ) : null}
+                    </FormField>
                 </div>
             </div>
 

@@ -81,6 +81,38 @@ describe("AthleteOnboardingIdentityStep", () => {
         expect(screen.getByLabelText(/Sexo/)).toBeInTheDocument();
     });
 
+    it("deja teclear un peso con decimal sin convertirlo en cero", async () => {
+        const user = userEvent.setup();
+        const updateField = vi.fn();
+        render(
+            <AthleteOnboardingIdentityStep
+                formData={formData}
+                errors={{}}
+                updateField={updateField}
+            />,
+        );
+
+        const peso = screen.getByLabelText(/Peso/);
+        await user.clear(peso);
+        await user.type(peso, "75.5");
+
+        expect(peso).toHaveValue(75.5);
+        expect(updateField).toHaveBeenCalledWith("peso", 75.5);
+    });
+
+    it("pinta peso y altura con el control premium", () => {
+        render(
+            <AthleteOnboardingIdentityStep
+                formData={formData}
+                errors={{}}
+                updateField={() => undefined}
+            />,
+        );
+
+        expect(screen.getByLabelText(/Peso/).className).toContain("bg-surface-2/40");
+        expect(screen.getByLabelText(/Altura/).className).toContain("bg-surface-2/40");
+    });
+
     it("no deja avanzar el calendario más allá de hoy", async () => {
         const user = userEvent.setup();
         render(

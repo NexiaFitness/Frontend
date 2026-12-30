@@ -1,17 +1,17 @@
 /**
  * AthleteOnboardingHealthStep — lesiones + teléfono (paso 4).
+ * Controles premium reutilizables (DESIGN_PREMIUM §5.3).
  */
 
 import React from "react";
 import type { HealthInfoStepProps } from "@nexia/shared/types/clientOnboarding";
 import {
-    inputClass,
-    textareaClass,
-    labelClass,
-    errorClass,
     sectionHeadingClass,
     sectionDividerClass,
 } from "@/components/clients/shared/formFieldStyles";
+import { FormField, Input, Textarea } from "@/components/ui/forms";
+
+const FORM_VARIANT = "premium" as const;
 
 export const AthleteOnboardingHealthStep: React.FC<HealthInfoStepProps> = ({
     formData,
@@ -30,29 +30,37 @@ export const AthleteOnboardingHealthStep: React.FC<HealthInfoStepProps> = ({
                     preferencias de contacto.
                 </p>
                 <div className="space-y-4">
-                    <div>
-                        <label className={labelClass}>Teléfono</label>
-                        <input
+                    <FormField
+                        label="Teléfono"
+                        htmlFor="athlete-onboarding-telefono"
+                        variant={FORM_VARIANT}
+                    >
+                        <Input
+                            id="athlete-onboarding-telefono"
                             type="tel"
+                            size="sm"
+                            variant={FORM_VARIANT}
                             value={formData.telefono || ""}
                             onChange={(e) => updateField("telefono", e.target.value)}
-                            className={inputClass}
                             placeholder="+34 600 000 000"
+                            error={errors.telefono}
                         />
-                        {errors.telefono ? <p className={errorClass}>{errors.telefono}</p> : null}
-                    </div>
-                    <div>
-                        <label className={labelClass}>Lesiones o limitaciones relevantes</label>
-                        <textarea
+                    </FormField>
+                    <FormField
+                        label="Lesiones o limitaciones relevantes"
+                        htmlFor="athlete-onboarding-lesiones"
+                        variant={FORM_VARIANT}
+                    >
+                        <Textarea
+                            id="athlete-onboarding-lesiones"
+                            variant={FORM_VARIANT}
                             value={formData.lesiones_relevantes || ""}
                             onChange={(e) => updateField("lesiones_relevantes", e.target.value)}
-                            className={textareaClass + " min-h-[120px]"}
+                            className="min-h-[120px]"
                             placeholder="Ej: molestia en rodilla derecha, evitar impacto…"
+                            error={errors.lesiones_relevantes}
                         />
-                        {errors.lesiones_relevantes ? (
-                            <p className={errorClass}>{errors.lesiones_relevantes}</p>
-                        ) : null}
-                    </div>
+                    </FormField>
                 </div>
             </div>
         </div>

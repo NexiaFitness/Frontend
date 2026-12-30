@@ -6,13 +6,18 @@
  * - Captura: peso y altura. El IMC se muestra aquí; lo calcula calculateBMI.
  * - El IMC va en su propia fila: en la card estrecha (max-w-lg) una tercera
  *   columna aplasta "Auto-calculado" contra el icono.
+ * - Controles: FormField + Input variant="premium" (DESIGN_PREMIUM §5.3).
+ * - El texto del input se guarda aparte del número: Number("75.") pierde el
+ *   punto y Number("") convierte el vacío en 0, así que 75.5 no se podía teclear.
  *
  * @author Frontend
  * @since v2.4.0
  * @updated v2.4.1 - Props renombradas (data→formData, onChange→updateField)
+ * @updated v2.4.2 - Campos premium reutilizables; IMC con control de solo lectura
+ * @updated v2.4.3 - Peso y altura conservan el texto mientras se escribe el decimal
  */
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Info } from "lucide-react";
 import type { PhysicalMetricsStepProps } from "@nexia/shared/types/clientOnboarding";
 import { calculateBMI } from "@nexia/shared";
@@ -24,11 +29,24 @@ import {
     displayFieldClass,
     metricsGridClass,
 } from "./formFieldStyles";
-import { Input } from "@/components/ui/forms";
+import { FormField, Input } from "@/components/ui/forms";
 import { cn } from "@/lib/utils";
 
 interface PhysicalMetricsProps extends PhysicalMetricsStepProps {
     hideHeading?: boolean;
+}
+
+const FORM_VARIANT = "premium" as const;
+
+function metricInputText(value: number | null | undefined): string {
+    if (value == null || Number.isNaN(value)) return "";
+    return String(value);
+}
+
+function parseMetricInput(raw: string): number | null {
+    if (raw.trim() === "") return null;
+    const parsed = Number(raw);
+    return Number.isNaN(parsed) ? null : parsed;
 }
 
 export const PhysicalMetrics: React.FC<PhysicalMetricsProps> = ({
@@ -37,6 +55,9 @@ export const PhysicalMetrics: React.FC<PhysicalMetricsProps> = ({
     updateField,
     hideHeading = false,
 }) => {
+    const [pesoText, setPesoText] = useState(() => metricInputText(formData.peso));
+    const [alturaText, setAlturaText] = useState(() => metricInputText(formData.altura));
+
     const bmi = useMemo(() => {
         if (formData.peso && formData.altura) {
             const alturaEnMetros = formData.altura / 100;
@@ -57,48 +78,68 @@ export const PhysicalMetrics: React.FC<PhysicalMetricsProps> = ({
 
                 <div className="space-y-4">
                     <div className={metricsGridClass}>
-                        <div>
-                            <label className={labelClass} htmlFor="physical-metrics-peso">
-                                Peso <span className="text-destructive">*</span>
-                            </label>
+                        <FormField
+                            label="Peso"
+                            htmlFor="physical-metrics-peso"
+                            required
+                            variant={FORM_VARIANT}
+                        >
                             <div className="relative">
                                 <Input
                                     id="physical-metrics-peso"
                                     type="number"
                                     size="sm"
+                                    variant={FORM_VARIANT}
                                     step="0.1"
-                                    value={formData.peso ?? ""}
-                                    onChange={(e) => updateField("peso", Number(e.target.value))}
-                                    className="pr-12"
+                                    value={pesoText}
+                                    onChange={(e) => {
+                                        const raw = e.target.value;
+                                        setPesoText(raw);
+                                        updateField("peso", parseMetricInput(raw));
+                                    }}
+                                    className={cn(
+                                        "pr-16 max-sm:pr-20",
+                                        errors.peso && "border-destructive",
+                                    )}
                                     placeholder="Ej: 75.5"
                                 />
-                                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                                <span className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 text-sm text-muted-foreground max-sm:right-12">
                                     kg
                                 </span>
                             </div>
-                            {errors.peso && <p className={errorClass}>{errors.peso}</p>}
-                        </div>
-                        <div>
-                            <label className={labelClass} htmlFor="physical-metrics-altura">
-                                Altura <span className="text-destructive">*</span>
-                            </label>
+                            {errors.peso ? <p className={errorClass}>{errors.peso}</p> : null}
+                        </FormField>
+                        <FormField
+                            label="Altura"
+                            htmlFor="physical-metrics-altura"
+                            required
+                            variant={FORM_VARIANT}
+                        >
                             <div className="relative">
                                 <Input
                                     id="physical-metrics-altura"
                                     type="number"
                                     size="sm"
+                                    variant={FORM_VARIANT}
                                     step="0.1"
-                                    value={formData.altura ?? ""}
-                                    onChange={(e) => updateField("altura", Number(e.target.value))}
-                                    className="pr-12"
+                                    value={alturaText}
+                                    onChange={(e) => {
+                                        const raw = e.target.value;
+                                        setAlturaText(raw);
+                                        updateField("altura", parseMetricInput(raw));
+                                    }}
+                                    className={cn(
+                                        "pr-16 max-sm:pr-20",
+                                        errors.altura && "border-destructive",
+                                    )}
                                     placeholder="Ej: 175"
                                 />
-                                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                                <span className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 text-sm text-muted-foreground max-sm:right-12">
                                     cm
                                 </span>
                             </div>
-                            {errors.altura && <p className={errorClass}>{errors.altura}</p>}
-                        </div>
+                            {errors.altura ? <p className={errorClass}>{errors.altura}</p> : null}
+                        </FormField>
                     </div>
                     <div>
                         <p className={labelClass}>IMC</p>

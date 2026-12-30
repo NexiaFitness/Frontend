@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/forms/formControlPresentation";
 import {
     PLATFORM_FORM_CONTROL,
+    PLATFORM_FORM_CONTROL_READONLY,
     PLATFORM_FORM_NESTED_PANEL,
     PLATFORM_FORM_SECTION_TITLE,
     platformFormLabelClass,
@@ -39,7 +40,8 @@ export const sectionDividerClass = "flex-1 h-px bg-gradient-to-r from-transparen
 export const sectionCardClass = cn(PLATFORM_FORM_NESTED_PANEL, "space-y-4");
 
 export const displayFieldClass = cn(
-    "w-full rounded-md border border-primary/20 bg-black/30 px-3 py-2 text-sm text-foreground backdrop-blur-sm",
+    NEXIA_FORM_CONTROL_INPUT,
+    PLATFORM_FORM_CONTROL_READONLY,
 );
 
 /** Peso y altura comparten fila solo cuando cada campo tiene ~14rem. Si no, se apilan. */

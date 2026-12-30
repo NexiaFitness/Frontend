@@ -2,24 +2,49 @@
  * TrainingGoals.tsx — Paso del wizard de Onboarding: Objetivos
  *
  * Contexto:
- * - Step 3 del wizard de alta de clientes.
+ * - Step 3 del wizard de alta de clientes y paso 2 del onboarding atleta.
  * - Captura: objetivo principal de entrenamiento.
- * - Opciones: weight_loss, muscle_gain, performance, health.
  * - Campo obligatorio: objetivo_entrenamiento.
+ * - Controles: FormCombobox, DatePickerButton y Textarea premium (DESIGN_PREMIUM §5.3).
  *
  * @author Frontend
  * @since v2.4.0
  * @updated v2.4.1 - Props renombradas (data→formData, onChange→updateField)
+ * @updated v2.4.2 - Controles premium reutilizables; sin select ni date nativos
  */
 
 import React from "react";
 import type { TrainingGoalsStepProps } from "@nexia/shared/types/clientOnboarding";
-import { TRAINING_GOAL_ENUM } from "@nexia/shared";
-import { inputClass, selectClass, textareaClass, labelClass, errorClass, helperClass, sectionHeadingClass, sectionDividerClass } from "./formFieldStyles";
+import { TRAINING_GOAL_ENUM, type TrainingGoal } from "@nexia/shared";
+import { errorClass, helperClass, sectionHeadingClass, sectionDividerClass } from "./formFieldStyles";
 import { toLocalISO } from "@nexia/shared/utils/periodBlockOverlap";
+import {
+    DatePickerButton,
+    FormCombobox,
+    FormField,
+    Textarea,
+    type ComboboxOption,
+} from "@/components/ui/forms";
 
 interface TrainingGoalsProps extends TrainingGoalsStepProps {
     hideHeading?: boolean;
+}
+
+const FORM_VARIANT = "premium" as const;
+
+const TRAINING_GOAL_OPTIONS: ComboboxOption[] = [
+    { value: TRAINING_GOAL_ENUM.HIPERTROFIA, label: "Hipertrofia muscular" },
+    { value: TRAINING_GOAL_ENUM.FUERZA, label: "Fuerza máxima" },
+    { value: TRAINING_GOAL_ENUM.POTENCIA, label: "Potencia / explosividad" },
+    { value: TRAINING_GOAL_ENUM.RESISTENCIA, label: "Resistencia cardiovascular" },
+    { value: TRAINING_GOAL_ENUM.PERDIDA_PESO, label: "Pérdida de peso / definición" },
+    { value: TRAINING_GOAL_ENUM.REHABILITACION, label: "Rehabilitación / readaptación" },
+    { value: TRAINING_GOAL_ENUM.FITNESS_GENERAL, label: "Fitness general / salud" },
+    { value: TRAINING_GOAL_ENUM.RENDIMIENTO_DEPORTIVO, label: "Rendimiento deportivo" },
+];
+
+function isTrainingGoal(value: string): value is TrainingGoal {
+    return TRAINING_GOAL_OPTIONS.some((option) => option.value === value);
 }
 
 export const TrainingGoals: React.FC<TrainingGoalsProps> = ({
@@ -30,68 +55,88 @@ export const TrainingGoals: React.FC<TrainingGoalsProps> = ({
 }) => {
     return (
         <div>
-            {/* Sección: Parámetros de Entrenamiento */}
             <div>
                 {!hideHeading && (
-                    <div className="flex items-center gap-3 mb-4">
+                    <div className="mb-4 flex items-center gap-3">
                         <h3 className={sectionHeadingClass}>Parámetros de Entrenamiento</h3>
                         <div className={sectionDividerClass} />
                     </div>
                 )}
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label className={labelClass}>Objetivo <span className="text-destructive">*</span></label>
-                        <select
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <FormField
+                        label="Objetivo"
+                        htmlFor="training-goals-objetivo"
+                        required
+                        variant={FORM_VARIANT}
+                    >
+                        <FormCombobox
+                            id="training-goals-objetivo"
+                            size="sm"
+                            variant={FORM_VARIANT}
                             value={formData.objetivo_entrenamiento || ""}
-                            onChange={(e) =>
-                                updateField("objetivo_entrenamiento", e.target.value as typeof formData.objetivo_entrenamiento)
-                            }
-                            className={selectClass}
-                        >
-                            <option value="">Selecciona un objetivo</option>
-                            <option value={TRAINING_GOAL_ENUM.HIPERTROFIA}>Hipertrofia muscular</option>
-                            <option value={TRAINING_GOAL_ENUM.FUERZA}>Fuerza máxima</option>
-                            <option value={TRAINING_GOAL_ENUM.POTENCIA}>Potencia / explosividad</option>
-                            <option value={TRAINING_GOAL_ENUM.RESISTENCIA}>Resistencia cardiovascular</option>
-                            <option value={TRAINING_GOAL_ENUM.PERDIDA_PESO}>Pérdida de peso / definición</option>
-                            <option value={TRAINING_GOAL_ENUM.REHABILITACION}>Rehabilitación / readaptación</option>
-                            <option value={TRAINING_GOAL_ENUM.FITNESS_GENERAL}>Fitness general / salud</option>
-                            <option value={TRAINING_GOAL_ENUM.RENDIMIENTO_DEPORTIVO}>Rendimiento deportivo</option>
-                        </select>
-                        {errors.objetivo_entrenamiento && <p className={errorClass}>{errors.objetivo_entrenamiento}</p>}
-                    </div>
-                    <div>
-                        <label className={labelClass}>Fecha de definición del objetivo (opcional)</label>
-                        <input
-                            type="date"
-                            value={formData.fecha_definicion_objetivo || ""}
-                            onChange={(e) => updateField("fecha_definicion_objetivo", e.target.value)}
-                            className={inputClass}
-                            max={toLocalISO(new Date())}
+                            onChange={(value) => {
+                                if (isTrainingGoal(value)) {
+                                    updateField("objetivo_entrenamiento", value);
+                                }
+                            }}
+                            options={TRAINING_GOAL_OPTIONS}
+                            placeholder="Selecciona un objetivo"
+                            ariaLabel="Objetivo"
+                            invalid={Boolean(errors.objetivo_entrenamiento)}
                         />
-                        {errors.fecha_definicion_objetivo && <p className={errorClass}>{errors.fecha_definicion_objetivo}</p>}
-                    </div>
+                        {errors.objetivo_entrenamiento ? (
+                            <p className={errorClass}>{errors.objetivo_entrenamiento}</p>
+                        ) : null}
+                    </FormField>
+                    <FormField
+                        label="Fecha de definición del objetivo (opcional)"
+                        htmlFor="training-goals-fecha"
+                        variant={FORM_VARIANT}
+                    >
+                        <DatePickerButton
+                            id="training-goals-fecha"
+                            label="dd/mm/aaaa"
+                            aria-label="Fecha de definición del objetivo"
+                            value={formData.fecha_definicion_objetivo || ""}
+                            onChange={(value) => updateField("fecha_definicion_objetivo", value)}
+                            variant="form"
+                            controlVariant={FORM_VARIANT}
+                            max={toLocalISO(new Date())}
+                            className={
+                                errors.fecha_definicion_objetivo ? "border-destructive" : undefined
+                            }
+                        />
+                        {errors.fecha_definicion_objetivo ? (
+                            <p className={errorClass}>{errors.fecha_definicion_objetivo}</p>
+                        ) : null}
+                    </FormField>
                 </div>
 
                 <div className="mt-4">
-                    <label className={labelClass}>Descripción detallada de objetivos (opcional)</label>
-                    <textarea
-                        value={formData.descripcion_objetivos || ""}
-                        onChange={(e) => updateField("descripcion_objetivos", e.target.value)}
-                        className={textareaClass}
-                        placeholder="Describe con más detalle tus objetivos..."
-                        rows={4}
-                        maxLength={1000}
-                    />
-                    {formData.descripcion_objetivos && (
-                        <p className={helperClass}>{formData.descripcion_objetivos.length}/1000 caracteres</p>
-                    )}
-                    {errors.descripcion_objetivos && <p className={errorClass}>{errors.descripcion_objetivos}</p>}
+                    <FormField
+                        label="Descripción detallada de objetivos (opcional)"
+                        htmlFor="training-goals-descripcion"
+                        variant={FORM_VARIANT}
+                    >
+                        <Textarea
+                            id="training-goals-descripcion"
+                            variant={FORM_VARIANT}
+                            value={formData.descripcion_objetivos || ""}
+                            onChange={(e) => updateField("descripcion_objetivos", e.target.value)}
+                            placeholder="Describe con más detalle tus objetivos..."
+                            rows={4}
+                            maxLength={1000}
+                            error={errors.descripcion_objetivos}
+                        />
+                        {formData.descripcion_objetivos ? (
+                            <p className={helperClass}>
+                                {formData.descripcion_objetivos.length}/1000 caracteres
+                            </p>
+                        ) : null}
+                    </FormField>
                 </div>
             </div>
         </div>
     );
 };
-
-

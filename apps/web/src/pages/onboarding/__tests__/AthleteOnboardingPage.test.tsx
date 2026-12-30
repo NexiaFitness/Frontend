@@ -83,6 +83,13 @@ describe("AthleteOnboardingPage", () => {
         expect(screen.getByText(/Paso 1 de 4/)).toBeInTheDocument();
     });
 
+    it("envuelve el paso en la card premium de formulario", () => {
+        render(<AthleteOnboardingPage />);
+        const card = screen.getByText("identity").parentElement?.parentElement;
+        expect(card?.className).toContain("bg-black");
+        expect(card?.className).toContain("border-primary/30");
+    });
+
     it("si falta la ficha muestra la tarjeta de estado, no un Alert suelto", () => {
         hookState.current.isProfileError = true;
         hookState.current.profileError = { status: 404, data: { detail: "Client not found" } };
