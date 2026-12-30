@@ -98,6 +98,14 @@ export interface SessionExecutionExerciseNote {
     trainer_notes: string | null;
 }
 
+/** Series de un músculo en la sesión: principal 1, apoyo 0,5. */
+export interface SessionMuscleWork {
+    muscle_group_id: number;
+    name_es: string;
+    planned_sets: number;
+    performed_sets: number;
+}
+
 export interface SessionExecutionSummary {
     training_session_id: number;
     client_id: number;
@@ -121,6 +129,10 @@ export interface SessionExecutionSummary {
     exercise_notes?: SessionExecutionExerciseNote[];
     /** Motivos del aviso de desvío. Solo en completadas; vacío si no se aleja. */
     plan_deviation_reasons?: string[];
+    /** Previstas y hechas por músculo, primero las más previstas. Null: nada registrado. */
+    muscle_work?: SessionMuscleWork[] | null;
+    /** Modos por tiempo hechos sin cifra fiable («emom»): sus series no están sumadas. */
+    muscle_work_unknown_blocks?: string[];
 }
 
 export interface ClientTimedBlockResultRow {

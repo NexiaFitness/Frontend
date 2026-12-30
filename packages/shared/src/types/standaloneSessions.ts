@@ -51,6 +51,8 @@ export interface StandaloneSessionOut {
     created_at: string;
     updated_at: string;
     is_active: boolean;
+    /** Sigue abierta y el atleta ya registró algo. Solo viene en los listados. */
+    has_started?: boolean | null;
 }
 
 /**

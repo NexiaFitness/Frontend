@@ -1,5 +1,12 @@
 # Changelog — @nexia/shared
 
+## 14.2.0 — 2026-12-30
+
+### Added
+
+- `SessionExecutionSummary.muscle_work` y `muscle_work_unknown_blocks`: series previstas y hechas por músculo.
+- `TrainingSession.has_started` y `StandaloneSessionOut.has_started`: los listados dicen si la sesión está empezada.
+
 ## 14.1.0 — 2026-12-30
 
 ### Added

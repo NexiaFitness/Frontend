@@ -92,6 +92,8 @@ export interface TrainingSession {
     agenda_quality_label?: string | null;
     agenda_muscle_groups?: string[] | null;
     agenda_movement_patterns?: string[] | null;
+    /** Sigue abierta y el atleta ya registró algo. Solo viene en los listados. */
+    has_started?: boolean | null;
 }
 
 /**
